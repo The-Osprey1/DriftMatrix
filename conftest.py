@@ -7,6 +7,10 @@ import json
 from pathlib import Path
 
 import pytest
+
+# No test may play sound or change the PC's volume (quake_watch checks this).
+import os as _os
+_os.environ.setdefault("DRIFTMATRIX_NO_AUDIO", "1")
 from unittest.mock import MagicMock
 
 import firmware_compat

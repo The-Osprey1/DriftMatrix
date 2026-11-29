@@ -57,7 +57,10 @@ def test_elapsed_labels_floor_age_without_claiming_play_time(minutes, label):
 def test_custom_origin_controls_distance_and_proximity_together():
     q = event()
     assert quake.distance_label(q, (0, 0)) == '14 MI'
-    assert quake.closeness(q, 150, (0, 0)) > .8
+    # Proximity is measured against the range an M3.2 is felt over (~38 km).
+    expected = 1 - quake.haversine_km(0, 0, 0, .2) / quake.felt_radius_km(3.2)
+    assert expected > .4
+    assert quake.closeness(q, 150, (0, 0)) == pytest.approx(expected)
     assert quake.closeness(q, 150) == 0
     assert '14 MI E' in quake.describe(q, NOW * 1000, (0, 0))
     antipode = event(lat=0, lon=180)

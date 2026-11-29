@@ -160,11 +160,29 @@ class PlanesHubConfig:
     relaxed_poll_seconds: float = 60.0
 
 
+def _quake_flag(value: Any, name: str) -> bool:
+    if not isinstance(value, bool):
+        raise ValueError(f"quakes.{name} must be true or false")
+    return value
+
+
+def _quake_device(value: Any) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("quakes.alarm_device must be part of an audio output's name, or null")
+    return value.strip()
+
+
 @dataclass(frozen=True)
 class QuakesHubConfig:
     enabled: bool = False
-    radius_km: float = 150.0
+    radius_km: float = quake_watch.DEFAULT_RADIUS_KM  # outer limit; felt range decides
     min_magnitude: float = 2.5
+    sound_alarm: bool = True  # siren + speech on the PC for strong shaking at home
+    alarm_device: str | None = None  # part of an output's name; None = Windows default
+    unmute_for_alarm: bool = True  # unmute + at least 80% volume during the alarm, then restore
+    wake_panel: bool = True  # light a dark panel for a dangerous quake, even at night
     latitude: float = quake_watch.HOME_LAT
     longitude: float = quake_watch.HOME_LON
 
@@ -556,6 +574,14 @@ def config_from_mapping(value: Mapping[str, Any]) -> HubConfig:
         min_magnitude=_positive(
             quakes_raw.get("min_magnitude", quakes_defaults.min_magnitude), "quakes.min_magnitude"),
         latitude=quake_home[0], longitude=quake_home[1],
+        sound_alarm=_quake_flag(quakes_raw.get("sound_alarm", quakes_defaults.sound_alarm),
+                                "sound_alarm"),
+        alarm_device=_quake_device(quakes_raw.get("alarm_device", quakes_defaults.alarm_device)),
+        unmute_for_alarm=_quake_flag(quakes_raw.get("unmute_for_alarm",
+                                                    quakes_defaults.unmute_for_alarm),
+                                     "unmute_for_alarm"),
+        wake_panel=_quake_flag(quakes_raw.get("wake_panel", quakes_defaults.wake_panel),
+                               "wake_panel"),
     )
     game_raw = _mapping(value.get("game_mode", {}), "game_mode")
     extra = game_raw.get("extra_games", [])
@@ -1380,10 +1406,13 @@ def run_hub(config: HubConfig, stop_event=None, *, timezone_name=None) -> None:
             cfg = quake_watch.QuakeWatchConfig(
                 radius_km=config.quakes.radius_km, min_magnitude=config.quakes.min_magnitude,
                 lat=config.quakes.latitude, lon=config.quakes.longitude,
+                sound_alarm=config.quakes.sound_alarm,
+                alarm_device=config.quakes.alarm_device, wake_panel=config.quakes.wake_panel,
+                unmute_for_alarm=config.quakes.unmute_for_alarm,
             )
             services.append(quake_watch.QuakeWatchController(panel, cfg, logger=logger.getChild("quakes")))
             names.append("Quake Watch")
-            intervals.append(cfg.poll_seconds)
+            intervals.append(cfg.burst_poll_seconds)  # 20 s while a felt quake is recent
         if config.game_mode.enabled:
             cfg = game_mode.GameModeConfig(extra_games=config.game_mode.extra_games)
             services.append(game_mode.GameModeController(panel, cfg, logger=logger.getChild("game")))

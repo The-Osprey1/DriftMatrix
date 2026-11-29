@@ -33,6 +33,8 @@ DEVICE_PATH = "/api/v1/device"
 PUSHED_APP_PATH = "/api/v1/apps/pushed/{name}"
 DELETE_APP_PATH = "/api/v1/apps/{name}"
 ACTIVE_APP_PATH = "/api/v1/apps/active"
+DISPLAY_PATH = "/api/v1/display"
+SETTINGS_PATH = "/api/v1/settings"
 REBOOT_PATH = "/api/v1/device/reboot"
 
 # Sanity bounds for the Wi-Fi fields of GET /api/v1/device. RSSI is negative
@@ -622,14 +624,20 @@ class PanelClient:
         priority: MutationPriority = MutationPriority.ROUTINE,
         fast: bool = True,
         at: datetime | None = None,
+        ignore_quiet_hours: bool = False,
     ) -> ActivationOutcome:
-        """Request one immediate show unless quiet hours or global cooldown suppress it."""
+        """Request one immediate show unless quiet hours or global cooldown suppress it.
+
+        ``ignore_quiet_hours`` is for emergencies only (a dangerous earthquake);
+        the global cooldown still applies.
+        """
 
         self._app_segment(name)  # Validate before changing any timing state.
         priority = MutationPriority(priority)
         with self._state_lock:
             moment = at if at is not None else self.clock.wall_now()
-            if is_quiet_time(moment, self.policy.quiet_start, self.policy.quiet_end):
+            if not ignore_quiet_hours and is_quiet_time(
+                    moment, self.policy.quiet_start, self.policy.quiet_end):
                 return ActivationOutcome(False, "quiet-hours", priority)
 
             retry_after = self.seconds_until_activation()
@@ -650,6 +658,17 @@ class PanelClient:
             return ActivationOutcome(True, "sent", priority, response=response)
 
     activate = activate_app
+
+    def set_power(self, on: bool) -> Any:
+        """Switch the matrix on or off. Nightkeeper treats this as a manual override."""
+        return self._mutate("patch", DISPLAY_PATH, operation=f"power {'on' if on else 'off'}",
+                            json={"power": bool(on)})
+
+    def set_brightness(self, level: int) -> Any:
+        if isinstance(level, bool) or not isinstance(level, int) or not 0 <= level <= 255:
+            raise ValueError("brightness must be an integer from 0 to 255")
+        return self._mutate("patch", SETTINGS_PATH, operation=f"brightness {level}",
+                            json={"brightness": level})
 
     def queue_activation(
         self,
