@@ -215,7 +215,7 @@ class TestDistinctnessOracles:
     def test_font_3x5_zero_pairwise_collisions(self) -> None:
         font = vs.FONT_3X5
         printable = sorted(k for k in font.keys() if k.strip())
-        assert len(printable) == 53  # 54 total minus space
+        assert len(printable) == 55  # 56 total minus space
         for a, b in itertools.combinations(printable, 2):
             assert font[a] != font[b], f"FONT_3X5 collision: {a!r} == {b!r}"
 

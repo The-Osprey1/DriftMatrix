@@ -138,7 +138,7 @@ Planes (`sky_watch.py`: adsb.lol, falling back to adsb.fi open data), Quakes
 Hub, switched by the `planes`, `quakes` and `game_mode` sections of
 `%LOCALAPPDATA%\AWTRIX\utility_hub.json`. All three are alert-only and pace
 themselves (Planes 20 s while a plane is overhead and 60 s when clear;
-Quakes 60 s, 20 s while a felt quake is under 2 h old; Game Mode 5 s), because
+Quakes 60 s, 20 s while a felt quake is under 1 h old; Game Mode 5 s), because
 the hub ticks every service every few seconds. adsb.lol still answers 429 now
 and then at that cadence. Planes hides light aircraft by default: Corona
 Municipal is ~2 nm away. The two feed apps verify HTTPS against the Windows
@@ -149,7 +149,17 @@ store via `panel_scene.https_get` (certifi fails here).
   (`felt_radius_km`: 20 km at M2.5, x2.5 per magnitude). `radius_km` (400 in
   the live config) is just the outer limit. The newest felt quake is shown and
   brought forward once; a ShakeAlert (`ew…`) origin and its catalogue event are
-  merged. `quake1` shows USGS's one-week M5+ chance (`oaf` forecast) for an M4+.
+  merged.
+- *Only while it matters* (the user's rule, 2026-11-28 evening): a quake shows
+  for 15 minutes from its origin time (`SHOW_MINUTES`), whatever its size, from
+  USGS's real-time `all_hour.geojson` feed (range applied locally; a feed over
+  5 min old is logged). Every 5 min the week's biggest felt M4+ (FDSN query) is
+  checked against its `oaf` forecast; `quake1` shows only while the one-week
+  chance is at least 10% (`ELEVATED_CHANCE`), and only until that forecast's
+  week ends (`timeEnd`), even if USGS stops answering. The question it asks
+  (`forecast_reading`, 2026-12-01 review): an M5+ after a smaller quake ("M5+
+  12%"); after an M5+, a quake bigger than it (`aboveMainshockMag`, "M5.8+
+  12%"), not the M5+ bin, which an M7.4's aftershocks fill to 99%.
 - *Dangerous:* predicted shaking at home of MMI VI+ (Atkinson & Wald 2007;
   ~M6.0 within 15 km, M7.0 within 47 km) sounds a PC alarm: the CC0 recording
   `sounds/evacuation-alarm-2.wav` plus Windows speech, twice, on the output
@@ -157,7 +167,10 @@ store via `panel_scene.https_get` (certifi fails here).
   80% then restored (`unmute_for_alarm`). It also lights a dark panel for 90 s
   at brightness 45 despite quiet hours (`wake_panel`); Nightkeeper takes that
   as a manual override until its next transition. `sound_alarm` turns the
-  sound off.
+  sound off. The wake is tracked apart from the siren: while the quake is
+  current, a failed push, read or write is retried without a second siren,
+  each change is recorded before it is sent so it is always put back, and a
+  `sent=False` activation (the Hub client's 10 s cooldown) counts as failed.
 - *Limits:* it is 1–3 minutes after the quake, never early warning, and silent
   while the PC sleeps (it does, nightly): the user relies on ShakeAlert on the
   phone at night. The panel cannot poll USGS itself (HTTPS only; TLS does not

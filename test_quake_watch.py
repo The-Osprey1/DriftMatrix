@@ -29,17 +29,16 @@ class ParseTests(unittest.TestCase):
 
 
 class WindowTests(unittest.TestCase):
-    def test_window_grows_with_magnitude(self):
-        windows = [qw.window_minutes(m) for m in (2.5, 3.5, 4.5, 6.0)]
-        self.assertEqual(windows, sorted(windows))
-        self.assertEqual(len(set(windows)), 4)
+    def test_every_quake_shows_for_fifteen_minutes_whatever_its_size(self):
+        # 2026-11-28: "only while it is happening" (it used to grow to 12 h).
+        self.assertEqual([qw.window_minutes(m) for m in (2.5, 4.5, 7.0)], [15, 15, 15])
 
     def test_newest_live_quake_wins_and_expired_ones_do_not(self):
         small_new = quake(2.6, 2, "small")
-        big_old = quake(3.5, 90, "big")
-        expired = quake(2.9, 45, "gone")  # past its 30 minute window
-        self.assertEqual(qw.active_quake([small_new, big_old, expired], NOW_MS).event_id, "small")
-        self.assertEqual(qw.active_quake([big_old, expired], NOW_MS).event_id, "big")
+        older = quake(3.5, 10, "older")
+        expired = quake(5.9, 16, "gone")  # past the 15 minute window
+        self.assertEqual(qw.active_quake([small_new, older, expired], NOW_MS).event_id, "small")
+        self.assertEqual(qw.active_quake([older, expired], NOW_MS).event_id, "older")
         self.assertIsNone(qw.active_quake([expired], NOW_MS))
 
 
@@ -111,7 +110,8 @@ class IconTests(unittest.TestCase):
 class ControllerTests(unittest.TestCase):
     def test_appears_for_a_quake_and_leaves_when_the_window_closes(self):
         panel, clock = SpyPanel(), FakeClock(NOW_MS / 1000)
-        c = qw.QuakeWatchController(panel, fetcher=lambda cfg: [quake(2.6, 1)], clock=clock)
+        c = qw.QuakeWatchController(panel, fetcher=lambda cfg: [quake(2.6, 1)], clock=clock,
+                                    candidate_fetcher=lambda cfg: [])
         self.assertIsNotNone(c.tick())
         self.assertIsNone(c.tick())     # inside the poll interval: no request
         clock.advance(40 * 60)
@@ -146,16 +146,29 @@ class ActivatingPanel(SpyPanel):
         return self.outcomes.pop(0) if self.outcomes else FakeOutcome(True)
 
 
-def week_forecast(**bins):
-    """A USGS aftershock forecast.json with a 1 Week row of {magnitude: probability}."""
+DAY_MS = 86_400_000
+
+
+def week_forecast(*, above=None, end_ms=NOW_MS + 6 * DAY_MS, **bins):
+    """A USGS aftershock forecast.json with a 1 Week row of {magnitude: probability}.
+
+    ``above`` is (mainshock magnitude, chance of a bigger quake), USGS's
+    ``aboveMainshockMag``; ``end_ms`` is the week's ``timeEnd``.  Shaped like
+    the live ci41581136 forecast read 2026-11-30.
+    """
+    week = {"timeStart": end_ms - 7 * DAY_MS, "timeEnd": end_ms, "label": "1 Week",
+            "bins": [{"magnitude": float(m), "probability": p} for m, p in sorted(bins.items())]}
+    if above is not None:
+        week["aboveMainshockMag"] = {"magnitude": above[0], "probability": above[1]}
     return {"forecast": [
-        {"label": "1 Day", "bins": [{"magnitude": 5.0, "probability": 0.0195}]},
-        {"label": "1 Week", "bins": [{"magnitude": float(m), "probability": p}
-                                     for m, p in sorted(bins.items())]},
+        {"timeStart": end_ms - 7 * DAY_MS, "timeEnd": end_ms - 6 * DAY_MS, "label": "1 Day",
+         "bins": [{"magnitude": 5.0, "probability": 0.0195}]},
+        week,
     ]}
 
 
-WEEK = week_forecast(**{"3": 0.79, "4": 0.27, "5": 0.0395, "6": 0.0042, "7": 0.0004})
+WEEK = week_forecast(above=(5.01, 0.0385),
+                     **{"3": 0.79, "4": 0.27, "5": 0.0395, "6": 0.0042, "7": 0.0004})
 
 
 class FeltRangeTests(unittest.TestCase):
@@ -211,47 +224,123 @@ class SequenceTests(unittest.TestCase):
         self.assertIsNone(qw.forecast_chance({"forecast": "nonsense"}, 5))
         self.assertIsNone(qw.forecast_chance(None, 5))
 
-    def test_the_big_one_is_m5_or_the_next_whole_step_above_the_biggest(self):
-        self.assertEqual([qw.big_one_threshold(m) for m in (4.2, 5.01, 6.4)], [5, 5, 6])
+    def test_below_m5_the_question_is_an_m5_plus(self):
+        self.assertEqual(qw.forecast_reading(WEEK, 4.2), (5.0, 0.0395, NOW_MS + 6 * DAY_MS))
+
+    def test_from_m5_up_the_question_is_a_quake_bigger_than_the_mainshock(self):
+        # 2026-11-30 review: after an M5.8 the M5+ bin (40%) counts quakes
+        # smaller than the mainshock; the chance of a bigger one was 3%.
+        doc = week_forecast(above=(5.8, 0.03), **{"5": 0.40, "6": 0.025})
+        self.assertEqual(qw.forecast_reading(doc, 5.8), (5.8, 0.03, NOW_MS + 6 * DAY_MS))
+        self.assertEqual(qw.forecast_reading(WEEK, 5.01)[:2], (5.01, 0.0385))
+
+    def test_a_forecast_without_its_week_or_bigger_quake_chance_is_unreadable(self):
+        no_above = week_forecast(**{"5": 0.40})
+        self.assertIsNone(qw.forecast_reading(no_above, 5.8))
+        no_end = week_forecast(above=(5.8, 0.2), **{"5": 0.40})
+        del no_end["forecast"][1]["timeEnd"]
+        self.assertIsNone(qw.forecast_reading(no_end, 5.8))
+        self.assertIsNone(qw.forecast_reading(week_forecast(above=(5.8, 1.5)), 5.8))
+        self.assertIsNone(qw.forecast_reading(None, 4.2))
+
+    def test_the_page_names_the_magnitude_asked_about(self):
+        self.assertEqual([qw.forecast_label(m) for m in (5.0, 5.01, 5.8, 6.96)],
+                         ["M5+", "M5+", "M5.8+", "M7+"])
+        for chance in (0.1, 0.996):
+            payload = qw.build_forecast_payload(5.8, chance, animated=False)
+            self.assertTrue(payload["icon"])
 
     def test_chance_wording(self):
-        self.assertEqual([qw.chance_text(p) for p in (0.0395, 0.0042, 0.27, 0.996, 0.0099, 0.0004)],
-                         ["4%", "0.4%", "27%", "99%", "1%", "0%"])
+        cases = [(0, "0%"), (0.0004, "<0.1%"), (0.001, "0.1%"), (0.0042, "0.4%"),
+                 (0.0099, "1%"), (0.0395, "4%"), (0.27, "27%"), (0.99, "99%"),
+                 (0.996, ">99%"), (1, "100%")]
+        for chance, expected in cases:
+            self.assertEqual(qw.chance_text(chance), expected)
 
-    def test_every_character_of_the_forecast_page_exists_in_the_panel_font(self):
-        for p in (0.0004, 0.0042, 0.0395, 0.27, 0.996):
-            for text in (qw.chance_text(p), "5+", "6+", "7+"):
-                self.assertTrue(set(text) <= set(vs.FONT_3X5), text)
+    def test_forecast_pixels_timing_and_wire_budget(self):
+        import base64
+        import io
+        import json
+        from PIL import Image
 
-    def test_forecast_lane_keeps_its_label_and_fits(self):
-        for p in (0.0042, 0.0395, 0.27, 0.0099):
-            for threshold in (5, 6, 7):
-                text, label = qw.chance_text(p), f"{threshold}+"
-                self.assertLessEqual(vs.glance_text_width(text, label, vs.LABEL_GAP), vs.TEXT_BUDGET)
-                qw.build_forecast_payload(threshold, p)
+        for chance in (0, 0.0004, 0.0042, 0.05, 0.996, 1):
+            value = qw.chance_text(chance)
+            self.assertLessEqual(set(value), set(vs.FONT_3X5))
+            for animated in (True, False):
+                payload = qw.build_forecast_payload(5, chance, animated=animated)
+                self.assertLess(len(json.dumps(payload).encode()) + 22, vs.MAX_PAYLOAD_BYTES)
+                with Image.open(io.BytesIO(base64.b64decode(payload["icon"]))) as gif:
+                    self.assertEqual(gif.size, (32, 8))
+                    self.assertEqual(gif.n_frames, 2 if animated else 1)
+                    expected = vs.new_frame()
+                    if animated:
+                        self.assertEqual(gif.info["duration"], 1500)
+                        intro = qw.render_glance_lane("7 DAY", level=qw.magnitude_level(5))
+                        for y, row in enumerate(qw.icon_frames(5)[3]):
+                            intro[y][:8] = row[:8]
+                        self.assertEqual(list(gif.convert("RGB").getdata()), sum(intro, []))
+                        gif.seek(1)
+                        self.assertEqual(gif.info["duration"], 4500)
+                    width = vs.measure_text("M5+") + vs.measure_text(value)
+                    gap = min(3, 32 - width)
+                    x = (32 - width - gap) // 2
+                    self.assertGreaterEqual(gap, 1)
+                    vs.draw_text(expected, "M5+", x, 1, qw.magnitude_color(5))
+                    vs.draw_text(expected, value, x + vs.measure_text("M5+") + gap, 1, vs.PEARL)
+                    self.assertEqual(list(gif.convert("RGB").getdata()), sum(expected, []))
 
 
 class FeltControllerTests(unittest.TestCase):
-    def controller(self, quakes, panel=None, forecasts=None, clock=None):
+    """2026-11-28 (evening): a quake shows only while it is happening (15 min);
+    the chance page only while USGS's one-week M5+ chance is at least 10%."""
+
+    def controller(self, quakes, panel=None, forecasts=None, clock=None, candidates=None):
         panel = panel or ActivatingPanel()
         clock = clock or FakeClock(NOW_MS / 1000)
-        box = {"quakes": quakes, "forecast_calls": []}
+        box = {"quakes": quakes, "forecast_calls": [], "candidates": candidates or [],
+               "candidate_calls": 0}
 
         def forecaster(event_id):
             box["forecast_calls"].append(event_id)
             return (forecasts or {}).get(event_id)
+
+        def candidate_fetcher(_cfg):
+            box["candidate_calls"] += 1
+            return box["candidates"]
         c = qw.QuakeWatchController(panel, fetcher=lambda cfg: box["quakes"], clock=clock,
-                                    forecast_fetcher=forecaster)
+                                    forecast_fetcher=forecaster, candidate_fetcher=candidate_fetcher,
+                                    alarm=AlarmSpy())
         return c, panel, clock, box
 
     def test_replay_of_2026_11_28_shows_the_newest_felt_quake(self):
-        quakes = [swarm(5.01, 135, "m5"), swarm(3.77, 42, "m38"), swarm(3.7, 75, "m37"),
-                  swarm(4.61, 4, "m46")]
-        c, panel, _, _ = self.controller(quakes, forecasts={"m5": WEEK})
+        quakes = [swarm(3.77, 42, "m38"), swarm(4.61, 4, "m46")]
+        c, panel, _, _ = self.controller(quakes)
         self.assertEqual(c.tick().event_id, "m46")
-        names = [name for name, _ in panel.pushes]
-        self.assertIn("quake0", names)
-        self.assertIn("quake1", names)   # USGS has a forecast for the M5.0
+        self.assertEqual([name for name, _ in panel.pushes], ["quake0"])
+
+    def test_a_quake_shows_for_fifteen_minutes_then_leaves(self):
+        c, panel, clock, _ = self.controller([swarm(4.61, 0, "m46")])
+        self.assertEqual(c.tick().event_id, "m46")
+        clock.advance(14 * 60)
+        self.assertEqual(c.tick().event_id, "m46")
+        clock.advance(2 * 60)
+        self.assertIsNone(c.tick())
+        self.assertEqual(panel.deletes, ["quake0"])
+
+    def test_even_a_big_quake_is_gone_after_fifteen_minutes(self):
+        c, panel, _, _ = self.controller([swarm(5.01, 16, "m5")])
+        self.assertIsNone(c.tick())
+        self.assertEqual(panel.pushes, [])
+
+    def test_a_new_felt_aftershock_brings_the_page_back(self):
+        c, panel, clock, box = self.controller([swarm(4.61, 0, "m46")])
+        c.tick()
+        clock.advance(20 * 60)
+        c.tick()
+        self.assertEqual(panel.deletes, ["quake0"])
+        box["quakes"] = [swarm(4.61, 0, "m46"), swarm(4.2, -20, "after")]  # 20 min after
+        clock.advance(qw.BURST_POLL_SECONDS)
+        self.assertEqual(c.tick().event_id, "after")
 
     def test_a_quake_too_far_away_to_feel_never_appears(self):
         c, panel, _, _ = self.controller([swarm(3.77, 2, "m38")])
@@ -311,38 +400,195 @@ class FeltControllerTests(unittest.TestCase):
         clock.advance(qw.BURST_POLL_SECONDS)
         self.assertIsNotNone(c.tick())               # sequence: every 20 s
 
-    def test_forecast_is_fetched_for_a_big_quake_only_and_cached(self):
-        c, panel, clock, box = self.controller([quake(3.2, 1, "small")], forecasts={})
+    # ------------------------------------------------ chance page
+
+    def test_the_chance_page_shows_only_when_the_chance_is_elevated(self):
+        high = week_forecast(above=(5.01, 0.12), **{"4": 0.6, "5": 0.12, "6": 0.012})
+        c, panel, _, _ = self.controller([], candidates=[swarm(5.01, 135, "m5")],
+                                         forecasts={"m5": high})
+        self.assertIsNone(c.tick())                  # no quake happening
+        self.assertEqual([n for n, _ in panel.pushes], ["quake1"])
+        c, panel, _, _ = self.controller([], candidates=[swarm(5.01, 135, "m5")],
+                                         forecasts={"m5": WEEK})  # today's 4%
         c.tick()
-        self.assertEqual(box["forecast_calls"], [])  # under M4: USGS does not forecast
-        box["quakes"] = [swarm(5.01, 1, "m5")]
-        for _ in range(5):
-            clock.advance(qw.BURST_POLL_SECONDS)
+        self.assertEqual(panel.pushes, [])
+
+    def test_the_chance_page_is_refreshed_every_five_minutes_and_leaves_when_it_drops(self):
+        high = week_forecast(above=(5.01, 0.12), **{"5": 0.12})
+        forecasts = {"m5": high}
+        c, panel, clock, box = self.controller([], candidates=[swarm(5.01, 135, "m5")],
+                                               forecasts=forecasts)
+        c.tick()
+        for _ in range(4):
+            clock.advance(60)
             c.tick()
+        self.assertEqual((box["candidate_calls"], box["forecast_calls"]), (1, ["m5"]))
+        forecasts["m5"] = week_forecast(above=(5.01, 0.08), **{"5": 0.08})
+        clock.advance(qw.FORECAST_REFRESH_SECONDS - 4 * 60)
+        c.tick()
+        self.assertEqual((box["candidate_calls"], box["forecast_calls"]), (2, ["m5", "m5"]))
+        self.assertEqual(panel.deletes, ["quake1"])
+
+    def test_only_a_felt_m4_or_larger_is_a_forecast_candidate(self):
+        c, _, _, box = self.controller(
+            [], candidates=[swarm(3.9, 30, "small"), quake(4.5, 30, "far", lat=36.5, lon=-117.5)])
+        c.tick()
+        self.assertEqual(box["forecast_calls"], [])
+
+    def test_the_biggest_felt_candidate_is_the_one_forecast(self):
+        c, _, _, box = self.controller(
+            [], candidates=[swarm(4.61, 60, "m46"), swarm(5.01, 135, "m5")], forecasts={})
+        c.tick()
         self.assertEqual(box["forecast_calls"], ["m5"])
-        clock.advance(qw.FORECAST_REFRESH_SECONDS)
-        c.tick()
-        self.assertEqual(box["forecast_calls"], ["m5", "m5"])
-        self.assertNotIn("quake1", [n for n, _ in panel.pushes])  # none published
 
-    def test_forecast_page_leaves_with_the_sequence(self):
-        c, panel, clock, box = self.controller([swarm(5.01, 1, "m5")], forecasts={"m5": WEEK})
-        c.tick()
-        self.assertIn("quake1", [n for n, _ in panel.pushes])
-        box["quakes"] = []
-        clock.advance(qw.BURST_POLL_SECONDS)
-        c.tick()
-        self.assertEqual(sorted(panel.deletes), ["quake0", "quake1"])
+    def test_a_failing_forecast_keeps_the_page_as_it_was_and_never_stops_the_alert(self):
+        state = {"broken": False}
+        high = week_forecast(above=(5.01, 0.15), **{"5": 0.15})
 
-    def test_a_failing_forecast_does_not_stop_the_alert(self):
+        def forecaster(_event_id):
+            if state["broken"]:
+                raise OSError("offline")
+            return high
         panel, clock = ActivatingPanel(), FakeClock(NOW_MS / 1000)
+        c = qw.QuakeWatchController(panel, fetcher=lambda cfg: [swarm(4.61, 1, "m46")], clock=clock,
+                                    forecast_fetcher=forecaster, alarm=AlarmSpy(),
+                                    candidate_fetcher=lambda cfg: [swarm(5.01, 135, "m5")])
+        c.tick()
+        state["broken"] = True
+        clock.advance(qw.FORECAST_REFRESH_SECONDS)
+        self.assertEqual(c.tick().event_id, "m46")
+        self.assertEqual(panel.deletes, [])          # the page was not dropped on an error
 
-        def broken(_event_id):
-            raise OSError("offline")
-        c = qw.QuakeWatchController(panel, fetcher=lambda cfg: [swarm(5.01, 1, "m5")],
-                                    clock=clock, forecast_fetcher=broken)
-        self.assertEqual(c.tick().event_id, "m5")
-        self.assertEqual([n for n, _ in panel.pushes], ["quake0"])
+    def test_an_outage_keeps_the_page_only_until_its_forecast_week_ends(self):
+        # 2026-11-30 review: eight days of failed requests kept republishing
+        # the same one-week chance.
+        calls = {"n": 0}
+
+        def forecaster(_event_id):
+            calls["n"] += 1
+            if calls["n"] > 1:
+                raise OSError("offline")
+            return week_forecast(above=(5.01, 0.15), end_ms=NOW_MS + 2 * DAY_MS)
+        panel, clock = ActivatingPanel(), FakeClock(NOW_MS / 1000)
+        c = qw.QuakeWatchController(panel, fetcher=lambda cfg: [], clock=clock,
+                                    forecast_fetcher=forecaster, alarm=AlarmSpy(),
+                                    candidate_fetcher=lambda cfg: [swarm(5.01, 135, "m5")])
+        c.tick()
+        self.assertEqual([n for n, _ in panel.pushes], ["quake1"])
+        clock.advance(DAY_MS / 1000)
+        c.tick()
+        self.assertEqual(panel.deletes, [])          # a brief outage: still current
+        clock.advance(DAY_MS / 1000)
+        c.tick()
+        self.assertEqual(panel.deletes, ["quake1"])  # its week is over
+        pushes = len(panel.pushes)
+        for _ in range(6):
+            clock.advance(DAY_MS / 1000)
+            c.tick()
+        self.assertEqual(len(panel.pushes), pushes)  # and it is not republished
+
+    def test_a_forecast_whose_week_has_ended_is_not_shown(self):
+        old = week_forecast(above=(5.01, 0.15), end_ms=NOW_MS - 1, **{"5": 0.15})
+        c, panel, _, _ = self.controller([], candidates=[swarm(5.01, 135, "m5")],
+                                         forecasts={"m5": old})
+        c.tick()
+        self.assertEqual(panel.pushes, [])
+
+    def test_after_an_m5_8_the_page_needs_a_real_chance_of_a_bigger_quake(self):
+        big = swarm(5.8, 135, "m58")
+        likely_smaller = week_forecast(above=(5.8, 0.03), **{"5": 0.40, "6": 0.025})
+        c, panel, _, _ = self.controller([], candidates=[big], forecasts={"m58": likely_smaller})
+        c.tick()
+        self.assertEqual(panel.pushes, [])
+        bigger = week_forecast(above=(5.8, 0.12), **{"5": 0.40, "6": 0.10})
+        c, panel, _, _ = self.controller([], candidates=[big], forecasts={"m58": bigger})
+        c.tick()
+        self.assertEqual([n for n, _ in panel.pushes], ["quake1"])
+        self.assertIn("M5.8+", c.forecast_scene.key[1])
+
+    def test_below_m5_the_page_is_the_chance_of_an_m5_plus(self):
+        c, panel, _, _ = self.controller([], candidates=[swarm(4.61, 60, "m46")],
+                                         forecasts={"m46": week_forecast(**{"5": 0.11})})
+        c.tick()
+        self.assertEqual([n for n, _ in panel.pushes], ["quake1"])
+        self.assertIn("M5+", c.forecast_scene.key[1])
+
+    def test_the_live_feed_and_alarm_come_before_the_forecast(self):
+        # A slow forecast server (up to three requests) must not delay a fresh report.
+        order = []
+        alarm = AlarmSpy()
+
+        def fetcher(_cfg):
+            order.append("feed")
+            return [quake(6.8, 1, "big", **ONTARIO)]
+
+        def candidates(_cfg):
+            order.append("candidates")
+            return []
+
+        def sound(q, message):
+            order.append("alarm")
+            alarm(q, message)
+        c = qw.QuakeWatchController(ActivatingPanel(), fetcher=fetcher, clock=FakeClock(NOW_MS / 1000),
+                                    forecast_fetcher=lambda _id: None, candidate_fetcher=candidates,
+                                    alarm=sound)
+        self.assertEqual(c.tick().event_id, "big")
+        self.assertEqual(order, ["feed", "alarm", "candidates"])
+
+
+# ---------------------------------------------------------------- live feed
+
+def feature(eid, mag, lat, lon, minutes_ago, kind="earthquake"):
+    return {"id": eid, "type": "Feature",
+            "properties": {"mag": mag, "place": "x", "time": NOW_MS - minutes_ago * 60_000, "type": kind},
+            "geometry": {"type": "Point", "coordinates": [lon, lat, 8.0]}}
+
+
+class LiveFeedTests(unittest.TestCase):
+    def test_reads_usgs_real_time_hourly_feed_and_keeps_what_is_in_range(self):
+        doc = {"metadata": {"generated": NOW_MS - 30_000},
+               "features": [feature("near", 3.0, 33.95, -117.40, 2),
+                            feature("alaska", 4.0, 64.1, -150.3, 5),
+                            feature("tiny", 1.2, 33.90, -117.50, 1)]}
+        calls = []
+
+        def get(url, **kwargs):
+            calls.append((url, kwargs))
+            return Response(doc)
+        quakes = qw.fetch_feed(qw.QuakeWatchConfig(), getter=get, now_ms=NOW_MS)
+        self.assertEqual([q.event_id for q in quakes], ["near"])
+        self.assertEqual(calls[0][0], qw.LIVE_FEED_URL)
+        self.assertTrue(qw.LIVE_FEED_URL.endswith("/summary/all_hour.geojson"))
+
+    def test_a_stale_feed_is_reported(self):
+        doc = {"metadata": {"generated": NOW_MS - 10 * 60_000}, "features": []}
+        with self.assertLogs("awtrix.quake_watch", level="WARNING") as logs:
+            qw.fetch_feed(qw.QuakeWatchConfig(), getter=lambda url, **k: Response(doc), now_ms=NOW_MS)
+        self.assertIn("10 min old", logs.output[0])
+
+    def test_forecast_candidates_come_from_a_week_of_m4_plus_within_range(self):
+        calls = []
+
+        def get(url, **kwargs):
+            calls.append((url, kwargs))
+            return Response({"features": [feature("m5", 5.01, 33.855, -118.46, 135)]})
+        found = qw.fetch_forecast_candidates(qw.QuakeWatchConfig(radius_km=400), getter=get,
+                                             now_ms=NOW_MS)
+        self.assertEqual([q.event_id for q in found], ["m5"])
+        params = calls[0][1]["params"]
+        self.assertEqual((params["minmagnitude"], params["maxradiuskm"]), (4.0, 400))
+        self.assertTrue(params["starttime"].startswith("2026-09-"))  # NOW_MS is Sep 2026 + 7 days back
+
+
+class Response:
+    def __init__(self, document):
+        self.document = document
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self.document
 
 
 # ---------------------------------------------------------------- PC alarm
@@ -437,7 +683,8 @@ class AlarmControllerTests(unittest.TestCase):
         clock = FakeClock(NOW_MS / 1000)
         cfg = qw.QuakeWatchConfig(sound_alarm=sound_alarm)
         c = qw.QuakeWatchController(ActivatingPanel(), cfg, fetcher=lambda _cfg: box["quakes"],
-                                    clock=clock, forecast_fetcher=lambda _id: None, alarm=alarm)
+                                    clock=clock, forecast_fetcher=lambda _id: None, alarm=alarm,
+                                    candidate_fetcher=lambda _cfg: [])
         return c, clock, box
 
     def test_a_dangerous_quake_sounds_once(self):
@@ -467,9 +714,10 @@ class AlarmControllerTests(unittest.TestCase):
         self.assertEqual(len(spy.calls), 1)
 
     def test_an_old_dangerous_quake_does_not_sound(self):
+        self.assertEqual(qw.ALARM_MAX_AGE_MINUTES, qw.SHOW_MINUTES)
         spy = AlarmSpy()
         c, _, _ = self.controller([quake(6.8, qw.ALARM_MAX_AGE_MINUTES + 5, "old", **ONTARIO)], spy)
-        self.assertEqual(c.tick().event_id, "old")   # still shown on the panel
+        self.assertIsNone(c.tick())
         self.assertEqual(spy.calls, [])
 
     def test_the_switch_turns_it_off(self):
@@ -553,15 +801,29 @@ class DeviceTests(unittest.TestCase):
 # ---------------------------------------------------------------- night wake
 
 class WakingPanel(ActivatingPanel):
-    def __init__(self, power=False, brightness=1, fail_restore=False):
+    """``fail_*`` counts how many of those requests fail before they work again."""
+
+    def __init__(self, power=False, brightness=1, fail_restore=False,
+                 fail_push=0, fail_read=0, fail_brightness=0):
         super().__init__()
         self.display = {"power": power, "brightness": brightness}
         self.writes = []
         self.activation_kwargs = []
         self.fail_restore = fail_restore
+        self.fail = {"push": fail_push, "read": fail_read, "brightness": fail_brightness}
+
+    def _maybe_fail(self, what):
+        if self.fail[what]:
+            self.fail[what] -= 1
+            raise OSError(f"{what} failed")
+
+    def push_app(self, name, payload, *, static_payload=None):
+        self._maybe_fail("push")
+        super().push_app(name, payload, static_payload=static_payload)
 
     def read_json(self, path, *, operation=None):
         assert path == "/api/v1/display"
+        self._maybe_fail("read")
         return dict(self.display)
 
     def set_power(self, on):
@@ -571,6 +833,7 @@ class WakingPanel(ActivatingPanel):
         self.display["power"] = on
 
     def set_brightness(self, level):
+        self._maybe_fail("brightness")
         self.writes.append(("brightness", level))
         self.display["brightness"] = level
 
@@ -584,11 +847,13 @@ class NightWakeTests(unittest.TestCase):
         clock = FakeClock(NOW_MS / 1000)
         cfg = qw.QuakeWatchConfig(wake_panel=wake)
         c = qw.QuakeWatchController(panel, cfg, fetcher=lambda _cfg: quakes, clock=clock,
-                                    forecast_fetcher=lambda _id: None, alarm=AlarmSpy())
+                                    forecast_fetcher=lambda _id: None, alarm=AlarmSpy(),
+                                    candidate_fetcher=lambda _cfg: [])
         return c, clock
 
     def test_a_dangerous_quake_lights_a_dark_panel_then_puts_it_back(self):
         panel = WakingPanel(power=False, brightness=1)
+        panel.outcomes = [FakeOutcome(False, "quiet-hours")]  # night: the announcement is held
         c, clock = self.controller(panel, [quake(6.8, 1, "big", **ONTARIO)])
         c.tick()
         self.assertEqual(panel.writes, [("power", True), ("brightness", qw.WAKE_BRIGHTNESS)])
@@ -603,6 +868,7 @@ class NightWakeTests(unittest.TestCase):
 
     def test_a_lit_panel_is_only_brought_forward_and_left_on(self):
         panel = WakingPanel(power=True, brightness=45)
+        panel.outcomes = [FakeOutcome(False, "quiet-hours")]  # night: the announcement is held
         c, clock = self.controller(panel, [quake(6.8, 1, "big", **ONTARIO)])
         c.tick()
         clock.advance(qw.WAKE_SECONDS + 1)
@@ -653,6 +919,114 @@ class NightWakeTests(unittest.TestCase):
     def test_a_panel_without_display_control_still_gets_the_alert(self):
         c, _ = self.controller(ActivatingPanel(), [quake(6.8, 1, "big", **ONTARIO)])
         self.assertEqual(c.tick().event_id, "big")
+
+    # 2026-11-30 review: one failed request must not leave the clock dark or lit.
+
+    def test_a_failed_first_push_still_wakes_the_panel_without_a_second_siren(self):
+        panel = WakingPanel(power=False, brightness=1, fail_push=1)
+        alarm = AlarmSpy()
+        clock = FakeClock(NOW_MS / 1000)
+        c = qw.QuakeWatchController(panel, fetcher=lambda _cfg: [quake(6.8, 1, "big", **ONTARIO)],
+                                    clock=clock, forecast_fetcher=lambda _id: None, alarm=alarm,
+                                    candidate_fetcher=lambda _cfg: [])
+        c.tick()
+        self.assertEqual(panel.writes, [])               # page not up: nothing to wake for yet
+        clock.advance(qw.BURST_POLL_SECONDS)
+        c.tick()
+        self.assertEqual(panel.writes, [("power", True), ("brightness", qw.WAKE_BRIGHTNESS)])
+        self.assertEqual(len(alarm.calls), 1)
+        clock.advance(qw.BURST_POLL_SECONDS)
+        c.tick()
+        self.assertEqual(len(panel.writes), 2)           # woken once
+
+    def test_a_failed_display_read_is_retried_while_the_quake_is_current(self):
+        panel = WakingPanel(power=False, brightness=1, fail_read=1)
+        c, clock = self.controller(panel, [quake(6.8, 1, "big", **ONTARIO)])
+        c.tick()
+        self.assertEqual(panel.writes, [])
+        clock.advance(qw.BURST_POLL_SECONDS)
+        c.tick()
+        self.assertEqual(panel.display, {"power": True, "brightness": qw.WAKE_BRIGHTNESS})
+
+    def test_no_wake_once_the_quake_is_no_longer_current(self):
+        panel = WakingPanel(power=False, brightness=1, fail_read=1000)
+        c, clock = self.controller(panel, [quake(6.8, 1, "big", **ONTARIO)])
+        c.tick()
+        panel.fail["read"] = 0
+        clock.advance(qw.ALARM_MAX_AGE_MINUTES * 60)
+        c.tick()
+        self.assertEqual(panel.writes, [])
+
+    def test_power_on_then_a_failed_brightness_is_still_put_back(self):
+        panel = WakingPanel(power=False, brightness=1, fail_brightness=1000)
+        c, clock = self.controller(panel, [quake(6.8, 1, "big", **ONTARIO)])
+        c.tick()
+        self.assertTrue(panel.display["power"])
+        clock.advance(qw.WAKE_SECONDS + 1)
+        c.tick()
+        self.assertFalse(panel.display["power"])
+
+    def test_a_brightness_retry_keeps_the_original_level_to_restore(self):
+        panel = WakingPanel(power=False, brightness=1, fail_brightness=1)
+        c, clock = self.controller(panel, [quake(6.8, 1, "big", **ONTARIO)])
+        c.tick()
+        clock.advance(qw.BURST_POLL_SECONDS)
+        c.tick()
+        self.assertEqual(panel.display, {"power": True, "brightness": qw.WAKE_BRIGHTNESS})
+        clock.advance(qw.WAKE_SECONDS + 1)
+        c.tick()
+        self.assertEqual(panel.display, {"power": False, "brightness": 1})
+
+    # 2026-12-01: the Hub's panel client refuses any activation within 10 s of
+    # another service's by returning sent=False, not by raising.  At night the
+    # announcement is held for quiet hours, so the wake's activation counts.
+    def wake_activations(self, panel):
+        return [k for k in panel.activation_kwargs if k.get("ignore_quiet_hours")]
+
+    def test_a_cooldown_refusal_while_waking_is_retried_inside_the_wake(self):
+        panel = WakingPanel(power=False, brightness=1)
+        panel.outcomes = [FakeOutcome(False, "quiet-hours"), FakeOutcome(False, "cooldown")]
+        c, clock = self.controller(panel, [quake(6.8, 1, "big", **ONTARIO)])
+        c.tick()
+        self.assertEqual(len(self.wake_activations(panel)), 1)
+        clock.advance(qw.BURST_POLL_SECONDS)
+        c.tick()
+        self.assertEqual(len(self.wake_activations(panel)), 2)
+        self.assertEqual(panel.writes, [("power", True), ("brightness", qw.WAKE_BRIGHTNESS)])
+        clock.advance(qw.BURST_POLL_SECONDS)
+        c.tick()
+        self.assertEqual(len(self.wake_activations(panel)), 2)  # brought forward once it worked
+
+    def test_a_page_already_brought_forward_is_not_activated_again_by_the_wake(self):
+        # Outside quiet hours the announcement brings the page forward; the
+        # wake's own activation would hit the 10 s cooldown and be retried.
+        panel = WakingPanel(power=False, brightness=1)
+        c, clock = self.controller(panel, [quake(6.8, 1, "big", **ONTARIO)])
+        for _ in range(3):
+            c.tick()
+            clock.advance(qw.BURST_POLL_SECONDS)
+        self.assertEqual(panel.activations, ["quake0"])
+        self.assertEqual(panel.writes, [("power", True), ("brightness", qw.WAKE_BRIGHTNESS)])
+
+    def test_at_night_the_wake_brings_the_page_forward(self):
+        panel = WakingPanel(power=False, brightness=1)
+        panel.outcomes = [FakeOutcome(False, "quiet-hours")]
+        c, clock = self.controller(panel, [quake(6.8, 1, "big", **ONTARIO)])
+        c.tick()
+        self.assertEqual(len(self.wake_activations(panel)), 1)
+
+    def test_a_cooldown_refusal_on_a_lit_panel_is_retried_while_the_quake_is_current(self):
+        panel = WakingPanel(power=True, brightness=qw.WAKE_BRIGHTNESS)
+        panel.outcomes = [FakeOutcome(False, "quiet-hours"), FakeOutcome(False, "cooldown")]
+        c, clock = self.controller(panel, [quake(6.8, 1, "big", **ONTARIO)])
+        c.tick()
+        clock.advance(qw.BURST_POLL_SECONDS)
+        c.tick()
+        self.assertEqual(len(self.wake_activations(panel)), 2)
+        clock.advance(qw.BURST_POLL_SECONDS)
+        c.tick()
+        self.assertEqual(len(self.wake_activations(panel)), 2)
+        self.assertEqual(panel.writes, [])
 
 
 # ---------------------------------------------------------------- forced audible

@@ -1,16 +1,19 @@
 """Quake Watch for AWTRIX -- was that an earthquake?
 
-Alert-only.  When the USGS reports a quake that was probably felt at home, the
-page appears for a window that grows with magnitude, then removes itself.  Most
-days it never appears at all.
+Alert-only, and only while it matters (2026-11-28, the user's rule): a quake
+shows while it is happening -- 15 minutes from its origin time -- and the
+chance page shows only while a bigger one is a real possibility.  Most days
+neither appears.
 
-Felt, not merely near (2026-11-28): a small quake counts only close by and a
-big one from far away (``felt_radius_km``).  The newest felt quake is the one
-shown, and the panel is asked to bring it forward once.  While a felt quake is
-recent the feed is polled every 20 s instead of every 60 s.  When USGS has
-published an aftershock forecast for the biggest quake in play, a second page
-(``quake1``) shows the chance of an M5+ (or the next whole step above the
-biggest) within a week.
+Felt, not merely near: a small quake counts only close by and a big one from
+far away (``felt_radius_km``).  The newest felt quake is the one shown, and the
+panel is asked to bring it forward once.  Quakes come from USGS's real-time
+past-hour feed (regenerated every minute), polled every 60 s, or every 20 s
+while a felt quake is under an hour old.  Every 5 minutes the biggest felt M4+
+of the past week is checked against its USGS aftershock forecast; while the
+one-week chance of an M5+ (after a smaller quake) or of one bigger than the
+mainshock (after an M5 or more) is 10% or more, a second page (``quake1``)
+shows it, until the forecast's week ends.
 
 This is not an early warning: USGS posts a quake a minute or more after it
 happens, long after the shaking has arrived.
@@ -21,8 +24,9 @@ happens, long after the shaking has arrived.
 Distance is measured from the configured origin. The full description (place,
 direction and age) goes to the log. A still fallback preserves both readings.
 
-Data is the USGS FDSN event service over HTTPS -- public, keyless, and the
-same feed the USGS "Latest Earthquakes" map uses.
+Data is USGS over HTTPS, public and keyless: the real-time GeoJSON summary
+feed the "Latest Earthquakes" map uses, and the FDSN event service for the
+week of forecast candidates and their forecasts.
 """
 
 from __future__ import annotations
@@ -41,10 +45,12 @@ import time
 from typing import Any, Callable, Iterable
 import wave
 
+from PIL import Image
+
 from panel_scene import PresenceScene, encode_icon_gif, https_get, lane_payload, run_scene
 from visual_system import (
     LANE_WIDTH, LEVEL_COLORS, PEARL, RGB, Frame,
-    gamma_lerp, measure_text, measure_text_3x3, new_frame, put_pixel,
+    WIDTH, HEIGHT, draw_text, gamma_lerp, measure_text, measure_text_3x3, new_frame, put_pixel,
     render_glance_lane, scale_color,
 )
 
@@ -58,9 +64,12 @@ DEFAULT_RADIUS_KM = 400.0
 # 200 km at M5).  Checked against 2026-11-28: the M5.0 and M4.6 ~82 km away
 # were felt here; the M3.7s at the same spot were not.
 FELT_RADIUS_AT_M25_KM = 20.0
+# A quake is shown while it is happening: 15 minutes from its origin time,
+# whatever its size (it used to grow to 12 hours for an M5).
+SHOW_MINUTES = 15
 POLL_SECONDS = 60.0
 BURST_POLL_SECONDS = 20.0
-BURST_WINDOW_MINUTES = 120
+BURST_WINDOW_MINUTES = 60  # the live feed covers the past hour
 # A ShakeAlert origin ("ew...") and its catalogue event can both be listed
 # for a minute or two with different ids and magnitudes.  Only reports from
 # different networks are merged: a swarm puts real quakes a minute apart.
@@ -68,17 +77,19 @@ DUPLICATE_SECONDS = 10
 DUPLICATE_KM = 50.0
 SEQUENCE_RADIUS_KM = 30.0
 FORECAST_MIN_MAGNITUDE = 4.0
-FORECAST_REFRESH_SECONDS = 1800.0
-FORECAST_RETRY_SECONDS = 300.0
+FORECAST_LOOKBACK_DAYS = 7
+FORECAST_REFRESH_SECONDS = 300.0
+# Below this mainshock the page asks about an M5+; from it up, about a bigger quake.
+BIG_ONE_MAGNITUDE = 5.0
+# The chance page shows only while a bigger quake is a real possibility.  The
+# typical California chance after an M5 is ~5% (2026-11-28 read 4-5%).
+ELEVATED_CHANCE = 0.10
 FORECAST_LABEL = "1 Week"
 # PC alarm: strong shaking (Modified Mercalli VI: felt by all, furniture moves,
 # slight damage) predicted at home.  Roughly M6.0 within 15 km, M7.0 within
-# 47 km, M7.8 within 106 km.  Only a fresh quake sounds; an old one is news.
+# 47 km, M7.8 within 106 km.  Only a quake still on the panel sounds.
 DANGER_MMI = 6.0
-ALARM_MAX_AGE_MINUTES = 30
-# Night wake: a dangerous quake lights a dark panel for 90 s at day brightness,
-# then puts power and brightness back.  Nightkeeper reads the change as a manual
-# override and holds until its next transition, so it does not fight back.
+ALARM_MAX_AGE_MINUTES = SHOW_MINUTES
 # The alarm unmutes its speaker and raises it to at least this level for the
 # length of the alarm, then puts both back (the user asked for this,
 # 2026-11-28, after a test played into a muted monitor).
@@ -86,9 +97,16 @@ ALARM_MIN_VOLUME = 0.8
 # The alarm sound: a CC0 recording (sounds/CREDITS.md), chosen by the user
 # 2026-11-28 over synthesized tones.  siren_wav() stands in if it is missing.
 ALARM_SOUND_PATH = Path(__file__).resolve().parent / "sounds" / "evacuation-alarm-2.wav"
+# Night wake: a dangerous quake lights a dark panel for 90 s at day brightness,
+# then puts power and brightness back.  Nightkeeper reads the change as a manual
+# override and holds until its next transition, so it does not fight back.
 WAKE_SECONDS = 90.0
 WAKE_BRIGHTNESS = 45
 WAKE_RESTORE_GIVE_UP_SECONDS = 600.0
+# The newest data: USGS's real-time past-hour feed, regenerated every minute
+# and cached at most 60 s.  It covers the whole US; range is applied here.
+LIVE_FEED_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson"
+STALE_FEED_MINUTES = 5
 FEED_URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
 FEED_TIMEOUT_SECONDS = 10
 KM_PER_MILE = 1.609344
@@ -174,14 +192,8 @@ def parse_quakes(document: dict[str, Any]) -> list[Quake]:
 
 
 def window_minutes(magnitude: float) -> int:
-    """How long a quake stays on the panel: a tremor for half an hour, a big one all day."""
-    if magnitude < 3.0:
-        return 30
-    if magnitude < 4.0:
-        return 120
-    if magnitude < 5.0:
-        return 360
-    return 720
+    """How long a quake stays on the panel: while it is happening, whatever its size."""
+    return SHOW_MINUTES
 
 
 def magnitude_level(magnitude: float) -> str:
@@ -253,9 +265,38 @@ def sequence_summary(quakes: Iterable[Quake], shown: Quake) -> tuple[int, Quake]
     return len(near), max(near, key=lambda q: (q.magnitude, q.time_ms))
 
 
-def big_one_threshold(magnitude: float) -> int:
-    """M5+, or the next whole step once the biggest so far has reached it."""
-    return max(5, math.floor(magnitude))
+def forecast_reading(document: Any, mainshock: float,
+                     label: str = FORECAST_LABEL) -> tuple[float, float, int] | None:
+    """What the chance page says after a mainshock: (magnitude, chance, end of the week in ms).
+
+    Below M5 the question is an M5+.  From M5 up it is a quake bigger than the
+    mainshock, which USGS gives as ``aboveMainshockMag``: after an M5.8 the
+    M5+ bin also counts quakes smaller than the mainshock (2026-11-30 review).
+    The forecast's own ``timeEnd`` says when the answer stops being current.
+    None when any of it is missing.
+    """
+    try:
+        row = next(r for r in document["forecast"]
+                   if isinstance(r, dict) and r.get("label") == label)
+        end = row["timeEnd"]
+        if isinstance(end, bool) or not isinstance(end, (int, float)) or not math.isfinite(end):
+            return None
+        if mainshock < BIG_ONE_MAGNITUDE:
+            magnitude, chance = BIG_ONE_MAGNITUDE, forecast_chance(document, BIG_ONE_MAGNITUDE, label)
+        else:
+            above = row["aboveMainshockMag"]
+            magnitude, chance = float(above["magnitude"]), float(above["probability"])
+    except (StopIteration, KeyError, TypeError, ValueError, AttributeError):
+        return None
+    if (chance is None or not math.isfinite(magnitude) or not math.isfinite(chance)
+            or not 0 <= chance <= 1):
+        return None
+    return magnitude, chance, int(end)
+
+
+def forecast_label(magnitude: float) -> str:
+    """"M5+" for a whole step, "M5.8+" for a mainshock's own magnitude."""
+    return "M" + f"{magnitude:.1f}".removesuffix(".0") + "+"
 
 
 def forecast_chance(document: Any, threshold: float, label: str = FORECAST_LABEL) -> float | None:
@@ -274,11 +315,17 @@ def forecast_chance(document: Any, threshold: float, label: str = FORECAST_LABEL
 
 
 def chance_text(chance: float) -> str:
-    # One decimal under 1%: the panel font has no "<" ("<1%" rendered as " 1%").
+    if chance == 0:
+        return "0%"
+    if chance == 1:
+        return "100%"
+    if chance < 0.001:
+        return "<0.1%"
     if chance < 0.01:
-        tenths = round(chance * 1000)
-        return f"0.{tenths}%" if 0 < tenths < 10 else ("1%" if tenths >= 10 else "0%")
-    return f"{min(99, round(chance * 100))}%"
+        return f"{chance * 100:.1f}".removesuffix(".0") + "%"
+    percent = round(chance * 100)
+    return ">99%" if percent == 100 else f"{percent}%"
+
 
 
 # ---------------------------------------------------------------- PC alarm
@@ -749,17 +796,37 @@ def build_payload(q: Quake, radius_km: float = DEFAULT_RADIUS_KM, *,
                         duration_ms=8_000, lifetime_ms=180_000)
 
 
-def render_forecast_lane(threshold: int, chance: float) -> Frame:
-    # "5+  4%": the grey label is the size, the value the one-week chance.
-    return render_glance_lane(chance_text(chance), label=f"{threshold}+",
-                              level=magnitude_level(threshold))
+def build_forecast_payload(threshold: float, chance: float, *, animated: bool = True) -> dict[str, Any]:
+    value = chance_text(chance)
+    label = forecast_label(threshold)
+    result = new_frame()
+    # Use the full 32 pixels for the result, including inequality signs.
+    gap = min(3, WIDTH - measure_text(label) - measure_text(value))
+    if gap < 1:
+        label = label.removeprefix("M")
+        gap = 1
+    x = (WIDTH - measure_text(label) - gap - measure_text(value)) // 2
+    draw_text(result, label, x, 1, magnitude_color(threshold))
+    draw_text(result, value, x + measure_text(label) + gap, 1, PEARL)
+    frames = [result]
+    if animated:
+        intro = render_glance_lane("7 DAY", level=magnitude_level(threshold))
+        icon = icon_frames(threshold)[3]
+        for y in range(HEIGHT):
+            intro[y][:8] = icon[y][:8]
+        frames.insert(0, intro)
 
-
-def build_forecast_payload(threshold: int, chance: float) -> dict[str, Any]:
-    # A still icon: the moving rings belong to the quake page.
-    return lane_payload(render_forecast_lane(threshold, chance),
-                        encode_icon_gif([icon_frames(threshold)[3]]),
-                        duration_ms=6_000, lifetime_ms=180_000)
+    images = []
+    for frame in frames:
+        image = Image.new("RGB", (WIDTH, HEIGHT))
+        image.putdata([pixel for row in frame for pixel in row])
+        images.append(image)
+    stream = io.BytesIO()
+    images[0].save(stream, format="GIF", save_all=animated, append_images=images[1:],
+                   duration=[1500, 4500] if animated else 6000, loop=0, disposal=1)
+    return {"icon": base64.b64encode(stream.getvalue()).decode("ascii"),
+            "backgroundColor": "#000000", "durationMs": 6000, "lifetimeMs": 180000,
+            "lifetimeExpiry": "remove"}
 
 
 # ---------------------------------------------------------------- Controller
@@ -785,13 +852,33 @@ class QuakeWatchConfig:
                 raise ValueError(name + ' must be finite and positive')
 
 
-def fetch_feed(config: QuakeWatchConfig) -> list[Quake]:
-    # Look back as far as the longest window so a restart re-finds a big one.
-    start = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() - 12 * 3600))
-    response = https_get(FEED_URL, timeout=FEED_TIMEOUT_SECONDS, params={
+def fetch_feed(config: QuakeWatchConfig, *, getter: Callable[..., Any] | None = None,
+               now_ms: int | None = None) -> list[Quake]:
+    """The past hour's quakes in range, from USGS's real-time feed."""
+    response = (getter or https_get)(LIVE_FEED_URL, timeout=FEED_TIMEOUT_SECONDS)
+    response.raise_for_status()
+    document = response.json()
+    now_ms = int(time.time() * 1000) if now_ms is None else now_ms
+    generated = (document.get("metadata") or {}).get("generated") if isinstance(document, dict) else None
+    if isinstance(generated, (int, float)) and now_ms - generated > STALE_FEED_MINUTES * 60_000:
+        logging.getLogger("awtrix.quake_watch").warning(
+            "USGS live feed is %d min old", (now_ms - generated) // 60_000)
+    home = (config.lat, config.lon)
+    return [q for q in parse_quakes(document)
+            if q.magnitude >= config.min_magnitude and home_km(q, home) <= config.radius_km]
+
+
+def fetch_forecast_candidates(config: QuakeWatchConfig, *, getter: Callable[..., Any] | None = None,
+                              now_ms: int | None = None) -> list[Quake]:
+    """M4+ quakes in range over the past week: the ones USGS may have a forecast for."""
+    now_ms = int(time.time() * 1000) if now_ms is None else now_ms
+    start = time.strftime("%Y-%m-%dT%H:%M:%S",
+                          time.gmtime(now_ms / 1000 - FORECAST_LOOKBACK_DAYS * 86_400))
+    response = (getter or https_get)(FEED_URL, timeout=FEED_TIMEOUT_SECONDS, params={
         "format": "geojson", "latitude": config.lat, "longitude": config.lon,
-        "maxradiuskm": config.radius_km, "minmagnitude": config.min_magnitude,
-        "starttime": start, "orderby": "time",
+        "maxradiuskm": config.radius_km,
+        "minmagnitude": max(FORECAST_MIN_MAGNITUDE, config.min_magnitude),
+        "starttime": start, "orderby": "magnitude",
     })
     response.raise_for_status()
     return parse_quakes(response.json())
@@ -816,17 +903,22 @@ class QuakeWatchController:
     def __init__(self, panel: Any, config: QuakeWatchConfig | None = None, *,
                  fetcher: Callable[[QuakeWatchConfig], list[Quake]] | None = None,
                  forecast_fetcher: Callable[[str], Any] | None = None,
+                 candidate_fetcher: Callable[[QuakeWatchConfig], list[Quake]] | None = None,
                  alarm: Callable[[Quake, str], None] | None = None,
                  clock: Any = time, logger: logging.Logger | None = None) -> None:
         self.config = config or QuakeWatchConfig()
         self.panel = panel
         self.fetcher = fetcher or fetch_feed
         self.forecast_fetcher = forecast_fetcher or fetch_forecast
+        self.candidate_fetcher = candidate_fetcher or fetch_forecast_candidates
         self.clock = clock
         self.logger = logger or logging.getLogger("awtrix.quake_watch")
         self.alarm = alarm or PcAlarm.for_device(self.config.alarm_device, logger=self.logger,
                                                  force_audible=self.config.unmute_for_alarm)
         self.alarmed: list[Quake] = []
+        # Dangerous quakes the panel has been woken for.  Kept apart from
+        # ``alarmed`` so a failed request retries the wake, never the siren.
+        self.woken: list[Quake] = []
         # While the panel is lit for an emergency: when to restore, and what.
         self.wake: dict[str, Any] | None = None
         self.scene = PresenceScene(panel, APP_NAME, self.config.poll_seconds, clock, self.logger)
@@ -835,7 +927,10 @@ class QuakeWatchController:
         self.next_poll_at = 0.0
         self.bursting = False
         self.announced: list[Quake] = []
-        self.forecasts: dict[str, tuple[float, Any]] = {}
+        # The chance page: (event_id, magnitude, chance, week end in ms) while
+        # elevated, else None.
+        self.next_forecast_at = 0.0
+        self.forecast_state: tuple[str, float, float, int] | None = None
 
     @property
     def home(self) -> tuple[float, float]:
@@ -846,6 +941,14 @@ class QuakeWatchController:
         # or every 20 s while a felt quake is recent.
         now = self.clock.monotonic()
         self._end_wake(now)
+        try:
+            return self._quake_tick(now)
+        finally:
+            # After the live check: a slow forecast server (up to three
+            # requests) must not delay a fresh report or its alarm.
+            self._forecast_tick(now)
+
+    def _quake_tick(self, now: float) -> Quake | None:
         if now < self.next_poll_at:
             return None
         self.next_poll_at = now + (self.config.burst_poll_seconds if self.bursting
@@ -860,67 +963,171 @@ class QuakeWatchController:
         self.bursting = any(0 <= now_ms - q.time_ms < BURST_WINDOW_MINUTES * 60_000 for q in felt)
         if self.bursting:
             self.next_poll_at = min(self.next_poll_at, now + self.config.burst_poll_seconds)
-        alarmed = self._sound_alarm(felt, now_ms)
+        self._sound_alarm(felt, now_ms)
         quake = active_quake(felt, now_ms)
         if quake is None:
             self.scene.hide()
-            self.forecast_scene.hide()
             return None
         self._show(quake, quakes, now_ms)
-        self._announce(quake, now_ms)
-        if alarmed is not None and self.config.wake_panel and self.scene.showing:
-            self._wake_panel(now)
-        self._show_forecast([q for q in felt if is_live(q, now_ms)], now)
+        forward = self._announce(quake, now_ms)
+        if self.config.wake_panel and self.scene.showing:
+            self._wake_tick(now, now_ms, forward)
         return quake
 
-    def _wake_panel(self, now: float) -> None:
-        """Light a dark panel and bring the quake page forward, quiet hours or not."""
-        if self.wake is not None:  # already awake for an earlier quake: just stay up longer
-            self.wake["until"] = now + WAKE_SECONDS
-        else:
-            read = getattr(self.panel, "read_json", None)
-            if read is not None and hasattr(self.panel, "set_power"):
+    def _wake_tick(self, now: float, now_ms: int, forward: bool = False) -> None:
+        """Wake for each current dangerous quake until it works; finish a half-done wake.
+
+        2026-11-30 review: a failed first push used to lose the wake for good,
+        because the siren's bookkeeping also decided the wake.  ``forward``:
+        the announcement already brought the page forward this tick.
+        """
+        pending = [q for q in self.alarmed
+                   if 0 <= now_ms - q.time_ms < ALARM_MAX_AGE_MINUTES * 60_000
+                   and not any(same_event(q, w) for w in self.woken)]
+        if pending:
+            if self._wake_panel(now, forward=forward):
+                self.woken.extend(pending)
+        elif self.wake is not None and self.wake["incomplete"] and now < self.wake["until"]:
+            # Inside the window only: retrying after it would relight the panel.
+            self._wake_panel(now, extend=False, forward=forward or self.wake.get("forward", False))
+
+    def _forecast_tick(self, now: float) -> None:
+        """Every 5 min, re-read the week's biggest felt M4+ and its USGS forecast.
+
+        The page shows only while the one-week chance (``forecast_reading``) is
+        at least ``ELEVATED_CHANCE``.  An error keeps the page, but only until
+        the forecast's week ends.
+        """
+        now_ms = int(self.clock.time() * 1000)
+        if now >= self.next_forecast_at:
+            self.next_forecast_at = now + FORECAST_REFRESH_SECONDS
+            try:
+                candidates = [q for q in self.candidate_fetcher(self.config)
+                              if q.magnitude >= FORECAST_MIN_MAGNITUDE
+                              and is_felt(q, self.config.radius_km, self.home)]
+                biggest = max(candidates, key=lambda q: (q.magnitude, q.time_ms), default=None)
+                state = None
+                if biggest is not None:
+                    reading = forecast_reading(self.forecast_fetcher(biggest.event_id), biggest.magnitude)
+                    if reading is None:
+                        self.logger.info("Forecast for %s: unavailable", biggest.event_id)
+                    else:
+                        magnitude, chance, end_ms = reading
+                        ended = end_ms <= now_ms
+                        if not ended and chance >= ELEVATED_CHANCE:
+                            state = (biggest.event_id, magnitude, chance, end_ms)
+                        self.logger.info("Forecast for %s: %s within a week %s%s", biggest.event_id,
+                                         forecast_label(magnitude), chance_text(chance),
+                                         " (its week has ended)" if ended else "")
+                self.forecast_state = state
+            except Exception as err:  # noqa: BLE001
+                self.logger.warning("USGS forecast check failed: %s", err)
+        if self.forecast_state is not None and now_ms >= self.forecast_state[3]:
+            self.logger.info("Forecast for %s: its week has ended", self.forecast_state[0])
+            self.forecast_state = None
+        if self.forecast_state is None:
+            self.forecast_scene.hide()
+            return
+        event_id, magnitude, chance, _end_ms = self.forecast_state
+        self.forecast_scene.show(
+            (event_id, f"{forecast_label(magnitude)} WITHIN A WEEK {chance_text(chance)}"),
+            lambda _rev: build_forecast_payload(magnitude, chance),
+            static_build=lambda _rev: build_forecast_payload(magnitude, chance, animated=False))
+
+    def _wake_panel(self, now: float, *, extend: bool = True, forward: bool = False) -> bool:
+        """Light a dark panel and bring the quake page forward, quiet hours or not.
+
+        Each change is recorded before it is sent, so ``_end_wake`` can undo it
+        even if a later request fails.  True once the wake is under way; a
+        step that failed after that is marked ``incomplete`` and retried
+        inside the window.  ``extend`` (a new quake) restarts the 90 s.
+        ``forward`` skips the activation: the page is already in front, and a
+        second one within 10 s would only be refused by the Hub's cooldown.
+        """
+        started = True
+        read = getattr(self.panel, "read_json", None)
+        if read is not None and hasattr(self.panel, "set_power"):
+            wake: dict[str, Any] = self.wake or {"power": False, "brightness": None,
+                                                 "until": now + WAKE_SECONDS}
+            if extend:
+                wake["until"] = now + WAKE_SECONDS
+                wake["forward"] = False
+            wake["give_up"] = wake["until"] + WAKE_RESTORE_GIVE_UP_SECONDS
+            wake["incomplete"] = False
+            changed = False
+            try:
+                display = read("/api/v1/display", operation="read display")
+            except Exception as err:  # noqa: BLE001
+                self.logger.warning("Could not read the panel to wake it: %s", err)
+                started = False
+            else:
                 try:
-                    display = read("/api/v1/display", operation="read display")
-                    wake: dict[str, Any] = {"until": now + WAKE_SECONDS, "power": False,
-                                            "brightness": None,
-                                            "give_up": now + WAKE_SECONDS + WAKE_RESTORE_GIVE_UP_SECONDS}
                     if display.get("power") is False:
+                        wake["power"], changed = True, True
+                        self.wake = wake
                         self.panel.set_power(True)
-                        wake["power"] = True
                     level = display.get("brightness")
                     if isinstance(level, int) and not isinstance(level, bool) and level < WAKE_BRIGHTNESS:
-                        self.panel.set_brightness(WAKE_BRIGHTNESS)
-                        wake["brightness"] = level
-                    if wake["power"] or wake["brightness"] is not None:
+                        if wake["brightness"] is None:
+                            wake["brightness"] = level
+                        changed = True
                         self.wake = wake
-                        self.logger.warning("Panel woken for a dangerous quake (was power %s, "
-                                            "brightness %s)", display.get("power"), level)
+                        self.panel.set_brightness(WAKE_BRIGHTNESS)
                 except Exception as err:  # noqa: BLE001
                     self.logger.warning("Could not wake the panel: %s", err)
+                    wake["incomplete"] = True
+                if changed:
+                    self.logger.warning("Panel woken for a dangerous quake (was power %s, "
+                                        "brightness %s)", display.get("power"), display.get("brightness"))
+        if forward:
+            if self.wake is not None:
+                self.wake["forward"] = True
+            return started
         try:
-            self.panel.activate_app(APP_NAME, ignore_quiet_hours=True)
+            outcome = self.panel.activate_app(APP_NAME, ignore_quiet_hours=True)
+            if outcome is not None and getattr(outcome, "sent", True) is False:
+                # The Hub's shared client refuses within 10 s of another
+                # service's activation without raising (2026-12-01).
+                raise RuntimeError(f"refused ({getattr(outcome, 'reason', 'unknown')})")
         except Exception as err:  # noqa: BLE001
             self.logger.warning("Could not bring %s forward: %s", APP_NAME, err)
+            if self.wake is None:
+                started = False
+            else:
+                self.wake["incomplete"] = True
+        else:
+            if self.wake is not None:
+                self.wake["forward"] = True
+        return started
 
     def _end_wake(self, now: float) -> None:
-        """Put power and brightness back once the wake is over; retry until it works."""
+        """Put power and brightness back once the wake is over; retry until it works.
+
+        Each setting is put back on its own, so one failure cannot strand the other.
+        """
         if self.wake is None or now < self.wake["until"]:
             return
-        try:
-            if self.wake["brightness"] is not None:
+        failure = None
+        if self.wake["brightness"] is not None:
+            try:
                 self.panel.set_brightness(self.wake["brightness"])
-            if self.wake["power"]:
+                self.wake["brightness"] = None
+            except Exception as err:  # noqa: BLE001
+                failure = err
+        if self.wake["power"]:
+            try:
                 self.panel.set_power(False)
-        except Exception as err:  # noqa: BLE001
-            if now >= self.wake["give_up"]:
-                self.logger.warning("Gave up restoring the panel after a quake wake: %s", err)
-                self.wake = None
-            else:
-                self.logger.warning("Could not restore the panel after a quake wake: %s", err)
-            return
-        self.logger.info("Panel returned to its schedule after the quake wake")
-        self.wake = None
+                self.wake["power"] = False
+            except Exception as err:  # noqa: BLE001
+                failure = err
+        if failure is None:
+            self.logger.info("Panel returned to its schedule after the quake wake")
+            self.wake = None
+        elif now >= self.wake["give_up"]:
+            self.logger.warning("Gave up restoring the panel after a quake wake: %s", failure)
+            self.wake = None
+        else:
+            self.logger.warning("Could not restore the panel after a quake wake: %s", failure)
 
     def _show(self, quake: Quake, quakes: list[Quake], now_ms: int) -> None:
         text = describe(quake, now_ms, self.home)
@@ -942,6 +1149,7 @@ class QuakeWatchController:
         be woken for it.  Runs first and ignores the panel's quiet hours.
         """
         self.alarmed = [q for q in self.alarmed if now_ms - q.time_ms < 12 * 3600_000]
+        self.woken = [q for q in self.woken if now_ms - q.time_ms < 12 * 3600_000]
         fresh = [q for q in felt
                  if 0 <= now_ms - q.time_ms < ALARM_MAX_AGE_MINUTES * 60_000
                  and is_dangerous(q, self.home)
@@ -959,11 +1167,15 @@ class QuakeWatchController:
                 self.logger.warning("Quake alarm could not sound: %s", err)
         return quake
 
-    def _announce(self, quake: Quake, now_ms: int) -> None:
-        """Bring each new felt quake forward once; retry only a cooldown refusal."""
+    def _announce(self, quake: Quake, now_ms: int) -> bool:
+        """Bring each new felt quake forward once; retry only a cooldown refusal.
+
+        True when this call brought the page forward.
+        """
         self.announced = [q for q in self.announced if now_ms - q.time_ms < 12 * 3600_000]
         if not self.scene.showing or any(same_event(quake, q) for q in self.announced):
-            return
+            return False
+        sent = False
         activate = getattr(self.panel, "activate_app", None)
         if activate is not None:
             try:
@@ -973,38 +1185,11 @@ class QuakeWatchController:
             else:
                 if (outcome is not None and not getattr(outcome, "sent", True)
                         and getattr(outcome, "reason", "") == "cooldown"):
-                    return
+                    return False
+                sent = outcome is None or getattr(outcome, "sent", True) is not False
         self.announced.append(quake)
+        return sent
 
-    def _forecast_for(self, event_id: str, now: float) -> Any:
-        cached = self.forecasts.get(event_id)
-        if cached is not None and now - cached[0] < FORECAST_REFRESH_SECONDS:
-            return cached[1]
-        previous = cached[1] if cached else None
-        try:
-            document = self.forecast_fetcher(event_id)
-        except Exception as err:  # noqa: BLE001
-            self.logger.warning("USGS forecast for %s failed: %s", event_id, err)
-            # Retry in a few minutes rather than wait out the full refresh.
-            self.forecasts = {event_id: (now - FORECAST_REFRESH_SECONDS + FORECAST_RETRY_SECONDS,
-                                         previous)}
-            return previous
-        self.forecasts = {event_id: (now, document)}
-        return document
-
-    def _show_forecast(self, live_felt: list[Quake], now: float) -> None:
-        biggest = max(live_felt, key=lambda q: (q.magnitude, q.time_ms), default=None)
-        if biggest is None or biggest.magnitude < FORECAST_MIN_MAGNITUDE:
-            self.forecast_scene.hide()
-            return
-        threshold = big_one_threshold(biggest.magnitude)
-        chance = forecast_chance(self._forecast_for(biggest.event_id, now), threshold)
-        if chance is None:
-            self.forecast_scene.hide()
-            return
-        self.forecast_scene.show(
-            (biggest.event_id, f"M{threshold}+ WITHIN A WEEK {chance_text(chance)}"),
-            lambda _rev: build_forecast_payload(threshold, chance))
 
 
 if __name__ == "__main__":
