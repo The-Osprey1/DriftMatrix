@@ -1,0 +1,77 @@
+# @name Focus Local
+# @desc A desk timer that keeps time while the host is off
+# @version 1.0
+# @display 32x8
+
+class FocusLocal
+  var state
+
+  def init()
+    # One persisted integer: UTC deadline, negative paused seconds, or zero.
+    self.state = store.get("session", 0)
+    if self.state == "start25"
+      var stamp = epoch_ms()
+      if stamp >= 0
+        self.save(int(stamp / 1000) + 1500)
+      else
+        self.save(0)
+      end
+    end
+    if type(self.state) != "int" || self.state < -86400 self.state = 0 end
+  end
+
+  def remaining()
+    if self.state <= 0 return -self.state end
+    var stamp = epoch_ms()
+    if stamp < 0 return -61 end
+    return self.state - int(stamp / 1000)
+  end
+
+  def should_show()
+    var left = self.remaining()
+    return self.state != 0 && left >= -59 && left <= 86400
+  end
+
+  def save(value)
+    store.set("session", value)
+    self.state = value
+  end
+
+  def on_button(btn)
+    if btn != "select" || !self.should_show() return false end
+    var left = self.remaining()
+    if self.state < 0
+      var stamp = epoch_ms()
+      if stamp < 0 return false end
+      self.save(int(stamp / 1000) + left)
+    elif left > 0
+      self.save(-left)
+    else
+      self.save(0)
+    end
+    return true
+  end
+
+  def draw()
+    clear()
+    if !self.should_show() return end
+    var left = self.remaining()
+    var ink = rgb(120,230,195)
+    var label = "DONE"
+    if left > 0
+      if self.state < 0
+        ink = rgb(255,190,75)
+        line(0,2,0,5,ink)
+        line(2,2,2,5,ink)
+      end
+      if left >= 6000
+        label = str(int((left + 59) / 60)) + "m"
+      else
+        var sec = left % 60
+        label = str(int(left / 60)) + ":" + (sec < 10 ? "0" : "") + str(sec)
+      end
+    end
+    text(5,0,label,ink)
+  end
+end
+return FocusLocal()
