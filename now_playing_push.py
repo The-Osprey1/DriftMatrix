@@ -82,7 +82,9 @@ DEVICE_URL = f"{AWTRIX}/api/v1/device"
 USE_DEVICE_SCRIPT_RENDERER = True
 STATE_SERVER_PORT = 8765
 STATE_STALE_SECONDS = 15.0
-SCRIPT_TEMPLATE_PATH = Path(__file__).with_name("now_playing.ax")
+# The installed Now Playing script (CLAUDE.md, installed-scripts table). The
+# live config overrides it with options.script_path; this is the fallback.
+SCRIPT_TEMPLATE_PATH = Path(__file__).with_name("now_playing-v2.5.1.ax")
 
 WIDTH = 32
 HEIGHT = 8

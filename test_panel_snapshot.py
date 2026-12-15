@@ -164,6 +164,13 @@ class PanelSnapshotTests(unittest.TestCase):
                 self.assertIn("name", meta)
                 self.assertIn("version", meta)
 
+    def test_now_playing_default_template_is_the_snapshot_source(self) -> None:
+        """The media worker's fallback template and the rollback source agree."""
+        import now_playing_push
+
+        mapped = Path(snapshot.__file__).resolve().parent / snapshot.REPOSITORY_SOURCES["nowplaying"]
+        self.assertEqual(now_playing_push.SCRIPT_TEMPLATE_PATH.resolve(), mapped.resolve())
+
     def test_rebuilt_sources_match_the_installed_bytes(self) -> None:
         """Sizes and hashes the panel reported after the 2026-10-31 installs."""
         installed = {
