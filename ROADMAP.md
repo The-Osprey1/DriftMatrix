@@ -6,6 +6,11 @@ what the panel was doing on 2026-10-03, not from that plan.
 
 ## Where things stand
 
+Current state (2026-12-15): firmware **1.2.2** (released 2026-10-06, the newest
+AWTRIX NG release found), four scripts installed (Moon 2.6, Now Playing 2.5.1,
+Ocean 3.4.2, Nightkeeper 3.0). `CLAUDE.md` holds the live figures. The table
+below is the 2026-10-03 starting point this plan was written from.
+
 Live readback, 2026-10-03 14:00:
 
 | Signal | Value | Read |
@@ -157,7 +162,7 @@ Verdicts on ideas from AWTRIX/LED-matrix projects online:
 | ISS visible-pass alert | wheretheiss.at open API | **Done** (Phase 0) |
 | Scheduled maintenance reboot | common ESP32 practice | **Done** (Phase 0) |
 | AWTRIX Hub flows (awtrix.de, 313 flows) | Blueforcer | Browse and port small ones *as pushed apps*. Installing them as scripts costs heap |
-| Physical-button actions (`on_button_event`) | NG 1.1.2 | Only if this build has buttons. Long-press could snooze an alert page |
+| Physical-button actions (`on_button_event`) | NG 1.1.2 | Available: the panel runs 1.2.2 and the TC001 has three buttons. Long-press could snooze an alert page |
 | Windows notification mirror (app icon only, allowlist) | LaMetric/AWTRIX notify bridges | **Built 2026-10-03** (`notify_mirror.py`), off by default. Windows notifications are switched off on this PC (`ToastEnabled = 0`), so it has nothing to read until they are turned on |
 | `/fullscreen` mirror in Desk Controls | NG 1.1.1 | Cheap: an iframe of what the panel shows |
 | Home Assistant / MQTT | AWTRIX integrations | Only if HA is in the house; MQTT is disabled on the panel today |

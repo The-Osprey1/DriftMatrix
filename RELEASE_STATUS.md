@@ -2,6 +2,10 @@
 
 Last updated: 2026-09-07 17:53 America/Los_Angeles
 
+> **Historical.** This records the September 2026 release-hardening rollout.
+> The panel has since moved to firmware 1.2.2 and the 2026-10-31 overhaul;
+> `CLAUDE.md` ("Current release state") is the current record.
+
 ## Outcome so far
 
 The current live configuration is the Ocean/Moon profile: Ocean has replaced

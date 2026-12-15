@@ -33,7 +33,7 @@
        WORKSTATION (PC)                          DRIFTMATRIX (ESP32)
   +-------------------------+               +----------------------------+
   |  Windows Media Session  |               |  Berry VM (Embedded Heap)  |
-  |  NVIDIA GPU Telemetry   |  HTTP / REST  |   - Moon Tracker (v2.1)    |
+  |  NVIDIA GPU Telemetry   |  HTTP / REST  |   - Moon Tracker (v2.6)    |
   |  Google/Outlook ICS     +-------------->|   - Vinyl Media Scroller   |
   |  Commute & Travel Radar |   Push API    |   - Ocean Wave Simulator   |
   |  Desk Controls GUI Tray |               |   - Nightkeeper Scheduler  |
@@ -205,18 +205,20 @@ flowchart TD
 
 All visual apps run locally on the ESP32 inside the Berry VM. Because RAM is constrained (~98 KB total VM budget), every app is strictly optimized to eliminate per-frame floating-point arithmetic and hold **40–42 FPS**:
 
-* **🌙 Moon Tracker (`weather/moon-panel.ax` v2.1):**
-  Calculates synodic lunar phases using reference epochs (`Julian Day 2451550.26`). Renders earthshine on the dark limb, 3 fixed craters, and an animated terminator line while holding 42 FPS.
-* **🎵 Now Playing (`now_playing.ax`):**
+Four scripts are installed (as of 2026-10-31; `CLAUDE.md` keeps the current table):
+
+* **🌙 Moon Tracker (`weather/moon-panel-v2.6.ax`, v2.6):**
+  Calculates synodic lunar phases using reference epochs (`Julian Day 2451550.26`). Renders a textured moon, a three-level nebula and meteors at 40–42 FPS.
+* **🎵 Now Playing (`now_playing-v2.5.1.ax`, v2.5.1):**
   Renders an animated spinning vinyl record in the icon well with center label illumination, smooth horizontal text scrolling, and accurate progress tracking.
-* **🌊 Ocean Ambient (`ocean.ax`):**
-  Generative, multi-harmonic sinusoidal ocean waves designed for ambient desk lighting and focus.
-* **⏰ Timepiece (`timepiece.ax`):**
-  Proportional 3×5 numeric glyphs with second-tick animations and custom palettes.
-* **🌙 Nightkeeper (`nightkeeper.ax`):**
-  Circadian display manager. Monitors ambient room light and schedules nighttime blanking to prevent sleep disruption.
-* **⛅ Weather Suite (`weather/wx*.ax`):**
-  Modular weather stack containing `wxnow` (temperature), `wxrange` (high/low band), `wxsky` (sky condition), `wxsun` (solar dawn/dusk angle), `aqi` (air quality), and `soon` (countdown timer).
+* **🌊 Ocean (`ocean-v3.4.2.ax`, v3.4.2):**
+  Reef water with light shafts, one visitor at a time and a gold school; shown by day.
+* **🌙 Nightkeeper (`nightkeeper.ax`, v3.0):**
+  Bedtime fade, blackout and morning fade using `display.power()`.
+
+Live weather is not a script: the pushed pages `weatherbrief`, `wxnext`, `wxalert` and `aqibrief` come from `weather/weather_brief_push.py` and `weather/aqi_brief_push.py`. The script weather stack (`weather/wx*.ax`, `aqi.ax`, `soon.ax`) and `timepiece.ax` stay in the repo but are not installed; adding any of them needs a script removed first, because the script heap has about 227 B to spare.
+
+Planes use aircraft positions courtesy of [adsb.lol](https://adsb.lol) and [adsb.fi](https://adsb.fi) open data; earthquakes come from the USGS.
 
 ---
 
@@ -322,14 +324,14 @@ audio volume deliberately: 1.2.2 drops the old volume and `soundEnabled` setting
 Verify the device identity, version, settings, script errors and memory after boot,
 then resume workers. A successful upload does not establish physical LED acceptance.
 
-The following example applies **only when Moon v2.0 is installed** and you are preparing v2.1. The dry run reads panel state but performs no panel writes or reboots:
+The following example shows the shape of a guarded swap, here from Moon v2.5.1 to v2.6. The dry run reads panel state but performs no panel writes or reboots:
 
 ```bash
 # Optional offline minified output; the swapper also minifies automatically
-python weather/minify_ax.py weather/moon-panel.ax --out build/moon.min.ax
+python weather/minify_ax.py weather/moon-panel-v2.6.ax --out build/moon.min.ax
 
 # Validate the planned replacement without installing it
-python script_swap.py moon weather/moon-panel.ax --expect-version 2.1 --rollback weather/moon-panel-v2.0.ax --rollback-version 2.0 --dry-run
+python script_swap.py moon weather/moon-panel-v2.6.ax --expect-version 2.6 --rollback weather/moon-panel-v2.5.1.ax --rollback-version 2.5.1 --dry-run
 ```
 
 The swap tool selects canonical `driftmatrix.json` when present. Use `--config`
@@ -370,7 +372,7 @@ The shipped configuration supplies these keyboard shortcuts. They work with any 
    * **Macro 2 (`F14` / `Ctrl+Alt+2`):** Switches DriftMatrix to **Moon Tracker** (real celestial ephemeris & craters).
    * **Macro 3 (`F15` / `Ctrl+Alt+3`):** Switches DriftMatrix to **PC Telemetry** (GPU temp via `nvidia-smi` & CPU load).
    * **Macro 4 (`F16` / `Ctrl+Alt+4`):** Switches DriftMatrix to **Ocean Waves** ambient focus visualizer.
-   * **`Ctrl+Alt+Space`:** Steps through the configured rotation (`moon` → `nowplaying` → `ocean` → `pcstats0` → `weatherbrief` → `timepiece`). A page must be installed or present to activate it.
+   * **`Ctrl+Alt+Space`:** Steps through the configured rotation (`moon` → `nowplaying` → `ocean` → `pcstats0` → `weatherbrief`). A page must be installed or present to activate it.
    * **`Ctrl+Alt+0`:** Toggles DriftMatrix display power. Nightkeeper retains its independent schedule.
 
 2. **Unified Hardware Status Dashboard:**
