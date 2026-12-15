@@ -219,9 +219,12 @@ class DeskControls:
         self.tabs = ttk.Notebook(root)
         self.tabs.enable_traversal()
         self.tabs.pack(fill="both", expand=True)
-        desk_tab, services_tab = ttk.Frame(self.tabs), ttk.Frame(self.tabs)
+        desk_tab, services_tab, outfit_tab = ttk.Frame(self.tabs), ttk.Frame(self.tabs), ttk.Frame(self.tabs)
         self.tabs.add(desk_tab, text="Focus & reminders")
         self.tabs.add(services_tab, text="Services")
+        self.tabs.add(outfit_tab, text="Tomorrow outfit")
+        from weather.outfit_controls import build_tab
+        self.outfit_controls = build_tab(outfit_tab, root, model, demo=demo)
         self.viewport = tk.Canvas(desk_tab, background="#10151e", highlightthickness=0, width=680, height=760)
         scrollbar = ttk.Scrollbar(desk_tab, orient="vertical", command=self.viewport.yview)
         scrollbar.pack(side="right", fill="y")

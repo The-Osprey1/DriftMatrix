@@ -38,10 +38,14 @@ except ImportError:
     sys.exit("Missing dependencies. Run: pip install requests pillow")
 
 try:
-    from . import nws, weather_canvas as canvas, wx_pages
+    from . import nws, outfit_advice, outfit_cache, outfit_cards, outfit_settings, weather_canvas as canvas, wx_pages
 except ImportError:  # Direct execution from the weather directory.
     import nws  # type: ignore[no-redef]
     import weather_canvas as canvas  # type: ignore[no-redef]
+    import outfit_advice
+    import outfit_cards
+    import outfit_cache
+    import outfit_settings
     import wx_pages  # type: ignore[no-redef]
 
 # The panel-wide calm-glance lane lives in the repository root's
@@ -170,6 +174,7 @@ class WeatherSnapshot:
     daily_low_f: tuple[float, ...] = ()
     daily_codes: tuple[int, ...] = ()
     daily_rain_probability: tuple[int, ...] = ()
+    outfit: outfit_advice.OutfitAdvice | None = None
 
 
 @dataclass(frozen=True)
@@ -308,6 +313,7 @@ def parse_weather(payload: Mapping[str, Any], now: datetime | None = None) -> We
         precipitation_mm=tuple(precipitation),
         forecast_codes=tuple(codes),
         wind_gust_mph=_optional_number(current.get("wind_gusts_10m")),
+        outfit=outfit_advice.optional_outfit(root, reference_now),
         sunrise=_optional_times(daily.get("sunrise"), zone),
         sunset=_optional_times(daily.get("sunset"), zone),
         daily_high_f=_optional_numbers(daily.get("temperature_2m_max")),
@@ -833,6 +839,7 @@ def request_params(latitude: float = LATITUDE, longitude: float = LONGITUDE) -> 
         "forecast_minutely_15": 8,
         # Two days: the outlook page shows tomorrow once today's sun has set.
         "forecast_days": 2,
+        "hourly": ",".join(outfit_advice.HOURLY_FIELDS),
         "temperature_unit": "fahrenheit",
         "wind_speed_unit": "mph",
         "precipitation_unit": "mm",
@@ -845,7 +852,7 @@ def fetch_weather(
     latitude: float = LATITUDE,
     longitude: float = LONGITUDE,
     now: datetime | None = None,
-    *, timeout: float = REQUEST_TIMEOUT_SECONDS,
+    *, timeout: float = REQUEST_TIMEOUT_SECONDS, outfit_preferences=None,
 ) -> WeatherSnapshot:
     response = session.get(
         OPEN_METEO_URL,
@@ -856,7 +863,10 @@ def fetch_weather(
     payload = response.json()
     if not isinstance(payload, Mapping):
         raise ValueError("Open-Meteo returned a non-object response")
-    return parse_weather(payload, now=now)
+    snapshot = parse_weather(payload, now=now)
+    if outfit_preferences is not None:
+        snapshot = replace(snapshot, outfit=outfit_advice.optional_outfit(payload, now, outfit_preferences))
+    return snapshot
 
 
 def push_payload(session: requests.Session, base_url: str, payload: Mapping[str, Any], *, timeout: float = REQUEST_TIMEOUT_SECONDS) -> None:
@@ -1025,6 +1035,7 @@ def run(
     outlook: bool = False,
     alerts: bool = False,
     alert_min_severity: str = "Moderate",
+    outfit_preferences_path: Path | None = None,
 ) -> None:
     """The weather loop.  Observation, outlook and alerts are off unless asked
     for, so a bare ``run()`` (and every test that drives one) stays offline
@@ -1060,12 +1071,20 @@ def run(
         safe_mode = bool(static_only)
         previous_health: PanelHealth | None = None
         animated_push_succeeded = False
+        last_outfit = None
+        last_outfit_push = 0.0
         print(f"Weather Brief -> {awtrix.rstrip('/')}{PUSH_PATH} every {refresh}s")
         if not dry_run:
             report_activity("fetching", next_check_seconds=request_timeout_seconds or REQUEST_TIMEOUT_SECONDS)
         while stop_event is None or not stop_event.is_set():
             try:
-                snapshot = http(fetch_weather, session, latitude, longitude)
+                preferences = (outfit_settings.load(outfit_preferences_path)
+                               if outfit_preferences_path is not None else outfit_settings.OutfitSettings())
+                if outfit_preferences_path is None:
+                    snapshot = http(fetch_weather, session, latitude, longitude)
+                else:
+                    snapshot = fetch_weather(session, latitude, longitude, timeout=timeout,
+                                             outfit_preferences=preferences)
                 observation = (
                     nws.latest_observation(session, observation_stations, timeout=timeout)
                     if observation_stations else None
@@ -1091,6 +1110,8 @@ def run(
             if not dry_run:
                 health = http(read_panel_health, session, awtrix)
                 rebooted = panel_rebooted_since(previous_health, health)
+                if rebooted:
+                    last_outfit = None
                 if animated_push_succeeded and unplanned_reboot(previous_health, health):
                     safe_mode = True
                     print("Panel reboot detected after animated weather; using static icon safety mode")
@@ -1123,6 +1144,23 @@ def run(
                           f"{' [static safety]' if safe_mode else ''}")
                     deliver_extra_pages(extras, session, awtrix, snapshot, observation,
                                         timeout, rebooted)
+                    if snapshot.outfit is not None:
+                        identity = (snapshot.outfit.forecast_date, snapshot.outfit.text, preferences)
+                        if identity != last_outfit or time.monotonic() - last_outfit_push >= 300:
+                            try:
+                                outfit_payload, uses_cards = outfit_cards.verdict_for_panel(
+                                    snapshot.outfit, session, awtrix, timeout)
+                                push_page(session, awtrix, outfit_advice.APP_NAME, outfit_payload, timeout=timeout)
+                                last_outfit, last_outfit_push = identity, time.monotonic()
+                                if outfit_preferences_path is not None:
+                                    try:
+                                        outfit_cache.save(outfit_preferences_path.parent / outfit_cache.FILENAME, snapshot.outfit)
+                                    except (OSError, ValueError) as error:
+                                        print(f"Outfit replay cache unavailable: {error}")
+                                print(f"Updated: {snapshot.outfit.text} [{"verdict" if uses_cards else "static verdict"}]")
+                            except (requests.RequestException, RuntimeError, ValueError, OSError) as error:
+                                print(f"Tomorrow outfit unavailable: {error}")
+
                 except (requests.RequestException, RuntimeError, OSError) as error:
                     panel_failures += 1
                     report_activity("panel_unavailable", next_check_seconds=min(refresh, 15 * (2 ** min(panel_failures - 1, 5))))
@@ -1154,7 +1192,8 @@ def run_worker(config: DriftMatrixConfig, stop_event: threading.Event) -> int:
         quiet_hours=config.panel.quiet_hours, timezone_name=config.panel.timezone,
         observation_stations=tuple(options.get("observation_stations", nws.DEFAULT_STATIONS)),
         outlook=options.get("outlook", True), alerts=options.get("alerts", True),
-        alert_min_severity=options.get("alert_min_severity", "Moderate"))
+        alert_min_severity=options.get("alert_min_severity", "Moderate"),
+        outfit_preferences_path=config.runtime.data_dir / outfit_settings.FILENAME)
     return 0
 
 
