@@ -84,6 +84,8 @@ class WorkflowRun:
     status: str  # "completed", "in_progress", "queued"
     conclusion: str | None  # "success", "failure", "cancelled", etc.
     branch: str = "main"
+    run_id: int | None = None
+    attempt: int = 1
 
 
 @dataclass(frozen=True)
@@ -408,6 +410,8 @@ class GitHubClient:
                 status=str(run.get("status", "completed")),
                 conclusion=run.get("conclusion"),
                 branch=str(run.get("head_branch", "main")),
+                run_id=run.get("id"),
+                attempt=run.get("run_attempt", 1),
             )
         except Exception:
             return None
@@ -486,6 +490,10 @@ class GitHubSentinelController:
         self.latest_runs: dict[str, WorkflowRun] = {}
         self.latest_prs: dict[str, PRRadarReport] = {}
         self.repo_index = 0
+        self._last_push_at: float | None = None
+        self._shown: WorkflowRun | None = None
+        self._generation = None
+        self._last_failure: dict[str, WorkflowRun] = {}
 
     def poll(self) -> None:
         if not self.config.repos:
@@ -509,31 +517,43 @@ class GitHubSentinelController:
             self.poll()
             self.last_poll_at = now
 
-        if not self.latest_runs and not self.latest_prs:
+        repos = [repo for repo in self.config.repos if repo in self.latest_runs]
+        if not repos:
             return GitHubTick(pushed=False)
 
-        # Check for any failing builds -> immediate priority
+        # Keep status current even when the page needs no refresh.
         has_failure = any(
             run.status == "completed" and run.conclusion == "failure"
             for run in self.latest_runs.values()
         )
 
-        repo = self.config.repos[self.repo_index % len(self.config.repos)]
-        self.repo_index += 1
+        generation = getattr(self.panel, "reboot_generation", 0)
+        if self._shown is not None and self._last_push_at is not None and generation == self._generation:
+            age = now - self._last_push_at
+            # A fast Hub tick must not replace the current repo mid-visit.
+            refresh = LIFETIME_MS / 2000 if len(repos) == 1 else PAGE_DURATION_MS / 1000
+            if age < refresh and self.latest_runs.get(self._shown.repo) == self._shown:
+                return GitHubTick(active_repo=self._shown.repo, has_failure=has_failure)
 
+        repo = repos[self.repo_index % len(repos)]
+        self.repo_index += 1
         pushed = False
-        if repo in self.latest_runs:
-            run = self.latest_runs[repo]
-            payload = build_ci_payload(run, animated=True)
-            try:
-                self.panel.push_app(APP_NAME, payload)
-                if run.conclusion == "failure":
-                    try:
-                        self.panel.activate_app(APP_NAME)
-                    except Exception:
-                        pass
-                pushed = True
-            except Exception as err:
-                self.logger.warning("Failed to push GitHub CI status: %s", err)
+        run = self.latest_runs[repo]
+        payload = build_ci_payload(run, animated=True)
+        try:
+            self.panel.push_app(APP_NAME, payload)
+        except Exception as err:
+            self.logger.warning("Failed to push GitHub CI status: %s", err)
+        else:
+            pushed = True
+            self._last_push_at, self._shown, self._generation = now, run, generation
+            # One chance per failed attempt, including when busy or quiet.
+            if (run.status == "completed" and run.conclusion == "failure"
+                    and self._last_failure.get(repo) != run):
+                self._last_failure[repo] = run
+                try:
+                    self.panel.activate_app(APP_NAME)
+                except Exception as err:
+                    self.logger.warning("Failed to activate GitHub CI status: %s", err)
 
         return GitHubTick(pushed=pushed, active_repo=repo, has_failure=has_failure)

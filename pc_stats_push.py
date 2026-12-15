@@ -44,7 +44,9 @@ except ImportError:
         r"C:\Users\devyn\anaconda3\python.exe -m pip install psutil requests pillow"
     )
 
+import display_policy
 import firmware_compat
+import gaming_context
 import network_readout
 import panel_gate
 import threading
@@ -940,6 +942,12 @@ def choose_metrics(
     return metrics
 
 
+def gaming_metrics(metrics: list[tuple[str, float]]) -> list[tuple[str, float]]:
+    """Leave GPU load to Game Mode. CPU stays passive behind RAM or traffic."""
+    other = [pair for pair in metrics if pair[0] not in ("CPU", "GPU")]
+    return other or [pair for pair in metrics if pair[0] == "CPU"]
+
+
 def sample_network_mb_s(
     prev_bytes: int | None,
     prev_time: float | None,
@@ -978,6 +986,7 @@ class PCSettings:
     timezone_name: str | None = None
     network_full_scale_mib_s: float = network_readout.DEFAULT_FULL_SCALE_MIB_S
     network_refresh_delta_mib_s: float = network_readout.DEFAULT_REFRESH_DELTA_MIB_S
+    gaming_enabled: bool = False
 
     def __post_init__(self):
         for name in ('network_full_scale_mib_s', 'network_refresh_delta_mib_s'):
@@ -1017,6 +1026,10 @@ def activate_app(*, settings: PCSettings | None = None) -> str | None:
     try:
         body = {"name": APP_NAME, "fast": False}
         with panel_gate.mutation(GATE_SOURCE, "activate", APP_NAME, body=body) as gate:
+            # Another process may have taken the foreground while we waited.
+            if settings and display_policy.yield_to_cue(settings.panel_url):
+                gate.op = "other"
+                return None
             response = requests.put(
                 (settings.panel_url + "/api/v1/apps/active") if settings else ACTIVE_URL,
                 json=body,
@@ -1463,12 +1476,22 @@ def run_pc_stats(stop_event=None, settings: PCSettings | None = None) -> None:
         now = time.monotonic()
         overheads.append(max(0.0, now - now_sample))
         guard.settle(now)
+        # Filter after sampling every gate, so a game ending doesn't have to
+        # wait for fresh threshold crossings. Retire a redundant GPU page even
+        # during its minimum hold, but leave a held RAM or network page alone.
+        gaming = bool((metrics or published_labels) and settings and settings.gaming_enabled
+                      and gaming_context.is_gaming(settings.panel_url))
+        held_labels = published_labels
+        if gaming:
+            metrics = gaming_metrics(metrics)
+            if published_view and published_view.face == "GPU":
+                held_labels = None
         # A page that cleared before MIN_DISPLAY_SECONDS stays up as it is.
         # From here on `display` is the page this loop maintains, so a held
         # page is a real page to the guard and the health probe alike.
         winding_down = not metrics  # no gate is active; any page left is held
         display = metrics or held_metrics(
-            published_labels,
+            held_labels,
             {
                 "CPU": cpu_gate.last_value,
                 "RAM": ram_gate.last_value,
@@ -1578,8 +1601,10 @@ def run_pc_stats(stop_event=None, settings: PCSettings | None = None) -> None:
                     if (
                         not was_visible
                         and published_labels
+                        and not (gaming and published_view.face == "CPU")
                         and not call(is_quiet_time)
                         and now >= next_activation
+                        and not (settings and display_policy.yield_to_cue(settings.panel_url))
                     ):
                         next_activation = now + ACTIVATION_COOLDOWN_SECONDS
                         activation_error = call(activate_app)
@@ -1620,8 +1645,11 @@ def main(stop_event=None) -> int:
 
 @worker_adapter("pc_stats")
 def run_worker(config: DriftMatrixConfig, stop_event: threading.Event) -> int:
+    hub = config.services["hub"]
+    gaming_enabled = hub.enabled and hub.options.get("game_mode", {}).get("enabled", False)
     settings = PCSettings(panel_url=config.panel.url, quiet_hours=config.panel.quiet_hours,
-                          timezone_name=config.panel.timezone, **dict(config.services["pc_stats"].options))
+                          timezone_name=config.panel.timezone, gaming_enabled=gaming_enabled,
+                          **dict(config.services["pc_stats"].options))
     run_pc_stats(stop_event, settings)
     return 0
 

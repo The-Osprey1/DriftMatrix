@@ -17,6 +17,7 @@ import tempfile
 import time
 import uuid
 
+from deferred_cue import DeferredCue
 from focus_control import default_data_dir
 from panel_client import MutationPriority
 import visual_system as visual
@@ -174,6 +175,8 @@ class ReminderController:
         self.last_push = float("-inf")
         self.last_key = None
         self.announced = None
+        self._due_id: str | None = None
+        self._cue = DeferredCue(self.monotonic)
         self.failures = 0
         self.retry_at = 0.0
         self.delivery_status = None
@@ -194,13 +197,18 @@ class ReminderController:
         self.retry_at = 0.0
         return result
 
+    def _current_reminder(self) -> Reminder | None:
+        try:
+            return read_reminder(self.path)
+        except (ValueError, OSError):
+            return None  # Bad state must not leave stale content alive.
+
     def _sync(self):
         now = self.clock()
-        try:
-            reminder = read_reminder(self.path)
-        except (ValueError, OSError):
-            reminder = None  # Bad state must not leave stale content alive.
+        reminder = self._current_reminder()
         phase = reminder.phase(now) if reminder else "absent"
+        if phase != "due":
+            self._cue.cancel()
         if phase not in {"countdown", "due"}:
             if self.present:
                 self.panel.delete_pushed_app(APP_NAME)
@@ -209,14 +217,20 @@ class ReminderController:
             self.delivery_status = None
             return phase
         key = (reminder.id, phase)
+        if phase == "due" and self._due_id != reminder.id:
+            # One chance per due reminder. Refreshes and repeated cooldowns
+            # must not extend the original opportunity to take the foreground.
+            self._due_id = reminder.id
+            self._cue.start(reminder.due_at + DUE_WINDOW_SECONDS - now)
         if key != self.last_key or not 0 <= now - self.last_push < REFRESH_SECONDS:
             payload = build_payload(reminder, now)
             self.panel.push_app(APP_NAME, payload, static_payload=payload)
             self.present, self.last_push, self.last_key = True, now, key
             self.delivery_status = {"id": reminder.id, "phase": phase, "sent_at": self.clock()}
-            if phase == "due" and self.announced != reminder.id:
-                # Attempt once, including when quiet hours/cooldown suppress it.
-                # The reminder still joins the ordinary rotation until expiry.
+        if self._cue.ready:
+            # The desktop may have replaced or dismissed this during a push.
+            if reminder != self._current_reminder() or reminder.phase(self.clock()) != "due":
+                self._cue.cancel()
+            elif self._cue.activate(self.panel, APP_NAME, priority=MutationPriority.FOCUS):
                 self.announced = reminder.id
-                self.panel.activate_app(APP_NAME, priority=MutationPriority.FOCUS)
         return phase

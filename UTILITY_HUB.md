@@ -4,10 +4,47 @@ For the desktop focus controls and optional countdown/reminder page, see
 [Desk controls and reminders](DESK_CONTROLS.md). Reminders are disabled by
 default and share this Hub's existing panel transport when enabled.
 
-The Utility Hub is the one PC process that will host Network Sentinel, Next Up,
-and Focus Sprint. Keeping them together gives every app the same panel
-write-rate limit, activation cooldown, quiet hours, reboot detector, and static
-safety fallback.
+The Utility Hub runs the enabled services on one PC and shares the panel
+write limit, activation cooldown, quiet hours, reboot detection and static
+artwork fallback.
+
+## How pages share the display
+
+Publishing a page adds it to the rotation. Activating it asks the clock to
+show it immediately. The Hub allows one activation every ten seconds.
+
+- When several cues arrive together, Network Sentinel and Next Up run ahead
+  of Focus Sprint, Desk Reminder and On-Air. A confirmed outage, a Focus
+  transition, a due reminder or a call start can retry a cooldown refusal
+  for up to 30 seconds while still relevant. The next eligible tick can
+  bring forward the existing page without sending its artwork again.
+  Dismissals, replacements, quiet-hour refusals and uncertain sends stop
+  retries. The short network recovery page gets one chance.
+- During a focus session, call or game, GitHub, ISS and mirrored
+  notifications stay in rotation without jumping to the front. Each failed
+  workflow attempt gets at most one interruption opportunity per Hub run.
+  Unchanged single-repository status refreshes every 30 seconds.
+- Planes, Companion, Commute, Miku, GitHub, ISS and mirrored notifications
+  get up to six seconds per visit, or four while busy. New timing applies
+  at the next normal push. The Hub preserves scrolling text, alert reading
+  time and page expiry. It leaves the clock's saved Time slots and app
+  order alone. The time between clock visits depends on the active pages.
+- Game Mode shows GPU temperature for six seconds. A steady temperature
+  refreshes at 15 seconds with the default polling cadence. A change in
+  severity or sensor availability updates at the next poll. While Game
+  Mode is current, PC Stats drops its GPU load page and keeps CPU load
+  passive. RAM and network alerts retain precedence.
+- The supervised workers share only two timestamps under the runtime
+  directory in the panel's service lock folder. A successful Game Mode
+  push updates `gaming.json`. Game exit clears it and it expires after
+  25 seconds if the Hub stops. A successful Network, Next Up, Focus,
+  reminder, On-Air or Quake activation updates `foreground.json`. PC Stats
+  can still publish its page but yields the foreground for ten seconds.
+  Missing, invalid or expired timestamps leave ordinary behavior intact.
+
+These rules require no new configuration or firmware. They govern Hub and
+PC Stats requests. Resident scripts and manual changes still control their
+own display transitions.
 
 ## Network Sentinel
 
@@ -59,7 +96,8 @@ Absent unless the International Space Station can actually be seen from the
 house: above 10 degrees, in sunlight, and the sun here more than 6 degrees
 below the horizon. The lane says where to look, `NW 42` (compass point and
 degrees above the horizon), and the row-7 meter grows as it climbs. The page
-is brought forward once per pass, because a pass lasts only a few minutes.
+requests the foreground once per pass. If the Hub is busy or another
+cue just took the foreground, it waits for its turn in rotation.
 
 Nothing is fetched in daylight or during the blackout. In the dark it polls
 the keyless [wheretheiss.at](https://wheretheiss.at) feed once a minute,
@@ -87,7 +125,8 @@ notification centre that is under `max_age_minutes` old (default 15). The
 icon says what kind (envelope, chat bubble with typing dots, bell), the lane
 names the app in one short word (`MAIL`, `TEAMS`, `CHAT`), and the meter
 counts what is waiting, full at five. Dismiss the notification in Windows and
-the page leaves the panel. A new one brings the page forward once.
+the page leaves the panel. A new one can bring the page forward once
+when the Hub is free.
 
 It reads only each notification's app name, id and time, never the title,
 text or sender; `test_notify_mirror.py` fails if the code reaches for them.

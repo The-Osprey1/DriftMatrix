@@ -107,6 +107,8 @@ class GitHubSentinelTests(unittest.TestCase):
                 "workflow_runs": [
                     {
                         "run_number": 88,
+                        "id": 1002,
+                        "run_attempt": 2,
                         "status": "completed",
                         "conclusion": "success",
                         "head_branch": "main",
@@ -118,6 +120,7 @@ class GitHubSentinelTests(unittest.TestCase):
             run = client.fetch_latest_run("test/repo")
             self.assertIsNotNone(run)
             self.assertEqual(run.run_number, 88)
+            self.assertEqual((run.run_id, run.attempt), (1002, 2))
             self.assertEqual(run.conclusion, "success")
 
             # Test PRs
@@ -162,6 +165,53 @@ class GitHubSentinelTests(unittest.TestCase):
         self.assertTrue(tick.has_failure)
         panel.push_app.assert_called_once()
         panel.activate_app.assert_called_once_with(gs.APP_NAME)
+
+    def test_cached_failure_refreshes_without_repeated_interruptions(self) -> None:
+        panel, client, clock = MagicMock(), MagicMock(), MagicMock()
+        config = gs.GitHubConfig(repos=("org/clock",), poll_interval_seconds=3)
+        controller = gs.GitHubSentinelController(panel, config, clock=clock, client=client)
+        client.fetch_latest_run.return_value = gs.WorkflowRun(
+            "org/clock", 4, "completed", "failure", run_id=41,
+        )
+        panel.activate_app.return_value.sent = False  # e.g. still in Focus
+        for t in range(0, 60, 3):
+            clock.monotonic.return_value = t
+            tick = controller.tick()
+            self.assertEqual(tick.pushed, t in (0, 30))
+            self.assertTrue(tick.has_failure)
+        panel.activate_app.assert_called_once()
+        panel.reboot_generation = 1
+        self.assertTrue(controller.tick().pushed)
+        panel.activate_app.assert_called_once()
+        clock.monotonic.return_value = 60
+        client.fetch_latest_run.return_value = gs.WorkflowRun(
+            "org/clock", 4, "completed", "failure", run_id=41, attempt=2,
+        )
+        self.assertTrue(controller.tick().pushed)
+        self.assertEqual(panel.activate_app.call_count, 2)
+
+    def test_rotating_repos_get_a_full_visit_and_one_failure_cue_each(self) -> None:
+        panel, client, clock = MagicMock(), MagicMock(), MagicMock()
+        config = gs.GitHubConfig(repos=("org/A", "org/B"))
+        client.fetch_latest_run.side_effect = lambda repo: gs.WorkflowRun(repo, 3, "completed", "failure")
+        controller = gs.GitHubSentinelController(panel, config, clock=clock, client=client)
+        for t, expected in ((0, "org/A"), (3, "org/A"), (8, "org/B"), (16, "org/A")):
+            clock.monotonic.return_value = t
+            self.assertEqual(controller.tick().active_repo, expected)
+        self.assertEqual(panel.push_app.call_count, 3)
+        self.assertEqual(panel.activate_app.call_count, 2)
+
+
+    def test_empty_repo_does_not_cost_a_visit_or_a_keepalive(self) -> None:
+        panel, client, clock = MagicMock(), MagicMock(), MagicMock()
+        config = gs.GitHubConfig(repos=("org/empty", "org/active"))
+        run = gs.WorkflowRun("org/active", 3, "completed", "success")
+        client.fetch_latest_run.side_effect = lambda repo: run if repo == run.repo else None
+        controller = gs.GitHubSentinelController(panel, config, clock=clock, client=client)
+        for t in (0, 30, 60):
+            clock.monotonic.return_value = t
+            self.assertTrue(controller.tick().pushed)
+        panel.activate_app.assert_not_called()
 
 
 if __name__ == "__main__":

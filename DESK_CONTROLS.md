@@ -88,9 +88,11 @@ network requests and does not expose private configuration in the status file.
   otherwise affect deadlines because these are wall-clock reminders.
 - Snooze moves the same label to five minutes from now. Dismiss removes the
   schedule, then the Hub removes its own pushed app on the next refresh.
-- A due reminder attempts forced display once per service run. Shared quiet
-  hours and activation cooldown can suppress that attempt; it is not retried.
-  Normal rotation can still show the reminder until its ten-minute expiry.
+- A due reminder can come forward once per Hub run. If another app just
+  came forward, the Hub can retry for up to 30 seconds while the same
+  reminder is still due. Quiet hours, snooze, dismissal, replacement and
+  expiry end that opportunity. The reminder stays in normal rotation
+  while due, for up to ten minutes.
 
 The schedule lives at `%LOCALAPPDATA%\AWTRIX\desk_reminder.json`. The label
 remains local until the enabled Hub sends its rendered pixels to the LAN panel.

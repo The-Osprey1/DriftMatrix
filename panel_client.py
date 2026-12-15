@@ -475,6 +475,9 @@ class PanelClient:
         self._last_mutation_at = started_at
         return started_at
 
+    def _activation_sent(self, name: str) -> None:
+        """Hook for sharing a successful activation before releasing the write gate."""
+
     def _mutate(
         self,
         method: str,
@@ -507,6 +510,8 @@ class PanelClient:
                         **kwargs,
                     )
                     gate.observe(response)
+                    if op == "activate" and app and 200 <= int(response.status_code) < 300:
+                        self._activation_sent(app)
             except requests.RequestException as error:
                 if not dispatched:
                     raise  # A failed precondition did not attempt this mutation.

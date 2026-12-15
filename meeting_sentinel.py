@@ -21,6 +21,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from PIL import Image
 
+from deferred_cue import DeferredCue
 from visual_system import (
     render_glance_lane,
     AMBER,
@@ -407,6 +408,7 @@ class MeetingTick:
     session: ActiveMicSession | None
     pushed: bool = False
     deleted: bool = False
+    activated: bool = False
 
 
 class MeetingSentinelController:
@@ -429,17 +431,27 @@ class MeetingSentinelController:
         self.last_push_at: float | None = None
         self.active_session: ActiveMicSession | None = None
         self.is_showing = False
+        self._cue = DeferredCue(getattr(self.clock, "monotonic", time.monotonic))
 
     def tick(self) -> MeetingTick:
         if not self.policy.enabled:
+            self.active_session = None
+            self._cue.cancel()
             return MeetingTick(active=False, session=None)
 
         now = getattr(self.clock, "monotonic", time.monotonic)()
         session = self.detector()
 
         if session is not None:
-            # Microphone is actively capturing
+            previous = self.active_session
             self.active_session = session
+            # Two calls may follow each other without an idle tick. When the
+            # start time is unknown, the detector substitutes each scan time.
+            if (previous is None or previous.exe_path != session.exe_path
+                    or (previous.elapsed_known and session.elapsed_known
+                        and previous.started_at != session.started_at)):
+                self._cue.cancel()
+                self.last_push_at = None
             needs_push = (
                 not self.is_showing
                 or self.last_push_at is None
@@ -448,22 +460,24 @@ class MeetingSentinelController:
             if needs_push:
                 payload = build_meeting_payload(session, animated=True)
                 try:
-                    # Push with high alert priority
                     self.panel.push_app(APP_NAME, payload)
-                    if not self.is_showing:
-                        # Bring panel to foreground on call start
-                        try:
-                            self.panel.activate_app(APP_NAME)
-                        except Exception:
-                            pass
-                    self.is_showing = True
-                    self.last_push_at = now
-                    return MeetingTick(active=True, session=session, pushed=True)
                 except Exception as err:
                     self.logger.warning("Failed to push On-Air alert: %s", err)
-            return MeetingTick(active=True, session=session, pushed=False)
+                    return MeetingTick(active=True, session=session)
+                if self.last_push_at is None:
+                    self._cue.start(self.policy.lifetime_seconds)
+                self.is_showing = True
+                self.last_push_at = now
+            try:
+                activated = self._cue.activate(self.panel, APP_NAME)
+            except Exception as err:
+                self.logger.warning("Failed to activate On-Air alert: %s", err)
+                activated = False
+            return MeetingTick(active=True, session=session, pushed=needs_push, activated=activated)
 
-        # Microphone is inactive
+        # Clear the busy signal even if the original On-Air push failed.
+        self.active_session = None
+        self._cue.cancel()
         if self.is_showing:
             # Call ended: remove the alert immediately
             try:
@@ -472,7 +486,6 @@ class MeetingSentinelController:
                 self.logger.warning("Failed to clear On-Air alert: %s", err)
             self.is_showing = False
             self.last_push_at = None
-            self.active_session = None
             return MeetingTick(active=False, session=None, deleted=True)
 
         return MeetingTick(active=False, session=None)

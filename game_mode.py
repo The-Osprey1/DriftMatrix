@@ -3,8 +3,8 @@
 Present only while a game process is running; gone the moment it exits.
 
     icon   a gamepad whose face buttons light in turn
-    lane   GPU temperature and game-process age in two held rows
-    row 7  one temperature rail; a still fallback keeps both readings
+    lane   GPU temperature in large type
+    row 7  temperature rail, retained on the still fallback
 
 A "game" is a process whose executable lives under a known game library
 folder (Steam, Epic, Xbox, GOG, EA, Ubisoft, Riot, Battle.net), minus the
@@ -25,6 +25,7 @@ import subprocess
 import time
 from typing import Any, Callable, Iterable
 
+import gaming_context
 from panel_scene import PresenceScene, encode_icon_gif, lane_payload, pattern_frame, run_scene
 from visual_system import (
     AMBER, CORAL, GOLD, ICE, LANE_WIDTH, MINT, PEARL, RGB,
@@ -32,6 +33,8 @@ from visual_system import (
 )
 
 APP_NAME = "game0"
+LIFETIME_MS = 30_000
+KEEPALIVE_SECONDS = LIFETIME_MS / 2_000
 MINUTES_PER_RAIL_PIXEL = 5
 MIN_GAME_RSS_BYTES = 300 * 1024 * 1024  # helpers and crash reporters are small
 
@@ -209,16 +212,22 @@ def elapsed_label(minutes: int | float | None) -> str:
     return f'{hours}H{remainder:02d}' if hours < 100 else '99H+'
 
 
+def _temperature(gpu: GpuReading | None) -> int | float | None:
+    temp = getattr(gpu, 'temperature_c', None)
+    if (not isinstance(temp, bool) and isinstance(temp, (int, float))
+            and math.isfinite(temp) and -99 < round(temp) < 1000):
+        return temp
+    return None
+
+
 def render_lane(gpu: GpuReading | None, session_minutes: int | None = 0) -> Frame:
     """GPU temperature in the full 3x5 font: grey GPU, white 71°, rail to throttle.
 
     Until 2026-10-31 this was two lines of 3x3 type (71C over 42M) that could
     not be read at a glance; the session age stays in the log, not the lane.
     """
-    temp = getattr(gpu, 'temperature_c', None)
-    valid = (not isinstance(temp, bool) and isinstance(temp, (int, float))
-             and math.isfinite(temp) and -99 < round(temp) < 1000)
-    if not valid:
+    temp = _temperature(gpu)
+    if temp is None:
         return render_glance_lane('GPU?')
     value = f'{round(temp)}\N{DEGREE SIGN}'
     lo, hi = TEMP_SCALE_C
@@ -233,7 +242,7 @@ def build_payload(gpu: GpuReading | None, session_minutes: int | None, *, animat
     if not animated:
         frames = frames[:1]
     return lane_payload(render_lane(gpu, session_minutes), encode_icon_gif(frames, beat_ms=240),
-                        duration_ms=8_000, lifetime_ms=30_000)
+                        duration_ms=6_000, lifetime_ms=LIFETIME_MS)
 
 
 # ---------------------------------------------------------------- Controller
@@ -249,17 +258,27 @@ class GameModeController:
     def __init__(self, panel: Any, config: GameModeConfig | None = None, *,
                  processes: Callable[[], list[ProcessInfo]] | None = None,
                  gpu: Callable[[], GpuReading | None] | None = None,
-                 clock: Any = time, logger: logging.Logger | None = None) -> None:
+                 clock: Any = time, logger: logging.Logger | None = None,
+                 panel_url: str | None = None) -> None:
         self.config = config or GameModeConfig()
         self.processes = processes or list_processes
         self.gpu = gpu or read_gpu
         self.clock = clock
         self.logger = logger or logging.getLogger("awtrix.game_mode")
         self.scene = PresenceScene(panel, APP_NAME, self.config.refresh_seconds, clock, self.logger)
+        self.panel_url = panel_url
+        self._reported_active: bool | None = None
+        self._last_temperature: int | float | None = None
+        self._session_number = 0
         self.next_poll_at = 0.0
         self._session_key: tuple[int, float | None, str] | None = None
         self._age_seconds: float | None = None
         self._age_mono: float | None = None
+
+    def is_gaming(self) -> bool:
+        last = self.scene.last_push_at
+        return (self._reported_active is True and last is not None
+                and 0 <= self.clock.monotonic() - last < gaming_context.FRESH_SECONDS)
 
     def _process_age(self, session: GameSession, now: float) -> int | None:
         """Calibrate once from process creation, then advance with monotonic time."""
@@ -269,6 +288,7 @@ class GameModeController:
         key = (session.pid, start if valid_start else None, session.name)
         if key != self._session_key:
             self._session_key, self._age_seconds = key, None
+            self._session_number += 1
         if self._age_seconds is None:
             wall = self.clock.time()
             if not valid_start or not math.isfinite(wall) or start > wall:
@@ -295,6 +315,10 @@ class GameModeController:
             self.logger.warning("Process scan failed: %s", err)
             return None
         if session is None:
+            if self._reported_active is not False:
+                gaming_context.publish(self.panel_url, pushed_at=None)
+                self._reported_active = False
+                self._session_key = None
             self.scene.hide()
             return None
         minutes = self._process_age(session, self.clock.monotonic())
@@ -303,8 +327,22 @@ class GameModeController:
         except Exception as error:
             self.logger.warning('GPU reading failed: %s', type(error).__name__)
             reading = None
-        self.scene.show(self._session_key, lambda _rev: build_payload(reading, minutes),
-                        static_build=lambda _rev: build_payload(reading, minutes, animated=False))
+        # Utilization and elapsed time don't change any pixels. A steady
+        # temperature can wait one more poll, leaving half the lifetime for
+        # retries. A new severity, sensor loss/recovery or panel reboot can't.
+        temp = _temperature(reading)
+        interval = self.config.refresh_seconds
+        if temp is not None and temp == self._last_temperature:
+            interval += self.config.poll_seconds
+        self.scene.refresh_seconds = min(interval, KEEPALIVE_SECONDS)
+        level = temperature_level(temp) if temp is not None else None
+        key = (self._session_number, level, getattr(self.scene.panel, "reboot_generation", 0))
+        pushed_at = self.clock.time()
+        if self.scene.show(key, lambda _rev: build_payload(reading, minutes),
+                           static_build=lambda _rev: build_payload(reading, minutes, animated=False)):
+            self._last_temperature = temp
+            self._reported_active = True
+            gaming_context.publish(self.panel_url, pushed_at=pushed_at)
         return session
 
 
