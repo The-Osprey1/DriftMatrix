@@ -110,11 +110,25 @@ def to_gif(
             f"delay {delay_ms}ms is not a multiple of 120ms and will judder "
             "against the 24ms render tick"
         )
+    pixels = [[px for row in frame for px in row[:width]] for frame in frames]
+    # One exact table for the entire icon. A moving light shouldn't change
+    # colours in the stationary artwork or pay for a fresh table each beat.
+    table = list(dict.fromkeys(px for data in pixels for px in data))
     images = []
-    for frame in frames:
-        img = Image.new("RGB", (width, HEIGHT))
-        img.putdata([px for row in frame for px in row[:width]])
-        images.append(img.convert("P", palette=Image.ADAPTIVE, colors=colours))
+    palette = None
+    if len(table) <= colours:
+        palette = [channel for rgb in table for channel in rgb]
+        indices = {rgb: i for i, rgb in enumerate(table)}
+        for data in pixels:
+            img = Image.new("P", (width, HEIGHT))
+            img.putpalette(palette)
+            img.putdata([indices[px] for px in data])
+            images.append(img)
+    else:
+        for data in pixels:
+            img = Image.new("RGB", (width, HEIGHT))
+            img.putdata(data)
+            images.append(img.convert("P", palette=Image.ADAPTIVE, colors=colours))
     buf = io.BytesIO()
     images[0].save(
         buf,
@@ -123,6 +137,7 @@ def to_gif(
         append_images=images[1:],
         duration=delay_ms,
         loop=0,
+        palette=palette,
         optimize=True,
     )
     return buf.getvalue()
@@ -207,7 +222,7 @@ def build(
     more meaning - but only one of them should actually vary.
     """
 
-    art_frames, delay = icons.frames(kind, is_day)
+    art_frames, delay = icons.panel_frames(kind, is_day)
     out: list[Frame] = []
     for step, art in enumerate(art_frames):
         frame = new_frame()

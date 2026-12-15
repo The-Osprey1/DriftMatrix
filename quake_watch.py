@@ -747,7 +747,9 @@ def magnitude_text(magnitude: float) -> str:
 
 def icon_frames(magnitude: float) -> list[Frame]:
     color = magnitude_color(magnitude)
-    offsets = (0.0, 0.5)[:ring_count(magnitude)]
+    # A bright advancing crest with a softer trailing edge. The secondary
+    # wave is deliberately weaker, so large events keep an eight-beat rhythm.
+    offsets = ((0.0, 1.0), (0.5, 0.72))[:ring_count(magnitude)]
     frames = []
     for t in range(RING_FRAMES):
         frame = new_frame()
@@ -755,14 +757,23 @@ def icon_frames(magnitude: float) -> list[Frame]:
             for x in range(8):
                 d = math.hypot(x - 3.5, y - 3.5)
                 strength = 0.0
-                for offset in offsets:
-                    r = ((t / RING_FRAMES + offset) % 1.0) * RING_REACH + 0.8
-                    fade = 1.0 - (r - 0.8) / RING_REACH * 0.75
-                    strength = max(strength, max(0.0, 1.0 - abs(d - r) / RING_WIDTH) * fade)
-                if strength > 0.2:
-                    put_pixel(frame, x, y, scale_color(color, 0.6 + 0.4 * strength))
+                for offset, power in offsets:
+                    age = (t / RING_FRAMES + offset) % 1.0
+                    delta = d - (0.8 + age * RING_REACH)
+                    width = RING_WIDTH if delta > 0 else 1.12
+                    strength = max(strength, (1 - abs(delta) / width) * (1 - 0.55 * age) * power)
+                if strength > 0.16:
+                    # Quantize light, not radius. Symmetric pixels share an
+                    # ink and the double wave fits a 16-colour GIF table.
+                    strength = round(strength * 12) / 12
+                    if strength > 0.6:
+                        pixel = gamma_lerp(color, PEARL, (strength - 0.6) * 1.35)
+                    else:
+                        pixel = scale_color(color, 0.38 + strength)
+                    put_pixel(frame, x, y, pixel)
+        light = (0.90, 0.70, 0.45, 0.32, 0.27, 0.32, 0.45, 0.70)[t]
         for x, y in EPICENTRE:
-            put_pixel(frame, x, y, gamma_lerp(color, PEARL, 0.55))
+            put_pixel(frame, x, y, gamma_lerp(color, PEARL, light))
         frames.append(frame)
     return frames
 

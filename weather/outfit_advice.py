@@ -169,27 +169,27 @@ def optional_outfit(payload, now=None, settings=None):
         return None
 
 
-# Eight columns, seven artwork rows and a clear bottom rail. Each garment has
-# its own silhouette as well as a palette, so meaning survives low brightness.
+# Draw the garment at its actual size, with a clear bottom rail. The four
+# fabric tones are shadow, body, lit edge and trim, all visible at brightness 1.
 ICON_ART = {
     "tee": (
-        ("........", "..h..h..", ".hhbbbs.", "hhbbbsss", "..hbbs..", "..hbbs..", "..hbbs..", "........"),
-        ((48, 122, 151), (82, 195, 218), (190, 244, 244))),
+        ("........", ".hh..hb.", "hhbttbbb", "hbbsbbss", "..hbbs..", "..bbbs..", "..ssss..", "........"),
+        ((42, 118, 186), (59, 195, 226), (141, 235, 255), (232, 249, 255))),
     "jacket": (
-        ("........", "..h..h..", ".hbhbbs.", ".hbhbbs.", ".hbhbbs.", ".hbhbbs.", "..bbss..", "........"),
-        ((39, 116, 89), (74, 198, 139), (190, 244, 215))),
+        ("..h..h..", ".hbtths.", "hbbtsbbs", "h.btsb.s", "b.btsb.s", "s.htsh.s", "..ssss..", "........"),
+        ((28, 175, 129), (69, 212, 139), (153, 249, 181), (255, 242, 197))),
     "coat": (
-        ("..h..h..", ".hhbbbs.", "hhbhbbss", "hhbhbbss", ".hbhbbs.", ".hbhbbs.", ".bbbsss.", "........"),
-        ((143, 74, 42), (230, 139, 63), (255, 219, 159))),
+        ("..h..h..", ".hhsshb.", "hbbhhbbs", "hbbtsbbs", "b.bbss.s", "s.btss.s", ".bbssbs.", "........"),
+        ((179, 75, 41), (240, 139, 59), (255, 201, 129), (255, 249, 208))),
     "raincoat": (
-        ("..hhh...", ".hb.bs..", ".hbbbs..", "hhbhbbss", "hhbhbbss", ".hbhbbs.", ".bbbsss.", "........"),
-        ((152, 116, 30), (244, 196, 54), (255, 239, 159))),
+        ("..hhhh..", "..h..s..", ".hhttbs.", "hhbsbbbs", "b.bshb.s", "t.bshb.t", ".bbssbs.", "........"),
+        ((222, 119, 29), (255, 197, 34), (255, 238, 128), (225, 255, 251))),
     "umbrella": (
-        ("........", "..hhh...", ".hhbbbs.", "hbbbbbss", "...h....", ".h.h....", "..hh....", "........"),
-        ((73, 90, 153), (113, 175, 240), (207, 234, 255))),
+        ("...t....", "..hhh...", ".hhbbbs.", "hbbhbsss", "b..t...s", ".h.t....", "..tt....", "........"),
+        ((80, 84, 196), (62, 170, 245), (159, 223, 255), (255, 231, 175))),
     "boots": (
-        ("........", "hh..hh..", "hb..hb..", "hb..hb..", "hb..hb..", "hbs.hbs.", "bbb.bbb.", "........"),
-        ((118, 74, 47), (205, 146, 93), (255, 221, 168))),
+        ("........", "hh..hh..", "sb..sb..", "st..st..", "sbh.sbh.", "bbb.bbb.", "sss.sss.", "........"),
+        ((178, 81, 58), (228, 149, 83), (255, 211, 144), (255, 246, 218))),
 }
 
 
@@ -197,7 +197,7 @@ ICON_ART = {
 def outfit_icon(kind: str) -> str:
     from PIL import Image
     rows, colors = ICON_ART[kind]
-    palette = dict(zip(".sbh", ((0, 0, 0), *colors)))
+    palette = dict(zip(".sbht", ((0, 0, 0), *colors)))
     image = Image.new("RGB", (8, 8))
     image.putdata([palette[p] for row in rows for p in row])
     stream = BytesIO()

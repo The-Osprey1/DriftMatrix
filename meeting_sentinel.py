@@ -256,61 +256,36 @@ def text_width(text: str) -> int:
 # ---------------------------------------------------------------- Visual Art
 
 def draw_onair_mic_icon(frame: Frame, phase: int) -> None:
-    """Draw an 8x8 studio mic with radiating broadcast pulse waves.
+    """Pearl grille, warm yoke, and two sound waves rolling outwards."""
+    for y in range(1, 4):
+        put_pixel(frame, 3, y, PEARL)
+        put_pixel(frame, 4, y, (184, 212, 246))
+    for x in (2, 5):
+        put_pixel(frame, x, 3, CORAL)
+        put_pixel(frame, x, 4, RED_HOT)
+    for x in (3, 4):
+        put_pixel(frame, x, 4, CORAL)
+        put_pixel(frame, x, 5, RED_HOT)
+    for x in range(2, 6):
+        put_pixel(frame, x, 6, CORAL if x < 4 else (205, 47, 74))
 
-    The capsule is a constant PEARL.  It used to invert PEARL <-> RED_HOT on
-    every 120ms beat -- the six brightest pixels in the icon, full-intensity
-    hue inversion with no shape change at all, which reads as an electrical
-    fault rather than as a live microphone.  It also destroyed the icon's
-    silhouette on half the frames: at brightness 1 a RED_HOT capsule is the
-    same (255,0,0) as the CORAL body around it, so the mic collapsed into a
-    featureless red blob every other frame.  A white capsule against a red
-    body keeps the shape readable in every frame.
-
-    The animation it was competing with is the part that works: the acoustic
-    waves radiate outward by DISPLACEMENT -- silent, inner, inner+outer,
-    outer -- and displacement is what survives the 1-bit collapse.
-    """
-    # Mic capsule at (3..4, 1..3)
-    mic_color = PEARL
-    put_pixel(frame, 3, 1, mic_color)
-    put_pixel(frame, 4, 1, mic_color)
-    put_pixel(frame, 3, 2, mic_color)
-    put_pixel(frame, 4, 2, mic_color)
-    put_pixel(frame, 3, 3, mic_color)
-    put_pixel(frame, 4, 3, mic_color)
-
-    # Mic stand at (3..4, 4), stem (3..4, 5), base (2..5, 6)
-    put_pixel(frame, 2, 3, CORAL)
-    put_pixel(frame, 5, 3, CORAL)
-    put_pixel(frame, 2, 4, CORAL)
-    put_pixel(frame, 5, 4, CORAL)
-    put_pixel(frame, 3, 4, CORAL)
-    put_pixel(frame, 4, 4, CORAL)
-    put_pixel(frame, 3, 5, CORAL)
-    put_pixel(frame, 4, 5, CORAL)
-    put_pixel(frame, 2, 6, CORAL)
-    put_pixel(frame, 3, 6, CORAL)
-    put_pixel(frame, 4, 6, CORAL)
-    put_pixel(frame, 5, 6, CORAL)
-
-    # Radiating acoustic arcs based on animation phase (0..3)
-    pulse = phase % 4
-    if pulse in (1, 2):
-        # Inner wave
-        put_pixel(frame, 1, 2, RED_HOT)
-        put_pixel(frame, 6, 2, RED_HOT)
-    if pulse in (2, 3):
-        # Outer wave
-        put_pixel(frame, 0, 1, CORAL)
-        put_pixel(frame, 7, 1, CORAL)
-        put_pixel(frame, 0, 2, CORAL)
-        put_pixel(frame, 7, 2, CORAL)
+    # A short attack, then a widening wave and a quiet beat. The bright
+    # capsule and the stand never take part in the pulse.
+    beat = phase % 6
+    if beat in (1, 2, 3):
+        for x in (1, 6):
+            put_pixel(frame, x, 2, AMBER if beat == 1 else CORAL)
+            if beat == 2:
+                put_pixel(frame, x, 1, CORAL)
+    if beat >= 3:
+        for x in (0, 7):
+            for y in range(1, 4 if beat == 4 else 3):
+                put_pixel(frame, x, y, (204, 52, 77) if beat == 5 else CORAL)
 
 
 def build_onair_icon_gif(animated: bool = True) -> bytes:
     """Generate an 8x8 GIF on the required 120ms beat."""
-    frame_count = 4 if animated else 1
+    frame_count = 6 if animated else 1
     frames = []
     for phase in range(frame_count):
         f = new_frame()

@@ -232,7 +232,7 @@ def build_payload(gpu: GpuReading | None, session_minutes: int | None, *, animat
     frames = icon_frames()
     if not animated:
         frames = frames[:1]
-    return lane_payload(render_lane(gpu, session_minutes), encode_icon_gif(frames),
+    return lane_payload(render_lane(gpu, session_minutes), encode_icon_gif(frames, beat_ms=240),
                         duration_ms=8_000, lifetime_ms=30_000)
 
 

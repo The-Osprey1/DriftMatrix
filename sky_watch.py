@@ -28,7 +28,7 @@ from panel_scene import (
     run_scene,
 )
 from visual_system import (
-    GOLD, ICE, LANE_WIDTH, LANE_X0, MINT, PEARL, RED_HOT, RGB, Frame,
+    BLACK, GOLD, ICE, LANE_WIDTH, LANE_X0, MINT, PEARL, RED_HOT, RGB, Frame,
     gamma_lerp, measure_text, new_frame, render_glance_lane, scale_color,
 )
 
@@ -184,12 +184,12 @@ SILHOUETTES = {
         # at 7px that symmetry, not geometric accuracy, is what reads as a
         # plane.  The 2026-10-03 redraw replaced a one-pixel "7" shape.
         "......B",
-        "....BB.",
-        "..BBBB.",
-        "BB.BB..",
-        "B.B.B..",
-        ".B.B...",
-        "L.BB...",
+        ".....B.",
+        "BBBBB..",
+        "..BBB..",
+        "B.BBB..",
+        ".L..B..",
+        "..B.B..",
     )),
     # Straight wing right behind the nose, long thin tail: a Cessna or Piper.
     "light": ((
@@ -222,10 +222,10 @@ SILHOUETTES = {
         "......B",
         ".....B.",
         "....B..",
-        ".BBB...",
+        "BBBB...",
         "..BB...",
         "BB.B...",
-        "LB.....",
+        "LB.B...",
     )),
 }
 # Side view with the rotor on top; a helicopter's heading matters less than
@@ -308,19 +308,31 @@ def icon_frames(a: Aircraft) -> list[Frame]:
     lx, ly = hy / norm, -hx / norm
     cells = [(x, y) for y, row in enumerate(pattern) for x, ch in enumerate(row) if ch == "B"]
     beacon = [(x, y) for y, row in enumerate(pattern) for x, ch in enumerate(row) if ch == "L"]
-    spine_colour = gamma_lerp(body, PEARL, 0.45)
+    # The specular band travels nose to tail in aircraft space, including
+    # on diagonal headings. A blue belly leaves room for a true white strobe.
+    shade = (75, 129, 211) if body == ICE else scale_color(body, 0.76)
+    spine_colour = gamma_lerp(body, PEARL, 0.48)
     port, starboard = wingtips(pattern, a.track_deg)
     frames = []
     for beat in range(ICON_BEATS):
         frame = new_frame()
         for x, y in cells:
-            on_spine = kind != "heli" and abs((x - 3) * lx + (y - 3) * ly) < 0.75
-            frame[y][x] = spine_colour if on_spine else body
+            if kind == "heli":
+                frame[y][x] = shade if y > 3 else body
+                continue
+            lateral = (x - 3) * lx + (y - 3) * ly
+            along = ((x - 3) * hx + (y - 3) * hy) / norm
+            stripe = (beat + round(along) - 3) % ICON_BEATS
+            base = body if abs(lateral) < 0.75 else shade
+            frame[y][x] = gamma_lerp(base, spine_colour, (1.0, 0.48, 0.12, 0, 0, 0, 0, 0.28)[stripe])
         if kind == "heli":
-            if beat % 2:
-                for x in range(4, 7):
-                    if pattern[0][x] == "B":
-                        frame[0][x] = scale_color(body, 0.35)
+            # Foreshortening on the spinning rotor, with an anchored hub.
+            length = (3, 2, 1, 2)[beat % 4]
+            for x in range(7):
+                distance = abs(x - 3)
+                frame[0][x] = PEARL if distance == length else body if distance < length else BLACK
+            frame[3][1] = ICE
+            frame[2][2] = PEARL
         else:
             frame[port[1]][port[0]] = NAV_PORT
             frame[starboard[1]][starboard[0]] = NAV_STARBOARD

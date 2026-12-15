@@ -130,10 +130,8 @@ FONT_3X5: dict[str, tuple[str, ...]] = {
 }
 
 
-# A solid desk-calendar page (2026-10-03, to the Now Playing standard): pearl
-# binding rings, a header in the urgency colour with a lighter top edge and a
-# darker divider, a light page shaded at its sides and foot, and the date mark.
-# The bead orbiting the mark is a comet with a fading trail on the page.
+# A pair of pearl binding rings extends into the header. The orbit sits on
+# a blue inset with a high-contrast center mark, framed by a folded page.
 BINDING_TABS = frozenset({(2, 0), (5, 0)})
 HEADER_TOP = frozenset((x, 1) for x in range(8))
 HEADER_BODY = frozenset((x, 2) for x in range(8))
@@ -148,8 +146,9 @@ ORBIT_PATH: tuple[tuple[int, int], ...] = (
 ORBIT_TRACK = frozenset(ORBIT_PATH)
 CALENDAR_MARK = frozenset({(3, 5), (4, 5)})
 ICON_OCCUPANCY = CALENDAR_OUTLINE | PAGE
-PAGE_LIGHT: RGB = (226, 230, 242)
-PAGE_SHADE: RGB = (150, 156, 178)
+PAGE_LIGHT: RGB = (192, 224, 251)
+PAGE_SHADE: RGB = (84, 132, 204)
+PAGE_INSET: RGB = (39, 69, 119)
 
 ETA_COLORS: dict[Urgency, RGB] = {
     Urgency.ROUTINE: SKY,
@@ -164,7 +163,7 @@ BEAD_COLORS: dict[Urgency, RGB] = {
     Urgency.NOW: PEARL,
 }
 OUTLINE_COLORS: dict[Urgency, RGB] = {
-    Urgency.ROUTINE: SLATE,
+    Urgency.ROUTINE: SKY,
     Urgency.SOON: VIOLET,
     Urgency.IMMINENT: AMBER,
     Urgency.NOW: CORAL,
@@ -620,19 +619,24 @@ def calendar_frame(
     _paint(frame, BINDING_TABS, PEARL)
     _paint(frame, HEADER_TOP, gamma_lerp(header, PEARL, 0.35))
     _paint(frame, HEADER_BODY, header)
-    _paint(frame, HEADER_DIVIDER, scale_color(header, 0.8))
+    _paint(frame, ((2, 1), (5, 1)), PEARL)
+    _paint(frame, ((2, 2), (5, 2)), PAGE_INSET)
+    _paint(frame, HEADER_DIVIDER, scale_color(header, 0.67))
     _paint(frame, PAGE, PAGE_LIGHT)
     _paint(frame, PAGE_SIDES, PAGE_SHADE)
-    _paint(frame, CALENDAR_MARK, GOLD if urgency is not Urgency.NOW else AMBER)
+    _paint(frame, ((0, 4), (0, 5), (0, 6)), PAGE_LIGHT)
+    _put(frame, 6, 6, PEARL)
+    _paint(frame, ORBIT_TRACK, PAGE_INSET)
+    _paint(frame, CALENDAR_MARK, AMBER if urgency is Urgency.NOW else PAGE_SHADE)
     head = bead_point(urgency, phase, total_frames, scrolling=scrolling)
     bead = BEAD_COLORS[urgency]
     if urgency is Urgency.NOW:
         _put(frame, *head, bead)
     else:
         index = ORBIT_PATH.index(head)
-        for back, mix in ((1, 0.5), (0, 1.0)):  # a two-pixel comet keeps the GIF under the cap
+        for back, mix in ((2, 0.22), (1, 0.57), (0, 1.0)):
             x, y = ORBIT_PATH[(index - back) % len(ORBIT_PATH)]
-            _put(frame, x, y, gamma_lerp(PAGE_LIGHT, bead, mix))
+            _put(frame, x, y, gamma_lerp(PAGE_INSET, bead, mix))
     return frame
 
 

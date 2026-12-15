@@ -115,9 +115,15 @@ def render(reminder: Reminder, now: float, *, show_label: bool = False):
     # A narrower glass leaves breathing room around the icon. Four sand
     # positions move from the upper bulb into the lower bulb as time passes.
     # This is actual elapsed progress, not a decorative animation.
-    icon = ("...G...", "..GGG..", ".G...G.", ".G...G.", ".G...G.", "GGGGGGG", "...G...") if phase == "due" else (
-        ".PPPPP.", ".I...I.", "..I.I..", "...G...", "..I.I..", ".I...I.", ".PPPPP.")
-    colors = {"P": visual.PEARL, "I": visual.ICE, "G": visual.GOLD}
+    icon = (
+        "...G...", "..PHG..", ".PHHAS.", ".HGGAS.", ".GGGAS.", "PHGGAAS", "...A...",
+    ) if phase == "due" else (
+        ".PHHHA.", ".I...B.", "..I.B..", "...G...", "..I.B..", ".I...B.", ".HGGGA.",
+    )
+    colors = {
+        "P": visual.PEARL, "I": visual.ICE, "B": (77, 166, 237),
+        "H": (255, 231, 153), "G": visual.GOLD, "A": visual.AMBER, "S": (215, 82, 43),
+    }
     for y, row in enumerate(icon):
         for x, bit in enumerate(row):
             if bit in colors:
@@ -129,8 +135,6 @@ def render(reminder: Reminder, now: float, *, show_label: bool = False):
             visual.put_pixel(frame, x, y, visual.GOLD)
         for x, y in ((3, 5), (2, 5), (4, 5), (3, 4))[:4 - upper]:
             visual.put_pixel(frame, x, y, visual.GOLD)
-    else:
-        visual.put_pixel(frame, 2, 1, visual.PEARL)
     timer = visual.format_remaining_time(remaining, show_seconds=False)
     # Calm glance: the time left in white with the reminder's name as a grey
     # label when both fit (TEA 5M); otherwise the page alternates between

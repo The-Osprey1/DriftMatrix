@@ -1157,7 +1157,8 @@ def run(
                                         outfit_cache.save(outfit_preferences_path.parent / outfit_cache.FILENAME, snapshot.outfit)
                                     except (OSError, ValueError) as error:
                                         print(f"Outfit replay cache unavailable: {error}")
-                                print(f"Updated: {snapshot.outfit.text} [{"verdict" if uses_cards else "static verdict"}]")
+                                mode = "verdict" if uses_cards else "static verdict"
+                                print(f"Updated: {snapshot.outfit.text} [{mode}]")
                             except (requests.RequestException, RuntimeError, ValueError, OSError) as error:
                                 print(f"Tomorrow outfit unavailable: {error}")
 

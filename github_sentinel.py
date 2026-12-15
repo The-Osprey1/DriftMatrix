@@ -26,6 +26,7 @@ from visual_system import (
     BLACK,
     CORAL,
     EMERALD,
+    MINT,
     FONT_3X5,
     cycle_length,
     GOLD,
@@ -124,137 +125,59 @@ def text_width(text: str) -> int:
 # ---------------------------------------------------------------- Icons
 
 def draw_ci_pass_icon(frame: Frame, phase: int) -> None:
-    """8x8 checkmark: one connected emblem.
-
-    It used to be two: a green "branch line" -- a bare diagonal stroke that
-    descended to the LEFT, the wrong direction for the leading arm of a tick
-    -- beside a separate white checkmark.  The eye parsed them as two glyphs
-    and the icon read as the numeral 1 next to a tick.  It was also the
-    sparsest icon in the rotation at eleven lit pixels, and the tick's tail
-    ended in column 7 hard against the mandatory black gutter, so it looked
-    clipped.
-
-    One two-pixel-wide polyline in one colour fixes all three: the stroke is
-    continuous from (1,3) to (6,1), nothing is left floating, and it stops at
-    column 6 so the gutter is not its edge.
-    """
-    stroke = (
-        # short arm, down-right
-        (1, 3), (2, 4), (3, 5),
-        # long arm, up-right
-        (4, 4), (5, 3), (6, 2),
-    )
-    thickness = (
-        (1, 4), (2, 5), (3, 6),
-        (4, 5), (5, 4), (6, 3),
-    )
-    for x, y in stroke + thickness:
-        put_pixel(frame, x, y, EMERALD)
+    """A connected checkmark, with one glint tracing its upper edge."""
+    stroke = ((1, 3), (2, 4), (3, 5), (4, 4), (5, 3), (6, 2))
+    for i, (x, y) in enumerate(stroke):
+        put_pixel(frame, x, y, PEARL if i == phase % 7 - 1 else MINT)
+        put_pixel(frame, x, y + 1, EMERALD)
 
 
 def draw_ci_fail_icon(frame: Frame, phase: int) -> None:
-    """8x8 red cross that pulses by SIZE on the 120ms beat.
-
-    It used to recolour all twelve lit pixels between RED_HOT and CORAL every
-    beat with no shape change, which is flicker, not a pulse -- and at
-    brightness 1 it was not even that: both colours threshold to (255,0,0),
-    so the two frames were pixel-identical and the animation disappeared
-    entirely at the brightness where an alarm matters most.
-
-    Extinguishing the four outer tips instead makes the X contract and
-    expand.  Displacement survives the 1-bit collapse; hue does not.
-    """
-    core = (
-        (2, 2), (5, 5), (5, 2), (2, 5),
-        (3, 3), (4, 3), (3, 4), (4, 4),
-    )
-    tips = ((1, 1), (6, 6), (6, 1), (1, 6))
-    for x, y in core:
-        put_pixel(frame, x, y, RED_HOT)
-    if phase % 2 == 0:
-        for x, y in tips:
-            put_pixel(frame, x, y, RED_HOT)
+    """A stable red cross. Only the four tips breathe, then tuck in."""
+    beat = phase % 6
+    for i in range(2, 6):
+        for x in (i, 7 - i):
+            put_pixel(frame, x, i, CORAL if i < 4 else RED_HOT)
+    # Full cross at rest and in static fallback. Contract once per loop.
+    tip = (RED_HOT, CORAL, (207, 38, 70), BLACK, (207, 38, 70), CORAL)[beat]
+    for x in (1, 6):
+        for y in (1, 6):
+            put_pixel(frame, x, y, tip)
 
 
 def draw_ci_gear_icon(frame: Frame, phase: int) -> None:
-    """8x8 Rotating gear for in-progress builds."""
-    # Two tooth sets, four teeth each, every tooth orthogonally adjacent to
-    # the ring -- one radius, one count.
-    #
-    # The four old phases were not rotations of each other and not even the
-    # same size: phase 0 put its teeth a dark pixel clear of the ring, phase 2
-    # had them touching it, phase 3 mixed both radii asymmetrically, and the
-    # count wandered.  Two of four frames were symmetric and two were
-    # scattered, so at 120ms the gear appeared to break apart and reassemble
-    # twice per cycle rather than turn.
-    #
-    # Each set below maps onto itself under a 90-degree turn, and set B is set
-    # A advanced one cell around the ring, so A->B is a genuine rotation step.
-    # A four-toothed gear looks identical every 90 degrees, so a full turn is
-    # not expressible on an eight-pixel grid; one honest step, alternating,
-    # reads as turning, which is what the icon has to say.
-    offsets = [
-        ((3, 1), (6, 3), (4, 6), (1, 4)),
-        ((4, 1), (6, 4), (3, 6), (1, 3)),
-    ]
-    # Center ring
-    ring = ((2, 2), (3, 2), (4, 2), (5, 2),
-            (2, 5), (3, 5), (4, 5), (5, 5),
-            (2, 3), (2, 4), (5, 3), (5, 4))
-    for x, y in ring:
-        put_pixel(frame, x, y, GOLD)
-    for x, y in offsets[phase % 2]:
-        put_pixel(frame, x, y, AMBER)
-    # Center hole
-    put_pixel(frame, 3, 3, BLACK)
-    put_pixel(frame, 4, 3, BLACK)
-    put_pixel(frame, 3, 4, BLACK)
-    put_pixel(frame, 4, 4, BLACK)
+    """Four adjacent poses per quarter turn with a fixed square spindle."""
+    for y, span in enumerate((0, 1, 2, 3, 3, 2, 1, 0)):
+        for x in range(4 - span, 4 + span):
+            if x in (3, 4) and y in (3, 4):
+                continue
+            put_pixel(frame, x, y, GOLD if x + y < 7 else AMBER)
+    # Each tooth stays edge-connected to the shroud, including the seam.
+    x, y = ((3, 0), (4, 0), (5, 1), (6, 2))[phase % 4]
+    for _ in range(4):
+        put_pixel(frame, x, y, PEARL if x + y <= 6 else GOLD)
+        x, y = 7 - y, x
 
 
 def draw_octocat_pr_icon(frame: Frame, phase: int, oldest_waiting_seconds: float = 0.0) -> None:
     """8x8 Octocat silhouette with dynamic notification badge."""
-    # Cat ears
-    put_pixel(frame, 1, 1, PEARL)
-    put_pixel(frame, 5, 1, PEARL)
-    # Head: FILLED, then dark features punched into it.  Only the outline used
-    # to be drawn, leaving the interior black, so the three "face" pixels below
-    # were BLACK writes onto black -- no-ops.  The icon shipped as a hollow
-    # 19-pixel ring and read as a box, not a cat.  desk_companion already does
-    # it this way: fill first, then cut the features out.
-    for y in range(2, 6):
-        for x in range(1, 6):
-            put_pixel(frame, x, y, PEARL)
-    put_pixel(frame, 0, 3, PEARL)
-    put_pixel(frame, 6, 3, PEARL)
-    put_pixel(frame, 0, 4, PEARL)
-    put_pixel(frame, 6, 4, PEARL)
-
-    # Cat face features, now cut out of a lit head
-    put_pixel(frame, 2, 3, BLACK)
-    put_pixel(frame, 4, 3, BLACK)
-    put_pixel(frame, 3, 4, BLACK)
-
-    # Tentacles / base
-    put_pixel(frame, 1, 6, PEARL)
-    put_pixel(frame, 3, 6, PEARL)
-    put_pixel(frame, 5, 6, PEARL)
+    # The fixed cat silhouette stays cool against the warm age badge.
+    for y, row in enumerate((
+        "........", ".P...I..", ".PPPPI..", "PP.P.II.", "PPP.III.",
+        ".IIIII..", ".I.I.I..", "........",
+    )):
+        for x, pixel in enumerate(row):
+            if pixel != ".":
+                put_pixel(frame, x, y, PEARL if pixel == "P" else ICE)
 
     # Notification badge at top right (6..7, 0..1)
-    # Turns amber if PR > 24h, pulsing coral if > 48h
-    # The tiers differ in SIZE as well as colour: 1 pixel, then 3, then a full
-    # 2x2 block.  The >24h and >48h badges used to light exactly the same three
-    # pixels and differ only in hue, and AMBER, CORAL and RED_HOT all threshold
-    # to (255, 0, 0) -- so at brightness 1 the escalation the badge exists to
-    # carry disappeared completely.  Count survives; hue does not.
+    # Age survives the one-bit filter by footprint. A glint moves round
+    # the overdue badge without suppressing any part of that footprint.
     if oldest_waiting_seconds >= 48 * 3600:
-        badge_color = RED_HOT if phase % 2 == 0 else CORAL
-        put_pixel(frame, 6, 0, badge_color)
-        put_pixel(frame, 7, 0, badge_color)
-        put_pixel(frame, 6, 1, badge_color)
-        put_pixel(frame, 7, 1, badge_color)
+        for i, (x, y) in enumerate(((6, 0), (7, 0), (7, 1), (6, 1))):
+            put_pixel(frame, x, y, GOLD if i == phase % 4 else RED_HOT)
     elif oldest_waiting_seconds >= 24 * 3600:
-        put_pixel(frame, 6, 0, AMBER)
+        put_pixel(frame, 6, 0, GOLD)
         put_pixel(frame, 7, 0, AMBER)
         put_pixel(frame, 7, 1, AMBER)
     elif oldest_waiting_seconds > 0:
@@ -398,13 +321,11 @@ def lane_bitmap_b64(frame: Frame) -> str:
 def build_ci_payload(run: WorkflowRun, animated: bool = True) -> dict:
     if run.status == "completed":
         if run.conclusion == "success":
-            icon = build_icon_gif(draw_ci_pass_icon, frame_count=1, animated=False)
+            icon = build_icon_gif(draw_ci_pass_icon, frame_count=7, animated=animated)
         else:
-            icon = build_icon_gif(draw_ci_fail_icon, frame_count=2, animated=animated)
+            icon = build_icon_gif(draw_ci_fail_icon, frame_count=6, animated=animated)
     else:
-        # Two frames, not four: the gear alternates between two tooth
-        # sets, so frames 3 and 4 were byte-for-byte repeats of 1 and 2.
-        icon = build_icon_gif(draw_ci_gear_icon, frame_count=2, animated=animated)
+        icon = build_icon_gif(draw_ci_gear_icon, frame_count=4, animated=animated)
 
     frame = render_ci_lane_frame(run)
     lane_b64 = lane_bitmap_b64(frame)
@@ -429,7 +350,7 @@ def build_pr_payload(report: PRRadarReport, animated: bool = True) -> dict:
     def draw_fn(f: Frame, phase: int) -> None:
         draw_octocat_pr_icon(f, phase, report.oldest_waiting_seconds)
 
-    frame_count = 2 if report.oldest_waiting_seconds >= 48 * 3600 else 1
+    frame_count = 4 if report.oldest_waiting_seconds >= 48 * 3600 else 1
     icon = build_icon_gif(draw_fn, frame_count=frame_count, animated=animated)
     frame = render_pr_lane_frame(report)
     lane_b64 = lane_bitmap_b64(frame)

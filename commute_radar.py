@@ -96,7 +96,7 @@ def is_in_commute_window(window: CommuteWindow, moment: datetime | None = None) 
 # ---------------------------------------------------------------- Visual Art
 
 def draw_car_icon(frame: list[list[tuple[int, int, int]]], phase: int, traffic: TrafficCondition) -> None:
-    """Draw an 8x8 car with rolling animated wheels."""
+    """Side view with a traffic meter and scrolling lane markings."""
     # Body color based on traffic
     if traffic == TrafficCondition.HEAVY:
         car_color = CORAL
@@ -105,42 +105,22 @@ def draw_car_icon(frame: list[list[tuple[int, int, int]]], phase: int, traffic: 
     else:
         car_color = EMERALD
 
-    # The whole car sits one row lower than it first shipped, so its road line
-    # lands on row 7 -- the row the lane's accent rail uses.  Before, the road
-    # was on row 6 and the rail on row 7, so the ground visibly stepped down as
-    # it crossed the black gutter at column 8.
-
-    # Roof & cabin: rows 3..4
-    put_pixel(frame, 3, 3, car_color)
-    put_pixel(frame, 4, 3, car_color)
+    # The road aligns with the data lane's meter. Keep the warm
+    # headlamp separate from the white wheel in the one-bit night palette.
+    for x in (2, 3, 4):
+        put_pixel(frame, x, 3, car_color)
     put_pixel(frame, 2, 4, car_color)
-    put_pixel(frame, 3, 4, ICE)  # Windshield
-    put_pixel(frame, 4, 4, ICE)  # Side window
+    put_pixel(frame, 3, 4, (62, 162, 233))
+    put_pixel(frame, 4, 4, ICE)
     put_pixel(frame, 5, 4, car_color)
-
-    # Chassis / body: row 5
-    for x in range(1, 7):
+    for x in range(1, 6):
         put_pixel(frame, x, 5, car_color)
+    put_pixel(frame, 0, 5, RED_HOT)
+    put_pixel(frame, 6, 5, GOLD)
+    put_pixel(frame, 7, 5, (255, 192, 52))
 
-    # Headlights & Taillights on row 5
-    put_pixel(frame, 6, 5, GOLD)     # Headlight
-    put_pixel(frame, 1, 5, RED_HOT)  # Taillight
-
-    # Severity must survive brightness 1, where AMBER and CORAL both threshold
-    # to pure red and the colour-coded body stops telling MODERATE from HEAVY.
-    # A congestion bar carries it in length instead, which survives the 1-bit
-    # collapse that hue does not.
-    #
-    # Three things about the bar are deliberate, and the first version got all
-    # three wrong.  It is ANCHORED at x0: a centred bar of varying length has
-    # no fixed reference, so length cannot be judged from a single glance at a
-    # single state -- and the states appear minutes apart, never together.  It
-    # is never EMPTY: drawing nothing for CLEAR is indistinguishable from the
-    # feature not existing, and leaves hue as the only CLEAR signal, which is
-    # what this exists to replace.  And it sits on ROW 0, the panel's rail row:
-    # at row 1 the two-pixel MODERATE bar was pixel-identical to the car's own
-    # roof two rows below it, same columns and same colour, so it read as the
-    # car wearing a hat rather than as a meter.
+    # Amber and coral both turn red at brightness one. Bar length carries
+    # severity even in that mode, anchored to the left and clear of the roof.
     congestion = {
         TrafficCondition.CLEAR: 1,
         TrafficCondition.MODERATE: 3,
@@ -149,38 +129,20 @@ def draw_car_icon(frame: list[list[tuple[int, int, int]]], phase: int, traffic: 
     for i in range(congestion):
         put_pixel(frame, i, 0, car_color)
 
-    # Wheels on row 6 at x=2 and x=5, both lit on every frame.
-    #
-    # They first alternated PEARL against DIM_GRAY (45,52,64), whose dominant
-    # channel is 64 -- under the 174 threshold -- so one wheel was unlit and
-    # what shipped was a single dot teleporting between x=2 and x=5.  The fix
-    # for that was to alternate PEARL against ICE, which is self-defeating:
-    # both clear the threshold, so at brightness 1 they are the SAME colour and
-    # the two frames become pixel-identical.  Measured: zero changing pixels in
-    # all three traffic states.  A one-pixel wheel cannot roll, and recolouring
-    # a stationary pixel is flicker, not motion.
+    # The wheels stay attached while dashes travel left under the car.
     put_pixel(frame, 2, 6, PEARL)
     put_pixel(frame, 5, 6, PEARL)
 
-    # Road line on row 7, aligned with the lane rail across the gutter, with
-    # dashes that MOVE.  Displacement is the only thing that reads as motion,
-    # and it is the one cue that survives the 1-bit collapse: TRACK falls to
-    # black there, so at brightness 1 the whole animation is two white dashes
-    # travelling under a static car -- which is what "rolling" has to mean on
-    # an eight-pixel icon.
+    # The dark road fades at brightness one, leaving the gold dashes.
     for rx in range(8):
         put_pixel(frame, rx, 7, TRACK)
-    # GOLD, not a white, for two reasons: it reads as road markings rather
-    # than as flashes, and at brightness 1 it is (255,255,0) against the
-    # PEARL wheels' (255,255,255).  A white dash directly under the white
-    # wheel at x=5 merged the two into one blob on alternating frames.
-    for dx in range(phase % 2, 8, 4):
+    for dx in range((-phase) % 4, 8, 4):
         put_pixel(frame, dx, 7, GOLD)
 
 
 def build_commute_icon_gif(traffic: TrafficCondition, animated: bool = True) -> bytes:
     """Create 8x8 GIF on 120ms beat."""
-    frame_count = 2 if animated else 1
+    frame_count = 4 if animated else 1
     frames = []
     for phase in range(frame_count):
         f = new_frame()

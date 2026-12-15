@@ -17,6 +17,8 @@ WORDS = {
     "JACKET FOR COOL HOURS": ("JACKET", "WHEN", "COOL"),
     "HAT/GLOVES": ("HAT", "GLOVES"),
 }
+TOMORROW_LIGHT = (168, 219, 255)
+TOMORROW_SHADE = (91, 148, 215)
 
 def card_words(advice):
     # Match the existing priority-first order without losing any clothing item.
@@ -41,9 +43,16 @@ def card_frame(word, icon):
     # Wider words use the full panel. The artwork remains on other cards.
     show_icon=width <= 23
     x0=9 if show_icon else 0
+    # Hold the silhouette still. The cool tomorrow cue gives way to the
+    # full-colour garment as the verdict appears, without a third GIF frame.
+    cue = word == "TMRW"
     if show_icon:
         for y in range(8):
-            for x in range(8): frame[y][x]=icon.getpixel((x,y))
+            for x in range(8):
+                color = icon.getpixel((x, y))
+                if cue and any(color):
+                    color = TOMORROW_LIGHT if color[1] >= 181 else TOMORROW_SHADE
+                frame[y][x] = color
     x = x0 + (32-x0-width)//2
     if word == "UMBRELLA":
         for i, ch in enumerate(word):
@@ -51,7 +60,7 @@ def card_frame(word, icon):
             if i < len(word)-1 and i != 5:
                 x += 1
     else:
-        draw_text(frame, word, x, 1, PEARL)
+        draw_text(frame, word, x, 1, TOMORROW_LIGHT if cue else PEARL)
     image=Image.new("RGB",(32,8))
     image.putdata([pixel for row in frame for pixel in row])
     return image

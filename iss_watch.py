@@ -29,7 +29,7 @@ from meridian_preview import solar_altitude
 from panel_client import is_quiet_time
 from panel_scene import PresenceScene, encode_icon_gif, https_get, lane_payload, run_scene
 from quake_watch import compass, haversine_km
-from visual_system import BLACK, ICE, PEARL, RGB, Frame, draw_comet, new_frame, put_pixel, render_glance_lane, scale_color
+from visual_system import BLACK, ICE, PEARL, RGB, Frame, new_frame, put_pixel, render_glance_lane, scale_color
 
 APP_NAME = "iss0"
 HOME_LAT = 33.87529
@@ -141,28 +141,31 @@ STATION = (
     "........",
 )
 CELL_LIGHT: RGB = (255, 208, 70)
-CELL_DARK: RGB = (214, 160, 40)
-GLINT_PATH = ((0, 0), (1, 2), (0, 5), (6, 1), (7, 4), (6, 6))
-GLINT_REST = 2  # 8 beats in all, under the 1 KB icon budget
+CELL_DARK: RGB = (217, 117, 48)
 STARS = ((3, 0, 0), (4, 6, 4), (3, 7, 2))
 TWINKLE = (1.0, 0.55, 0.2, 0.0, 0.0, 0.2, 0.55, 1.0)
 STAR: RGB = (210, 220, 255)
 
 
 def icon_frames() -> list[Frame]:
+    """Raking sunlight crosses the two arrays in one continuous sweep."""
     frames = []
-    for t in range(len(GLINT_PATH) + GLINT_REST):
+    for t in range(8):
         frame = new_frame()
         for y, row in enumerate(STATION):
             for x, ch in enumerate(row):
                 if ch == "A":
-                    put_pixel(frame, x, y, CELL_LIGHT if (x + y) % 2 == 0 else CELL_DARK)
+                    # The second panel trails the first by two beats. Let
+                    # the light leave the bottom before it enters at the top.
+                    age = (t - y - x // 3) % 8
+                    cell = CELL_LIGHT if x in (0, 6) else CELL_DARK
+                    if y in (2, 6):
+                        cell = (197, 97, 74)
+                    put_pixel(frame, x, y, (PEARL, (255, 224, 135))[age] if age < 2 else cell)
                 elif ch == "T":
-                    put_pixel(frame, x, y, PEARL)
+                    put_pixel(frame, x, y, PEARL if x in (2, 5) else (88, 144, 212))
                 elif ch == "M":
-                    put_pixel(frame, x, y, ICE)
-        base = [frame[y][x] for x, y in GLINT_PATH]
-        draw_comet(frame, GLINT_PATH, t, base, (1.0, 0.45))
+                    put_pixel(frame, x, y, ICE if y == 2 else (86, 185, 239))
         for x, y, phase in STARS:
             level = TWINKLE[(t + phase) % len(TWINKLE)]
             if level and frame[y][x] == BLACK:

@@ -343,6 +343,8 @@ BOLT_PATH = (((4, 4), "bolt_edge"), ((3, 5), "bolt"), ((4, 5), "bolt_edge"), ((3
 FOG_BANDS = ((1, ".fFFFFf.", 1), (3, "fFFFFFf.", -1), (5, ".fFFFFFf", 1), (7, "..fFFFf.", -1))
 PARTLY_CLOUD = ("....TTT.", "..TTCCCT", ".TCCCCCC", "uuuuuuuu")
 PARTLY_MOON = ("LLb.....", "Lbs.....", "Lb......", "Lbs.....", "LLb.....")
+PARTLY_STARS = ((5, 0, 0), (6, 2, 4))
+FLAKE_CENTRES = (2, 3, 4, 4, 3, 2)
 
 
 def _rich_frames(kind: str, is_day: bool) -> tuple[list[list[list[RGB]]], int]:
@@ -364,7 +366,7 @@ def _rich_frames(kind: str, is_day: bool) -> tuple[list[list[list[RGB]]], int]:
                 for i, (x, y) in enumerate(((4, 0), (5, 2), (0, 4), (2, 5))):
                     _put(frame, x, y, _ray(i, 4, step * 0.5))
             else:
-                _moon(frame, step, PARTLY_MOON, ((5, 0, 0), (6, 2, 4)))
+                _moon(frame, step, PARTLY_MOON, PARTLY_STARS)
             _cloud(frame, 4, None, PARTLY_CLOUD)
             out.append(frame)
         return out, 240
@@ -395,7 +397,7 @@ def _rich_frames(kind: str, is_day: bool) -> tuple[list[list[list[RGB]]], int]:
             elif kind == "snow":
                 # A tiny cross remains a flake in one-bit night mode;
                 # drizzle is deliberately isolated dots.
-                centre = (2, 3, 4, 4, 3, 2)[step]
+                centre = FLAKE_CENTRES[step]
                 for x, y in ((centre, 5), (centre - 1, 6), (centre, 6),
                              (centre + 1, 6), (centre, 7)):
                     _put(frame, x, y, RICH["snow"] if x == centre else RICH["rain"])
@@ -455,11 +457,11 @@ EXTRA = {
     "warn": (255, 170, 40), "warn_hot": (255, 214, 90), "bang": (255, 247, 232),
 }
 
-SUNSET_RAYS = (((3, 0), (4, 0)), ((1, 1), (6, 1)), ((0, 3), (7, 3)), ((1, 1), (6, 1)))
+SUNSET_RAYS = (((3, 0), (4, 0)), ((1, 1), (6, 1)), ((0, 3), (7, 3)))
 GUST_PATHS = (
-    ((0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 0)),
-    ((0, 3), (1, 3), (2, 3), (3, 3), (4, 3), (5, 3), (6, 3), (7, 4)),
-    ((1, 6), (2, 6), (3, 6), (4, 6), (5, 5)),
+    ((0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 1), (4, 0), (3, 0)),
+    ((0, 4), (1, 4), (2, 4), (3, 4), (4, 4), (5, 4), (6, 4), (7, 3)),
+    ((1, 6), (2, 6), (3, 6), (4, 6), (5, 7), (6, 7), (7, 6)),
 )
 THERMOMETER = (
     "...g....",
@@ -472,9 +474,12 @@ THERMOMETER = (
     "..ggg...",
 )
 FLAME_TIPS = (
-    ((3, 1), (3, 2), (6, 2), (6, 3)),
-    ((4, 1), (3, 2), (4, 2), (6, 3)),
-    ((3, 0), (3, 1), (3, 2), (6, 2)),
+    ((3, 1), (3, 2), (6, 3)),
+    ((3, 0), (3, 1), (3, 2), (5, 3)),
+    ((4, 0), (3, 1), (3, 2), (4, 2), (5, 3)),
+    ((4, 1), (3, 2), (4, 2), (5, 3), (6, 2)),
+    ((3, 2), (4, 2), (6, 3), (6, 2)),
+    ((2, 1), (3, 2), (6, 3)),
 )
 FLAME_BODY = (
     "........",
@@ -486,7 +491,7 @@ FLAME_BODY = (
     ".eaccae.",
     "..eeee..",
 )
-DROP = ("...d....", "..ddd...", ".ddhdd..", ".ddddd..", "..ddd...")
+DROP = ("...d....", "..hds...", ".hddds..", ".dddss..", "..sss...")
 TRIANGLE = (
     "...w....",
     "..w.w...",
@@ -514,8 +519,10 @@ def _stamp(frame, art: Sequence[str], tones: dict[str, RGB]) -> None:
 def _extra_frames(kind: str) -> tuple[list[list[list[RGB]]], int]:
     out = []
     if kind == "sunset":
-        # Half a sun resting on the horizon; rays turn, the water glints.
-        for step in range(6):
+        # A low sun with a narrow, swaying path of reflected light.
+        sway = (0, 1, 1, 0, 0, -1, -1, 0)
+        glow = (EXTRA["ray"], EXTRA["glint"], EXTRA["horizon"], (235, 93, 64))
+        for step in range(8):
             frame = _rgb_blank()
             for x in range(2, 6):
                 _put(frame, x, 2, EXTRA["sun"])
@@ -523,30 +530,34 @@ def _extra_frames(kind: str) -> tuple[list[list[list[RGB]]], int]:
                 _put(frame, 1, y, EXTRA["sun"])
                 _put(frame, 6, y, EXTRA["sun"])
                 for x in range(2, 6):
-                    _put(frame, x, y, EXTRA["sun_core"])
+                    _put(frame, x, y, EXTRA["sun_core"] if y == 3 else EXTRA["glint"])
             for x in range(8):
                 _put(frame, x, 5, EXTRA["horizon"])
-            for x, y in SUNSET_RAYS[step % 4]:
-                _put(frame, x, y, EXTRA["ray"])
-            for x in range(8):
-                if (x + step) % 3 == 0:
-                    _put(frame, x, 6, EXTRA["glint"])
-                if (x - step) % 3 == 1 and 1 <= x <= 6:
-                    _put(frame, x, 7, EXTRA["glint"])
+            for band, rays in enumerate(SUNSET_RAYS):
+                phase = (step - 2 * band) % 8
+                tone = glow[min(phase, 8 - phase, 3)]
+                for x, y in rays:
+                    _put(frame, x, y, tone)
+            for y in (6, 7):
+                centre = 3 + sway[(step + (7 - y) * 2) % 8]
+                for x in range(8):
+                    distance = abs(x - centre)
+                    if distance <= 7 - y:
+                        _put(frame, x, y, EXTRA["sun"] if distance == 0 else EXTRA["glint"])
+                    elif (x - step // 2 - y) % 4 < 2:
+                        _put(frame, x, y, (116, 96, 219) if y == 6 else (79, 86, 177))
             out.append(frame)
         return out, 240
     if kind == "wind":
         # Three gusts with a bright head running along each, staggered.
-        for step in range(8):
+        tones = (EXTRA["gust_head"], EXTRA["gust_tail"], EXTRA["gust"])
+        for step in range(10):
             frame = _rgb_blank()
             for index, path in enumerate(GUST_PATHS):
-                for x, y in path:
-                    _put(frame, x, y, EXTRA["gust"])
-                head = (step + index * 3) % (len(path) + 2)
-                if head < len(path):
-                    _put(frame, *path[head], EXTRA["gust_head"])
-                    if head > 0:
-                        _put(frame, *path[head - 1], EXTRA["gust_tail"])
+                head = (step + index * 3) % 10
+                for i, (x, y) in enumerate(path):
+                    age = head - i
+                    _put(frame, x, y, tones[age] if 0 <= age < len(tones) else (73, 148, 221))
             out.append(frame)
         return out, 120
     if kind == "heat":
@@ -558,46 +569,57 @@ def _extra_frames(kind: str) -> tuple[list[list[list[RGB]]], int]:
             for y in range(top, 5):
                 _put(frame, 3, y, EXTRA["mercury"])
             _put(frame, 2, 5, EXTRA["mercury_hi"])
-            for y in range(1, 6):
-                _put(frame, 6 + (y + step) % 2, y, EXTRA["shimmer"])
+            _put(frame, 3, top, EXTRA["mercury_hi"])
+            for y in range(1, 5):
+                _put(frame, 4, y, (124, 151, 210))
+            # Keep the heat plume anchored, lifting a warm glint upward.
+            for y, x in enumerate((7, 6, 6, 7, 7, 6), 1):
+                tone = (EXTRA["ray"], EXTRA["shimmer"], EXTRA["horizon"])[(y + step) % 3]
+                _put(frame, x, y, tone)
             out.append(frame)
         return out, 240
     if kind == "fire":
-        # Three flame silhouettes cycle; the core breathes between them.
-        for step in range(6):
+        # The heart never goes dark while the tip leans in the draft.
+        for step, tips in enumerate(FLAME_TIPS):
             frame = _rgb_blank()
-            core = EXTRA["flame_core"] if step % 2 else EXTRA["flame"]
-            _stamp(frame, FLAME_BODY, {"e": EXTRA["flame_edge"], "a": EXTRA["flame"], "c": core})
-            for x, y in FLAME_TIPS[step % 3]:
+            _stamp(frame, FLAME_BODY, {"e": EXTRA["flame_edge"], "a": EXTRA["flame"],
+                                       "c": EXTRA["flame_core"]})
+            for x, y in tips:
                 _put(frame, x, y, EXTRA["flame_edge"])
+            _put(frame, 3 if step < 3 else 4, 4, EXTRA["flame_core"])
+            if 1 <= step <= 3:
+                _put(frame, 3, 3, EXTRA["sun"])
             out.append(frame)
         return out, 120
     if kind == "flood":
         # A drop over rising water; the crest rolls left to right.
         for step in range(8):
             frame = _rgb_blank()
-            _stamp(frame, DROP, {"d": EXTRA["drop"], "h": EXTRA["drop_hi"]})
+            _stamp(frame, DROP, {"d": EXTRA["drop"], "h": EXTRA["drop_hi"], "s": EXTRA["water"]})
             for x in range(8):
-                phase = (x - step) % 4
-                if phase == 0:
-                    _put(frame, x, 5, EXTRA["crest"])
-                _put(frame, x, 6, EXTRA["crest"] if phase in (0, 1) else EXTRA["water"])
-                _put(frame, x, 7, EXTRA["water"])
+                phase = (x - step) % 8
+                if phase in (0, 1, 5):
+                    _put(frame, x, 5, EXTRA["drop_hi"] if phase == 1 else EXTRA["crest"])
+                _put(frame, x, 6, EXTRA["drop"] if phase in (0, 1, 2, 5, 6) else EXTRA["water"])
+                _put(frame, x, 7, (62, 73, 183))
             out.append(frame)
         return out, 240
     # Warning triangle: a bright spark runs clockwise round the outline.
     for step in range(len(TRIANGLE_PATH) // 2):
         frame = _rgb_blank()
         _stamp(frame, TRIANGLE, {"w": EXTRA["warn"], "b": EXTRA["bang"]})
+        for x, y in TRIANGLE_PATH[3:11]:
+            _put(frame, x, y, EXTRA["horizon"])
         head = step * 2
         _put(frame, *TRIANGLE_PATH[head], EXTRA["bang"])
         _put(frame, *TRIANGLE_PATH[head - 1], EXTRA["warn_hot"])
+        _put(frame, *TRIANGLE_PATH[head - 2], EXTRA["ray"])
         out.append(frame)
     return out, 120
 
 
 def frames(kind: str, is_day: bool = True):
-    """Return (frames, delay_ms) for a condition.
+    """Return classic condition artwork and timing, before panel lighting.
 
     Frames are full-colour 8x8 grids (since 2026-10-03); ``paint`` draws them.
     The delay is always a multiple of 120 ms.  The panel ticks every 24 ms and
@@ -612,6 +634,106 @@ def frames(kind: str, is_day: bool = True):
     if kind in EXTRA_KINDS:
         return _extra_frames(kind)
     return _rich_frames("rain" if kind == "freezing" else kind, is_day)
+
+
+# Keep the classic masks, beat counts and particle paths available to old
+# previews. The two panel renderers use the same lighting pass on those poses.
+# Each tuple is the lit shoulder, midtone, shadow and lower edge of the bank.
+_DAY_CLOUD = ((202, 240, 255), (99, 198, 255), (60, 139, 239), (73, 78, 187))
+_NIGHT_CLOUD = ((177, 203, 255), (123, 148, 249), (90, 95, 219), (69, 54, 176))
+
+
+def _light_cloud(frame, day: bool, step: int, storm: bool) -> None:
+    lit, mid, shade, base = _DAY_CLOUD if day else _NIGHT_CLOUD
+    for y, row in enumerate(frame):
+        for x, ink in enumerate(row):
+            if ink == RICH["cloud_glow"]:
+                row[x] = (255, 214, 141) if day else (162, 255, 249)
+            elif ink == RICH["cloud_trail"]:
+                row[x] = RICH["pearl"]
+            elif ink == RICH["cloud_top"]:
+                row[x] = lit if x < 5 else mid
+            elif ink == RICH["cloud"]:
+                # The upper left shoulder catches more light. Give even
+                # the wide overcast bank a bevel on its trailing edge.
+                row[x] = mid if x + y < 8 else shade
+            elif ink in (RICH["cloud_under"], RICH["storm_lit"]):
+                row[x] = shade if x < 2 else base
+
+    if storm:
+        # A soft charge gathers near the mouth of the bolt. Travel down
+        # once per loop, with two quiet beats before the next strike.
+        charge = (0.38, 1.0, 0.68, 0.32, 0.1, 0, 0, 0)[step]
+        for x in (2, 3, 5, 6):
+            frame[4][x] = _mix(base, RICH["storm_lit"], charge / abs(x - 4))
+        for i, ((x, y), _) in enumerate(BOLT_PATH):
+            distance = step - i
+            frame[y][x] = (RICH["bolt"] if distance == 1 else
+                           RICH["bolt_edge"] if distance in (0, 2) else (255, 154, 42))
+
+
+def _light_sky(frame, day: bool, partial: bool, step: int) -> None:
+    if day:
+        # Cooler, white-hot upper edge and a tangerine lower rim. The
+        # original ray glints still turn independently around the disk.
+        for y, row in enumerate(frame):
+            for x, ink in enumerate(row):
+                if ink == RICH["amber"]:
+                    row[x] = (255, 167, 44) if x + y <= (4 if partial else 7) else (255, 87, 48)
+                elif ink == RICH["core"] and x <= 3:
+                    row[x] = (255, 255, 216)
+        return
+    for y, row in enumerate(frame):
+        for x, ink in enumerate(row):
+            if ink == RICH["limb"]:
+                row[x] = (239, 249, 255) if y < 4 else (139, 209, 255)
+            elif ink == RICH["terminator"]:
+                row[x] = (92, 70, 181)
+    stars = PARTLY_STARS if partial else STARS
+    for x, y, phase in stars:
+        level = TWINKLE[(step + phase) % len(TWINKLE)]
+        # The star stays blue at minimum brightness, then glints in ivory.
+        frame[y][x] = _mix((57, 66, 176), RICH["pearl"], level ** 2)
+
+
+def panel_frames(kind: str, is_day: bool = True) -> tuple[list[list[list[RGB]]], int]:
+    """Light the shared weather poses for the current and outlook pages."""
+    art, delay = frames(kind, is_day)
+    if kind == "unknown" or kind in EXTRA_KINDS:
+        return art, delay
+    for step, frame in enumerate(art):
+        if kind in ("clear", "part"):
+            _light_sky(frame, is_day, kind == "part", step)
+        if kind == "fog":
+            # Let each bar carry a highlight back with it. The glow stays
+            # on the bar even through the turnaround at either edge.
+            mist = _DAY_CLOUD[1] if is_day else _NIGHT_CLOUD[1]
+            for band, y in enumerate((1, 3, 5, 7)):
+                left = next(x for x, ink in enumerate(frame[y]) if ink != BLACK)
+                offset = (1, 2, 3, 4, 4, 3, 2, 1)[(step + 2 * band) % 8]
+                for x in range(6):
+                    frame[y][left + x] = (99, 92, 189) if x in (0, 5) else mist
+                frame[y][left + offset] = RICH["pearl"]
+        elif kind != "clear":
+            _light_cloud(frame, is_day, step, kind == "storm")
+        if kind in ("rain", "freezing", "drizzle"):
+            # Stagger the crest of each glint. A simultaneous white flash
+            # across all five streams distracts from the countdown.
+            drops = DRIZZLE_DROPS if kind == "drizzle" else RAIN_DROPS
+            for x, phase in drops:
+                y = 5 + (step // 2 + phase) % 3
+                peak = (step + phase) % 2
+                if kind == "drizzle":
+                    frame[y][x] = RICH["drizzle"] if peak else (68, 155, 222)
+                else:
+                    frame[y][x] = (160, 240, 255) if peak else RICH["rain"]
+        elif kind in ("snow", "sleet"):
+            centre = 6 if kind == "sleet" else FLAKE_CENTRES[step]
+            frame[6][centre] = RICH["pearl"]
+            for direction in (-1, 1):
+                bright = (direction == 1) == (step < 3)
+                frame[6][centre + direction] = RICH["snow"] if bright else (106, 185, 255)
+    return art, delay
 
 
 def _shimmer(art: tuple[str, ...]) -> list[list[str]]:

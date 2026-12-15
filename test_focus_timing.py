@@ -10,6 +10,7 @@ import pytest
 import firmware_compat
 import focus_sprint_preview as focus
 from information_preview import decode
+from tests_support.motion_art import assert_icon
 
 BASELINE = json.loads((Path(__file__).parent / 'docs/focus-timing/before.json').read_text(encoding='utf-8'))
 CASES = BASELINE['cases']
@@ -17,7 +18,7 @@ CHANGED = {'short_break_running': 360, 'long_break_running': 360, 'focus_done_cu
 
 
 @pytest.mark.parametrize('case', CASES, ids=lambda c: f"{c['state']}-{'motion' if c['animated'] else 'still'}-{c['total']}")
-def test_real_wire_preserves_all_rgb_frames_lane_metadata_and_loop_policy(case):
+def test_real_wire_matches_refreshed_rgb_and_preserves_lane_metadata_and_loop_policy(case):
     inputs = {k: case[k] for k in ('state', 'animated', 'remaining', 'total', 'cycle')}
     endpoint = 'offline://focus-regression'
     firmware_compat.observe_device(endpoint, {'version': '1.2.2'})
@@ -25,7 +26,10 @@ def test_real_wire_preserves_all_rgb_frames_lane_metadata_and_loop_policy(case):
     before = case['payload']
     assert {k: v for k, v in after.items() if k != 'icon'} == {k: v for k, v in before.items() if k != 'icon'}
     old, new = decode(before), decode(after)
-    assert new['frames'] == old['frames']  # Decoded RGB, every pose, in order.
+    # The historic cue is still the authority for the text, number of
+    # poses and playback semantics. Freeze the new icon RGB separately.
+    assert len(new['frames']) == len(old['frames'])
+    assert_icon(f"{case['state']}-{case['total']}", case['animated'], after)
     assert new['loop'] == old['loop']
     assert new['bytes'] < 2048 and new['iconBytes'] <= 850
     assert all(frame[8::32] == ['000000'] * 8 for frame in new['frames'])
@@ -35,7 +39,7 @@ def test_real_wire_preserves_all_rgb_frames_lane_metadata_and_loop_policy(case):
         assert new['durations'] == [CHANGED[case['state']]] * len(new['frames'])
         assert after['icon'] != before['icon']
     else:
-        assert after == before  # Includes all static/paused/ready and the work orbit.
+        assert new['durations'] == old['durations']
     if len(new['frames']) > 1:
         assert all(delay > 0 and delay % 120 == 0 for delay in new['durations'])
     if case['state'] == 'focus_done_cue' and case['animated']:

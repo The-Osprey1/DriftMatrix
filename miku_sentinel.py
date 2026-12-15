@@ -26,7 +26,6 @@ import base64
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
-from io import BytesIO
 import json
 import logging
 import os
@@ -35,20 +34,16 @@ import re
 import time
 from typing import Any, Callable
 
-from PIL import Image
+from panel_scene import encode_icon_gif
 
 from visual_system import (
     render_glance_lane,
     AMBER,
-    BLACK,
     CORAL,
     EMERALD,
     FRAME_BEAT_MS,
-    GUTTER_X,
     HEIGHT,
     ICE,
-    ICON_HEIGHT,
-    ICON_WIDTH,
     LANE_HEIGHT,
     LANE_WIDTH,
     LANE_X0,
@@ -56,9 +51,6 @@ from visual_system import (
     MAX_PAYLOAD_BYTES,
     PEARL,
     VIOLET,
-    cycle_length,
-    draw_lane_rail,
-    draw_text,
     measure_text,
     new_frame,
     put_pixel,
@@ -255,76 +247,43 @@ def draw_miku_avatar(
     phase: int,
     activity: MikuActivity = MikuActivity.IDLE,
 ) -> None:
-    """An 8x8 twin-tailed avatar; the state is carried by the collar and eyes.
-
-    Hair stays ICE in every state so it reads as the same character with
-    something wrong, not as three different icons.  The animation is the
-    tails swaying by one column -- at brightness 1 the panel is one bit per
-    channel, so a hue shift collapses to nothing and only displacement
-    survives.
-    """
-    p = phase % 4
-    accent = {
-        MikuState.LIVE: EMERALD,
-        MikuState.ECHO: AMBER,
-        MikuState.OFF: CORAL,
-    }[state]
-
-    # Fringe and crown.
+    """Monitor headphones around a four-column, state-coloured signal."""
+    accent = {MikuState.LIVE: EMERALD, MikuState.ECHO: AMBER, MikuState.OFF: CORAL}[state]
+    step = phase % 8
+    # Steel band, two chamfered ear cups, and an open centre. The band
+    # catches light from above while the signal moves independently.
     for x in range(2, 6):
-        put_pixel(frame, x, 1, ICE)
-        put_pixel(frame, x, 2, ICE)
-
-    # Face.
-    for y in range(3, 6):
-        for x in range(2, 6):
-            put_pixel(frame, x, y, PEARL)
-
-    # Eyes.  OFF closes them into lids in the same cells the open pupils use,
-    # which is the convention the companion's SLEEP mood already set.
-    if state == MikuState.OFF:
-        put_pixel(frame, 2, 4, VIOLET)
-        put_pixel(frame, 5, 4, VIOLET)
-    else:
-        # A blink on one frame of four, and only while she is actually up.
-        blinking = state == MikuState.LIVE and p == 3
-        eye = VIOLET if blinking else accent
-        put_pixel(frame, 2, 4, eye)
-        put_pixel(frame, 5, 4, eye)
-
-    # Collar: the state's colour, four pixels wide under the chin.
-    for x in range(2, 6):
-        put_pixel(frame, x, 6, accent)
-
-    # Twin tails.  They hang straight when she is off -- a still icon is the
-    # honest rendering of a process that is not running.
-    sway = 0 if state == MikuState.OFF else (1 if p in (1, 2) else 0)
-    for y in range(1, 7):
-        put_pixel(frame, 1, y, ICE)
-        put_pixel(frame, 6, y, ICE)
-    put_pixel(frame, 0 + sway, 7, ICE)
-    put_pixel(frame, 7 - sway, 7, ICE)
-
-    # What she is doing, drawn last so it sits on top of the face. Only while
-    # she is actually up: an OFF process is not listening to anything.
+        put_pixel(frame, x, 0, ICE if x < 4 else (93, 164, 247))
+    for outside, inside in ((0, 1), (7, 6)):
+        put_pixel(frame, inside, 1, ICE)
+        put_pixel(frame, outside, 2, (93, 164, 247))
+        for y in (3, 4, 5, 6):
+            put_pixel(frame, outside, y, ICE if y == 3 else (63, 130, 225))
+            put_pixel(frame, inside, y, VIOLET if y < 6 else (97, 67, 185))
     if state is MikuState.OFF:
+        for x in range(2, 6):
+            put_pixel(frame, x, 6, accent)
         return
-    if activity is MikuActivity.LISTENING:
-        # Sound arriving at both sides, rising a row and falling back. The
-        # columns outside the tails are empty in every other state, so this
-        # cannot be confused with the sway.
-        y = 3 + (p % 2)
-        put_pixel(frame, 0, y, accent)
-        put_pixel(frame, 7, y, accent)
-    elif activity is MikuActivity.THINKING:
-        # One dot crossing the empty top row. Four distinct positions, so it
-        # reads as travel rather than as a stuck pixel.
-        put_pixel(frame, 2 + p, 0, accent)
-    elif activity is MikuActivity.SPEAKING:
-        # A mouth opening and closing on the face itself.
-        put_pixel(frame, 3, 5, accent)
-        if p % 2:
-            put_pixel(frame, 4, 5, accent)
+
+    if activity == MikuActivity.THINKING:
+        # Two moving samples turn around the open centre without resetting.
+        orbit = ((2, 3), (3, 2), (4, 2), (5, 3), (5, 4), (4, 5), (3, 5), (2, 4))
+        put_pixel(frame, *orbit[step], PEARL)
+        put_pixel(frame, *orbit[step - 1], accent)
+        put_pixel(frame, *orbit[step - 2], accent)
+        return
+
+    # Inward and outward travelling waveforms distinguish input and output.
+    for i in range(4):
+        if activity == MikuActivity.IDLE:
+            height = 1 + int(i in (1, 2) and step in (2, 3, 4))
+        else:
+            delay = int(i in (1, 2))
+            if activity == MikuActivity.SPEAKING:
+                delay = 1 - delay
+            height = (1, 3, 4, 2, 1, 2, 3, 1)[(step - delay) % 8]
+        for j in range(height):
+            put_pixel(frame, i + 2, 5 - j, PEARL if j == 3 else accent)
 
 
 def build_miku_icon_gif(
@@ -332,41 +291,12 @@ def build_miku_icon_gif(
     animated: bool = True,
     activity: MikuActivity = MikuActivity.IDLE,
 ) -> bytes:
-    frame_count = 4 if animated else 1
     frames = []
-    for phase in range(frame_count):
-        f = new_frame()
-        draw_miku_avatar(f, state, phase, activity)
-        frames.append(f)
-
-    # OFF is one frame drawn four times; paying for the repeats buys a viewer
-    # nothing and costs the icon budget.
-    frame_count = cycle_length(frames)
-    images: list[Image.Image] = []
-    for f in frames[:frame_count]:
-        img = Image.new("RGB", (ICON_WIDTH, ICON_HEIGHT), BLACK)
-        img.putdata([f[y][x] for y in range(ICON_HEIGHT) for x in range(ICON_WIDTH)])
-        images.append(img)
-
-    stream = BytesIO()
-    if animated and frame_count > 1:
-        images[0].save(
-            stream,
-            format="GIF",
-            save_all=True,
-            append_images=images[1:],
-            duration=[FRAME_BEAT_MS] * frame_count,
-            loop=0,
-            disposal=1,
-            optimize=False,
-        )
-    else:
-        images[0].save(stream, format="GIF", optimize=True)
-
-    data = stream.getvalue()
-    if len(data) > ICON_MAX_BYTES:
-        raise ValueError("Miku icon exceeds byte limit")
-    return data
+    for phase in range(8 if animated and state is not MikuState.OFF else 1):
+        frame = new_frame()
+        draw_miku_avatar(frame, state, phase, activity)
+        frames.append(frame)
+    return encode_icon_gif(frames, beat_ms=240 if activity == MikuActivity.IDLE else FRAME_BEAT_MS)
 
 
 # ------------------------------------------------------------------ Data lane
