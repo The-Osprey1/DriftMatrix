@@ -35,6 +35,7 @@ import time
 from typing import Callable, Protocol
 import urllib.error
 import urllib.request
+from http_identity import USER_AGENT
 
 
 class NetworkState(str, Enum):
@@ -673,7 +674,7 @@ def probe_captive_portal(
 
     request = urllib.request.Request(
         url,
-        headers={"User-Agent": "AWTRIX-Network-Sentinel/1.0"},
+        headers={"User-Agent": USER_AGENT},
         method="GET",
     )
     opener = urllib.request.build_opener(NoRedirect)

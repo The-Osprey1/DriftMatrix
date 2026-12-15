@@ -39,7 +39,7 @@ py-modules = [
     "control_status", "desk_companion", "desk_controls", "desk_preferences", "desk_reminder",
     "drift_ecosystem", "drift_link_core", "driftmatrix",
     "firmware_compat", "focus_control", "focus_controller", "focus_sprint", "focus_sprint_preview",
-    "game_mode", "github_sentinel", "hub_status", "icon_library", "iss_watch",
+    "game_mode", "github_sentinel", "http_identity", "hub_status", "icon_library", "iss_watch",
     "maintenance_policy", "meeting_sentinel", "meridian_preview", "miku_sentinel", "network_sentinel",
     "network_sentinel_preview", "network_readout", "next_up", "next_up_controller", "next_up_preview",
     "nightkeeper_logic", "notify_mirror", "now_playing_bridge", "now_playing_push",
