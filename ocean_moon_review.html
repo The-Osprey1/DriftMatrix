@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriftMatrix · Tide &amp; orbit</title>
+<style>
+:root{color-scheme:dark;--paper:#f5f4ee;--sub:#a4b4bf;--line:#2b343c;--tint:#92f1cd}
+*{box-sizing:border-box}
+body{margin:auto;padding:0 clamp(18px,5vw,65px) 28px;max-width:1330px;color:var(--paper);background:#0d1117;
+  font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+header,figcaption,.controls,.tools,footer,.heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,figcaption,footer,output,small,.cue{font:13px/1.3 Consolas,monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--sub)}
+header{padding:24px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;letter-spacing:.16em;color:var(--tint);font-weight:bold}
+.heading{margin:clamp(26px,4vw,50px) 0 30px;align-items:baseline}
+h1{margin:0;font:normal clamp(44px,6vw,75px)/1 Georgia,serif;letter-spacing:-.055em}
+h1 em{font-weight:400;color:var(--tint)}
+h2{margin:0 0 6px;letter-spacing:-.025em;font-size:23px;font-weight:600}
+p{margin:0;color:var(--sub)}
+button{color:inherit;font:inherit;background:none;border:1px solid var(--line);border-radius:6px;
+  cursor:pointer;padding:8px 13px;line-height:1.2;white-space:nowrap}
+button:hover{border-color:var(--tint)}
+:focus-visible{outline:2px solid var(--tint);outline-offset:4px}
+#shots{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+#shots button{display:flex;align-items:center;gap:10px;padding:12px;font-size:14px;white-space:normal;text-align:left}
+#shots canvas{width:clamp(56px,6vw,80px)}
+#shots .name{flex:1}
+#shots small{display:block;font-size:11px;margin-bottom:4px}
+button[aria-pressed=true]{border-color:var(--tint);color:var(--tint);background:#142722}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px}
+figure{margin:0;min-width:0}
+figcaption{margin:0 0 10px}
+figure:last-child figcaption,.cue{color:var(--tint)}
+.lens{background:#040609;padding:clamp(9px,1.5vw,17px);border-radius:9px;border:1px solid #242b33}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.controls{margin:18px 0 24px;font-size:14px;flex-wrap:wrap}
+.tools{gap:8px}
+#play{min-width:78px;background:var(--tint);color:#102017;font-weight:600}
+#seek{flex:1;min-width:110px;margin:0;accent-color:var(--tint);cursor:pointer}
+output{color:var(--paper);letter-spacing:0}
+aside{border-top:1px solid var(--line);padding:22px 0 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cue{padding:12px 16px}
+footer{border-top:1px solid var(--line);padding-top:20px;font-size:12px;text-transform:none;letter-spacing:.01em}
+@media(max-width:1000px){
+ #shots button{flex-direction:column;align-items:start}
+ #shots canvas{width:100%}
+ #shots .name{flex:none}
+ .heading small{display:none}
+}
+@media(max-width:740px){
+ header{font-size:11px;padding:16px 0}
+ .heading{margin:20px 0}
+ #shots{gap:6px}
+ #shots button{padding:4px;font-size:12px;gap:6px;justify-content:start}
+ #shots small{display:none}
+ #pair{grid-template-columns:100%;gap:16px;margin-top:18px}
+ figcaption{margin-bottom:6px;font-size:11px}
+ .controls{margin:14px 0;gap:10px}
+ #seek{order:-2;min-width:55%}
+ output{order:-1}
+ .tools{gap:4px}
+ button{padding:8px 9px}
+ #play{min-width:62px}
+ aside,footer{align-items:start;flex-direction:column;gap:10px}
+ aside{font-size:14px;padding:14px 0}
+ h2{font-size:20px;margin:0 0 4px}
+}
+</style>
+<header>
+  <span class="brand"><svg width="29" height="23" viewBox="0 0 29 23" fill="currentColor" aria-hidden="true"><path d="M0 12h5v5H0zM6 6h5v5H6zM6 18h5v5H6zM12 0h5v5h-5zM12 12h5v5h-5zM18 6h5v5h-5zM18 18h5v5h-5zM24 12h5v5h-5z"/></svg>DriftMatrix</span>
+  <span>32 × 8 &nbsp; / &nbsp; Simulation</span>
+</header>
+<main>
+  <div class="heading"><h1>Tide <em>&amp;</em> orbit</h1><small>Ocean 4.0 &nbsp; + &nbsp; Moon 3.0</small></div>
+  <nav id="shots" aria-label="Choose a scene"></nav>
+  <section id="pair" aria-label="Synchronized comparison">
+    <figure><figcaption>Baseline <span></span></figcaption><div class="lens"><canvas></canvas></div></figure>
+    <figure><figcaption>Preview <span></span></figcaption><div class="lens"><canvas></canvas></div></figure>
+  </section>
+  <div class="controls">
+    <div class="tools">
+      <button id="play">Pause</button>
+      <button id="back" aria-label="Previous frame">−1</button>
+      <button id="next" aria-label="Next frame">+1</button>
+    </div>
+    <input id="seek" type="range" min="0" value="0" aria-label="Frame in clip">
+    <output id="time" for="seek"></output>
+    <div class="tools">
+      <button id="slow" aria-pressed="false" aria-label="Half speed">½×</button>
+      <button id="dim" aria-pressed="false" aria-label="Approximate minimum brightness">1-bit</button>
+      <button id="grid" aria-pressed="true">Grid</button>
+    </div>
+  </div>
+  <aside><div aria-live="polite"><h2></h2><p></p></div><button class="cue">Freeze highlight</button></aside>
+</main>
+<footer>
+  <span>Simulated clocks and lunar phases. Ocean advances only during visible time.</span>
+  <span>120 ms per sample · 1-bit approximates minimum brightness.</span>
+</footer>
+<script>
+const clips = __CLIPS__;
+const $ = selector => document.querySelector(selector);
+const panels = [...document.querySelectorAll('figure canvas')];
+const shots = $('#shots'), seek = $('#seek');
+const pausedAtStart = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let running = !pausedAtStart, current, elapsed = 0, last = performance.now(), drawn = -1;
+const pressed = id => $(id).getAttribute('aria-pressed') === 'true';
+
+function paint(canvas, rgb, frame, grid, dim) {
+  const scale = grid ? 16 : 1, cell = grid ? 14 : 1;
+  canvas.width = scale * 32;
+  canvas.height = scale * 8;
+  const g = canvas.getContext('2d');
+  function channel(i) {
+    const value = rgb.charCodeAt(i);
+    return dim ? (value >= 174 ? 255 : 0) : value;
+  }
+  for (let j = 0, i = frame * 768; j < 256; j++, i += 3) {
+    g.fillStyle = 'rgb(' + [channel(i), channel(i+1), channel(i+2)].join(',') + ')';
+    g.fillRect(j%32 * scale, Math.floor(j/32) * scale, cell, cell);
+  }
+}
+function render(force = false) {
+  const frame = Math.floor(elapsed / current.step);
+  if (frame === drawn && !force) return;
+  drawn = frame;
+  panels.forEach((panel, side) => paint(panel, current.data[side], frame, pressed('#grid'), pressed('#dim')));
+  seek.value = frame;
+  const seconds = beats => (beats * current.step / 1000).toFixed(2);
+  $('#time').value = seconds(frame + 1) + ' / ' + seconds(current.beats) + ' s';
+}
+function setRunning(value) {
+  last = performance.now();
+  running = value;
+  $('#play').textContent = value ? 'Pause' : 'Play';
+}
+function jump(frame) {
+  setRunning(false);
+  elapsed = ((frame + current.beats) % current.beats) * current.step;
+  render();
+}
+function choose(index) {
+  current = clips[index];
+  [...shots.children].forEach((b, i) => b.setAttribute('aria-pressed', i === index));
+  panels.forEach((canvas, i) => {
+    const name = current.app + ' ' + current.versions[i];
+    canvas.closest('figure').querySelector('span').textContent = name;
+    canvas.setAttribute('aria-label', name + ' · ' + current.title);
+  });
+  $('h2').textContent = current.title;
+  $('aside p').textContent = current.note;
+  seek.max = current.beats - 1;
+  elapsed = running ? 0 : current.cue * current.step;
+  setRunning(running);
+  render(true);
+}
+clips.forEach((clip, index) => {
+  clip.data = clip.data.map(value => atob(value));
+  const button = document.createElement('button');
+  button.innerHTML = '<canvas aria-hidden="true"></canvas><span class="name"><small></small></span>';
+  button.querySelector('small').textContent = clip.app;
+  button.querySelector('span').append(clip.title);
+  paint(button.querySelector('canvas'), clip.data[1], clip.cue, false, false);
+  button.onclick = () => choose(index);
+  shots.append(button);
+});
+$('#play').onclick = () => setRunning(!running);
+$('#back').onclick = () => jump(drawn - 1);
+$('#next').onclick = () => jump(drawn + 1);
+$('.cue').onclick = () => jump(current.cue);
+seek.oninput = () => jump(Number(seek.value));
+for (const id of ['#slow', '#dim', '#grid']) {
+  $(id).onclick = () => {
+    $(id).setAttribute('aria-pressed', !pressed(id));
+    render(true);
+  };
+}
+function tick(now) {
+  if (running) {
+    elapsed = (elapsed + Math.max(0, now - last) * (pressed('#slow') ? 0.5 : 1)) % (current.beats * current.step);
+    render();
+  }
+  last = now;
+  requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+choose(0);
+requestAnimationFrame(tick);
+</script>
+</html>
