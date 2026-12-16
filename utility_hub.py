@@ -30,7 +30,7 @@ import commute_radar
 import desk_companion
 import desk_reminder
 from deferred_cue import DeferredCue
-from display_policy import CUE_SECONDS, HubPanelClient
+from display_policy import AttentionSignal, CUE_SECONDS, HubPanelClient
 import hub_status
 import focus_controller
 import github_sentinel
@@ -1352,6 +1352,20 @@ def run_hub(config: HubConfig, stop_event=None, *, timezone_name=None) -> None:
             services.append(meeting)
             names.append("Meeting Sentinel")
             intervals.append(config.meeting.refresh_seconds)
+
+        def attention() -> bool:
+            # Use this pass's observations. Never poll the microphone or GPU twice.
+            return (
+                (focus is not None and focus.engine.state.phase in (
+                    focus_controller.Phase.FOCUS_RUNNING, focus_controller.Phase.FOCUS_DONE_CUE,
+                ))
+                or (meeting is not None and meeting.active_session is not None)
+            )
+
+        panel.busy = lambda: attention() or (game is not None and game.is_gaming())
+        if focus is not None or meeting is not None:
+            services.append(AttentionSignal(config.panel_url, attention))
+
         if config.game_mode.enabled:
             cfg = game_mode.GameModeConfig(extra_games=config.game_mode.extra_games)
             game = game_mode.GameModeController(
@@ -1372,17 +1386,6 @@ def run_hub(config: HubConfig, stop_event=None, *, timezone_name=None) -> None:
             names.append("Quake Watch")
             intervals.append(cfg.burst_poll_seconds)  # 20 s while a felt quake is recent
 
-        def busy() -> bool:
-            # Use this pass's observations. Never poll the microphone or GPU twice.
-            return (
-                (focus is not None and focus.engine.state.phase in (
-                    focus_controller.Phase.FOCUS_RUNNING, focus_controller.Phase.FOCUS_DONE_CUE,
-                ))
-                or (meeting is not None and meeting.active_session is not None)
-                or (game is not None and game.is_gaming())
-            )
-
-        panel.busy = busy
         if config.github.enabled and config.github.repos:
             services.append(
                 build_github_controller(

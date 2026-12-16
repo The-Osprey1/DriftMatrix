@@ -499,6 +499,9 @@ def activate_app(session: requests.Session, base_url: str, *, timeout: float = R
             timeout=timeout,
         )
         gate.observe(response)
+        if 200 <= response.status_code < 300:
+            from display_policy import protect_cue
+            protect_cue(base_url)
     if not 200 <= response.status_code < 300:
         raise RuntimeError(f"AWTRIX HTTP {response.status_code}: {response.text[:200]}")
 

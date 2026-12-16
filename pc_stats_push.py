@@ -1036,6 +1036,8 @@ def activate_app(*, settings: PCSettings | None = None) -> str | None:
                 timeout=settings.request_timeout_seconds if settings else REQUEST_TIMEOUT,
             )
             gate.observe(response)
+            if settings and 200 <= response.status_code < 300:
+                display_policy.protect_cue(settings.panel_url)
     except requests.RequestException as error:
         return _transport_error(error)
     if 200 <= response.status_code < 300:
@@ -1602,6 +1604,8 @@ def run_pc_stats(stop_event=None, settings: PCSettings | None = None) -> None:
                         not was_visible
                         and published_labels
                         and not (gaming and published_view.face == "CPU")
+                        and not (settings and published_view.face in {"CPU", "GPU"}
+                                 and display_policy.attention_active(settings.panel_url))
                         and not call(is_quiet_time)
                         and now >= next_activation
                         and not (settings and display_policy.yield_to_cue(settings.panel_url))

@@ -16,6 +16,8 @@ from service_runtime import scope_directory
 # Let the foreground cue finish before PC Stats can ask to come forward.
 CUE_SECONDS = 10
 _CUE_FILE = "foreground.json"
+_ATTENTION_FILE = "attention.json"
+_ATTENTION_SECONDS = 30
 _FOREGROUND = frozenset({"networksentinel", "nextup", "focus", "deskreminder", "onair0", "quake0"})
 _OPTIONAL = frozenset({"notify0", "ghsentinel", "iss0"})
 _GLANCES = _OPTIONAL | {"planes0", "companion0", "commute0", "miku0"}
@@ -59,6 +61,36 @@ def recent(panel_url: str, filename: str, lifetime: float, *, now: float | None 
         return False
 
 
+def protect_cue(panel_url: str) -> None:
+    """Reserve reading time only after the panel accepted an activation."""
+    publish_time(panel_url, _CUE_FILE, time.time())
+
+
+def attention_active(panel_url: str) -> bool:
+    return recent(panel_url, _ATTENTION_FILE, _ATTENTION_SECONDS)
+
+
+class AttentionSignal:
+    """Share a focus session or live call without recording which or who."""
+
+    def __init__(self, panel_url: str, active: Callable[[], bool]):
+        self.panel_url = panel_url
+        self.active = active
+        self._last: float | None = None
+        self._initialized = False
+
+    def tick(self) -> None:
+        if self.active():
+            now = time.time()
+            if self._last is None or not 0 <= now - self._last < 10:
+                publish_time(self.panel_url, _ATTENTION_FILE, now)
+                self._last = now
+        elif self._last is not None or not self._initialized:
+            publish_time(self.panel_url, _ATTENTION_FILE, None)
+            self._last = None
+        self._initialized = True
+
+
 def yield_to_cue(panel_url: str) -> bool:
     return recent(panel_url, _CUE_FILE, CUE_SECONDS)
 
@@ -81,7 +113,15 @@ class HubPanelClient(PanelClient):
     def push_app(self, name: str, payload: Mapping[str, Any], *,
                  static_payload: Mapping[str, Any] | None = None) -> Any:
         if name in _GLANCES:
-            limit_ms = 4_000 if self.busy() else 6_000
+            hour = self.clock.wall_now().hour
+            if self.busy():
+                limit_ms = 4_000
+            elif 7 <= hour < 10 and name != "commute0":
+                limit_ms = 4_000
+            elif hour >= 17 or hour < 7:
+                limit_ms = 5_000
+            else:
+                limit_ms = 6_000
             payload = _short_visit(payload, limit_ms)
             static_payload = _short_visit(static_payload, limit_ms)
         return super().push_app(name, payload, static_payload=static_payload)
@@ -101,4 +141,4 @@ class HubPanelClient(PanelClient):
 
     def _activation_sent(self, name: str) -> None:
         if name in _FOREGROUND:
-            publish_time(self.base_url, _CUE_FILE, time.time())
+            protect_cue(self.base_url)

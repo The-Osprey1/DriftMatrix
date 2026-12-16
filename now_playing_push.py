@@ -1088,6 +1088,7 @@ async def run_script_bridge(
     stale_after_seconds: float | None = None, script_path: Path | None = None,
     allow_script_install: bool = True,
     reduced_motion: bool = False,
+    panel_schedule: tuple[str, dict[str, str]] | None = None,
 ) -> None:
     """Serve media state while AWTRIX renders the page locally in Berry.
 
@@ -1133,6 +1134,13 @@ async def run_script_bridge(
 
             if reduced_motion and '# @feature reduced_motion' not in template.splitlines():
                 raise RuntimeError('Reduced motion requires a compatible resident script template; use the reviewed 2.2 candidate')
+
+            if "# @feature adaptive_media" in template.splitlines():
+                from media_policy import MediaPolicy
+                zone, quiet = panel_schedule or (None, None)
+                state_store.presentation = MediaPolicy(
+                    endpoint, timezone_name=zone, quiet_hours=quiet,
+                )
 
             setup_failures = 0
             while not _stop_requested(stop_event):
@@ -1652,6 +1660,8 @@ def run_worker(config: DriftMatrixConfig, stop_event: threading.Event) -> int:
         poll_seconds=options.get("poll_seconds", MEDIA_POLL_SECONDS),
         stale_after_seconds=options.get("stale_after_seconds", STATE_STALE_SECONDS),
         script_path=options.get("script_path"),
+        **({"panel_schedule": (config.panel.timezone, dict(config.panel.quiet_hours))}
+           if options.get("script_path") else {}),
         **({"reduced_motion": True} if options.get("reduced_motion", False) else {}),
         **({"allow_script_install": False} if not options.get("allow_script_install", True) else {}),
     ))

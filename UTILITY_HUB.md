@@ -24,27 +24,56 @@ show it immediately. The Hub allows one activation every ten seconds.
   notifications stay in rotation without jumping to the front. Each failed
   workflow attempt gets at most one interruption opportunity per Hub run.
   Unchanged single-repository status refreshes every 30 seconds.
-- Planes, Companion, Commute, Miku, GitHub, ISS and mirrored notifications
-  get up to six seconds per visit, or four while busy. New timing applies
-  at the next normal push. The Hub preserves scrolling text, alert reading
-  time and page expiry. It leaves the clock's saved Time slots and app
-  order alone. The time between clock visits depends on the active pages.
+- Routine icon pages are capped at four seconds when busy, six in the
+  daytime and five in the evening. Morning glances get four seconds,
+  except Commute, which keeps its full six. The next normal push applies
+  the new limit. Scrolling text, alerts and page expiry are unchanged.
 - Game Mode shows GPU temperature for six seconds. A steady temperature
   refreshes at 15 seconds with the default polling cadence. A change in
   severity or sensor availability updates at the next poll. While Game
   Mode is current, PC Stats drops its GPU load page and keeps CPU load
   passive. RAM and network alerts retain precedence.
-- The supervised workers share only two timestamps under the runtime
-  directory in the panel's service lock folder. A successful Game Mode
-  push updates `gaming.json`. Game exit clears it and it expires after
-  25 seconds if the Hub stops. A successful Network, Next Up, Focus,
-  reminder, On-Air or Quake activation updates `foreground.json`. PC Stats
-  can still publish its page but yields the foreground for ten seconds.
-  Missing, invalid or expired timestamps leave ordinary behavior intact.
+- Supervised workers share three timestamps in each panel's service lock
+  folder. Game Mode clears `gaming.json` on exit. A successful push keeps
+  it fresh for 25 seconds. A running focus session or microphone capture
+  refreshes `attention.json` every ten seconds and clears it on exit.
+  It expires after 30 seconds. Both CPU and GPU load stay passive during
+  Focus or calls. RAM and network alerts can still come forward.
+- A successful activation of Network, Next Up, Focus, Reminder, On-Air,
+  Quake, PC Stats or unhealthy air quality updates `foreground.json`.
+  This reserves ten seconds of reading time against media jumps. PC Stats
+  also checks the timestamp before interrupting. Missing or expired
+  timestamps are ignored. No title or meeting details go into these files.
 
-These rules require no new configuration or firmware. They govern Hub and
-PC Stats requests. Resident scripts and manual changes still control their
-own display transitions.
+## Adaptive playback and rotation
+
+Now Playing 2.7 uses the existing one-second media poll. Playback starting
+from idle can come forward immediately. Later track identities settle for
+1.5 seconds from the first panel poll that sees them, usually two polls.
+Changing track again restarts the wait. Only the latest track survives.
+A higher-priority cue holds playback back until its reading window ends.
+Quiet hours, Focus, calls and games keep track changes in normal rotation.
+Short titles get four seconds during games instead of seven. Longer titles
+finish scrolling or showing their reduced-motion cards before advancing.
+
+The optional integer `a` in the media response means passive (0), regular
+(1), game (2), or hold (3). It is sent only for an `adaptive_media`
+template. Reduced motion remains independent. The resident shares one
+short value in `nowplaying.pace` for Moon and Ocean, refreshed even when
+idle. After ten seconds without a fresh value both fall back to local time.
+
+| Local time or activity | Ocean 3.5.1 visit | Moon 2.7.1 minimum spacing |
+| --- | --- | --- |
+| 07:00 to 10:00 | 14 seconds | 120 seconds |
+| 10:00 to 17:00 | 30 seconds | 60 seconds |
+| Daytime music after 10:00 | 20 seconds | Every rotation |
+| Evening | Follows the existing daylight rule | Every rotation |
+| Busy or protected cue | 8 seconds if eligible | 90 seconds, or 120 in the morning |
+
+Moon still completes its 11-second sequence. Spacing is measured from
+the previous visit's start. The first valid visit can always appear.
+The clock retains its saved app order and both Time slots. These changes
+leave Nightkeeper, power, brightness and service enablement untouched.
 
 ## Network Sentinel
 
