@@ -1,4 +1,4 @@
-"""One durable desk countdown, with static 32x8 artwork and an opt-in hub service.
+"""One durable desk countdown, with an opt-in hub service and a brief due cue.
 
 The desktop writes a local schedule; only ReminderController contacts the panel.
 Deadlines use wall time, continue through PC sleep, and expire ten minutes after
@@ -20,11 +20,13 @@ import uuid
 from deferred_cue import DeferredCue
 from focus_control import default_data_dir
 from panel_client import MutationPriority
+from panel_scene import encode_icon_gif, lane_payload
 import visual_system as visual
 
 APP_NAME = "deskreminder"
 STATE_NAME = "desk_reminder.json"
 REFRESH_SECONDS = 5
+PAGE_DURATION_MS = 8_000
 LIFETIME_MS = 30_000
 DUE_WINDOW_SECONDS = 600
 
@@ -155,12 +157,33 @@ def render(reminder: Reminder, now: float, *, show_label: bool = False):
     return frame
 
 
-def build_payload(reminder: Reminder, now: float) -> dict:
+def _due_bell_gif(frame: visual.Frame) -> bytes:
+    """Swing the clapper and sweep a reflection across the lip in five poses."""
+    # Same quiet endpoints as the Focus check, even on a decoder that repeats.
+    frames = []
+    for step, clapper in enumerate((3, 2, 3, 4, 3)):
+        bell = [row[:8] for row in frame]
+        if 0 < step < 4:
+            bell[6][3] = visual.BLACK
+            bell[6][clapper] = visual.AMBER
+            bell[5][step * 2 - 1] = visual.PEARL
+            if step == 2:
+                bell[0][0] = bell[0][6] = visual.GOLD
+                bell[1][0] = bell[1][6] = visual.AMBER
+            else:
+                bell[0][1 if step == 1 else 5] = visual.AMBER
+        frames.append(bell)
+    return encode_icon_gif(frames, 2 * visual.FRAME_BEAT_MS, loop=False)
+
+
+def build_payload(reminder: Reminder, now: float, *, animated: bool = False) -> dict:
     frame = render(reminder, now, show_label=int((now - reminder.created_at) // 10) % 2 == 1)
+    if animated and reminder.phase(now) == "due":
+        return lane_payload(frame, _due_bell_gif(frame), duration_ms=PAGE_DURATION_MS, lifetime_ms=LIFETIME_MS)
     bitmap = bytes(channel for row in frame for pixel in row for channel in pixel)
     return {
         "draw": [["bitmap", 0, 0, 32, 8, base64.b64encode(bitmap).decode("ascii")]],
-        "backgroundColor": "#000000", "durationMs": 8000,
+        "backgroundColor": "#000000", "durationMs": PAGE_DURATION_MS,
         "lifetimeMs": LIFETIME_MS, "lifetimeExpiry": "remove",
     }
 
@@ -217,14 +240,20 @@ class ReminderController:
             self.delivery_status = None
             return phase
         key = (reminder.id, phase)
-        if phase == "due" and self._due_id != reminder.id:
+        first_due = phase == "due" and self._due_id != reminder.id
+        if first_due:
             # One chance per due reminder. Refreshes and repeated cooldowns
             # must not extend the original opportunity to take the foreground.
             self._due_id = reminder.id
             self._cue.start(reminder.due_at + DUE_WINDOW_SECONDS - now)
         if key != self.last_key or not 0 <= now - self.last_push < REFRESH_SECONDS:
-            payload = build_payload(reminder, now)
-            self.panel.push_app(APP_NAME, payload, static_payload=payload)
+            # Only animate a fresh deadline. Late wakeups, retries and ordinary
+            # refreshes use the original still, with no added panel writes.
+            static = build_payload(reminder, now)
+            payload = static
+            if first_due and now - reminder.due_at < REFRESH_SECONDS:
+                payload = build_payload(reminder, now, animated=True)
+            self.panel.push_app(APP_NAME, payload, static_payload=static)
             self.present, self.last_push, self.last_key = True, now, key
             self.delivery_status = {"id": reminder.id, "phase": phase, "sent_at": self.clock()}
         if self._cue.ready:

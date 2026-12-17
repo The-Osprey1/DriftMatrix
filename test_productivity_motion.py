@@ -78,8 +78,20 @@ def test_network_loss_preserves_six_beats_even_for_consecutive_omissions(percent
         assert lit == (phase not in network.loss_omission_phases(percent))
 
 
+def test_success_light_traces_once_and_settles_on_the_complete_check():
+    run = github.WorkflowRun("a/b", 1, "completed", "success")
+    motion = on_wire(github.build_ci_payload(run))
+    still = on_wire(github.build_ci_payload(run, animated=False))
+    assert not motion["loop"] and not still["loop"]
+    assert motion["durations"] == [120] * 8
+    assert motion["frames"][0] == motion["frames"][-1] == still["frames"][0]
+    assert len({tuple(f) for f in motion["frames"]}) == 7
+    for frame in motion["frames"]:
+        assert [p for i, p in enumerate(frame) if i % 32 >= 9] == [
+            p for i, p in enumerate(still["frames"][0]) if i % 32 >= 9]
+
+
 @pytest.mark.parametrize(("build", "count"), [
-    (lambda anim: github.build_ci_payload(github.WorkflowRun("a/b", 1, "completed", "success"), anim), 7),
     (lambda anim: github.build_ci_payload(github.WorkflowRun("a/b", 2, "completed", "failure"), anim), 6),
     (lambda anim: github.build_ci_payload(github.WorkflowRun("a/b", 3, "in_progress", None), anim), 4),
     (lambda anim: github.build_pr_payload(github.PRRadarReport("a/b", 4, 2, 49 * 3600), anim), 4),

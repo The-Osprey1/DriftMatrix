@@ -11,12 +11,12 @@ import argparse
 import base64
 from dataclasses import dataclass
 import hashlib
-import json
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 from moon_review import MoonPreview
+from panel_comparison import write_player
 from ocean_preview import OceanPreview
 from weather.minify_ax import minify
 
@@ -127,9 +127,9 @@ def export(out, clips=CLIPS):
     for i, still in enumerate(stills):
         sheet.paste(still, (0, 212 * i))
     sheet.save(out / "stills.png")
-    template = (ROOT / "ocean_moon_review.html").read_text(encoding="utf-8")
-    payload = json.dumps(records, separators=(",", ":")).replace("<", r"\u003c")
-    (out / "index.html").write_text(template.replace("__CLIPS__", payload), encoding="utf-8")
+    write_player(out, records, title="Tide & orbit", subtitle="Ocean 4.0  +  Moon 3.0",
+                 note="Simulated clocks and lunar phases. Ocean advances only during visible time.",
+                 columns=5)
 
 
 if __name__ == "__main__":

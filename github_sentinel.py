@@ -19,6 +19,7 @@ from typing import Any, Callable, Sequence
 
 from PIL import Image
 
+from panel_scene import encode_icon_gif
 from visual_system import (
     glance_text_width,
     render_glance_lane,
@@ -323,7 +324,12 @@ def lane_bitmap_b64(frame: Frame) -> str:
 def build_ci_payload(run: WorkflowRun, animated: bool = True) -> dict:
     if run.status == "completed":
         if run.conclusion == "success":
-            icon = build_icon_gif(draw_ci_pass_icon, frame_count=7, animated=animated)
+            # One pass of the highlight, landing on the still checkmark.
+            frames = [new_frame() for _ in range(8 if animated else 1)]
+            for phase, frame in enumerate(frames):
+                draw_ci_pass_icon(frame, phase)
+            icon = encode_icon_gif(frames, loop=False)
+            validate_icon_gif(icon)
         else:
             icon = build_icon_gif(draw_ci_fail_icon, frame_count=6, animated=animated)
     else:

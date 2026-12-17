@@ -243,13 +243,16 @@ READY_ARROW = frozenset(
 READY_TIP = frozenset({(6, 3)})
 
 DONE_CHECK = frozenset({(1, 4), (2, 5), (3, 6), (4, 5), (5, 4), (6, 3), (7, 2)})
+# A warm spark opens and settles as light follows the check's rising bevel.
+# Keep the mint stroke intact and land back on the static icon.
 DONE_SPARKLE_STEPS: tuple[frozenset[tuple[int, int]], ...] = (
     frozenset(),
-    frozenset({(2, 1)}),
+    frozenset({(2, 2)}),
     frozenset({(2, 1), (2, 0), (1, 1), (3, 1), (2, 2)}),
-    frozenset({(2, 3), (0, 1), (4, 1)}),
+    frozenset({(1, 1), (3, 1)}),
     frozenset(),
 )
+DONE_GLINT = ((), ((2, 6), (3, 7)), ((4, 6), (5, 5)), ((6, 4), (7, 3)), ())
 
 
 def normalize_state(value: Any) -> FocusState:
@@ -648,7 +651,13 @@ def _done_icon(phase: int | None) -> Frame:
     _paint(frame, ((x, y + 1) for x, y in DONE_CHECK), TEAL_DIM)
     if phase is not None:
         step = min(max(0, int(phase)), len(DONE_SPARKLE_STEPS) - 1)
-        _paint(frame, DONE_SPARKLE_STEPS[step], GOLD if step == 3 else PEARL)
+        _paint(frame, DONE_SPARKLE_STEPS[step], AMBER if step == 3 else GOLD)
+        if step == 2:
+            _put(frame, 2, 1, PEARL)
+        if DONE_GLINT[step]:
+            trail, head = DONE_GLINT[step]
+            _put(frame, *trail, TEAL)
+            _put(frame, *head, ICE)
     return frame
 
 
@@ -732,7 +741,7 @@ def motion_points(
         return frozenset(points)
     if normal_state is FocusState.FOCUS_DONE_CUE:
         index = min(max(0, int(phase)), len(DONE_SPARKLE_STEPS) - 1)
-        return DONE_SPARKLE_STEPS[index]
+        return DONE_SPARKLE_STEPS[index].union(DONE_GLINT[index])
     return frozenset()
 
 

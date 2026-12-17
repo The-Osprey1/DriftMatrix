@@ -24,6 +24,7 @@ from typing import Iterable
 
 from PIL import Image
 
+from panel_scene import encode_icon_gif
 from visual_system import LANE_X0 as GLANCE_LANE_X0, gamma_lerp, render_glance_lane
 
 
@@ -409,6 +410,12 @@ def _image(frame: Frame) -> Image.Image:
 @lru_cache(maxsize=64)
 def _cached_icon_gif(state: NetworkState, loss_percent: int, animated: bool) -> bytes:
     frames = icon_frames(state, loss_percent=loss_percent)
+    if animated and state is NetworkState.RECOVERY:
+        # Once the signal has returned, leave all arcs lit. Repeated drops
+        # back to a single dot suggest a connection that is still failing.
+        data = encode_icon_gif(frames, FRAME_MS, loop=False)
+        validate_icon_gif(data)
+        return data
     if not animated:
         frames = [_base_icon(state)]
     images = [_image(frame) for frame in frames]

@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DriftMatrix · Tide &amp; orbit</title>
+<title>DriftMatrix · __TITLE__</title>
 <style>
 :root{color-scheme:dark;--paper:#f5f4ee;--sub:#a4b4bf;--line:#2b343c;--tint:#92f1cd}
 *{box-sizing:border-box}
@@ -21,7 +21,7 @@ button{color:inherit;font:inherit;background:none;border:1px solid var(--line);b
   cursor:pointer;padding:8px 13px;line-height:1.2;white-space:nowrap}
 button:hover{border-color:var(--tint)}
 :focus-visible{outline:2px solid var(--tint);outline-offset:4px}
-#shots{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+#shots{display:grid;grid-template-columns:repeat(__COLUMNS__,minmax(0,1fr));gap:12px}
 #shots button{display:flex;align-items:center;gap:10px;padding:12px;font-size:14px;white-space:normal;text-align:left}
 #shots canvas{width:clamp(56px,6vw,80px)}
 #shots .name{flex:1}
@@ -71,7 +71,7 @@ footer{border-top:1px solid var(--line);padding-top:20px;font-size:12px;text-tra
   <span>32 × 8 &nbsp; / &nbsp; Simulation</span>
 </header>
 <main>
-  <div class="heading"><h1>Tide <em>&amp;</em> orbit</h1><small>Ocean 4.0 &nbsp; + &nbsp; Moon 3.0</small></div>
+  <div class="heading"><h1>__HEADING__</h1><small>__SUBTITLE__</small></div>
   <nav id="shots" aria-label="Choose a scene"></nav>
   <section id="pair" aria-label="Synchronized comparison">
     <figure><figcaption>Baseline <span></span></figcaption><div class="lens"><canvas></canvas></div></figure>
@@ -94,8 +94,8 @@ footer{border-top:1px solid var(--line);padding-top:20px;font-size:12px;text-tra
   <aside><div aria-live="polite"><h2></h2><p></p></div><button class="cue">Freeze highlight</button></aside>
 </main>
 <footer>
-  <span>Simulated clocks and lunar phases. Ocean advances only during visible time.</span>
-  <span>120 ms per sample · 1-bit approximates minimum brightness.</span>
+  <span>__NOTE__</span>
+  <span>1-bit approximates minimum brightness.</span>
 </footer>
 <script>
 const clips = __CLIPS__;
@@ -143,7 +143,7 @@ function choose(index) {
   current = clips[index];
   [...shots.children].forEach((b, i) => b.setAttribute('aria-pressed', i === index));
   panels.forEach((canvas, i) => {
-    const name = current.app + ' ' + current.versions[i];
+    const name = current.labels ? current.labels[i] : current.app + ' ' + current.versions[i];
     canvas.closest('figure').querySelector('span').textContent = name;
     canvas.setAttribute('aria-label', name + ' · ' + current.title);
   });

@@ -224,7 +224,10 @@ class EncodingAndPayloadTests(unittest.TestCase):
                 frames, durations, loop = self.decode_gif(first)
                 self.assertEqual(len(frames), 6)
                 self.assertEqual(durations, [120] * 6)
-                self.assertEqual(loop, 0)
+                self.assertEqual(loop, None if state is art.NetworkState.RECOVERY else 0)
+                if state is art.NetworkState.RECOVERY:
+                    still, _, _ = self.decode_gif(art.build_icon_gif(state, animated=False))
+                    self.assertEqual(frames[-1].tobytes(), still[0].tobytes())
                 self.assertTrue(all(frame.size == (8, 8) for frame in frames))
                 with Image.open(BytesIO(first)) as image:
                     self.assertNotIn("transparency", image.info)

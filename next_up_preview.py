@@ -1,9 +1,9 @@
 """Exact 32x8 art and payloads for AWTRIX Next Up.
 
-The current payload holds ETA and compact event identity for 2.4 seconds each,
-with an 8x8 calendar, black x8 gutter, and unchanged countdown rail. An exact
-shared palette keeps its full-width GIF below 1KB. Static safety mode retains
-the 8x8 still calendar and bitmap ETA lane. Aliases reach both representations.
+The ETA and event title each have a 2.4 s slot. The last 240 ms roll the
+text up into the next card, with the calendar, gutter and rail held steady.
+NOW uses direct cuts. Static safety mode retains the 8x8 still calendar and
+bitmap ETA lane. Aliases reach both representations.
 
 The older build_animation/panel_frames APIs remain a separate marquee model;
 they are not previews of build_payload. Use information_preview.py to decode
@@ -865,7 +865,7 @@ def card_title(title: str) -> str:
 
 
 def calendar_cards(visual: VisualEvent) -> list[Frame]:
-    """Two held cards with a continuous ten-position calendar orbit.
+    """The ten anchor poses of the calendar orbit, before text movement.
 
     Time and identity each get 2.4 seconds. NOW keeps a still calendar icon.
     The same remaining-time rail is carried through both cards.
@@ -885,9 +885,37 @@ def calendar_cards(visual: VisualEvent) -> list[Frame]:
     return output
 
 
-def _encode_cards(frames: Sequence[Frame]) -> bytes:
+def _card_timeline(visual: VisualEvent, cards: Sequence[Frame]) -> list[tuple[Frame, int]]:
+    """Roll real glyph rows through the five-row text window, including the seam."""
+    timeline = []
+    half = len(cards) // 2
+    for i, current in enumerate(cards):
+        if visual.urgency is Urgency.NOW or visual.eta == "NOW" or (i + 1) % half:
+            timeline.append((current, CARD_FRAME_MS))
+            continue
+        following = cards[(i + 1) % len(cards)]
+        outgoing = [row[LANE_X0:] for row in current[1:6]]
+        incoming = [row[LANE_X0:] for row in following[1:6]]
+        if outgoing == incoming:
+            timeline.append((current, CARD_FRAME_MS))
+            continue
+
+        # Two rows per beat with a dark separator. The next orbit position
+        # lands on the original 480 ms boundary, even as the GIF loops.
+        timeline.append((current, CARD_FRAME_MS - 2 * FRAME_MS))
+        strip = outgoing + [[BLACK] * LANE_WIDTH] + incoming
+        for offset in (2, 4):
+            frame = [row[:] for row in current]
+            for y, row in enumerate(strip[offset:offset + 5], 1):
+                frame[y][LANE_X0:] = row
+            timeline.append((frame, FRAME_MS))
+    return timeline
+
+
+def _encode_cards(timeline: Sequence[tuple[Frame, int]]) -> bytes:
     # A shared exact palette allows GIF delta rectangles, avoiding a full
     # local color table per frame. No quantization or loss of shading.
+    frames, delays = zip(*timeline)
     colors = list(dict.fromkeys(pixel for frame in frames for row in frame for pixel in row))
     if len(colors) > 256:
         raise ValueError('Calendar cards exceed the exact GIF palette')
@@ -902,11 +930,8 @@ def _encode_cards(frames: Sequence[Frame]) -> bytes:
         images.append(image)
     stream = BytesIO()
     images[0].save(stream, format='GIF', save_all=True, append_images=images[1:],
-                   duration=CARD_FRAME_MS, loop=0, disposal=1, optimize=False, palette=palette)
-    encoded = stream.getvalue()
-    if len(encoded) > 1024:
-        raise ValueError('Calendar cards exceed the 1KB image budget')
-    return encoded
+                   duration=list(delays), loop=0, disposal=1, optimize=False, palette=palette)
+    return stream.getvalue()
 
 
 def build_payload(
@@ -920,7 +945,7 @@ def build_payload(
     duration_ms: int = PAGE_DURATION_MS,
     lifetime_ms: int = LIFETIME_MS,
 ) -> dict[str, Any]:
-    """Show held ETA/title cards; safety mode retains the still ETA lane.
+    """Show rolling ETA/title cards. Safety mode retains the still ETA lane.
 
     Cards use a bounded 32x8 GIF with exact shared palette and delta frames.
     No marquee or extra app slot is needed. The legacy build_animation API
@@ -931,15 +956,22 @@ def build_payload(
         raise ValueError("duration_ms and lifetime_ms must be positive")
     visual = coerce_event(event, title=title, eta=eta, minutes_until=minutes_until, urgency=urgency)
     if animated:
+        cards = calendar_cards(visual)
+        gif = _encode_cards(_card_timeline(visual, cards))
+        if len(gif) > 1024:
+            # Preserve both readings even if a dense title exceeds the budget.
+            gif = _encode_cards([(frame, CARD_FRAME_MS) for frame in cards])
+        if len(gif) > 1024:
+            raise ValueError('Calendar cards exceed the 1KB image budget')
         payload = {
-            'icon': base64.b64encode(_encode_cards(calendar_cards(visual))).decode('ascii'),
+            'icon': base64.b64encode(gif).decode('ascii'),
             'iconMode': 'fixed', 'iconOffsetX': 0, 'draw': [],
             'backgroundColor': '#000000', 'durationMs': max(int(duration_ms), CARD_FRAME_MS * len(ORBIT_PATH)),
             'lifetimeMs': int(lifetime_ms), 'lifetimeExpiry': 'remove',
         }
         if int(lifetime_ms) < CARD_FRAME_MS * len(ORBIT_PATH):
             raise ValueError('lifetime_ms must cover one calendar card cycle')
-        if serialized_size(payload) >= 2048:
+        if serialized_size(payload) + len('data:image/gif;base64,') >= 2048:
             raise ValueError('Calendar cards exceed the 2KB payload budget')
         return payload
     icon = calendar_frame(visual.urgency, 0, 1)
