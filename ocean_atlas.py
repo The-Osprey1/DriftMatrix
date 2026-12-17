@@ -1,0 +1,234 @@
+"""Original Ocean 5.0 sprite sheets. Run this after editing the art to repack the resident."""
+from pathlib import Path
+
+SOURCE = Path(__file__).with_name("ocean-v5.0.ax")
+KEY = "KWAORYLGTJICBDVP"
+PALETTES = (
+    "071733 FFFFF4 FFCA45 FF771B E53730 FFF58C 9CFF7B 27CC79 40EBBE 076461 B6FBFF 49CFFF 2160DD 2B408B 679CE4 C1C9FF",
+    "020627 FFFFFA FFE55C FF7834 F13272 FFB382 AAFF67 0797AF 50FFD2 6B34B6 BCFBFF 26DCFF 3375E9 303583 9B87FF FF70CB",
+)
+# Facing right. Fin poses run 0,1,2,1. Travelling waves use a longer cycle.
+# A dot leaves the water visible. Overlays can erase pigment with a hyphen.
+NAMES = ("Clownfish", "Sea turtle", "Blue tang", "Whale shark", "Dolphin",
+         "Lanternfish", "Moon jelly", "Anglerfish", "Giant squid", "Oarfish")
+BODIES = (
+    """
+    ...........
+    .....AA....
+    ...AWOOIWA.
+    ..ROWOOWOKA
+    ..ROIWORWOO
+    ...ORWROWO.
+    .....OR....
+    """,
+    """
+    .............
+    .....LLLG....
+    ...LGTGJGJ...
+    ..GJGJGJGJ.LL
+    .TGGGGGGGGGLK
+    ...YYYYYY..GG
+    .............
+    """,
+    """
+    ...........
+    .....CCBB..
+    ...BDKKKBC.
+    ..BBKCCBKKC
+    ..BKKBBBBBB
+    ...DBBBBDD.
+    .....DDD...
+    """,
+    """
+    .............B........
+    ............BB........
+    .......VVIVVIVVIVVIV..
+    .....VBIBBBIBBBIBBBBV.
+    ....BVBBBIBBIBBBBIBBKB
+    .....DDBBBBBBBBDBBBIII
+    ........IIIIIIIDIII...
+    ..............D.......
+    """,
+    """
+    ........D........
+    .......VD........
+    .....VVVVVVVV....
+    ...VBBBBBBBBKV...
+    ..BDDIIIIIIIIIVVV
+    ...II...BD.......
+    ........D........
+    """,
+    """
+    ............
+    .....BBV....
+    ...DVBBBDD..
+    ..DBDDDDDCW.
+    ...DDDDDDBDD
+    ....CTCTCTI.
+    ......B.....
+    """,
+    """
+    ....III....
+    ..ICVVVCI..
+    .CVVPPPVVC.
+    .BVPPWPPVB.
+    .CVICICIVC.
+    ...........
+    ...........
+    ...........
+    """,
+    """
+    ...........
+    ...VVV.....
+    ..VJJJJB...
+    ..JDDWJJB..
+    ..DDDADIKKK
+    ..JDDJIK...
+    ...BBBIKIKW
+    ....DDDDDD.
+    """,
+    """
+    ....................
+    ............PP..R...
+    ...........PRRRRRR..
+    ........YYROOOOORRRP
+    ........PPWKRRRRRRR.
+    ..........IPPPRRR...
+    ............RR......
+    ....................
+    """,
+    """
+    ...................R...
+    ..................R.R..
+    ..................RR...
+    ..................PPVI.
+    ..................IIIKW
+    ...................VVV.
+    ....................R..
+    .....................R.
+    """,
+)
+TAIL = (((0, 1, "O"), (0, 2, "AO"), (0, 3, "RO"), (1, 4, "R")),
+        ((0, 2, "O"), (0, 3, "AO"), (0, 4, "AO"), (0, 5, "R")),
+        ((1, 3, "R"), (0, 4, "RO"), (0, 5, "AO"), (0, 6, "O")))
+FLUKES = (((0, 2, "V"), (1, 3, "VB"), (2, 4, "BB"), (1, 5, "D")),
+          ((0, 2, "V"), (0, 3, "VB"), (1, 4, "BBB"), (0, 5, "DB"), (0, 6, "D")),
+          ((1, 3, "V"), (2, 4, "BB"), (1, 5, "DB"), (0, 6, "D"), (0, 7, "D")))
+
+
+def motion(kind, pose):
+    if kind in (0, 2, 5):
+        colors = ("AOR", "YAO", "CBV")[(0, 2, 5).index(kind)]
+        for x, y, row in TAIL[pose]:
+            yield x, y, row.translate(str.maketrans("AOR", colors))
+        if kind == 0:
+            yield 5, 3 + pose // 2, "A"
+        if kind == 5:
+            yield 4 + pose * 2, 5, "W"
+    elif kind == 1:
+        yield 2, 5, "JG"
+        yield 1, 5 + pose // 2, "G"
+        yield 7, 4, "TT"
+        yield 7 - pose, 5, "GG"
+        yield 6 - pose, 6, "JG"
+        yield 5 - pose, 7, "L"
+    elif kind == 3:
+        yield from FLUKES[pose]
+        yield 12 + pose, 5, "D"
+        yield 11 + pose, 6, "DB"
+        yield 10 + pose, 7, "D"
+    elif kind == 4:
+        yield from (((0, 2, "V"), (1, 3, "B"), (0, 4, "D"), (1, 4, "B")),
+                    ((0, 4, "VV"), (1, 5, "B"), (0, 6, "D")),
+                    ((1, 5, "B"), (0, 6, "VB"), (0, 7, "D")))[pose]
+    elif kind == 6:
+        for x in (2, 4, 6, 8):
+            dx = (x // 2 + pose) % 3 - 1
+            yield x, 5, "V"
+            yield x + dx, 6, "P" if x in (4, 6) else "B"
+            if x in (4, 6):
+                yield x + dx - 1, 7, "C"
+        if pose == 1:
+            yield 1, 4, "-V"
+            yield 8, 4, "V-"
+        if pose == 2:
+            yield 0, 4, "V"
+            yield 10, 4, "V"
+    elif kind == 7:
+        yield 4, 1, "BBBBB"
+        yield 7, 0, "BCB"
+        yield 9, 1, "C"
+        yield 9, 2, "LAW"[pose]
+        yield 8, 2, "G" if pose == 1 else "C"
+        yield 10, 2, "G"
+        yield 0, 3 + pose, "VJ"
+        yield 1, 4, "J"
+    elif kind == 8:
+        for y, color in ((2, "P"), (4, "O"), (6, "R")):
+            for i in range(5):
+                wave = (0, -1, 0, 1)[(i + y // 2 + pose) % 4] if i < 4 else 0
+                yield i * 2, y + wave, color * 2 if i else "Y" + color
+    elif kind == 9:
+        for i in range(9):
+            y = 4 + (0, -1, -1, 0, 1, 1)[(i + pose) % 6]
+            yield i * 2, y - 1, "RR"
+            yield i * 2, y, "VI" if i % 2 else "II"
+            if i >= 4:
+                yield i * 2, y + 1, "BB"
+
+
+def pose_rows(kind, pose):
+    rows = [list(row.strip()) for row in BODIES[kind].strip().splitlines()]
+    assert len(rows) <= 8 and len({len(row) for row in rows}) == 1
+    w = len(rows[0])
+    rows.extend([list("." * w) for _ in range(8 - len(rows))])
+    for x, y, strip in motion(kind, pose):
+        assert 0 <= x and x + len(strip) <= w and 0 <= y < 8
+        rows[y][x:x+len(strip)] = strip.replace("-", ".")
+    return rows
+
+
+def runs(rows):
+    for y, row in enumerate(rows):
+        x = 0
+        while x < len(row):
+            end = x + 1
+            while end < min(x + 16, len(row)) and row[end] == row[x]:
+                end += 1
+            if row[x] != ".":
+                yield x | ((end - x - 1) << 5) | (y << 9) | (KEY.index(row[x]) << 12)
+            x = end
+
+
+def atlas():
+    # Store each shared run once. Offsets index bytes, not run counts.
+    data = bytearray()
+    table = bytearray()
+    for kind in range(len(NAMES)):
+        count = 6 if kind == 9 else 4 if kind == 8 else 3
+        poses = [pose_rows(kind, i) for i in range(count)]
+        table.append(len(poses[0][0]))
+        sets = [set(runs(rows)) for rows in poses]
+        common = set.intersection(*sets)
+        for layer in [common] + [s - common for s in sets]:
+            table.extend(len(data).to_bytes(2, "little"))
+            for run in sorted(layer):
+                data.extend(run.to_bytes(2, "little"))
+        for _ in range(7 - count):
+            table.extend(len(data).to_bytes(2, "little"))
+    return [bytes.fromhex(" ".join(PALETTES)), bytes(table), bytes(data)]
+
+
+def packed():
+    return "\n".join(f'    self.{name}=bytes("{raw.hex().upper()}")'
+                     for name, raw in zip(("ink", "idx", "art"), atlas(), strict=True))
+
+
+def build():
+    src = SOURCE.read_text(encoding="utf-8")
+    first, last = "# ATLAS START\n", "\n    # ATLAS END"
+    return src.split(first)[0] + first + packed() + last + src.split(last)[1]
+
+
+if __name__ == "__main__":
+    SOURCE.write_text(build(), encoding="utf-8", newline="\n")

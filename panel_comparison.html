@@ -144,7 +144,9 @@ function choose(index) {
   [...shots.children].forEach((b, i) => b.setAttribute('aria-pressed', i === index));
   panels.forEach((canvas, i) => {
     const name = current.labels ? current.labels[i] : current.app + ' ' + current.versions[i];
-    canvas.closest('figure').querySelector('span').textContent = name;
+    const caption = canvas.closest('figure').querySelector('figcaption');
+    if (current.roles) caption.firstChild.textContent = current.roles[i] + ' ';
+    caption.querySelector('span').textContent = name;
     canvas.setAttribute('aria-label', name + ' · ' + current.title);
   });
   $('h2').textContent = current.title;

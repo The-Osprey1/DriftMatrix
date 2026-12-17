@@ -28,12 +28,18 @@ class Shared(BerryObject):
     def __init__(self):
         self.phase = None
         self.age_ms = 0
+        self.pace = None
+        self.pace_age_ms = 0
 
     def get(self, key):
+        if key == "nowplaying.pace":
+            return self.pace
         assert key == "sunset.phase"
         return self.phase
 
     def age(self, key):
+        if key == "nowplaying.pace":
+            return self.pace_age_ms
         assert key == "sunset.phase"
         return self.age_ms
 
@@ -44,14 +50,16 @@ def program(source, fill):
 
 
 class OceanPreview:
-    def __init__(self, source=None, *, wall_ms=0, fill=0xA5):
+    def __init__(self, source=None, *, wall_ms=0, fill=0xA5, epoch_ms=1797537600000):
         self.source = CANDIDATE.read_text(encoding="utf-8") if source is None else source
         self.wall_ms = wall_ms
+        self.epoch_ms = epoch_ms
         self.hour = 12
         self.shared = Shared()
         self.screen = Screen()
         self.page = program(self.source, fill).run({
             "now_ms": lambda: self.wall_ms,
+            "epoch_ms": lambda: self.epoch_ms + self.wall_ms,
             "hour": lambda: self.hour,
             "shared": self.shared,
             "pixel": self.screen.pixel,
@@ -142,9 +150,14 @@ def export(output):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "figures" / "ocean-overhaul")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--legacy", action="store_true", help="Regenerate the historical 3.0 comparison")
     args = parser.parse_args(argv)
-    report = export(args.output)
+    if not args.legacy:
+        from ocean_depths_review import export as export_depths
+        export_depths(args.output or ROOT / "figures" / "ocean-depths")
+        return
+    report = export(args.output or ROOT / "figures" / "ocean-overhaul")
     print(json.dumps({k: v for k, v in report.items() if k != "frame_hashes"}, indent=2))
 
 

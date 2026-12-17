@@ -98,9 +98,10 @@ script.
   tight for TLS`). Use `http://` for public read-only APIs; TLS needs a
   script removed first.
 - **Scene scheduling.** `sunset` (when installed) publishes `shared` key
-  `sunset.phase` (`day` / `sunset` / `night`). `ocean` shows only by day and
-  falls back to fixed hours (07–17) without a fresh phase, which is the case
-  while `sunset` is off. `moon` stays in the loop all day: night-only was
+  `sunset.phase` (`day` / `sunset` / `night`). Ocean through 4.0 shows only by day.
+  The [5.0 redesign](OCEAN_DEPTHS.md) stays eligible at night, descending
+  at sunset and rising at dawn. Both use 07–17 for day without a fresh phase.
+  `moon` stays in the loop all day: night-only was
   tried, and the user wanted the phase visible at any hour.
   `test_scene_schedule.py` keeps the key and values in agreement.
 
