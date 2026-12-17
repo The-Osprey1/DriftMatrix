@@ -55,7 +55,7 @@ def simulate(script, kind, *, change=False):
     return frames
 
 
-def plate(roles, labels, title, rare):
+def plate(roles, labels, title, rare, version):
     base = Image.new("RGB", (900, 206), "#080f1b")
     draw = ImageDraw.Draw(base)
     for i, (role, label) in enumerate(zip(roles, labels)):
@@ -63,20 +63,13 @@ def plate(roles, labels, title, rare):
         draw.text((x, 12), label, font=font("segoeuisb", 20), fill="#eff6ff")
         draw.text((x+416, 18), role.upper(), font=font("consola", 15), anchor="ra",
                   fill="#7cf6db" if not i else "#c4b2ff")
-    draw.text((22, 171), "OCEAN  5.0    /    " + title.upper(), font=font("consola", 15), fill="#a3bacd")
+    draw.text((22, 171), f"OCEAN  {version}    /    " + title.upper(), font=font("consola", 15), fill="#a3bacd")
     draw.text((878, 171), "RARE ENCOUNTERS" if rare else "32 × 8    /    SIMULATION",
               font=font("consola", 15), anchor="ra", fill="#ffcd7b" if rare else "#a3bacd")
     return base
 
 
-def export(out):
-    raw = SOURCE.read_text(encoding="utf-8")
-    if raw != build():
-        raise ValueError("Repack the artwork with ocean_atlas.py first")
-    script = minify(raw)
-    out.mkdir(exist_ok=True, parents=True)
-    guide = []
-    sheet = Image.new("RGB", (900, 206*len(GUIDE)))
+def scenes(script):
     for idx, (key, title, note) in enumerate(GUIDE):
         change = idx == 5
         rare = idx in (3, 4)
@@ -84,7 +77,20 @@ def export(out):
         labels = ["Dusk", "Dawn"] if change else [NAMES[idx], NAMES[idx+5]]
         sides = [simulate(script, (0 if change else idx)+5*z, change=change) for z in (0, 1)]
         cue = 22 if change else CUE
-        base = plate(roles, labels, title, rare)
+        yield key, title, note, roles, labels, sides, cue, "Light" if change else "Rare" if rare else "Resident"
+
+
+def export(out, *, source=SOURCE, version="5.0", heading="Shallows & twilight", render=scenes):
+    raw = source.read_text(encoding="utf-8")
+    if raw != build(source):
+        raise ValueError("The packed artwork differs from ocean_atlas.py")
+    script = minify(raw)
+    out.mkdir(exist_ok=True, parents=True)
+    guide = []
+    clips = list(render(script))
+    sheet = Image.new("RGB", (900, 206*len(clips)))
+    for idx, (key, title, note, roles, labels, sides, cue, category) in enumerate(clips):
+        base = plate(roles, labels, title, category == "Rare", version)
         boards = []
         for pair in zip(*sides, strict=True):
             board = base.copy()
@@ -94,12 +100,12 @@ def export(out):
         boards[0].save(out / (key + ".gif"), save_all=True, append_images=boards[1:],
                        duration=BEAT, loop=0, disposal=1, optimize=False)
         sheet.paste(boards[cue], (0, idx*206))
-        guide.append(dict(title=title, app="Light" if change else "Rare" if rare else "Resident",
-                          labels=labels, roles=roles, note=note, cue=cue, beats=COUNT, step=BEAT,
+        guide.append(dict(title=title, app=category,
+                          labels=labels, roles=roles, note=note, cue=cue, beats=len(boards), step=BEAT,
                           data=[base64.b64encode(b"".join(im.tobytes() for im in side)).decode()
                                 for side in sides]))
     sheet.save(out / "atlas.png")
-    write_player(out, guide, title="Shallows & twilight", subtitle="Ocean 5.0   /   Field guide",
+    write_player(out, guide, title=heading, subtitle=f"Ocean {version}   /   Field guide",
                  note="Selected encounters from the resident script. On the clock, species and timing vary.",
                  columns=3)
     print("Minified bytes", len(script.encode()), "SHA-256", sha256(script.encode()).hexdigest())

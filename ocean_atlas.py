@@ -224,11 +224,12 @@ def packed():
                      for name, raw in zip(("ink", "idx", "art"), atlas(), strict=True))
 
 
-def build():
-    src = SOURCE.read_text(encoding="utf-8")
+def build(source=SOURCE):
+    src = source.read_text(encoding="utf-8")
     first, last = "# ATLAS START\n", "\n    # ATLAS END"
     return src.split(first)[0] + first + packed() + last + src.split(last)[1]
 
 
 if __name__ == "__main__":
-    SOURCE.write_text(build(), encoding="utf-8", newline="\n")
+    current = SOURCE.with_name("ocean-v5.1.ax")
+    current.write_text(build(current), encoding="utf-8", newline="\n")
