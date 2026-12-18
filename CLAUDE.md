@@ -99,7 +99,7 @@ script.
   script removed first.
 - **Scene scheduling.** `sunset` (when installed) publishes `shared` key
   `sunset.phase` (`day` / `sunset` / `night`). Ocean through 4.0 shows only by day.
-  [Ocean 5.0 and 5.1](OCEAN_DEPTHS.md) stay eligible at night, descending
+  [Ocean 5.0 through 5.2](OCEAN_DEPTHS.md) stay eligible at night, descending
   at sunset and rising at dawn. Both use 07–17 for day without a fresh phase.
   `moon` stays in the loop all day: night-only was
   tried, and the user wanted the phase visible at any hour.

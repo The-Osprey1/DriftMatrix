@@ -7,7 +7,7 @@ from setuptools.command.build_py import build_py
 RESOURCES = (
     "now_playing.ax", "now_playing-v2.2.ax", "now_playing-v2.3.ax", "now_playing-v2.4.ax",
     "now_playing-v2.6.ax", "now_playing-v2.7.ax", "ocean-v3.5.ax", "ocean-v3.5.1.ax",
-    "ocean-v4.0.ax", "ocean-v5.0.ax", "ocean-v5.1.ax",
+    "ocean-v4.0.ax", "ocean-v5.0.ax", "ocean-v5.1.ax", "ocean-v5.2.ax",
     "drift_ecosystem.json", "drift_ecosystem.schema.json",
 )
 

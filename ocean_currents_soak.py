@@ -1,4 +1,4 @@
-"""Run uninterrupted hours of the minified Ocean 5.1 scene on a checked panel."""
+"""Run uninterrupted hours of the minified Ocean scene on a checked panel."""
 from argparse import ArgumentParser
 from collections import Counter
 from hashlib import sha256
@@ -28,9 +28,9 @@ class CheckedPanel(Screen):
             super().pixel(col, y, color)
 
 
-def soak(hour, seconds):
+def soak(hour, seconds, source=SOURCE):
     from unittest.mock import patch
-    script = minify(SOURCE.read_text(encoding="utf-8"))
+    script = minify(source.read_text(encoding="utf-8"))
     with patch("ocean_preview.Screen", CheckedPanel):
         r = OceanPreview(script)
     r.hour = hour
@@ -79,5 +79,6 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--hour", type=int, choices=range(24), required=True)
     parser.add_argument("--seconds", type=int, default=14400)
+    parser.add_argument("--source", type=Path, default=SOURCE.with_name("ocean-v5.2.ax"))
     args = parser.parse_args()
-    print(json.dumps(soak(args.hour, args.seconds), indent=2))
+    print(json.dumps(soak(args.hour, args.seconds, args.source), indent=2))

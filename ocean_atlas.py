@@ -219,17 +219,76 @@ def atlas():
     return [bytes.fromhex(" ".join(PALETTES)), bytes(table), bytes(data)]
 
 
-def packed():
+# Fixed shoreline contours in screen coordinates. Dots leave open water.
+# Keep the middle clear for the foreground swimmer.
+REEFS = (
+    (
+        "FFCC78 FF8554 EB4350 AB344F 77384C 48374F FFE297 D67C4E 117172 134851",
+        (
+            "........  ........  ........  ........",
+            "...10...  ........  ........  ........",
+            "01.2..1.  ........  ........  ........",
+            ".222.21.  ........  ........  .......8",
+            "433.22..  ........  ........  ....8889",
+            "54444366  6.......  .....667  ..889999",
+            "55554.77  ...7..6.  ....77..  .7999999",
+        ),
+    ),
+    (
+        "060A20 101537 151F53 1A3370 24528E 2396A4",
+        (
+            "........  ........  ........  ........",
+            "........  ........  ........  .......4",
+            "........  ........  ........  .....332",
+            "4.......  ........  ........  ......21",
+            "24..5...  ........  ........  ....5421",
+            "12322...  ........  ........  ...42111",
+            "0111224.  ........  ........  ...21100",
+        ),
+    ),
+)
+
+
+def reef_bytes():
+    """Encode horizontal strokes as x:5, y:3, width minus one:3, pigment:5."""
+    data = bytearray()
+    colors = bytearray()
+    for palette, rows in REEFS:
+        offset = len(colors) // 3
+        colors.extend(bytes.fromhex(palette))
+        for y, text in enumerate(rows, 1):
+            row = text.replace(" ", "")
+            assert len(row) == 32
+            x = 0
+            while x < 32:
+                end = x+1
+                while end < min(32, x+8) and row[x] == row[end]:
+                    end += 1
+                if row[x] != ".":
+                    ink = offset + int(row[x])
+                    data.extend((x | y << 5, end-x-1 | ink << 3))
+                x = end
+        if not offset:
+            split = len(data)
+    return bytes(colors + data), len(colors), len(colors)+split
+
+
+def packed(*, scenery=False):
+    fields = dict(zip(("ink", "idx", "art"), atlas(), strict=True))
+    if scenery:
+        data, start, split = reef_bytes()
+        fields["reef"] = bytes((start+3, split+3, len(data)+3)) + data
     return "\n".join(f'    self.{name}=bytes("{raw.hex().upper()}")'
-                     for name, raw in zip(("ink", "idx", "art"), atlas(), strict=True))
+                     for name, raw in fields.items())
 
 
 def build(source=SOURCE):
     src = source.read_text(encoding="utf-8")
     first, last = "# ATLAS START\n", "\n    # ATLAS END"
-    return src.split(first)[0] + first + packed() + last + src.split(last)[1]
+    art = packed(scenery="var reef," in src)
+    return src.split(first)[0] + first + art + last + src.split(last)[1]
 
 
 if __name__ == "__main__":
-    current = SOURCE.with_name("ocean-v5.1.ax")
+    current = SOURCE.with_name("ocean-v5.2.ax")
     current.write_text(build(current), encoding="utf-8", newline="\n")

@@ -154,8 +154,8 @@ def main(argv=None):
     parser.add_argument("--legacy", action="store_true", help="Regenerate the historical 3.0 comparison")
     args = parser.parse_args(argv)
     if not args.legacy:
-        from ocean_currents_review import export as export_currents
-        export_currents(args.output or ROOT / "figures" / "ocean-currents")
+        from ocean_reef_review import export as export_reef
+        export_reef(args.output or ROOT / "figures" / "ocean-reef")
         return
     report = export(args.output or ROOT / "figures" / "ocean-overhaul")
     print(json.dumps({k: v for k, v in report.items() if k != "frame_hashes"}, indent=2))

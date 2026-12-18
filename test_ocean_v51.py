@@ -1,4 +1,4 @@
-"""Rendering, choreography, and lifecycle checks against the 5.1 upload."""
+"""Rendering, choreography, and lifecycle checks for the currents and reef releases."""
 import base64
 import json
 
@@ -9,15 +9,16 @@ from ocean_atlas import build
 from ocean_currents_review import BEAT, GUIDE, export
 from ocean_currents_soak import CheckedPanel, SOURCE
 from ocean_preview import OceanPreview
+import ocean_reef_review as reef
 from weather.minify_ax import minify
 
 UPLOAD = minify(SOURCE.read_text(encoding="utf-8"))
 
 
-@pytest.fixture
-def clock(monkeypatch):
+@pytest.fixture(params=[SOURCE, reef.SOURCE], ids=["currents", "reef"])
+def clock(monkeypatch, request):
     monkeypatch.setattr("ocean_preview.Screen", CheckedPanel)
-    r = OceanPreview(UPLOAD)
+    r = OceanPreview(minify(request.param.read_text(encoding="utf-8")))
     r.show()
     r.screen.clear()
     return r
@@ -159,11 +160,12 @@ def test_rotation_pauses_school_and_surge_and_depth_change(clock):
     assert p.zone == p.depth == 0 and 0 <= p.kind < 5
 
 
-def test_gallery_and_gifs_match_every_panel_sample(tmp_path):
-    export(tmp_path)
+@pytest.mark.parametrize("render,guide", [(export, GUIDE), (reef.export, reef.GUIDE)])
+def test_gallery_and_gifs_match_every_panel_sample(tmp_path, render, guide):
+    render(tmp_path)
     html = (tmp_path / "index.html").read_text(encoding="utf-8")
     clips, _ = json.JSONDecoder().raw_decode(html.split("const clips = ", 1)[1])
-    for item, (name, *_) in zip(clips, GUIDE, strict=True):
+    for item, (name, *_) in zip(clips, guide, strict=True):
         sides = [base64.b64decode(d, validate=True) for d in item["data"]]
         assert item["step"] == BEAT and 0 < item["cue"] < item["beats"]
         with Image.open(tmp_path / (name + ".gif")) as gif:
