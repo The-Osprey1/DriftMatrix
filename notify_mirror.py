@@ -30,7 +30,7 @@ import time
 from typing import Any, Callable, Iterable, Sequence
 
 from panel_scene import PresenceScene, encode_icon_gif, lane_payload
-from visual_system import AMBER, GOLD, MINT, PEARL, RGB, Frame, draw_comet, new_frame, put_pixel, render_glance_lane
+from visual_system import AMBER, GOLD, ICE, MINT, PEARL, RGB, Frame, new_frame, put_pixel, render_glance_lane
 
 APP_NAME = "notify0"
 METER_FULL_AT = 5
@@ -94,93 +94,94 @@ def read_toasts() -> list[Toast]:
 
 # ---------------------------------------------------------------- Icons
 
-# Shaded icons (2026-10-03, to the Now Playing standard).  The silhouette
-# survives brightness 1; the shadow tones may fade, as Now Playing's rim does.
+# The fixed front pocket masks the lower part of a rising letter.
 ENVELOPE = (
     "........",
-    "TTTTTTTT",
-    "BF....FB",
-    "B.F..F.B",
-    "B..FF..B",
-    "B......B",
-    "SSSSSSSS",
     "........",
+    "........",
+    "G......G",
+    "HG....GH",
+    "HSG..GSH",
+    "HSSGGSSH",
+    ".SSSSSS.",
 )
-ENVELOPE_TONES: dict[str, RGB] = {"T": (255, 232, 140), "B": GOLD, "F": (255, 240, 190), "S": (170, 130, 40)}
-# A comet traces the envelope's edge: something has just arrived.
-ENVELOPE_EDGE = (
-    tuple((x, 1) for x in range(8)) + tuple((7, y) for y in range(2, 6))
-    + tuple((x, 6) for x in range(7, -1, -1)) + tuple((0, y) for y in range(5, 1, -1))
-)
+ENVELOPE_TONES: dict[str, RGB] = {"G": GOLD, "H": PEARL, "S": AMBER}
 
 BUBBLE = (
-    ".TTTTTT.",
-    "TBBBBBBT",
-    "BB.B.B.B",
-    "BBBBBBBB",
+    ".HHHHHH.",
+    "HBBBBBBS",
+    "BBBBBBBS",
+    "BBBBBBBS",
+    "BBBBBBBS",
     ".SSSSSS.",
     "..SS....",
     ".S......",
-    "........",
 )
-BUBBLE_TONES: dict[str, RGB] = {"T": (150, 255, 200), "B": MINT, "S": (40, 150, 95)}
-TYPING_DOTS = ((2, 2), (4, 2), (6, 2))
-DOT_UNLIT: RGB = (24, 60, 40)
+BUBBLE_TONES: dict[str, RGB] = {"H": (151, 255, 211), "B": MINT, "S": (32, 189, 159)}
+DOT_UNLIT: RGB = (21, 60, 74)
 
 BELL = (
-    "...G....",
-    "..GHG...",
-    ".GHGGG..",
-    ".GHGGG..",
-    ".GGGGG..",
-    "GGGGGGG.",
+    "...GG...",
+    "..HHGS..",
+    "..HGGS..",
+    "..HGGS..",
+    "..GGGS..",
+    ".HGGGGS.",
     "........",
-    "...C....",
+    "........",
 )
-BELL_TONES: dict[str, RGB] = {"G": GOLD, "H": (255, 240, 180), "C": AMBER}
-BELL_SWAY = (0, 1, 0, -1)
+BELL_TONES: dict[str, RGB] = {"G": GOLD, "H": (255, 240, 180), "S": AMBER}
 
 
-def _draw(frame: Frame, art: tuple[str, ...], tones: dict[str, RGB], dx_from_row: int | None = None,
-          dx: int = 0) -> None:
+def _draw(frame: Frame, art: tuple[str, ...], tones: dict[str, RGB], dx: int = 0) -> None:
     for y, row in enumerate(art):
         for x, ch in enumerate(row):
             if ch in tones:
-                shift = dx if dx_from_row is not None and y >= dx_from_row else 0
-                if 0 <= x + shift < 8:
-                    put_pixel(frame, x + shift, y, tones[ch])
+                put_pixel(frame, x + (dx if y >= 3 else 0), y, tones[ch])
 
 
 def mail_frames() -> list[Frame]:
     frames = []
-    cycle = len(ENVELOPE_EDGE) + 4
-    for beat in range(cycle // 2):
+    # Hold at both extremes. Repeated frames are merged by GIF encoding.
+    for top in (4, 4, 3, 2, 1, 0, 0, 0, 1, 2, 3):
         frame = new_frame()
+        if top > 3:
+            for x in range(1, 7):
+                put_pixel(frame, x, 3, (138, 71, 45))
+        for y in range(top, 6):
+            for x in range(1, 7):
+                ink = y == top + 1 and 2 <= x <= 4
+                put_pixel(frame, x, y, (67, 126, 203) if ink else ICE)
         _draw(frame, ENVELOPE, ENVELOPE_TONES)
-        base = [frame[y][x] for x, y in ENVELOPE_EDGE]
-        draw_comet(frame, ENVELOPE_EDGE, beat * 2, base, (1.0, 0.55, 0.25))
         frames.append(frame)
     return frames
 
 
 def chat_frames() -> list[Frame]:
-    # Typing: the dots light one after another, hold, then clear.
     frames = []
-    for beat in range(10):
+    # Three ink dots hop in a staggered wave. The bubble stays still.
+    for beat in range(9):
         frame = new_frame()
         _draw(frame, BUBBLE, BUBBLE_TONES)
-        lit = (beat // 2) % 5
-        for i, (x, y) in enumerate(TYPING_DOTS):
-            put_pixel(frame, x, y, PEARL if i < lit <= 3 else DOT_UNLIT)
+        for i, x in enumerate((1, 3, 5)):
+            hop = beat - 2 * i
+            put_pixel(frame, x, 2 if hop in (1, 2) else 3, DOT_UNLIT)
+            if hop in (1, 2):
+                put_pixel(frame, x, 3, PEARL)
         frames.append(frame)
     return frames
 
 
 def bell_frames() -> list[Frame]:
     frames = []
-    for sway in BELL_SWAY:
+    # The clapper lags the bell by one beat. One column of travel on
+    # either side keeps the flared lip and highlight fully on the panel.
+    sway = (0, 1, 1, 0, -1, -1, 0, 0)
+    for phase, offset in enumerate(sway):
         frame = new_frame()
-        _draw(frame, BELL, BELL_TONES, dx_from_row=4, dx=sway)
+        _draw(frame, BELL, BELL_TONES, offset)
+        for x in (3, 4):
+            put_pixel(frame, x + sway[phase - 1], 6, AMBER)
         frames.append(frame)
     return frames
 

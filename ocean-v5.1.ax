@@ -1,0 +1,382 @@
+# @name Ocean
+# @version 5.1
+# @desc Living currents, shoals and changing light
+# Ocean 5.1. One resident, two habitats. ocean_atlas.py packs the art.
+class Ocean
+  var ink,idx,art,sea,visible,last,ms,seed,zone,depth,goal
+  var kind,side,speed,span,travel,gap,pose,rest,prev,rare
+  var mode,next,tide,light,beam,school,flow,size,pace
+  var age,turn,surge
+  def init()
+    # ATLAS START
+    self.ink=bytes("071733FFFFF4FFCA45FF771BE53730FFF58C9CFF7B27CC7940EBBE076461B6FBFF49CFFF2160DD2B408B679CE4C1C9FF020627FFFFFAFFE55CFF7834F13272FFB382AAFF670797AF50FFD26B34B6BCFBFF26DCFF3375E93035839B87FFFF70CB")
+    self.idx=bytes("0B000038004C00620074007400740074000D7400AA00B600C400D200D200D200D2000BD200FA00060112011E011E011E011E01161E0166018201A201BA01BA01BA01BA0111BA01D801E001E801F201F201F201F2010CF20118022A023C024E024E024E024E020B4E02880294029E02B002B002B002B0020BB002EE02F80202030C030C030C030C03140C032C034C036E038E03B003B003B00317B003C603F0031E0450047C04AA04DA04")
+    self.art=bytes("090604140814041607160818051A081A2522032409240A26253403360836033806382938033A073A093A053C0748044A064A064C07A404A805180024052600320134013606360046024621480518002605260028003401360636013802460248004A0528002A25360138013A003C2146004802480C08456203642B660B680872047406740874027604760676087629788278037A2B7A058401882788079409940396059607960996029A445A056E017A277A077C069C085A245A046E017A267A067C059C045A275A036E257A017C057C049C450404062806230825B209B40AB625B627C203C408C407C622C602C8A5C864CA04D403DA28DA45DC002201240126003601380054002401260128003A005600580128012A002C01360038005A140809A40CA40FA412A407A60BA60FA609A80CA811A853AA50AC0DC02CC206C648C64CC670C615C82AC832C846C86DC850CA25DA0FDC0EDE13E427E42AE42DE430E405E614E605E82DAC48AC02C642C82DCA87CA0CCC01DA0CDA0FDA0BDC0ADE00E401E60EAC68AC01C661C801CA0ECAA7CA0DCC00DA0DDA0FDA00DC0CDC0BDE00E400E688AC42C802CAC7CA0ECC01DA2EDA00DC0DDC00DE0CDE01E60C0605A923AAE4C608CA08D008D223D809DA08DC07E2E5E403E60DE64EE801C621C800D800E402C801CA00DC20E802C801CA01CC00DE00EC0A16058A078A098A0AAA09B625C245C403C609C806CC03D428D402D684D62AD8A3D807E204E4041A00B406BA08BA00C201C401C600E601E8061A00B600B804BA08BA00C401C601C800EA081A00BA04BA06BA01C801CA00CC01E600E8051644A002A208A203A805A807A803B207B201B409B404B806B801C609C644E222E427E402E608E602E808E802EA04EA06EA08EA44F423F626F601B809B804BE02CC08CC05FC02BE05BE09CC03FC06FC01B809B803BE06BE01CC07CC00E80AE804FC4808070A070C090C05160A1C05280A74639426960198059A07A806AA06AC08AC08B009B207C009C084C207C408C643CC23D606D842D823DAA4DE03E202E409642196029A08B400E6092408740296029A00E809140296219A08B400EA0B080A188B361042AC440A465046CC484E4A2C4C28560AAA2CF20BF413F64BFA2636013824382838223A244A224C664C014E00520058005E01F222F466F424F6243622386638013A224A014C244C284C264E0054005A005C26F201F424F428F422F62236013824382838263A014A224C664C244E00560058005A24F222F466F401F6013622386638243A264A014C244C284C224E00540056005C22F201F424F428F426F615081618134012421442144C154E15A614E653EA32F66244AE44204626462C46684843A64FA607A820A82CA852A80BAA28AA6EC82CCA68CC02E60EE606E80AEA324460446C4424462A463046664803A60FA620A62CA60BA824A890A847AA6CC82ACA30CA28CC02E60EE60AE806EA204432446A44224628462E463048644820A64BA603A80FA828A852A807AA24AA30AA6AC828CA2ECA30CC0AE602E80EE806EA32446844204626462C4662486E480BA628A607A820A82CA852A843AA4FAA68C82CCA6ECC0AE606E802EA0EEA3244664424462A46304660486C4847A60BA824A890A803AA0FAA20AA2CAA28C82ACA30CA6CCC06E60AE802EA0EEA64447044224628462E4620486A4807A624A630A603A80FA828A852A820AA4BAA30C828CA2ECA6ACC06E602E80EE80AEA")
+    # ATLAS END
+    # Four paired depth ramps: lagoon, amber, kelp, storm.
+    # Each ramp is eight shallow rows followed by eight twilight rows.
+    self.sea=bytes("4DE3D822CBCD0EA7C4088ABE096EAB0D569314517CDC975E233C86182964131D4B0E1438090E2C08092006071C050515FFE697F69661D067668042754935742D325D223053B657545529853D216A2713551C1143130C3010082609072307051B91F4AB37DCA018AD910E907D0A7369095461093D514780571564780C495F08334D06253C041B30031427050E21030819ADD6FF6BA2ED487BD13C55AA373E872B316C242851A073892642681C2F4C13223E0A153208102C070B20070919060816")
+    self.school=0 self.light=128 self.surge=30000
+    self.visible=false self.ms=0 self.seed=0 self.zone=-1
+    self.depth=0 self.goal=0 self.kind=-1 self.gap=0
+    self.rest=[0,0] self.prev=[-1,-1] self.rare=[-1,-1]
+  end
+
+  # Nightkeeper still owns power. Ocean does not request a wake.
+  def should_show() return true end
+  def duration()
+    var h=hour(),d=h>=7&&h<10?14000:30000,k="nowplaying.pace",p=shared.get(k)
+    if p!=nil
+      var a=shared.age(k)
+      if a!=nil&&a>=0&&a<10000
+        if p=="b" return 8000 end
+        if p=="m"&&d>20000 return 20000 end
+      end
+    end
+    return d
+  end
+
+  def choose_zone()
+    var h=hour(),z=h<0?self.zone:((h>=17||h<7)?1:0)
+    var k="sunset.phase",p=shared.get(k)
+    if p!=nil
+      var a=shared.age(k)
+      if a!=nil&&a>=0&&a<300000
+        if p=="day" z=0 elif p=="night"||p=="sunset" z=1 end
+      end
+    end
+    if z<0 z=0 end
+    self.goal=z*8
+    if self.zone<0
+      self.zone=z self.depth=self.goal
+      self.seed=(now_ms()^int(epoch_ms()/60000.0)^1234567)&0x3FFFFFFF
+      self.rest[0]=3+self.roll(4) self.rest[1]=3+self.roll(4)
+      self.mode=h==7||h==16||h==17?1:0
+      self.tide=0 self.change()
+      self.enter(true)
+    end
+  end
+
+  def roll(n)
+    self.seed=(self.seed*1103515245+12345)&0x3FFFFFFF
+    return (self.seed>>9)%n
+  end
+
+  # Cooldowns count arrivals rather than wall time. Only reroll at a crossing.
+  def enter(first)
+    var z=self.zone,k=self.roll(3)
+    if self.rest[z]==0
+      k=3+self.roll(2)
+      if k==self.rare[z]&&self.roll(3)!=0 k=7-k end
+      self.rare[z]=k self.rest[z]=5+self.roll(6)
+    else
+      if k==self.prev[z] k=(k+1+self.roll(2))%3 end
+      self.prev[z]=k self.rest[z]-=1
+    end
+    k+=5*z self.kind=k
+    self.side=self.roll(2)==0?1:-1
+    self.span=self.idx[17*k]
+    self.speed=240+self.roll(95)
+    if k==6 self.speed=385 elif k==4 self.speed=175 elif k==9 self.speed=288 end
+    self.pose=self.roll(4)
+    self.travel=first?(self.span+self.roll(7))*self.speed:0
+    self.age=0 self.turn=0
+    # Some reef fish and lanternfish bank back towards their entry edge.
+    if (k==0||k==2||k==5)&&self.roll(3)==0 self.turn=11+self.roll(11) end
+    self.gap=0
+  end
+
+  def on_show()
+    self.visible=true self.last=now_ms() self.choose_zone()
+  end
+  def on_hide() self.visible=false end
+  def loop() if self.visible self.choose_zone() end end
+
+  # Mirroring and clipping happen before every native drawing call.
+  def bar(x,b,y,c)
+    if y<0||y>7||b<0||x>31 return end
+    if x<0 x=0 end if b>31 b=31 end
+    if x==b pixel(x,y,c) else line(x,y,b,y,c) end
+  end
+
+  # Two indexed run lists per pose: fixed body, then articulated parts.
+  def animal(d)
+    var k=self.kind,t=self.travel,a=self.art,i=self.idx,p=self.ink
+    var floor=d+7
+    var u=t/self.speed-self.span,s=self.side
+    var h=k*17,off=k>=5?48:0
+    var f=(self.age/(k==4?180:(k==6?380:250))+self.pose)%4
+    if k==9 f=(self.age/210+self.pose)%6 elif k!=8&&f==3 f=1 end
+    var b=(self.age/930+self.pose)%4
+    if k==0||k==2||k==5
+      d+=b==0?-1:(b==2?1:0)
+    elif k==6
+      if f==1 d-=1 end
+    elif k==1||k==3||k==7||k==8||k==9
+      if (t/1900+self.pose)%4==0 d-=1 end
+    elif k==4
+      # Crest the bright band, with a wake left at the point of takeoff.
+      var crest=u-7
+      if crest<0 crest=-crest end
+      d+=crest>14?2:(crest>9?1:(crest>4?0:-1))
+      if crest<=6&&d>=-1
+        var wake=s==1?7:24,bump=crest<4?2:1
+        self.bar(wake-bump,wake-bump,0,0xFFFFFF)
+        self.bar(wake+bump,wake+bump,0,0xFFFFFF)
+      end
+    end
+    # Contract around the body centre before and after banking.
+    var mid=u+self.span/2,bank=0
+    if self.turn!=0
+      var dist=(self.turn<0?-self.turn:self.turn)-mid
+      if dist<0 dist=-dist end
+      if dist<2 bank=2-dist end
+    end
+    if s<0 mid=31-mid end
+    var lum=128
+    if k<5
+      var ray=self.beam+3-mid
+      if ray<0 ray=-ray end
+      lum=92+self.light/8+(ray<7?20-ray*3:0)
+      var w0=self.span/4
+      self.bar(mid-w0,mid+w0,floor,0x743E4A)
+    else
+      var g=self.wave(self.age/48,32)
+      lum=104+g*3/4
+      # Cast a halo around the angler lure, jelly bell or lantern belly.
+      if k<8
+        var q=mid+(k==7?4*s:0),r=d+(k==5?5:2)
+        var glow=k==7?0x7FFFA5:(k==6?0x914AFF:0x29BCF5)
+        self.bar(q-3,q+3,r,self.tint(glow,14+g))
+        self.bar(q-2,q+2,r-1,self.tint(glow,10+g/2))
+        self.bar(q-2,q+2,r+1,self.tint(glow,10+g/2))
+      end
+    end
+    var n=i.get(h+1,2),m=i.get(h+3,2),layer=0
+    while layer<2
+      while n<m
+        var r=a.get(n,2),x=u+(r&31),w=(r>>5)&15,y=d+((r>>9)&7)
+        if bank>0
+          x=u+self.span/2+((r&31)-self.span/2)/(bank+1)
+          w/=bank+1
+        end
+        if s<0 x=31-x-w end
+        if x<32&&x+w>=0&&y>=0&&y<8
+          var c=p.get(off+(r>>12)*3,-3)
+          if (r>>12)!=1 c=self.tint(c,lum) end
+          if w==0 pixel(x,y,c) else self.bar(x,x+w,y,c) end
+        end
+        n+=2
+      end
+      layer+=1
+      if layer==1 n=i.get(h+3+f*2,2) m=i.get(h+5+f*2,2) end
+    end
+  end
+
+  # Triangular oscillators and fixed-point RGB. The clock owns global brightness.
+  def wave(t,n)
+    var x=t%(2*n)
+    return x>n?2*n-x:x
+  end
+  def tint(c,n)
+    return (((c&16711935)*n>>7)&16711935)|(((c&65280)*n>>7)&65280)
+  end
+  def change()
+    self.next=(self.mode+1+self.roll(3))%4
+    self.tide=36000+self.roll(64000)
+  end
+  def hue(m,z)
+    if z return m==1?0xF367FF:(m==2?0x39FFCB:0x5284FF) end
+    return m==1?0xFFCE7E:(m==2?0x73FFBE:(m==3?0x86BAFF:0x6BFFF4))
+  end
+  def ray(m,z)
+    var c=self.hue(m,z),n=self.tide/64
+    if n>=128 return c end
+    return self.tint(c,n)+self.tint(self.hue(self.next,z),128-n)
+  end
+  def water(d,t,dt)
+    self.tide-=dt
+    if self.tide<=0 self.mode=self.next self.change() end
+    var mix=self.tide<8192?128-self.tide/64:0
+    var l=70+self.wave(t/130,30)+self.wave(t/619,22)+self.wave(t/61,6)
+    # A long, independent clock for a passing cloud or a wave of living light.
+    self.surge-=dt
+    if self.surge<0 self.surge=90000+self.roll(151000) end
+    var jolt=self.surge<12000?self.wave(self.surge/100,60):0
+    l-=jolt*(8-d)/16
+    self.light=l
+    var a=self.sea,k=self.mode*48+3*d,j=self.next*48+3*d
+    var n=0
+    while n<8
+      var c=a.get(k, -3)
+      if mix>0 c=self.tint(c,128-mix)+self.tint(a.get(j,-3),mix) end
+      line(0,n,31,n,self.tint(c,l))
+      k+=3 j+=3 n+=1
+    end
+    self.beam=self.wave(t/285,37)-6+self.wave(t/790,4)
+    if d<8 self.flats(-d,t,l) end
+    if d>0
+      self.deep(8-d,t,l)
+      if jolt>0
+        var x=42-self.surge/230
+        var i=0
+        while i<10
+          var y=10-d+self.wave(i+t/420,4)
+          self.bar(x-i,x-i,y,self.tint(0x44FFE3,jolt*2-i*jolt/6))
+          i+=1
+        end
+      end
+    end
+  end
+
+  # Paired shafts converge under the moving surface. Caustics cross the bottom.
+  def flats(d,t,l)
+    var x=self.beam,b=self.wave(t/360,3),m=self.mode
+    var c=self.ray(m,false)
+    var i=0
+    while i<5
+      var r=x+i
+      self.bar(r,r+5-i,d+i,self.tint(c,l-i*9))
+      self.bar(r+8-b,r+9-b,d+i,self.tint(c,l-8-i*7))
+      i+=1
+    end
+    self.bar(x+2+b,x+4+b,d,0xFFFAD7)
+    self.bar(x+3,x+8,d+7,self.tint(0xFFDD86,l))
+    self.bar(x+10-b,x+12-b,d+6,self.tint(c,l-34))
+    x=26-self.wave(t/413,30)
+    self.bar(x,x+5,d,self.tint(c,l))
+    self.bar(x+b,x+1+b,d+1,self.tint(c,l-15))
+    self.bar(0,5,7+d,0x733857)
+    self.bar(1,2,5+d,0xF04454)
+    self.bar(1,1,6+d,0xCA364C)
+    self.bar(0,0,4+d,0xFF9163)
+    self.bar(3,3,4+d,0xFF7761)
+    self.bar(3,3,3+d,0xFFB362)
+    i=0
+    while i<3
+      x=26+2*i
+      var h=2+i%2
+      if m==2 h+=self.wave(t/2790+i,3) end
+      var y=0
+      while y<h
+        var u=x+self.wave(t/590+i+y,2)-1
+        self.bar(u,u,6+d-y,y==h-1?0x9FDF59:0x08715A)
+        y+=1
+      end
+      i+=1
+    end
+    self.bar(23+b,23+b,d+6-(t/410)%7,0xB3FFFF)
+    self.bar(24,24,d+6-((t/350+3)%7),0x84F6FF)
+  end
+
+  # A sweeping fan of cold light. Falling snow, a plankton bloom, rising vents
+  # or a phosphorescent ridge, depending on the current water mass.
+  def deep(d,t,l)
+    var x=self.beam,m=self.mode
+    var c=self.ray(m,true)
+    var i=0
+    while i<4
+      self.bar(x+i,x+6+i*2,d+i,self.tint(c,l/2-i*6))
+      i+=1
+    end
+    i=0
+    while i<13
+      var y=(t/(780+71*i)+i*5)%8
+      x=(i*19+t/(i%2==0?1470:2900))%32
+      if m==2
+        y=7-y x=5+18*(i%2)+self.wave(t/500+i,4)
+      elif m==3
+        x=i*3-2 y=7-self.wave(i+t/2100,2)
+        self.bar(x,x+2,d+y,0x153361)
+      end
+      var v=self.wave(t/85+i*7,32)
+      self.bar(x,x,d+y,self.tint(i%3==0?0xFF95E7:c,16+(m==1?3*v:v*2)))
+      i+=1
+    end
+  end
+
+  # The leader sets the line. Followers echo its turns with a lag.
+  # The two wings open when the visitor passes, then close behind it.
+  def shoal(dt,d)
+    var t=self.school+dt
+    if t>0&&self.school<=0
+      self.flow=self.roll(2) self.size=5+self.roll(3)
+      self.pace=115+self.roll(85)
+    end
+    self.school=t
+    if t<=0 return end
+    var j=t/self.pace
+    if j>57 self.school=-4200-self.roll(17400) return end
+    var mid=self.travel/self.speed-self.span/2
+    if self.side<0 mid=31-mid end
+    var i=0,z=self.zone
+    while i<self.size
+      var a=(i+1)/2,x=j-3-(5+self.size%2)*a+(i%2)
+      if self.flow==1 x=31-x end
+      var v=x-mid
+      if v<0 v=-v end
+      var spread=i==0?0:1
+      if self.kind>=0&&v<self.span/2+5 spread+=1 end
+      var y=d+2+self.wave(t/500+12-a,2)+(i%2==0?spread:-spread)
+      var u=x+(self.flow==0?-2:2)
+      self.bar(x-1,x+1,y,z==0?0x62CBFA:0x3876D9)
+      var fin=z==0?0xFFAE50:0x55A3F9
+      self.bar(u,u,y,fin)
+      if (t/320+i)%2==0 self.bar(u,u,y+(i%2==0?1:-1),fin) end
+      var eye=x+(self.flow==0?1:-1)
+      self.bar(eye,eye,y,z==0?0xFFFACC:0x77FFF1)
+      i+=1
+    end
+  end
+
+  # Travel and fin phase are separate. Jellyfish pulse, squid jet, and
+  # the slower animals glide between strokes. Reflect the path at a turn.
+  def swim(dt,d)
+    var k=self.kind
+    self.age+=dt
+    var t=self.age,b=self.wave(t/100+self.pose,14)
+    var v=8+b
+    if k==1||k==3||k==9 v=12+b/2
+    elif k==6 v=(t/380+self.pose)%4==2?37:9
+    elif k==8 v=(t/250+self.pose)%4==0?43:8
+    elif k==7 v=b<6?4:24
+    elif b>11 v=34 end
+    self.travel+=dt*v/16
+    var w=self.span,s=self.speed
+    if self.turn>0&&self.travel/s-w+w/2>=self.turn
+      self.side=-self.side self.turn=-(32-w%2-self.turn)
+      self.travel=(32+w)*s-self.travel
+    end
+    if self.travel>=(32+w)*s
+      self.kind=-1 self.gap=850+self.roll(1400)
+    else
+      self.animal(d)
+    end
+  end
+
+  def draw()
+    if !self.visible return end
+    var stamp=now_ms(),dt=stamp-self.last self.last=stamp
+    if dt<0 dt=0 end if dt>200 dt=200 end
+    var old=self.ms,t=(old+dt)%86400000 self.ms=t
+    var d=self.depth
+    if d!=self.goal&&t/180!=old/180
+      d+=d<self.goal?1:-1 self.depth=d
+    end
+    if d==self.goal&&self.zone*8!=d
+      self.zone=d/8 self.enter(false)
+    end
+    self.water(d,t,dt)
+    var y=self.zone*8-d
+    self.shoal(dt,y)
+    if self.kind<0
+      self.gap-=dt
+      if self.gap<=0&&d==self.goal self.enter(false) end
+    else
+      self.swim(dt,y)
+    end
+  end
+end
+var page=Ocean()
+Ocean.init=nil
+return page

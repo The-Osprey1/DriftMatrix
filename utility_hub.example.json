@@ -63,8 +63,12 @@
   },
   "quakes": {
     "enabled": false,
-    "radius_km": 150,
-    "min_magnitude": 2.5
+    "radius_km": 400,
+    "min_magnitude": 2.5,
+    "sound_alarm": true,
+    "alarm_device": null,
+    "unmute_for_alarm": true,
+    "wake_panel": true
   },
   "game_mode": {
     "enabled": false,

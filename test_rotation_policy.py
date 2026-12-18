@@ -45,8 +45,8 @@ class RotationPolicyTests(unittest.TestCase):
 
     def test_duplicate_time_is_coupled_to_short_predictable_timing(self) -> None:
         self.assertEqual(policy.TARGET_SETTINGS["appDurationMs"], 8_000)
-        self.assertEqual(policy.TARGET_SETTINGS["transitionEffect"], "Dim")
-        self.assertEqual(policy.TARGET_SETTINGS["transitionDurationMs"], 360)
+        self.assertEqual(policy.TARGET_SETTINGS["transitionEffect"], "Slide")
+        self.assertEqual(policy.TARGET_SETTINGS["transitionDurationMs"], 480)
 
     def test_ambient_contextual_and_future_apps_have_stable_slots(self) -> None:
         for name in (
@@ -207,6 +207,7 @@ class RotationPolicyTests(unittest.TestCase):
         events: list[str] = []
         with (
             patch.object(policy, "verify_panel_stable", side_effect=[(100, 102), (104, 106)]),
+            patch.object(policy, "verify_effect"),
             patch.object(policy, "fetch_state", side_effect=[current, policy.TARGET_STATE]),
             patch.object(
                 policy,
@@ -260,6 +261,7 @@ class RotationPolicyTests(unittest.TestCase):
         }
         with (
             patch.object(policy, "verify_panel_stable", return_value=(100, 102)),
+            patch.object(policy, "verify_effect"),
             patch.object(policy, "fetch_state", return_value=current),
             patch.object(policy, "fetch_rotation_settings", side_effect=[old_settings, old_settings]),
             patch.object(policy, "save_settings_backup", return_value=Path("settings.json")),

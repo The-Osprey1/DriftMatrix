@@ -1,0 +1,344 @@
+# @name    Now Playing
+# @desc    Adaptive media visits with vinyl spin-up and whole-title cards
+# @author  Devyn + Codex
+# @version 2.7
+# @feature reduced_motion
+# @feature adaptive_media
+
+import json
+import string
+
+class NowPlaying
+  var url, in_flight, next_poll, visible, received, last_shown, mode
+  var identity, label, columns, cards, calm, step, frames, started, exiting
+  var progress, rail, cap_start, font, groove, ring, pose, spun
+  var runs, count, cached
+
+  def init()
+    self.url = "__STATE_URL__"
+    self.in_flight = false
+    self.next_poll = 0
+    self.visible = false
+    self.last_shown = 0
+    self.identity = ""
+    self.pose = 0
+    self.exiting = false
+
+    # 53 byte offsets, then the 52 glyphs in the order used below. Each
+    # column is a byte with its top pixel at bit 4. The first offset is 53.
+    self.font = bytes("35373A3D404346494C4F505356595E6164676A6D707376797C7F8285888B8E9194979A9DA0A3A6A7A9AAABAEB1B2B5B7B9BCBFC2C500000F140F1F150A0E11111F110E1F15111F14100E11171F041F1F02011E1F041B1F01011F0804081F1F0E1F0E110E1F14080E130F1F140B091512101F101F011F1E011E1F061F1B041B1807181315191F111F091F0113150911150A1C041F1D15120E15121017180A150A09150E040404010102180A0304181015081D0A150B0E11110E040E040101010A0A0A1F0A1F")
+    self.groove = bytes("11192129323334352E261E160D0C0B0A")
+    self.ring = bytes("1A222B2C251D1413")
+    # At most 10 runs across the 19 middle columns and 4 single-column
+    # edge zones per row. Five rows times two bytes each.
+    self.runs = bytes()
+    self.runs.resize(140)
+  end
+
+  def reset(stamp)
+    self.started = stamp
+    self.spun = stamp
+    self.step = 0
+    self.frames = 0
+    self.cached = -1
+  end
+
+  def leave()
+    # The outgoing page continues drawing during a transition.
+    if self.visible && !self.exiting
+      self.exiting = true
+      rotation.next()
+    end
+  end
+
+  def stop()
+    # Keep the last frame through the transition instead of flashing IDLE.
+    self.identity = ""
+    if self.visible
+      self.leave()
+    elif self.label != nil
+      # Release the title buffers when paused, including maximum-length cards.
+      self.label=nil self.columns=nil self.cards=nil
+      self.progress=nil self.rail=nil
+    end
+  end
+
+  def on_state(body, status)
+    self.in_flight = false
+    if body == nil || status < 200 || status >= 300 return end
+    var data = nil
+    try
+      data = json.load(body)
+    except ..
+      return
+    end
+    if !isinstance(data, map) return end
+    var active = data.find("p")
+    if type(active) != "bool" return end
+    # A single non-identifying hint for Moon and Ocean. Publish on idle
+    # polls too. A legacy bridge sends no mode and leaves pacing local.
+    var mode = data.find("a")
+    if mode == nil
+      mode = 1
+    else
+      if type(mode) != "int" || mode < 0 || mode > 3 return end
+      shared.set("pace", mode==1 ? (active ? "m" : "d") : "b")
+    end
+    if !active self.stop() return end
+
+    var ident = data.find("i"), title = data.find("t"), value = data.find("g")
+    if type(ident) != "string" || type(title) != "string" return end
+    if size(ident) == 0 || size(title) == 0 return end
+    if size(ident) > 160 || size(title) > 120 return end
+    if type(value) != "int" && type(value) != "real" return end
+    value = clamp(int(value), -1, 24)
+
+    # a=1 is the legacy bridge. a=0 and a=2 join the rotation passively.
+    # a=3 holds a change until the PC settles the title or releases a cue.
+    self.mode = mode
+    self.received = now_ms()
+    var changed = ident != self.identity
+    if mode == 3
+      # Preserve the last settled identity. A protected existing track must
+      # never announce itself again just because an unrelated cue ended.
+      if changed self.leave() end
+      return
+    end
+    var stamp = self.received, calm = data.find("m") == true
+    self.identity = ident
+    if changed self.last_shown = self.visible ? stamp : 0 end
+    var reshape = title != self.label || calm != self.calm
+    if reshape
+      # Expand the pre-shaped proportional glyphs only on metadata changes.
+      # Compute reduced-motion word breaks in the same pass.
+      var C = bytes(), G = self.font, cards = bytes()
+      var first = 0, space = -1, i = 0
+      while i < size(title)
+        var ch = title[i]
+        var j = string.find(" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-.,':/?!&()+_=#", ch)
+        if j < 0 j = 43 end
+        var a = G[j], b = G[j+1], column = size(C)
+        if calm
+          if column + b - a - first > 23
+            if ch == " "
+              cards.add(first * 32 + column - first - 1, 2)
+              first = column + 3
+            elif space >= first
+              cards.add(first * 32 + space - first - 1, 2)
+              first = space + 3
+            else
+              cards.add(first * 32 + column - first - 1, 2)
+              first = column
+            end
+            space = -1
+          end
+          if ch == " " space = column end
+        end
+        while a < b C.add(G[a]) a+=1 end
+        i+=1
+        if i < size(title) C.add(0) end
+      end
+      if calm && size(C) > 23 && size(C) > first
+        cards.add(first * 32 + size(C) - first, 2)
+      end
+      self.columns = C
+      self.cards = cards
+      self.label = title
+      self.calm = calm
+    end
+    if changed || reshape self.reset(stamp) end
+
+    if value != self.progress
+      var rail = bytes()
+      # Round the existing 0..24 progress range to 23 actual cells.
+      var amount = (value * 23 + 12) / 24, i = 0
+      while i < amount
+        var color = 0xFFB72F
+        if amount > 1
+          var q = i * 2.0 / (amount - 1)
+          if q <= 1.0
+            color = rgb(int(255 - 15 * q + 0.5), int(183 - 61 * q + 0.5), int(47 + 3 * q + 0.5))
+          else
+            q -= 1.0
+            color = rgb(int(240 + 15 * q + 0.5), int(122 - 40 * q + 0.5), int(50 + 67 * q + 0.5))
+          end
+        end
+        rail.add(color, -3)
+        i+=1
+      end
+      self.rail = rail
+      self.progress = value
+      self.cap_start = stamp
+    end
+    if changed && mode == 1 rotation.show() end
+  end
+
+  def loop()
+    var stamp = now_ms()
+    if self.identity != "" && stamp - self.received > 5500 self.stop() end
+    if !self.in_flight && stamp >= self.next_poll
+      self.next_poll = stamp + 1000
+      self.in_flight = true
+      http.get(self.url, / b, st -> self.on_state(b, st))
+    end
+  end
+
+  def should_show()
+    return self.identity != "" && self.mode != 3 && now_ms() - self.received <= 5500 &&
+      (self.visible || self.last_shown == 0 || now_ms() - self.last_shown >= 300000)
+  end
+
+  def duration()
+    # Emergency ceiling. The title itself determines the actual visit.
+    return 120000
+  end
+
+  def on_show()
+    self.visible = true
+    self.exiting = false
+    self.last_shown = now_ms()
+    self.reset(self.last_shown)
+  end
+
+  def on_hide()
+    self.visible = false
+    if self.identity == "" self.stop() end
+  end
+
+  def on_button(btn)
+    if btn == "left" || btn == "right" self.exiting = true end
+  end
+
+  # Cache row runs for scrolling text and reduced-motion cards alike.
+  # Negative keys select an unshaded, centred card. Nonnegative keys
+  # select a scroll column with the two edge columns faded on either side.
+  def build_title(k)
+    var T=self.runs, C=self.columns, w=size(C), n=0, row=0, first=0
+    if k < 0 && w > 23
+      var card=self.cards.geti(self.step*2, 2)
+      first=card/32
+      w=card%32
+    end
+    var period=w + 8, origin=9 + (23 - w) / 2
+    while row < 5
+      var mask=1 << (4 - row), x=9, s=-1, sz=0
+      while x <= 32
+        var lit=false, z=2
+        if x <= 31
+          var src=k<0 ? x - origin : (x - 9 + k) % period
+          lit=src >= 0 && src < w && (C[first+src] & mask) != 0
+          if k >= 0 z=(x==9||x==31) ? 0 : ((x==10||x==30) ? 1 : 2) end
+        end
+        if s >= 0 && (!lit || z != sz)
+          T.set(n, s | ((x - 1) << 5) | ((row + 1) << 10) | (sz << 13), 2)
+          n+=2
+          s=-1
+        end
+        if lit && s < 0 s=x sz=z end
+        x+=1
+      end
+      row+=1
+    end
+    self.count=n
+    self.cached=k
+  end
+
+  def draw()
+    clear()
+    if self.label == nil return end
+    var stamp = now_ms(), age = stamp - self.started
+
+    line(2,0,5,0,0xADCCEE)
+    line(1,1,6,1,0x7586C4)
+    line(1,6,6,6,0x7586C4)
+    rect_fill(0,2,8,4,0x7586C4)
+    line(2,7,5,7,0x8659BA)
+    pixel(1,1,0xADCCEE)
+    pixel(0,2,0xADCCEE)
+    rect_fill(7,4,1,2,0x8659BA)
+    line(2,1,5,1,0x25224B)
+    line(2,6,5,6,0x25224B)
+    rect_fill(1,2,6,4,0x25224B)
+    rect_fill(3,3,2,2,0x000000)
+
+    var head = self.calm ? 0 : self.pose
+    var shift = (head + 1) / 2, i = 0
+    while i < 8
+      var pos = self.ring[i]
+      var arc = (i - shift + 8) % 8
+      var c = arc < 2 ? 0xFFE499 : (arc < 5 ? 0xFF994B : 0xED5463)
+      pixel(pos / 8, pos % 8, c)
+      i+=1
+    end
+    i = 0
+    while i < 3
+      var pos = self.groove[(head + 14 + i) % 16]
+      var c = i == 0 ? 0x7856C7 : (i == 1 ? 0x86C7FF : 0xFFF4EA)
+      pixel(pos / 8, pos % 8, c)
+      i+=1
+    end
+    var echo = self.groove[(head + 8) % 16]
+    pixel(echo / 8, echo % 8, 0xAA79DF)
+
+    var width=size(self.columns), long=width>23, step=self.step
+    var k=long && !self.calm ? step : -2-step
+    if self.cached != k self.build_title(k) end
+    var T=self.runs, n=self.count
+    i=0
+    while i < n
+      var v=T.get(i, 2), z=v >> 13, y=(v >> 10) & 7
+      line(v & 31, y, (v >> 5) & 31, y, z==2 ? 0xFFF4EA : (z==1 ? 0xB2ABA4 : 0x595552))
+      i+=2
+    end
+    var more=long && self.calm && step+1<size(self.cards)/2
+    if more
+      pixel(27,0,0xB2ABA4)
+      pixel(29,0,0xB2ABA4)
+      pixel(31,0,0xB2ABA4)
+    end
+
+    if self.progress >= 0
+      line(9,7,31,7,0x35131F)
+      var amount=size(self.rail)/3
+      if amount > 0
+        var phase=self.calm ? 2 : min(2, (stamp-self.cap_start)/250)
+        var leader=max(0, amount-3+phase)
+        i=0
+        while i < amount
+          var color=i<leader ? self.rail.get(i*3,-3) : (i==leader ? 0xFFF4EA : (i==leader+1 ? 0xFFD4DD : 0xFF8EA6))
+          pixel(9+i,7,color)
+          i+=1
+        end
+      end
+    end
+
+    # The label starts at a gentle 200 ms beat and reaches 120 ms in
+    # the first second. A hidden or late frame never jumps multiple poses.
+    if !self.visible || self.exiting || self.mode==3 return end
+    if !self.calm && stamp - self.spun >= max(120, 220 - age/8)
+      self.pose = (self.pose + 1) % 16
+      self.spun = stamp
+    end
+    # One visit always completes the entire title. In-game, trim only the
+    # initial hold and time spent on a stationary card.
+    var game = self.mode == 2
+    if !long
+      if age >= (game ? 4000 : 7000) self.leave() end
+    elif self.calm
+      if age >= (game ? 2000 : 2400)
+        if more self.step+=1 self.started=stamp else self.leave() end
+      end
+    elif age >= (game ? 650 : 1000)
+      self.frames+=1
+      if self.frames >= 3
+        self.frames=0
+        self.step+=1
+        if self.step >= width+8 self.step=0 self.leave() end
+      end
+    end
+  end
+end
+
+var page = NowPlaying()
+NowPlaying.init = nil
+return page

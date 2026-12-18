@@ -44,7 +44,9 @@ except ImportError:
         r"C:\Users\devyn\anaconda3\python.exe -m pip install psutil requests pillow"
     )
 
+import display_policy
 import firmware_compat
+import gaming_context
 import network_readout
 import panel_gate
 import threading
@@ -292,34 +294,23 @@ def normalize_percent(value: float) -> float:
 # a chip, a memory stick, a graphics card -- where the old icons were three
 # dials told apart only by colour, which collapses at brightness 1.  The lane
 # says how much, in white, with one meter on row 7.
-# The chips (2026-10-03, to the Now Playing standard): shaded objects with
-# purposeful motion instead of flat shapes with one wandering pixel.
-#   CPU  a package lit top-left and shadowed bottom-right, a core glowing in
-#        the load colour (pulsing faster under load), and a data comet running
-#        round the gold pins like the record's groove highlight
-#   RAM  a module with three chips, a comet along the gold contacts, and an
-#        activity LED in the load colour
-#   GPU  a card with a six-pose rotating fan and a motion trail
+# One reflected stripe crosses the CPU bevel. RAM activity runs along the
+# chips and back on the bus. The GPU uses three curved, shaded vanes.
 # The hardware icons loop on six 240ms beats: the moving light stays inside
 # the 8x8 object while the value and load rail remain completely still.
 
 CHIP_LIT = (80, 218, 255)
 CHIP_SHADE = (132, 84, 204)
-CHIP_BODY = (44, 98, 190)
+CHIP_BODY = (41, 63, 178)
 PIN_GOLD = (255, 200, 80)
 RAM_TOP = (244, 130, 255)
-RAM_BOARD = (145, 56, 212)
+RAM_BOARD = (87, 48, 184)
 RAM_CHIP = (178, 212, 255)
 RAM_CHIP_SHADE = (82, 104, 184)
 GPU_SHROUD = (52, 244, 162)
 GPU_SHROUD_SHADE = (32, 184, 110)
 GPU_HUB = (236, 240, 250)
 CPU_PINS = ((2, 0), (5, 0), (7, 2), (7, 5), (5, 7), (2, 7), (0, 5), (0, 2))
-CPU_EDGE = (tuple((x, 1) for x in range(1, 7)) +
-            tuple((6, y) for y in range(2, 7)) +
-            tuple((x, 6) for x in range(5, 0, -1)) +
-            tuple((1, y) for y in range(5, 1, -1)))
-
 
 
 def load_colour(value: float) -> RGB:
@@ -333,50 +324,38 @@ def load_colour(value: float) -> RGB:
 
 
 def _draw_cpu(frame: Frame, value: float, phase: int) -> None:
-    for y in range(2, 6):
-        for x in range(2, 6):
-            frame[y][x] = CHIP_BODY
-    for x in range(1, 7):
-        frame[1][x] = CHIP_LIT
-        frame[6][x] = CHIP_SHADE
-    for y in range(2, 6):
-        frame[y][1] = CHIP_LIT
-        frame[y][6] = CHIP_SHADE
-    frame[1][6], frame[6][1] = CHIP_LIT, CHIP_SHADE
     hot = load_colour(value)
-    pulse = 0.89 + 0.11 * math.cos(2 * math.pi * phase / ICON_FRAME_COUNT)
-    for x, y in ((3, 3), (4, 3), (3, 4), (4, 4)):
-        frame[y][x] = scale_color(hot, pulse)
+    for y in range(1, 7):
+        for x in range(1, 7):
+            if x in (2, 5) and y in (2, 5):
+                continue  # cutouts isolate the die at low brightness
+            if y in (1, 6) or x in (1, 6):
+                base = CHIP_LIT if y == 1 or x == 1 else CHIP_SHADE
+                stripe = ((x + y - 2) // 2 - phase) % 6
+                frame[y][x] = gamma_lerp(base, PEARL, (0.84, 0.26, 0, 0, 0, 0.12)[stripe])
+            else:
+                frame[y][x] = CHIP_BODY
     for x, y in CPU_PINS:
         frame[y][x] = PIN_GOLD
-    # A continuous rim glint circles the blue package without a reset jump.
-    for trail, mix in enumerate((1.0, 0.55, 0.2)):
-        x, y = CPU_EDGE[(phase * len(CPU_EDGE) // ICON_FRAME_COUNT - trail) % len(CPU_EDGE)]
-        frame[y][x] = gamma_lerp(frame[y][x], PEARL, mix)
+    for x, y in ((3, 3), (4, 3), (3, 4), (4, 4)):
+        glow = (0.0, 0.20, 0.60, 0.24, 0.04, 0.0)[(phase - x - y) % 6]
+        frame[y][x] = gamma_lerp(hot, PEARL, glow)
 
 
 def _draw_ram(frame: Frame, value: float, phase: int) -> None:
-    for x in range(8):
-        frame[1][x] = RAM_TOP
-        frame[2][x] = frame[3][x] = frame[4][x] = frame[5][x] = RAM_BOARD
-    for cx in (0, 3, 6):
-        for x in (cx, cx + 1):
-            if x < 8:
-                frame[2][x] = RAM_CHIP
-                frame[3][x] = RAM_CHIP_SHADE
-    contacts = tuple((x, 6) for x in range(0, 8, 2))
-    for x, y in contacts:
-        frame[y][x] = PIN_GOLD
-    # Data light sweeps through each chip then returns along its lower edge.
-    # The two rows make all six frames distinct, including the turnaround.
-    position = phase % ICON_FRAME_COUNT
-    chip = (0, 1, 2, 2, 1, 0)[position]
-    row = 2 if position < 3 else 3
     hot = load_colour(value)
-    frame[row][chip * 3] = PEARL
-    frame[row][chip * 3 + 1] = hot
     for x in range(8):
-        frame[5][x] = gamma_lerp(RAM_BOARD, hot, 0.3 if x // 3 != chip else 0.75)
+        frame[1][x] = RAM_TOP if x < 6 else VIOLET
+        frame[4][x] = frame[5][x] = RAM_BOARD
+    for i, x in enumerate((0, 3, 6)):
+        age = (phase - i) % ICON_FRAME_COUNT
+        frame[2][x] = PEARL if age == 0 else RAM_CHIP
+        frame[2][x + 1] = hot if age == 0 else RAM_CHIP_SHADE
+        frame[3][x] = hot if age == 1 else RAM_CHIP_SHADE
+        frame[3][x + 1] = RAM_BOARD
+        frame[5][x:x + 2] = [hot, PEARL] if phase == 5 - i else [RAM_CHIP_SHADE] * 2
+    for x in range(0, 8, 2):
+        frame[6][x] = PIN_GOLD
 
 
 def _draw_gpu(frame: Frame, value: float, phase: int) -> None:
@@ -391,21 +370,22 @@ def _draw_gpu(frame: Frame, value: float, phase: int) -> None:
     for x in (2, 4, 5):
         frame[7][x] = PIN_GOLD
     hot = load_colour(value)
-    # Three swept blades advance 20 degrees per pose. The 120-degree loop seam is
-    # identical by symmetry, so motion has one direction instead of rocking
-    # between a plus and a cross. The values and load rail stay completely still.
-    def blades(pose, color, *, tips=False):
-        angle = pose * 2 * math.pi / (3 * ICON_FRAME_COUNT)
-        for arm in range(3):
-            for radius in (1.5, 2.3, 2.7):
-                theta = angle + arm * 2 * math.pi / 3 + radius * 0.16
-                x = round(3.5 + radius * math.cos(theta))
-                y = round(3.2 + radius * math.sin(theta))
-                frame[y][x] = hot if tips and radius == 2.7 else color
-    blades((phase - 1) % ICON_FRAME_COUNT, (36, 96, 112))
-    blades(phase % ICON_FRAME_COUNT, gamma_lerp(GPU_SHROUD, ICE, 0.25), tips=True)
-    for x, y in ((3, 3), (4, 3), (3, 4), (4, 4)):
-        frame[y][x] = GPU_HUB
+    # One sixth of the angle between vanes per pose, including the seam.
+    # Quantize coverage, never the angle, to avoid jumping blade tips.
+    vanes = ((24, 85, 112), (51, 180, 205), GPU_SHROUD, ICE)
+    tips = (vanes[0], vanes[1], gamma_lerp(GPU_SHROUD, hot, .5), hot)
+    for y in range(1, 7):
+        for x in range(1, 7):
+            radius = math.hypot(x - 3.5, y - 3.25)
+            if not 1.0 < radius <= 2.87:
+                continue
+            angle = math.atan2(y - 3.25, x - 3.5) - 0.32 * radius
+            coverage = math.cos(3 * angle - math.tau * phase / ICON_FRAME_COUNT)
+            if coverage > -0.5:
+                ramp = tips if radius > 2.1 else vanes
+                frame[y][x] = ramp[round((coverage + 0.5) * 2)]
+    frame[3][3:5] = [GPU_HUB, ICE]
+    frame[4][3:5] = [ICE, (82, 153, 210)]
 
 
 PC_DRAWERS = {"CPU": _draw_cpu, "RAM": _draw_ram, "GPU": _draw_gpu}
@@ -422,13 +402,16 @@ def _icon_frame(label: str, value: float, phase: int, other: float | None = None
         # orbiting the bezel so a mixed CPU/RAM alert also stays animated.
         draw_combined_jewel(frame, value, other, ICON_FRAME_COUNT - 1)
         path = tuple(sorted(DIAL_BEZEL, key=lambda p: math.atan2(p[1] - 3.5, p[0] - 3.5)))
-        head = phase * len(path) // ICON_FRAME_COUNT
+        # Give the two reflections fractional positions on the 20-pixel
+        # rim so the six steps cover equal angles.
+        head = phase * len(path) / ICON_FRAME_COUNT
         for index, (x, y) in enumerate(path):
-            frame[y][x] = gamma_lerp(PIN_GOLD, VIOLET, (y + x) / 18)
-        for offset, accent in ((0, CORAL), (len(path) // 2, VIOLET)):
-            for trail, mix in enumerate((1.0, 0.55, 0.2)):
-                x, y = path[(head + offset - trail) % len(path)]
-                frame[y][x] = gamma_lerp(accent, PEARL, mix)
+            base = gamma_lerp(CORAL, VIOLET, x / 7)
+            distance = (head - index) % (len(path) / 2)
+            if distance > len(path) / 2 - 1:
+                distance -= len(path) / 2
+            light = max(0, 1 - abs(distance) / (3.5 if distance > 0 else 1))
+            frame[y][x] = gamma_lerp(base, PEARL, round(light * 5) / 5)
     else:
         raise ValueError(f"unsupported PC metric: {label}")
     image = Image.new("RGB", (ICON_WIDTH, ICON_HEIGHT), BLACK)
@@ -959,6 +942,12 @@ def choose_metrics(
     return metrics
 
 
+def gaming_metrics(metrics: list[tuple[str, float]]) -> list[tuple[str, float]]:
+    """Leave GPU load to Game Mode. CPU stays passive behind RAM or traffic."""
+    other = [pair for pair in metrics if pair[0] not in ("CPU", "GPU")]
+    return other or [pair for pair in metrics if pair[0] == "CPU"]
+
+
 def sample_network_mb_s(
     prev_bytes: int | None,
     prev_time: float | None,
@@ -997,6 +986,7 @@ class PCSettings:
     timezone_name: str | None = None
     network_full_scale_mib_s: float = network_readout.DEFAULT_FULL_SCALE_MIB_S
     network_refresh_delta_mib_s: float = network_readout.DEFAULT_REFRESH_DELTA_MIB_S
+    gaming_enabled: bool = False
 
     def __post_init__(self):
         for name in ('network_full_scale_mib_s', 'network_refresh_delta_mib_s'):
@@ -1036,12 +1026,18 @@ def activate_app(*, settings: PCSettings | None = None) -> str | None:
     try:
         body = {"name": APP_NAME, "fast": False}
         with panel_gate.mutation(GATE_SOURCE, "activate", APP_NAME, body=body) as gate:
+            # Another process may have taken the foreground while we waited.
+            if settings and display_policy.yield_to_cue(settings.panel_url):
+                gate.op = "other"
+                return None
             response = requests.put(
                 (settings.panel_url + "/api/v1/apps/active") if settings else ACTIVE_URL,
                 json=body,
                 timeout=settings.request_timeout_seconds if settings else REQUEST_TIMEOUT,
             )
             gate.observe(response)
+            if settings and 200 <= response.status_code < 300:
+                display_policy.protect_cue(settings.panel_url)
     except requests.RequestException as error:
         return _transport_error(error)
     if 200 <= response.status_code < 300:
@@ -1482,12 +1478,22 @@ def run_pc_stats(stop_event=None, settings: PCSettings | None = None) -> None:
         now = time.monotonic()
         overheads.append(max(0.0, now - now_sample))
         guard.settle(now)
+        # Filter after sampling every gate, so a game ending doesn't have to
+        # wait for fresh threshold crossings. Retire a redundant GPU page even
+        # during its minimum hold, but leave a held RAM or network page alone.
+        gaming = bool((metrics or published_labels) and settings and settings.gaming_enabled
+                      and gaming_context.is_gaming(settings.panel_url))
+        held_labels = published_labels
+        if gaming:
+            metrics = gaming_metrics(metrics)
+            if published_view and published_view.face == "GPU":
+                held_labels = None
         # A page that cleared before MIN_DISPLAY_SECONDS stays up as it is.
         # From here on `display` is the page this loop maintains, so a held
         # page is a real page to the guard and the health probe alike.
         winding_down = not metrics  # no gate is active; any page left is held
         display = metrics or held_metrics(
-            published_labels,
+            held_labels,
             {
                 "CPU": cpu_gate.last_value,
                 "RAM": ram_gate.last_value,
@@ -1597,8 +1603,12 @@ def run_pc_stats(stop_event=None, settings: PCSettings | None = None) -> None:
                     if (
                         not was_visible
                         and published_labels
+                        and not (gaming and published_view.face == "CPU")
+                        and not (settings and published_view.face in {"CPU", "GPU"}
+                                 and display_policy.attention_active(settings.panel_url))
                         and not call(is_quiet_time)
                         and now >= next_activation
+                        and not (settings and display_policy.yield_to_cue(settings.panel_url))
                     ):
                         next_activation = now + ACTIVATION_COOLDOWN_SECONDS
                         activation_error = call(activate_app)
@@ -1639,8 +1649,11 @@ def main(stop_event=None) -> int:
 
 @worker_adapter("pc_stats")
 def run_worker(config: DriftMatrixConfig, stop_event: threading.Event) -> int:
+    hub = config.services["hub"]
+    gaming_enabled = hub.enabled and hub.options.get("game_mode", {}).get("enabled", False)
     settings = PCSettings(panel_url=config.panel.url, quiet_hours=config.panel.quiet_hours,
-                          timezone_name=config.panel.timezone, **dict(config.services["pc_stats"].options))
+                          timezone_name=config.panel.timezone, gaming_enabled=gaming_enabled,
+                          **dict(config.services["pc_stats"].options))
     run_pc_stats(stop_event, settings)
     return 0
 

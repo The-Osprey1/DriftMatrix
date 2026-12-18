@@ -1,0 +1,116 @@
+--- a/ocean-v5.2.ax
++++ b/ocean-v5.2.ax
+@@ -1,12 +1,12 @@
+ # @name Ocean
+-# @version 5.2
+-# @desc Coral gardens and midnight drifters
++# @version 5.2.1
++# @desc Reef beta, coral gardens and midnight drifters
+ # Ocean 5.2. One resident, two habitats. ocean_atlas.py packs the art.
+ class Ocean
+   var reef,ink,idx,art,sea,visible,last,ms,seed,zone,depth,goal
+   var kind,side,speed,span,travel,gap,pose,rest,prev,rare
+   var mode,next,tide,light,beam,school,flow,size,pace
+-  var age,turn,surge
++  var age,turn,surge,beta
+   def init()
+     # ATLAS START
+     self.ink=bytes("071733FFFFF4FFCA45FF771BE53730FFF58C9CFF7B27CC7940EBBE076461B6FBFF49CFFF2160DD2B408B679CE4C1C9FF020627FFFFFAFFE55CFF7834F13272FFB382AAFF670797AF50FFD26B34B6BCFBFF26DCFF3375E93035839B87FFFF70CB")
+@@ -17,6 +17,7 @@
+     # Four paired depth ramps: lagoon, amber, kelp, storm.
+     # Each ramp is eight shallow rows followed by eight twilight rows.
+     self.sea=bytes("58EFDC24CECF10B1CA078EB80870A0105A8A114F77EDA3622144871B34731224500E193C091031080A2406071C050515FFDB91FA9A6ACE6E6E9554775A4477403769232F58DB805C582F894023702D1C5D1E1046130C3010082609072307051B99F8C643DDA718B79A10948B0A746F0A595D093C52B8A3531766750E485F09394E072A43041C35031427050E21030819ADD6FF6BA2ED487BD13C55AA373E872B316C242851BD88812642681C2F4C13223E0A153208102C070B20070919060816")
++    self.beta=false
+     self.school=0 self.light=128 self.surge=30000
+     self.visible=false self.ms=0 self.seed=0 self.zone=-1
+     self.depth=0 self.goal=0 self.kind=-1 self.gap=0
+@@ -25,7 +26,12 @@
+
+   # Nightkeeper still owns power. Ocean does not request a wake.
+   def should_show() return true end
++  # Local beta preview window. Once the tour finishes, normal pacing resumes.
++  def tour()
++    return self.ms<122000&&year()==2026&&month()==12&&day()==17&&hour()==17&&minute()<30
++  end
+   def duration()
++    if self.tour() return 124000-self.ms end
+     var h=hour(),d=h>=7&&h<10?14000:30000,k="nowplaying.pace",p=shared.get(k)
+     if p!=nil
+       var a=shared.age(k)
+@@ -47,6 +53,7 @@
+       end
+     end
+     if z<0 z=0 end
++    if self.beta z=self.ms<60000?0:1 end
+     self.goal=z*8
+     if self.zone<0
+       self.zone=z self.depth=self.goal
+@@ -54,6 +61,7 @@
+       self.rest[0]=3+self.roll(4) self.rest[1]=3+self.roll(4)
+       self.mode=h==7||h==16||h==17?1:0
+       self.tide=0 self.change()
++      if self.beta self.mode=0 self.next=2 self.tide=22500 end
+       self.enter(true)
+     end
+   end
+@@ -66,7 +74,8 @@
+   # Cooldowns count arrivals rather than wall time. Only reroll at a crossing.
+   def enter(first)
+     var z=self.zone,k=self.roll(3)
+-    if self.rest[z]==0
++    if self.beta k=(self.ms-z*600)/12000%5
++    elif self.rest[z]==0
+       k=3+self.roll(2)
+       if k==self.rare[z]&&self.roll(3)!=0 k=7-k end
+       self.rare[z]=k self.rest[z]=5+self.roll(6)
+@@ -84,10 +93,17 @@
+     self.age=0 self.turn=0
+     # Some reef fish and lanternfish bank back towards their entry edge.
+     if (k==0||k==2||k==5)&&self.roll(3)==0 self.turn=11+self.roll(11) end
++    if self.beta
++      self.side=k%2==0?1:-1
++      self.speed=(k==3||k==8||k==9)?180:(k==4?175:(first?285:229))
++      self.turn=k==2?19:0
++      self.travel=first?(self.span+1)*self.speed:0
++    end
+     self.gap=0
+   end
+
+   def on_show()
++    self.beta=self.tour()
+     self.visible=true self.last=now_ms() self.choose_zone()
+   end
+   def on_hide() self.visible=false end
+@@ -183,6 +199,7 @@
+   def change()
+     self.next=(self.mode+1+self.roll(3))%4
+     self.tide=36000+self.roll(64000)
++    if self.beta self.tide=28000 self.next=(self.mode+3)%4 end
+   end
+   def water(d,t,dt)
+     var s=self
+@@ -355,6 +372,15 @@
+     var stamp=now_ms(),dt=stamp-self.last self.last=stamp
+     if dt<0 dt=0 end if dt>200 dt=200 end
+     var old=self.ms,t=(old+dt)%86400000 self.ms=t
++    if self.beta
++      if t>=122000
++        self.beta=false self.choose_zone()
++      elif old<60000&&t>=60000
++        self.goal=8
++      elif t<60000&&t/12000!=old/12000||t>=73500&&t<121500&&(t-1500)/12000!=(old-1500)/12000
++        self.enter(false)
++      end
++    end
+     var d=self.depth
+     if d!=self.goal&&t/180!=old/180
+       d+=d<self.goal?1:-1 self.depth=d
+@@ -367,7 +393,7 @@
+     self.shoal(dt,y)
+     if self.kind<0
+       self.gap-=dt
+-      if self.gap<=0&&d==self.goal self.enter(false) end
++      if !self.beta&&self.gap<=0&&d==self.goal self.enter(false) end
+     else
+       self.swim(dt,y)
+     end

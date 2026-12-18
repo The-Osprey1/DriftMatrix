@@ -337,6 +337,14 @@ AQI_RAIL_STOPS = ((0.0, LUNG_COLOR), (1.0, LUNG_COLOR))
 def _icon_frame(level: int, phase: int) -> Image.Image:
     frame = new_frame()
     draw_lungs_jewel(frame, level, phase, color=LUNG_COLOR)
+    # A pair of highlights follows the air from the fork into each lobe,
+    # then recedes along the same path. Keep the silhouette and airway steady.
+    depth = (0, 1, 2, 1)[phase % 4]
+    for x, y in ((0, 3), (0, 4), (0, 5), (1, 6), (2, 7)):
+        if frame[y][x] != LUNG_COLOR:
+            frame[y][x] = frame[y][7 - x] = (34, 176, 161)
+    for x, y in ((2, 3), (2, 4), (1, 5))[:depth + 1]:
+        frame[y][x] = frame[y][7 - x] = (153, 255, 219)
     image = Image.new("RGB", (ICON_WIDTH, ICON_HEIGHT), BLACK)
     image.putdata([frame[y][x] for y in range(ICON_HEIGHT) for x in range(ICON_WIDTH)])
     return image
@@ -492,6 +500,9 @@ def activate_app(session: requests.Session, base_url: str, *, timeout: float = R
             timeout=timeout,
         )
         gate.observe(response)
+        if 200 <= response.status_code < 300:
+            from display_policy import protect_cue
+            protect_cue(base_url)
     if not 200 <= response.status_code < 300:
         raise RuntimeError(f"AWTRIX HTTP {response.status_code}: {response.text[:200]}")
 

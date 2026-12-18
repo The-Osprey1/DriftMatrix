@@ -6,7 +6,9 @@ what the panel was doing on 2026-10-03, not from that plan.
 
 ## Where things stand
 
-Current state (2026-12-15): firmware **1.2.2** (released 2026-10-06, the newest
+**December 17, 2026 beta review.** [Evidence and acceptance checks](docs/clock-review-2026-12-17/README.md) cover the hardware tour and normal rotation. Prioritize the repeated Time fade, long gaps between readings and routine interruptions before adding pages.
+
+Earlier snapshot (2026-12-15): firmware **1.2.2** (released 2026-10-06, the newest
 AWTRIX NG release found), four scripts installed (Moon 2.6, Now Playing 2.5.1,
 Ocean 3.4.2, Nightkeeper 3.0). `CLAUDE.md` holds the live figures. The table
 below is the 2026-10-03 starting point this plan was written from.

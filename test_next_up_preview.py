@@ -314,17 +314,13 @@ class LayoutAndMarqueeTests(unittest.TestCase):
 
 class GifAndPayloadTests(unittest.TestCase):
     def test_cards_keep_readable_holds_across_urgencies(self) -> None:
-        expected = {
-            art.Urgency.ROUTINE: art.CARD_FRAME_MS,
-            art.Urgency.SOON: art.CARD_FRAME_MS,
-            art.Urgency.IMMINENT: art.CARD_FRAME_MS,
-        }
-        for urgency, delay in expected.items():
+        expected = [480, 480, 480, 480, 240, 120, 120] * 2
+        for urgency in (art.Urgency.ROUTINE, art.Urgency.SOON, art.Urgency.IMMINENT):
             with self.subTest(urgency=urgency):
                 payload = art.build_payload(title="CALL", eta="5M", urgency=urgency)
                 with decoded_gif(payload) as image:
-                    self.assertEqual(image.n_frames, len(art.ORBIT_PATH))
-                    for index in range(image.n_frames):
+                    self.assertEqual(image.n_frames, len(expected))
+                    for index, delay in enumerate(expected):
                         image.seek(index)
                         self.assertEqual(image.info.get("duration"), delay)
 
@@ -333,8 +329,10 @@ class GifAndPayloadTests(unittest.TestCase):
         with decoded_gif(payload) as image:
             self.assertEqual(image.n_frames, 2)
             image.seek(0)
+            self.assertEqual(image.info.get("duration"), 2400)
             icon = image.convert('RGB').crop((0, 0, 8, 8)).tobytes()
             image.seek(1)
+            self.assertEqual(image.info.get("duration"), 2400)
             self.assertEqual(image.convert('RGB').crop((0, 0, 8, 8)).tobytes(), icon)
 
     def test_nonpositive_durations_fail_closed(self) -> None:

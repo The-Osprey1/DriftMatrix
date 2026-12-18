@@ -99,9 +99,10 @@ script.
   tight for TLS`). Use `http://` for public read-only APIs; TLS needs a
   script removed first.
 - **Scene scheduling.** `sunset` (when installed) publishes `shared` key
-  `sunset.phase` (`day` / `sunset` / `night`). `ocean` shows only by day and
-  falls back to fixed hours (07–17) without a fresh phase, which is the case
-  while `sunset` is off. `moon` stays in the loop all day: night-only was
+  `sunset.phase` (`day` / `sunset` / `night`). Ocean through 4.0 shows only by day.
+  [Ocean 5.0 through 5.2](OCEAN_DEPTHS.md) stay eligible at night, descending
+  at sunset and rising at dawn. Both use 07–17 for day without a fresh phase.
+  `moon` stays in the loop all day: night-only was
   tried, and the user wanted the phase visible at any hour.
   `test_scene_schedule.py` keeps the key and values in agreement.
 
@@ -139,11 +140,44 @@ Planes (`sky_watch.py`: adsb.lol, falling back to adsb.fi open data), Quakes
 Hub, switched by the `planes`, `quakes` and `game_mode` sections of
 `%LOCALAPPDATA%\AWTRIX\utility_hub.json`. All three are alert-only and pace
 themselves (Planes 20 s while a plane is overhead and 60 s when clear;
-Quakes 60 s; Game Mode 5 s), because the hub ticks every service every few
-seconds. adsb.lol still answers 429 now and then at that cadence. Planes hides light
-aircraft by default: Corona Municipal is ~2 nm away. The two feed apps
-verify HTTPS against the Windows store via `panel_scene.https_get` (certifi
-fails here).
+Quakes 60 s, 20 s while a felt quake is under 1 h old; Game Mode 5 s), because
+the hub ticks every service every few seconds. adsb.lol still answers 429 now
+and then at that cadence. Planes hides light aircraft by default: Corona
+Municipal is ~2 nm away. The two feed apps verify HTTPS against the Windows
+store via `panel_scene.https_get` (certifi fails here).
+
+**Quake Watch (2026-11-28, after the M5.0 Manhattan Beach swarm).**
+- *Felt, not near:* a quake shows only if it was probably felt at home
+  (`felt_radius_km`: 20 km at M2.5, x2.5 per magnitude). `radius_km` (400 in
+  the live config) is just the outer limit. The newest felt quake is shown and
+  brought forward once; a ShakeAlert (`ew…`) origin and its catalogue event are
+  merged.
+- *Only while it matters* (the user's rule, 2026-11-28 evening): a quake shows
+  for 15 minutes from its origin time (`SHOW_MINUTES`), whatever its size, from
+  USGS's real-time `all_hour.geojson` feed (range applied locally; a feed over
+  5 min old is logged). Every 5 min the week's biggest felt M4+ (FDSN query) is
+  checked against its `oaf` forecast; `quake1` shows only while the one-week
+  chance is at least 10% (`ELEVATED_CHANCE`), and only until that forecast's
+  week ends (`timeEnd`), even if USGS stops answering. The question it asks
+  (`forecast_reading`, 2026-12-01 review): an M5+ after a smaller quake ("M5+
+  12%"); after an M5+, a quake bigger than it (`aboveMainshockMag`, "M5.8+
+  12%"), not the M5+ bin, which an M7.4's aftershocks fill to 99%.
+- *Dangerous:* predicted shaking at home of MMI VI+ (Atkinson & Wald 2007;
+  ~M6.0 within 15 km, M7.0 within 47 km) sounds a PC alarm: the CC0 recording
+  `sounds/evacuation-alarm-2.wav` plus Windows speech, twice, on the output
+  named by `quakes.alarm_device` (live: `VG27AQL1A`), unmuted and raised to
+  80% then restored (`unmute_for_alarm`). It also lights a dark panel for 90 s
+  at brightness 45 despite quiet hours (`wake_panel`); Nightkeeper takes that
+  as a manual override until its next transition. `sound_alarm` turns the
+  sound off. The wake is tracked apart from the siren: while the quake is
+  current, a failed push, read or write is retried without a second siren,
+  each change is recorded before it is sent so it is always put back, and a
+  `sent=False` activation (the Hub client's 10 s cooldown) counts as failed.
+- *Limits:* it is 1–3 minutes after the quake, never early warning, and silent
+  while the PC sleeps (it does, nightly): the user relies on ShakeAlert on the
+  phone at night. The panel cannot poll USGS itself (HTTPS only; TLS does not
+  fit). The user rejected the panel buzzer and synthesized alarm tones.
+- *Tests* never touch real audio: `conftest.py` sets `DRIFTMATRIX_NO_AUDIO`.
 
 ## Pushed apps
 
@@ -407,6 +441,8 @@ Python via Windows Security → Ransomware protection → Allow an app.
   `panel-log-2026-08-20.md` for the `moon` crash this caused.
 
 ## Current release state
+
+**December 17, 2026 beta observation.** The [hardware record](docs/clock-review-2026-12-17/README.md) supersedes the older installed-version and memory figures for this trial. The panel reported Ocean 5.2.1, Moon 3.0, Now Playing 2.7 and Nightkeeper 3.0. The host used `c600a04` with Dim. Verify the actual device again before any swap.
 
 - **Firmware is 1.2.2.** It requires the `data:image/gif;base64,` prefix on
   pushed icons (`firmware_compat.prepare_payload`). The tests keep their own

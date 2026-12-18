@@ -123,9 +123,8 @@ def render_lane(scene: PageScene) -> Frame:
 
 
 def icon_gif(scene: PageScene) -> bytes:
-    art, delay = icons.frames(scene.icon_kind, scene.is_day)
-    return canvas.to_gif([[list(row) for row in frame] for frame in art], delay,
-                         width=canvas.ICON_W)
+    art, delay = icons.panel_frames(scene.icon_kind, scene.is_day)
+    return canvas.to_gif(art, delay, width=canvas.ICON_W)
 
 
 def build_payload(scene: PageScene) -> dict[str, Any]:

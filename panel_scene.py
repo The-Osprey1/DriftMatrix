@@ -99,13 +99,15 @@ def pattern_frame(pattern: Sequence[str], palette: Mapping[str, RGB]) -> Frame:
     return frame
 
 
-def encode_icon_gif(frames: Sequence[Frame], beat_ms: int = FRAME_BEAT_MS) -> bytes:
-    """Encode the icon area of each frame as an 8x8 GIF on the 120 ms beat."""
+def encode_icon_gif(
+    frames: Sequence[Frame], beat_ms: int = FRAME_BEAT_MS, *, loop: bool = True
+) -> bytes:
+    """Encode an 8x8 GIF. A finite cue retains its full playback timeline."""
     if not frames:
         raise ValueError("an icon needs at least one frame")
     if beat_ms % FRAME_BEAT_MS:
         raise ValueError(f"frame delay must be a multiple of {FRAME_BEAT_MS} ms")
-    count = cycle_length(list(frames))
+    count = cycle_length(list(frames)) if loop else len(frames)
     images = []
     for frame in frames[:count]:
         image = Image.new("RGB", (ICON_WIDTH, ICON_HEIGHT), BLACK)
@@ -113,9 +115,25 @@ def encode_icon_gif(frames: Sequence[Frame], beat_ms: int = FRAME_BEAT_MS) -> by
         images.append(image)
     stream = BytesIO()
     if count > 1:
+        # Use one exact colour table for the entire animation. The ISS
+        # reflections would otherwise pay for eight local tables. Preserve
+        # the per-frame encoder for arbitrary callers with >256 colours.
+        colors = list(dict.fromkeys(pixel for image in images for pixel in image.getdata()))
+        options = {}
+        if len(colors) <= 256:
+            palette = bytes(channel for color in colors for channel in color)
+            indices = {color: index for index, color in enumerate(colors)}
+            for i, image in enumerate(images):
+                indexed = Image.new("P", image.size)
+                indexed.putpalette(palette)
+                indexed.putdata([indices[pixel] for pixel in image.getdata()])
+                images[i] = indexed
+            options["palette"] = palette
+        if loop:
+            options["loop"] = 0
         images[0].save(
             stream, format="GIF", save_all=True, append_images=images[1:],
-            duration=[beat_ms] * count, loop=0, disposal=1, optimize=False,
+            duration=[beat_ms] * count, disposal=1, optimize=False, **options,
         )
     else:
         images[0].save(stream, format="GIF", optimize=True)

@@ -94,6 +94,9 @@ class BridgeStateStore:
         if not isinstance(reduced_motion, bool):
             raise ValueError('reduced_motion must be a boolean')
         self._reduced_motion = reduced_motion
+        # Only configured for templates declaring adaptive_media.
+        self.presentation: Callable[[str], int] | None = None
+        self._response_lock = threading.Lock()
         self._clock = clock
         self._stale_after = max(1.0, float(stale_after))
         self._lock = threading.Lock()
@@ -126,7 +129,12 @@ class BridgeStateStore:
         return self._reduced_motion
 
     def payload(self) -> dict[str, object]:
-        payload = self.snapshot().to_dict()
+        # Serialize concurrent polls without blocking media updates on disk I/O.
+        with self._response_lock:
+            state = self.snapshot()
+            payload = state.to_dict()
+            if self.presentation is not None:
+                payload["a"] = int(self.presentation(state.identity))
         if self.reduced_motion:
             payload['m'] = True
         return payload

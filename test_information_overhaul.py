@@ -71,17 +71,19 @@ def test_calendar_wire_holds_eta_then_identity_and_roundtrips_exact_colors():
     with Image.open(BytesIO(base64.b64decode(payload['icon']))) as image:
         assert 'transparency' not in image.info
     frames = review.decode(payload)
-    assert frames['durations'] == [480] * 10
+    assert frames['durations'] == [480, 480, 480, 480, 240, 120, 120] * 2
     assert frames['loop']
     source = calendar.calendar_cards(calendar.coerce_event(title='Dentist appointment', minutes_until=45))
-    for frame, expected in zip(frames['frames'], source):
+    # Both rolls keep all ten original anchor poses and their exact colours.
+    anchors = frames['frames'][:5] + frames['frames'][7:12]
+    for frame, expected in zip(anchors, source, strict=True):
         assert frame == ['%02x%02x%02x' % p for row in expected for p in row]
     lane = lambda frame: [frame[y * 32 + x] for y in range(8) for x in range(9, 32)]
-    assert all(lane(frame) == lane(frames['frames'][0]) for frame in frames['frames'][:5])
-    assert all(lane(frame) == lane(frames['frames'][5]) for frame in frames['frames'][5:])
+    assert all(lane(frame) == lane(anchors[0]) for frame in anchors[:5])
+    assert all(lane(frame) == lane(anchors[5]) for frame in anchors[5:])
     expected_title = visual.render_glance_lane('DNTST', meter=.75)
-    assert lane(frames['frames'][5]) == ['%02x%02x%02x' % p for row in expected_title for p in row[9:]]
-    assert lane(frames['frames'][0]) != lane(frames['frames'][5])
+    assert lane(anchors[5]) == ['%02x%02x%02x' % p for row in expected_title for p in row[9:]]
+    assert lane(anchors[0]) != lane(anchors[5])
     assert all(frame[8::32] == ['000000'] * 8 for frame in frames['frames'])
     assert all(frame[7 * 32:] == frames['frames'][0][7 * 32:] for frame in frames['frames'])
 

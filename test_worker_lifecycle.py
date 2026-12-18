@@ -140,7 +140,7 @@ def test_feed_worker_forwards_settings_wakes_and_closes_session(make_config, mon
     session.get.return_value.json.return_value = {"uptimeSeconds": 100, "resetReason": "software"}
     session.put.return_value = Mock(status_code=503 if failure == "push" else 200, text="refused")
     monkeypatch.setattr(module.requests, "Session", lambda: session)
-    snapshot = SimpleNamespace(observed_at=datetime.now(timezone.utc), us_aqi=120, pm2_5=20, level=2)
+    snapshot = SimpleNamespace(observed_at=datetime.now(timezone.utc), us_aqi=120, pm2_5=20, level=2, outfit=None)
     fetch = Mock(return_value=snapshot, side_effect=requests.Timeout() if failure == "source" else None)
     monkeypatch.setattr(module, "fetch_weather" if name == "weather" else "fetch_air_quality", fetch)
     if name == "weather":
@@ -151,7 +151,11 @@ def test_feed_worker_forwards_settings_wakes_and_closes_session(make_config, mon
     build = Mock(return_value={"text": "TEST"})
     monkeypatch.setattr(module, "build_payload", build)
     assert module.run_worker(config, event) == 0
-    fetch.assert_called_once_with(session, 1, 2, timeout=0.7)
+    if name == "weather":
+        from weather.outfit_settings import OutfitSettings
+        fetch.assert_called_once_with(session, 1, 2, timeout=0.7, outfit_preferences=OutfitSettings())
+    else:
+        fetch.assert_called_once_with(session, 1, 2, timeout=0.7)
     session.close.assert_called_once()
     assert event.delays[-1] == (3600 if failure is None else 30 if name == "aqi" and failure == "source" else 15)
     if failure != "source":

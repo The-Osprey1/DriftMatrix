@@ -70,26 +70,27 @@ def render_lane(model: NetworkReading):
 
 
 def draw_receive_icon(frame, phase):
-    """Shaded receive tray and a packet highlight descending into it."""
-    body, shade, light = (52, 176, 232), (28, 88, 144), (196, 239, 255)
+    """A two-tone download arrow. Its light lands in the slot on beat six."""
+    edge, shade = (62, 176, 239), (62, 105, 212)
     for x in range(8):
-        frame[4][x] = light if x < 4 else body
-        frame[7][x] = shade
-    for y in (5, 6):
-        frame[y][0], frame[y][7] = body, shade
-        for x in range(1, 7):
-            frame[y][x] = (18, 46, 74)
+        frame[7][x] = shade if 0 < x < 7 else visual.BLACK
+    for y in (4, 5, 6):
+        frame[y][0], frame[y][7] = edge, shade
+    for x in range(1, 7):
+        frame[6][x] = edge
+    frame[4][0], frame[4][7] = visual.ICE, edge
+
+    # Leave a dark row between the tip and the tray, even in safety mode.
+    for y, (left, right) in enumerate(((3, 4), (3, 4), (1, 6), (2, 5), (3, 4))):
+        for x in range(left, right + 1):
+            frame[y][x] = visual.MINT if x <= 3 else (45, 199, 188)
     for x in range(2, 6):
         frame[6][x] = visual.GOLD
-    arrow = {(3, 0), (4, 0), (3, 1), (4, 1), (3, 4), (4, 4)}
-    arrow.update((x, 2) for x in range(1, 7))
-    arrow.update((x, 3) for x in range(2, 6))
-    for x, y in arrow:
-        frame[y][x] = visual.MINT
     step = int(phase) % 6
-    y = min(step, 4)
-    mix = (.55, 1.0, 1.0, 1.0, 1.0, .25)[step]
-    for x in (3, 4):
-        frame[y][x] = visual.gamma_lerp(visual.MINT, visual.PEARL, mix)
-        if 0 < step < 5:
-            frame[y - 1][x] = visual.gamma_lerp(visual.MINT, visual.PEARL, .25)
+    if step < 5:
+        for x in (3, 4):
+            frame[step][x] = visual.PEARL
+            if step:
+                frame[step - 1][x] = (119, 243, 227)
+    else:
+        frame[6][3] = frame[6][4] = visual.PEARL

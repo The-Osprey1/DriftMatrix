@@ -29,6 +29,8 @@ import network_sentinel_preview as sentinel_art
 import commute_radar
 import desk_companion
 import desk_reminder
+from deferred_cue import DeferredCue
+from display_policy import AttentionSignal, CUE_SECONDS, HubPanelClient
 import hub_status
 import focus_controller
 import github_sentinel
@@ -160,11 +162,29 @@ class PlanesHubConfig:
     relaxed_poll_seconds: float = 60.0
 
 
+def _quake_flag(value: Any, name: str) -> bool:
+    if not isinstance(value, bool):
+        raise ValueError(f"quakes.{name} must be true or false")
+    return value
+
+
+def _quake_device(value: Any) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("quakes.alarm_device must be part of an audio output's name, or null")
+    return value.strip()
+
+
 @dataclass(frozen=True)
 class QuakesHubConfig:
     enabled: bool = False
-    radius_km: float = 150.0
+    radius_km: float = quake_watch.DEFAULT_RADIUS_KM  # outer limit; felt range decides
     min_magnitude: float = 2.5
+    sound_alarm: bool = True  # siren + speech on the PC for strong shaking at home
+    alarm_device: str | None = None  # part of an output's name; None = Windows default
+    unmute_for_alarm: bool = True  # unmute + at least 80% volume during the alarm, then restore
+    wake_panel: bool = True  # light a dark panel for a dangerous quake, even at night
     latitude: float = quake_watch.HOME_LAT
     longitude: float = quake_watch.HOME_LON
 
@@ -556,6 +576,14 @@ def config_from_mapping(value: Mapping[str, Any]) -> HubConfig:
         min_magnitude=_positive(
             quakes_raw.get("min_magnitude", quakes_defaults.min_magnitude), "quakes.min_magnitude"),
         latitude=quake_home[0], longitude=quake_home[1],
+        sound_alarm=_quake_flag(quakes_raw.get("sound_alarm", quakes_defaults.sound_alarm),
+                                "sound_alarm"),
+        alarm_device=_quake_device(quakes_raw.get("alarm_device", quakes_defaults.alarm_device)),
+        unmute_for_alarm=_quake_flag(quakes_raw.get("unmute_for_alarm",
+                                                    quakes_defaults.unmute_for_alarm),
+                                     "unmute_for_alarm"),
+        wake_panel=_quake_flag(quakes_raw.get("wake_panel", quakes_defaults.wake_panel),
+                               "wake_panel"),
     )
     game_raw = _mapping(value.get("game_mode", {}), "game_mode")
     extra = game_raw.get("extra_games", [])
@@ -733,6 +761,7 @@ class NetworkSentinelController:
         self.panel = panel
         self.classifier = classifier or sentinel.NetworkSentinel()
         self.clock = clock or SystemClock()
+        self._outage = DeferredCue(self.clock.monotonic)
         self.logger = logger or logging.getLogger("awtrix.utility_hub.network")
         self.last_push_at: float | None = None
         self.last_health_at: float | None = None
@@ -819,17 +848,14 @@ class NetworkSentinelController:
         self.remote_present = True
         return True
 
-    def _activate(self, now: float) -> bool:
+    def _activate(self) -> bool:
         try:
-            outcome = self.panel.activate_app(
-                NETWORK_APP_NAME,
-                priority=MutationPriority.OUTAGE,
-                fast=False,
+            return self._outage.activate(
+                self.panel, NETWORK_APP_NAME, priority=MutationPriority.OUTAGE, fast=False,
             )
         except (PanelClientError, OSError, RuntimeError) as error:
             self._panel_failed(self.clock.monotonic(), error)
             return False
-        return outcome.sent
 
     def _maybe_probe_panel_health(self, now: float) -> None:
         if (
@@ -869,7 +895,8 @@ class NetworkSentinelController:
                 or now - self.last_push_at >= self.config.alert_refresh_seconds
             )
             pushed = False
-            activated = False
+            if decision.changed:
+                self._outage.cancel()
             if decision.changed or refresh_due:
                 pushed = self._push(
                     decision,
@@ -878,9 +905,12 @@ class NetworkSentinelController:
                     lifetime_ms=round(self.config.alert_lifetime_seconds * 1000),
                 )
                 if pushed and decision.changed:
-                    activated = self._activate(now)
+                    self._outage.start(self.config.alert_lifetime_seconds)
+            activated = self._can_contact_panel(self.clock.monotonic()) and self._activate()
             return NetworkTick(decision, pushed=pushed, activated=activated)
 
+        # BACK replaces any pending outage and gets only its original opportunity.
+        self._outage.cancel()
         if decision.is_recovery:
             self.recovery_until = now + self.config.recovery_seconds
             pushed = self._push(
@@ -889,7 +919,9 @@ class NetworkSentinelController:
                 now,
                 lifetime_ms=round(self.config.recovery_seconds * 1000),
             )
-            activated = self._activate(now) if pushed else False
+            if pushed:
+                self._outage.start(self.recovery_until - self.clock.monotonic())
+            activated = self._activate()
             return NetworkTick(decision, pushed=pushed, activated=activated)
 
         if (
@@ -944,16 +976,16 @@ def build_panel_client(
     config: HubConfig,
     *,
     clock: SystemClock | None = None,
-) -> PanelClient:
+) -> HubPanelClient:
     """Build the one transport shared by every Utility Hub service."""
 
     shared_clock = clock or SystemClock()
-    return PanelClient(
+    return HubPanelClient(
         config.panel_url,
         clock=shared_clock,
         policy=PanelPolicy(
             minimum_mutation_interval_seconds=2.0,
-            activation_cooldown_seconds=10.0,
+            activation_cooldown_seconds=CUE_SECONDS,
             quiet_start=_wall_time_from_minute(config.quiet_start_minute),
             quiet_end=_wall_time_from_minute(config.quiet_end_minute),
         ),
@@ -1300,27 +1332,60 @@ def run_hub(config: HubConfig, stop_event=None, *, timezone_name=None) -> None:
                 logger.warning(
                     "Next Up is enabled but no calendar source is configured; service is idle"
                 )
+        # Give time-sensitive services first use of the shared cooldown.
+        focus = meeting = game = None
         if config.focus.enabled:
-            services.append(
-                build_focus_controller(
-                    config,
-                    panel,
-                    logger=logger.getChild("focus"),
-                )
-            )
+            focus = build_focus_controller(config, panel, logger=logger.getChild("focus"))
+            services.append(focus)
             names.append("Focus Sprint")
             intervals.append(config.focus.refresh_seconds)
+        reminder_controller = None
+        if config.reminders_enabled:
+            reminder_controller = desk_reminder.ReminderController(panel)
+            services.append(reminder_controller)
+            names.append("Desk Reminder")
+            intervals.append(desk_reminder.REFRESH_SECONDS)
         if config.meeting.enabled:
-            services.append(
-                build_meeting_controller(
-                    config,
-                    panel,
-                    clock=clock,
-                    logger=logger.getChild("meeting"),
-                )
+            meeting = build_meeting_controller(
+                config, panel, clock=clock, logger=logger.getChild("meeting"),
             )
+            services.append(meeting)
             names.append("Meeting Sentinel")
             intervals.append(config.meeting.refresh_seconds)
+
+        def attention() -> bool:
+            # Use this pass's observations. Never poll the microphone or GPU twice.
+            return (
+                (focus is not None and focus.engine.state.phase in (
+                    focus_controller.Phase.FOCUS_RUNNING, focus_controller.Phase.FOCUS_DONE_CUE,
+                ))
+                or (meeting is not None and meeting.active_session is not None)
+            )
+
+        panel.busy = lambda: attention() or (game is not None and game.is_gaming())
+        if focus is not None or meeting is not None:
+            services.append(AttentionSignal(config.panel_url, attention))
+
+        if config.game_mode.enabled:
+            cfg = game_mode.GameModeConfig(extra_games=config.game_mode.extra_games)
+            game = game_mode.GameModeController(
+                panel, cfg, logger=logger.getChild("game"), panel_url=config.panel_url,
+            )
+            services.append(game)
+            names.append("Game Mode")
+            intervals.append(cfg.poll_seconds)
+        if config.quakes.enabled:
+            cfg = quake_watch.QuakeWatchConfig(
+                radius_km=config.quakes.radius_km, min_magnitude=config.quakes.min_magnitude,
+                lat=config.quakes.latitude, lon=config.quakes.longitude,
+                sound_alarm=config.quakes.sound_alarm,
+                alarm_device=config.quakes.alarm_device, wake_panel=config.quakes.wake_panel,
+                unmute_for_alarm=config.quakes.unmute_for_alarm,
+            )
+            services.append(quake_watch.QuakeWatchController(panel, cfg, logger=logger.getChild("quakes")))
+            names.append("Quake Watch")
+            intervals.append(cfg.burst_poll_seconds)  # 20 s while a felt quake is recent
+
         if config.github.enabled and config.github.repos:
             services.append(
                 build_github_controller(
@@ -1376,19 +1441,6 @@ def run_hub(config: HubConfig, stop_event=None, *, timezone_name=None) -> None:
             services.append(sky_watch.SkyWatchController(panel, cfg, logger=logger.getChild("planes")))
             names.append("Planes Overhead")
             intervals.append(cfg.burst_poll_seconds)
-        if config.quakes.enabled:
-            cfg = quake_watch.QuakeWatchConfig(
-                radius_km=config.quakes.radius_km, min_magnitude=config.quakes.min_magnitude,
-                lat=config.quakes.latitude, lon=config.quakes.longitude,
-            )
-            services.append(quake_watch.QuakeWatchController(panel, cfg, logger=logger.getChild("quakes")))
-            names.append("Quake Watch")
-            intervals.append(cfg.poll_seconds)
-        if config.game_mode.enabled:
-            cfg = game_mode.GameModeConfig(extra_games=config.game_mode.extra_games)
-            services.append(game_mode.GameModeController(panel, cfg, logger=logger.getChild("game")))
-            names.append("Game Mode")
-            intervals.append(cfg.poll_seconds)
         if config.iss.enabled:
             cfg = iss_watch.IssWatchConfig(
                 quiet_start_minute=config.quiet_start_minute, quiet_end_minute=config.quiet_end_minute,
@@ -1410,12 +1462,6 @@ def run_hub(config: HubConfig, stop_event=None, *, timezone_name=None) -> None:
                 panel, cfg, logger=logger.getChild("notifications")))
             names.append("Notification Mirror")
             intervals.append(cfg.poll_seconds)
-        reminder_controller = None
-        if config.reminders_enabled:
-            reminder_controller = desk_reminder.ReminderController(panel)
-            services.append(reminder_controller)
-            names.append("Desk Reminder")
-            intervals.append(desk_reminder.REFRESH_SECONDS)
         if not services:
             raise SystemExit("No Utility Hub services are enabled and configured")
         # The sentinel ticks first, so each probe reads its state for that tick.

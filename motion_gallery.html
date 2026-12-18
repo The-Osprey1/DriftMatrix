@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriftMatrix · Motion studies</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1014;--fg:#edf0f3;--sub:#a0a9b6;--line:#2c3039;--green:#88f3c6}
+*{box-sizing:border-box}
+body{max-width:1440px;margin:auto;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,sans-serif;padding:0 clamp(16px,4vw,66px) 50px}
+header{display:flex;justify-content:space-between;align-items:center;margin:36px 0 34px;gap:24px}
+.brand,.role,small,output,.edition{font:12px/1.4 Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--green);font-weight:bold;letter-spacing:.17em}
+svg{width:28px;fill:var(--green)}
+h1{font-size:clamp(38px,5vw,68px);line-height:1;letter-spacing:-.055em;margin:0 0 15px;font-weight:600}
+p{color:var(--sub);max-width:70ch;margin:0 0 24px}
+nav,.controls,.switch,.meta,.heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{position:sticky;top:0;z-index:2;padding:14px 0;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);justify-content:space-between}
+button,select{background:#191c23;color:var(--fg);border:1px solid #363c46;cursor:pointer;padding:9px 13px;border-radius:8px;font:500 14px/1.3 "Segoe UI",system-ui,sans-serif}
+button:hover,select:hover{border-color:var(--green)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+button[aria-pressed=true],#play{background:var(--green);color:#112822;border-color:var(--green)}
+.switch{gap:0}
+.switch button{border-radius:0}
+.switch button:first-child{border-radius:8px 0 0 8px}
+.switch button:last-child{border-radius:0 8px 8px 0}
+#play{min-width:88px}output{min-width:58px;text-align:right;margin-right:7px}
+.heading{justify-content:space-between;margin:28px 0 19px}
+h2{font-size:20px;letter-spacing:-.03em;font-weight:600;margin:0}
+#wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:24px 18px}
+#wall.compare{grid-template-columns:1fr}
+article{min-width:0;max-width:860px}
+.compare article{max-width:none;border-top:1px solid var(--line);padding-top:16px}
+.meta{justify-content:space-between;gap:6px;margin-bottom:9px}
+strong{font-size:15px;font-weight:600}
+small{font-size:11px;letter-spacing:.03em}
+.pair{display:grid;gap:15px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.role{display:block;margin:0 0 8px;font-size:11px}
+.role.new{color:var(--green)}
+canvas{display:block;width:100%;height:auto;background:#030407;border-radius:9px;padding:clamp(9px,1vw,15px);border:1px solid #232830}
+footer{border-top:1px solid var(--line);margin-top:42px;padding-top:20px;font-size:14px}
+@media(max-width:730px){.pair{grid-template-columns:1fr}header{margin:22px 0 30px}.edition{font-size:10px}nav{gap:10px}.controls{gap:6px}button,select{padding:8px 10px;font-size:13px}#wall{gap:20px}.role{margin:0 0 4px}small{font-size:10px}output{display:none}}
+</style>
+<header><span class="brand"><svg viewBox="0 0 29 23" aria-hidden="true"><path d="M0 12h5v5H0zM6 6h5v5H6zM6 18h5v5H6zM12 0h5v5h-5zM12 12h5v5h-5zM18 6h5v5h-5zM18 18h5v5h-5zM24 12h5v5h-5z"/></svg> DriftMatrix</span><span class="edition">32 × 8 &nbsp; / &nbsp; Offline preview</span></header>
+<h1>Motion studies</h1>
+<p>Compare the new artwork with the December 1 release. Pause to inspect a pose, then step through each 120 ms beat. The one-bit view approximates the LEDs at minimum brightness.</p>
+<nav aria-label="Playback and display">
+<div class="controls">
+<button id="play">Pause</button><button id="back" aria-label="Previous beat">−120 ms</button><button id="step" aria-label="Next beat">+120 ms</button>
+<button id="restart">Restart</button><output id="clock">0.00 s</output></div>
+<div class="controls"><div class="switch" aria-label="Artwork">
+<button id="before" aria-pressed="false">Before</button><button id="after" aria-pressed="true">After</button><button id="compare" aria-pressed="false">Compare</button>
+</div><button id="bit" aria-pressed="false">1-bit</button></div>
+</nav>
+<div class="heading"><h2 id="section">Highlights</h2><select aria-label="Choose apps" id="filter"><option value="featured">Highlights</option><option value="all">All apps</option></select></div>
+<main id="wall"></main>
+<footer><p>Host examples use decoded GIFs and bitmap layers with sample readings. Ocean, Moon and Now Playing replay short simulated excerpts. Their restart points are cuts in the preview. One-shot cues hold their final pose until you restart playback.</p></footer>
+<script id="data" type="application/json">__PAIRS__</script>
+<script>
+"use strict";
+const pairs=JSON.parse(document.querySelector("#data").textContent);
+const byId=id=>document.getElementById(id);
+const featured=["ocean","moon","nowplaying","rain","companion-idle","gpu","focus-normal","wear-light-jacket","airliner","aqi-72","meeting","gaming"];
+const select=byId("filter"),wall=byId("wall"),all=Object.keys(pairs);
+const groups=[...new Set(all.map(k=>pairs[k].after.group))].sort();
+for(const group of groups) select.add(new Option(group,group));
+let mode="after",binary=false,playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+let elapsed=0,last=performance.now(),screens=[];
+const rgb=value=>{
+  if(value==="000000")return "#101319";
+  if(!binary)return "#"+value;
+  const bits=value.match(/../g).map(c=>parseInt(c,16)>=174?"ff":"00").join("");
+  return bits==="000000"?"#101319":"#"+bits;
+};
+function draw(screen){
+  const {art,ctx,total}=screen;
+  let t=art.loop?elapsed%total:Math.min(total-1,elapsed),idx=0;
+  while(t>=art.durations[idx])t-=art.durations[idx++];
+  if(screen.pose===idx)return;
+  screen.pose=idx;
+  const frame=art.frames[idx];
+  for(let i=0;i<256;i++){
+    ctx.fillStyle=rgb(frame.slice(i*6,i*6+6));
+    const x=(i%32)*20+1,y=Math.floor(i/32)*20+1;
+    ctx.beginPath();ctx.roundRect(x,y,18,18,3);ctx.fill();
+  }
+}
+function render(){
+  for(const s of screens)draw(s);
+  byId("clock").textContent=(Math.floor(elapsed/120)*.12).toFixed(2)+" s";
+  byId("play").textContent=playing?"Pause":"Play";
+}
+function make(tag,where,text,cls){
+  const node=document.createElement(tag);
+  if(text)node.textContent=text;
+  if(cls)node.className=cls;
+  where.append(node);return node;
+}
+function build(){
+  const group=select.value;
+  const keys=group==="featured"?featured:all.filter(k=>group==="all"||pairs[k].after.group===group);
+  byId("section").textContent=select.selectedOptions[0].text+" · "+keys.length;
+  wall.replaceChildren();screens=[];wall.className=mode;
+  for(const k of keys){
+    const p=pairs[k],art=mode==="before"?p.before:p.after;
+    const card=make("article",wall),meta=make("div",card,"","meta");
+    make("strong",meta,art.title);
+    const info=art.size===null?"Excerpt":art.frames.length===1?"Still":(art.durations.reduce((a,b)=>a+b)/1000).toFixed(2)+" s";
+    make("small",meta,art.group+"  /  "+info);
+    const row=make("div",card,"",mode==="compare"?"pair":"");
+    for(const side of mode==="compare"?["before","after"]:[mode]){
+      const value=p[side],slot=make("div",row);
+      if(mode==="compare")make("span",slot,side+(value.size?" · "+value.size+" B":""),side==="after"?"role new":"role");
+      const canvas=make("canvas",slot);
+      canvas.setAttribute("aria-label",value.title+" "+side);canvas.width=640;canvas.height=160;
+      screens.push({art:value,ctx:canvas.getContext("2d"),total:value.durations.reduce((a,b)=>a+b),pose:-1});
+    }
+  }
+  render();
+}
+for(const id of ["before","after","compare"])byId(id).onclick=()=>{
+  mode=id;
+  for(const b of ["before","after","compare"])byId(b).setAttribute("aria-pressed",b===id);
+  build();
+};
+byId("bit").onclick=()=>{binary=!binary;byId("bit").setAttribute("aria-pressed",binary);build()};
+byId("play").onclick=()=>{playing=!playing;last=performance.now();render()};
+function step(n){playing=false;elapsed=Math.max(0,(Math.floor(elapsed/120)+n)*120);render()}
+byId("back").onclick=()=>step(-1);
+byId("step").onclick=()=>step(1);
+byId("restart").onclick=()=>{elapsed=0;last=performance.now();render()};
+select.onchange=()=>{elapsed=0;build()};
+function tick(now){
+  if(playing&&!document.hidden){elapsed+=Math.max(0,now-last);render()}
+  last=now;
+}
+build();setInterval(()=>tick(performance.now()),40);
+</script>
+</html>

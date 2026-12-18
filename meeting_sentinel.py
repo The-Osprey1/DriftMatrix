@@ -21,6 +21,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from PIL import Image
 
+from deferred_cue import DeferredCue
 from visual_system import (
     render_glance_lane,
     AMBER,
@@ -256,61 +257,36 @@ def text_width(text: str) -> int:
 # ---------------------------------------------------------------- Visual Art
 
 def draw_onair_mic_icon(frame: Frame, phase: int) -> None:
-    """Draw an 8x8 studio mic with radiating broadcast pulse waves.
+    """Pearl grille, warm yoke, and two sound waves rolling outwards."""
+    for y in range(1, 4):
+        put_pixel(frame, 3, y, PEARL)
+        put_pixel(frame, 4, y, (184, 212, 246))
+    for x in (2, 5):
+        put_pixel(frame, x, 3, CORAL)
+        put_pixel(frame, x, 4, RED_HOT)
+    for x in (3, 4):
+        put_pixel(frame, x, 4, CORAL)
+        put_pixel(frame, x, 5, RED_HOT)
+    for x in range(2, 6):
+        put_pixel(frame, x, 6, CORAL if x < 4 else (205, 47, 74))
 
-    The capsule is a constant PEARL.  It used to invert PEARL <-> RED_HOT on
-    every 120ms beat -- the six brightest pixels in the icon, full-intensity
-    hue inversion with no shape change at all, which reads as an electrical
-    fault rather than as a live microphone.  It also destroyed the icon's
-    silhouette on half the frames: at brightness 1 a RED_HOT capsule is the
-    same (255,0,0) as the CORAL body around it, so the mic collapsed into a
-    featureless red blob every other frame.  A white capsule against a red
-    body keeps the shape readable in every frame.
-
-    The animation it was competing with is the part that works: the acoustic
-    waves radiate outward by DISPLACEMENT -- silent, inner, inner+outer,
-    outer -- and displacement is what survives the 1-bit collapse.
-    """
-    # Mic capsule at (3..4, 1..3)
-    mic_color = PEARL
-    put_pixel(frame, 3, 1, mic_color)
-    put_pixel(frame, 4, 1, mic_color)
-    put_pixel(frame, 3, 2, mic_color)
-    put_pixel(frame, 4, 2, mic_color)
-    put_pixel(frame, 3, 3, mic_color)
-    put_pixel(frame, 4, 3, mic_color)
-
-    # Mic stand at (3..4, 4), stem (3..4, 5), base (2..5, 6)
-    put_pixel(frame, 2, 3, CORAL)
-    put_pixel(frame, 5, 3, CORAL)
-    put_pixel(frame, 2, 4, CORAL)
-    put_pixel(frame, 5, 4, CORAL)
-    put_pixel(frame, 3, 4, CORAL)
-    put_pixel(frame, 4, 4, CORAL)
-    put_pixel(frame, 3, 5, CORAL)
-    put_pixel(frame, 4, 5, CORAL)
-    put_pixel(frame, 2, 6, CORAL)
-    put_pixel(frame, 3, 6, CORAL)
-    put_pixel(frame, 4, 6, CORAL)
-    put_pixel(frame, 5, 6, CORAL)
-
-    # Radiating acoustic arcs based on animation phase (0..3)
-    pulse = phase % 4
-    if pulse in (1, 2):
-        # Inner wave
-        put_pixel(frame, 1, 2, RED_HOT)
-        put_pixel(frame, 6, 2, RED_HOT)
-    if pulse in (2, 3):
-        # Outer wave
-        put_pixel(frame, 0, 1, CORAL)
-        put_pixel(frame, 7, 1, CORAL)
-        put_pixel(frame, 0, 2, CORAL)
-        put_pixel(frame, 7, 2, CORAL)
+    # A short attack, then a widening wave and a quiet beat. The bright
+    # capsule and the stand never take part in the pulse.
+    beat = phase % 6
+    if beat in (1, 2, 3):
+        for x in (1, 6):
+            put_pixel(frame, x, 2, AMBER if beat == 1 else CORAL)
+            if beat == 2:
+                put_pixel(frame, x, 1, CORAL)
+    if beat >= 3:
+        for x in (0, 7):
+            for y in range(1, 4 if beat == 4 else 3):
+                put_pixel(frame, x, y, (204, 52, 77) if beat == 5 else CORAL)
 
 
 def build_onair_icon_gif(animated: bool = True) -> bytes:
     """Generate an 8x8 GIF on the required 120ms beat."""
-    frame_count = 4 if animated else 1
+    frame_count = 6 if animated else 1
     frames = []
     for phase in range(frame_count):
         f = new_frame()
@@ -432,6 +408,7 @@ class MeetingTick:
     session: ActiveMicSession | None
     pushed: bool = False
     deleted: bool = False
+    activated: bool = False
 
 
 class MeetingSentinelController:
@@ -454,17 +431,27 @@ class MeetingSentinelController:
         self.last_push_at: float | None = None
         self.active_session: ActiveMicSession | None = None
         self.is_showing = False
+        self._cue = DeferredCue(getattr(self.clock, "monotonic", time.monotonic))
 
     def tick(self) -> MeetingTick:
         if not self.policy.enabled:
+            self.active_session = None
+            self._cue.cancel()
             return MeetingTick(active=False, session=None)
 
         now = getattr(self.clock, "monotonic", time.monotonic)()
         session = self.detector()
 
         if session is not None:
-            # Microphone is actively capturing
+            previous = self.active_session
             self.active_session = session
+            # Two calls may follow each other without an idle tick. When the
+            # start time is unknown, the detector substitutes each scan time.
+            if (previous is None or previous.exe_path != session.exe_path
+                    or (previous.elapsed_known and session.elapsed_known
+                        and previous.started_at != session.started_at)):
+                self._cue.cancel()
+                self.last_push_at = None
             needs_push = (
                 not self.is_showing
                 or self.last_push_at is None
@@ -473,22 +460,24 @@ class MeetingSentinelController:
             if needs_push:
                 payload = build_meeting_payload(session, animated=True)
                 try:
-                    # Push with high alert priority
                     self.panel.push_app(APP_NAME, payload)
-                    if not self.is_showing:
-                        # Bring panel to foreground on call start
-                        try:
-                            self.panel.activate_app(APP_NAME)
-                        except Exception:
-                            pass
-                    self.is_showing = True
-                    self.last_push_at = now
-                    return MeetingTick(active=True, session=session, pushed=True)
                 except Exception as err:
                     self.logger.warning("Failed to push On-Air alert: %s", err)
-            return MeetingTick(active=True, session=session, pushed=False)
+                    return MeetingTick(active=True, session=session)
+                if self.last_push_at is None:
+                    self._cue.start(self.policy.lifetime_seconds)
+                self.is_showing = True
+                self.last_push_at = now
+            try:
+                activated = self._cue.activate(self.panel, APP_NAME)
+            except Exception as err:
+                self.logger.warning("Failed to activate On-Air alert: %s", err)
+                activated = False
+            return MeetingTick(active=True, session=session, pushed=needs_push, activated=activated)
 
-        # Microphone is inactive
+        # Clear the busy signal even if the original On-Air push failed.
+        self.active_session = None
+        self._cue.cancel()
         if self.is_showing:
             # Call ended: remove the alert immediately
             try:
@@ -497,7 +486,6 @@ class MeetingSentinelController:
                 self.logger.warning("Failed to clear On-Air alert: %s", err)
             self.is_showing = False
             self.last_push_at = None
-            self.active_session = None
             return MeetingTick(active=False, session=None, deleted=True)
 
         return MeetingTick(active=False, session=None)

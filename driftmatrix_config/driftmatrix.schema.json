@@ -616,6 +616,18 @@
             "min_magnitude": {
               "$ref": "#/definitions/positive"
             },
+            "sound_alarm": {
+              "type": "boolean"
+            },
+            "alarm_device": {
+              "type": ["string", "null"], "minLength": 1
+            },
+            "wake_panel": {
+              "type": "boolean"
+            },
+            "unmute_for_alarm": {
+              "type": "boolean"
+            },
             "latitude": {
               "type": "number", "minimum": -90, "maximum": 90
             },

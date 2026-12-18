@@ -27,6 +27,8 @@
 
 ## 🧭 Overview
 
+**December 17 beta** · [Hardware review, visual replay and next steps](docs/clock-review-2026-12-17/README.md) · [Ocean 5.2](OCEAN_DEPTHS.md) · [App artwork](MOTION_REVIEW.md) · [Transition previews](TRANSITIONS.md)
+
 **DriftMatrix** is the desk-side visual anchor of the **Drift** hardware ecosystem. Built atop an ESP32 microcontroller and the AWTRIX NG engine, DriftMatrix combines on-device Berry virtual machine micro-apps with a Python companion service running locally on your workstation.
 
 ```
