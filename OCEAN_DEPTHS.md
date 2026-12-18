@@ -70,3 +70,25 @@ The performance comparison below uses separate upstream Berry runs with the runt
 | Ocean 5.2 at 20:00 | 12,255 | 22,708 | 77.695 | 118 |
 
 Both habitats use more drawing calls than 5.1. These counts cannot predict physical frame rate. Hardware review should check free memory, animation speed, dim colors, phase changes and rotation with the other installed apps. The preview and tests make no device changes.
+
+## Ocean 5.3 · fewer drawing calls
+
+Ocean 5.2.1 ran at about 32 frames per second on the clock on December 17, against a 40–42 target. Earlier builds give a rough guide: Ocean 3.4.2 (about 47 calls a frame) and Moon 2.6 (about 49) both run at 40–42, so the target is roughly 50 calls a frame. Ocean 5.3 keeps every visitor, school and water change of 5.2, at the same moments, and draws the same scene with fewer calls:
+
+- **Reef.** Neighbouring shades merge into one stroke. The outline and palettes are unchanged (`REEFS_53` in `ocean_atlas.py`). Reef strokes call `line()` directly, and the 16 reef colours are retinted only when the light level moves.
+- **Surface glints** go from five to three. **Twilight motes** go from eleven to eight.
+- **School.** The tail flicks between rows instead of adding a pixel. In twilight, fish fade with closeness to a visitor and part a little earlier, so a lanternfish no longer blends into its school (December 17 finding).
+- **Visitor strokes** are clipped inline and drawn with one native call each.
+
+| Build | Upload bytes | Mean calls at noon | Mean calls at 20:00 |
+| --- | ---: | ---: | ---: |
+| Ocean 5.2 | 12,255 | 88.0 | 79.9 |
+| Ocean 5.3 | 12,285 | 77.6 | 66.4 |
+
+Measured offline over 24 seconds at 24 ms frames with `berry_lite`. The minified 5.3 SHA-256 is `8b3b3fdade21783991dfdc7c7dfb4784aba2d4d5667cc7e28909fb3d7e93b559`. The upload is 3 bytes under the 12,288 test cap, so any new feature needs bytes freed first.
+
+By the rough guide, 5.3 should land around 35–37 frames per second, not 40. What remains is mostly the visitors themselves (about 22 calls, one per pixel run of their shaded art) and the water (13). Only the clock can say where its time really goes, so measure before cutting further:
+
+1. Install `docs/profiling/ocean-v5.3-timing.ax` (12650 bytes, version `5.3t`) with `script_swap.py`, which enforces the 75% ceiling.
+2. Read `GET /api/v1/logs`. Every 200 frames it logs `T 200 frame water reef floor school visitor`, each the sum in milliseconds. `frame` divided by 200 is the frame time. `docs/profiling/ocean-v5.2-timing.ax` gives the same split for 5.2. Both are made by `ocean_timing_build.py`.
+3. Put the plain build back.

@@ -248,12 +248,41 @@ REEFS = (
     ),
 )
 
+# Ocean 5.3 keeps the 5.2 silhouettes and palettes but merges neighbouring
+# shades, so each frame makes about a third fewer scenery calls.
+REEFS_53 = (
+    (
+        REEFS[0][0],
+        (
+            "........  ........  ........  ........",
+            "...10...  ........  ........  ........",
+            "01.2..1.  ........  ........  ........",
+            ".222.22.  ........  ........  .......8",
+            "333.22..  ........  ........  ....8889",
+            "44444366  6.......  .....666  ..889999",
+            "55555.77  ...7..6.  ....77..  .9999999",
+        ),
+    ),
+    (
+        REEFS[1][0],
+        (
+            "........  ........  ........  ........",
+            "........  ........  ........  .......4",
+            "........  ........  ........  .....333",
+            "4.......  ........  ........  ......22",
+            "22..5...  ........  ........  ....5422",
+            "12222...  ........  ........  ...22111",
+            "1111222.  ........  ........  ...21111",
+        ),
+    ),
+)
 
-def reef_bytes():
+
+def reef_bytes(reefs=REEFS):
     """Encode horizontal strokes as x:5, y:3, width minus one:3, pigment:5."""
     data = bytearray()
     colors = bytearray()
-    for palette, rows in REEFS:
+    for palette, rows in reefs:
         offset = len(colors) // 3
         colors.extend(bytes.fromhex(palette))
         for y, text in enumerate(rows, 1):
@@ -273,10 +302,10 @@ def reef_bytes():
     return bytes(colors + data), len(colors), len(colors)+split
 
 
-def packed(*, scenery=False):
+def packed(*, scenery=False, reefs=REEFS):
     fields = dict(zip(("ink", "idx", "art"), atlas(), strict=True))
     if scenery:
-        data, start, split = reef_bytes()
+        data, start, split = reef_bytes(reefs)
         fields["reef"] = bytes((start+3, split+3, len(data)+3)) + data
     return "\n".join(f'    self.{name}=bytes("{raw.hex().upper()}")'
                      for name, raw in fields.items())
@@ -285,10 +314,12 @@ def packed(*, scenery=False):
 def build(source=SOURCE):
     src = source.read_text(encoding="utf-8")
     first, last = "# ATLAS START\n", "\n    # ATLAS END"
-    art = packed(scenery="var reef," in src)
+    reefs = REEFS_53 if "# @version 5.3" in src else REEFS
+    art = packed(scenery="var reef," in src, reefs=reefs)
     return src.split(first)[0] + first + art + last + src.split(last)[1]
 
 
 if __name__ == "__main__":
-    current = SOURCE.with_name("ocean-v5.2.ax")
-    current.write_text(build(current), encoding="utf-8", newline="\n")
+    for name in ("ocean-v5.2.ax", "ocean-v5.3.ax"):
+        current = SOURCE.with_name(name)
+        current.write_text(build(current), encoding="utf-8", newline="\n")
