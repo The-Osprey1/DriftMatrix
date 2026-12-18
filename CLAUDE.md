@@ -89,11 +89,12 @@ script.
   With the current four scripts the block first dropped below ~30 KB about
   10 minutes after the 2026-10-06 boot. `panel_snapshot.py` rebuilds the
   larger sources from the repo (`minify()` is deterministic and matched every
-  installed SHA-256 it could check).
+  installed SHA-256 it could check) using `REPOSITORY_SOURCES`, and refuses a
+  rebuild whose `@version` differs from the panel's `meta.version`. **Update
+  that mapping whenever a script is swapped**, or snapshots will fail.
 - **Identity check: `meta.version` from `GET /apps`, not source comparison.**
-  Known gap: `ocean.ax` has no `# @name`/`# @version` header, so its meta is
-  empty and the check cannot work for it. Add the header the next time ocean
-  is reinstalled; adding it now would make the repo differ from the panel.
+  Every installed script now carries `# @name`/`# @version` (Ocean gained
+  them in 3.3); only the old unversioned `ocean.ax` lacked them.
 - **HTTPS does not fit** with the scripts resident (`script http: heap too
   tight for TLS`). Use `http://` for public read-only APIs; TLS needs a
   script removed first.
@@ -369,9 +370,11 @@ utility_hub.py / panel_client.py           Hub process + shared, rate-limited pa
 panel_gate.py / panel_heap_report.py       cross-process write gate + journal; read-only log report
 panel_maintenance.py / hub_status.py       nightly reboot; 30 s health probe -> panel_health.jsonl
 nightkeeper.ax / nightkeeper_logic.py      bedtime fade, blackout, morning fade (v3.0: display.power())
-now_playing.ax / now_playing_push.py       Windows GSMTC media -> panel (record + rail)
+now_playing-v2.5.1.ax / now_playing_push.py   media -> panel (record + rail); installed
 now_playing_bridge.py                      device/script install + state-bridge helpers
-ocean.ax, weather/moon-panel.ax            installed scenes (ocean as-is, moon minified)
+ocean-v3.4.2.ax, weather/moon-panel-v2.6.ax   installed scenes (both minified)
+ocean.ax, weather/moon-panel.ax, now_playing.ax   older unversioned sources, not installed
+http_identity.py                           shared User-Agent (project link) for public feeds
 panel_snapshot.py / panel_soak.py          read-only rollback capture + day/night gate
 release_canary.py                          guarded Network Sentinel + Next Up live canaries
 awtrix-git.ps1                             Git wrapper for separate local metadata

@@ -108,17 +108,43 @@ def _request_json(
 # Installed script name -> the repository file it is built from. The panel
 # stores minified sources, and minify() is deterministic, so these reproduce the
 # installed bytes exactly -- verified by SHA-256 against the panel for every
-# script small enough to read back.
+# script small enough to read back. Keep these on the versions that are
+# installed: a rebuilt source is checked against the panel's ``meta.version``
+# and a mismatch fails the snapshot rather than saving the wrong rollback copy.
 REPOSITORY_SOURCES = {
     "nightkeeper": "nightkeeper.ax",
-    "moon": "weather/moon-panel.ax",
+    "moon": "weather/moon-panel-v2.6.ax",
     "sunset": "weather/sunset.ax",
-    "nowplaying": "now_playing.ax",
-    "ocean": "ocean.ax",
+    "nowplaying": "now_playing-v2.5.1.ax",
+    "ocean": "ocean-v3.4.2.ax",
 }
 # Scripts installed exactly as they sit in the repository, not minified.
-# minify() would add a trailing newline that the installed ocean lacks.
-INSTALLED_AS_IS = frozenset({"ocean"})
+# (The unversioned ocean.ax was; Ocean 3.3 and later go through script_swap,
+# which minifies.)
+INSTALLED_AS_IS: frozenset[str] = frozenset()
+
+_HEADER = re.compile(r"^#\s*@(\w+)\s*(.*?)\s*$")
+
+
+def parse_header(text: str) -> dict[str, str]:
+    """``# @key value`` metadata from the leading comment block."""
+    meta: dict[str, str] = {}
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if not stripped.startswith("#"):
+            break
+        match = _HEADER.match(stripped)
+        if match:
+            meta.setdefault(match[1].lower(), match[2])
+    return meta
+
+
+def _meta_version(app: Mapping[str, Any]) -> str | None:
+    meta = app.get("meta")
+    version = meta.get("version") if isinstance(meta, Mapping) else None
+    return version.strip() if isinstance(version, str) and version.strip() else None
 
 
 def _derive_from_repository(name: str) -> bytes | None:
@@ -253,6 +279,20 @@ def capture_snapshot(
                     f"installed script {name!r} could not be read ({note}) and has "
                     "no known repository source to derive from"
                 )
+            source_version = parse_header(derived.decode("utf-8")).get("version")
+            panel_version = _meta_version(app)
+            if source_version is None or panel_version is None:
+                raise SnapshotError(
+                    f"installed script {name!r} could not be read ({note}) and its "
+                    "repository source cannot be proved to match: version "
+                    f"{source_version!r} in the repository, {panel_version!r} on the panel"
+                )
+            if source_version != panel_version:
+                raise SnapshotError(
+                    f"installed script {name!r} could not be read ({note}) and the "
+                    f"repository source is version {source_version} while the panel "
+                    f"runs {panel_version}; update REPOSITORY_SOURCES"
+                )
             source, provenance = derived, "repository"
 
         digest = hashlib.sha256(source).hexdigest()
@@ -268,6 +308,12 @@ def capture_snapshot(
             "sha256": digest,
             "provenance": provenance,
         }
+        panel_version = _meta_version(app)
+        if panel_version is not None:
+            entry["metaVersion"] = panel_version
+        source_version = parse_header(source.decode("utf-8", "replace")).get("version")
+        if source_version is not None:
+            entry["sourceVersion"] = source_version
         if note:
             entry["note"] = note
         scripts[name] = entry

@@ -290,7 +290,6 @@ CONTINUE_ROLLBACK = "continue-rollback"
 INSTALLED = "installed"
 
 SCRIPT_NAME = panel_snapshot.SCRIPT_NAME
-_HEADER = re.compile(r"^#\s*@(\w+)\s*(.*?)\s*$")
 _RESTORED = re.compile(r"scripts: (\d+) restored")
 _VM_LINE = re.compile(r"\[script:[^\]]+\] vm heap\b")
 _SHARED = re.compile(r"\[script:(?P<name>[A-Za-z0-9_-]+)\] vm heap \+\d+ bytes \(shared (?P<shared>\d+)\), "
@@ -394,19 +393,7 @@ class SourceInfo:
         return result
 
 
-def parse_header(text: str) -> dict[str, str]:
-    """``# @key value`` metadata from the leading comment block."""
-    meta: dict[str, str] = {}
-    for line in text.splitlines():
-        stripped = line.strip()
-        if not stripped:
-            continue
-        if not stripped.startswith("#"):
-            break
-        match = _HEADER.match(stripped)
-        if match:
-            meta.setdefault(match[1].lower(), match[2])
-    return meta
+parse_header = panel_snapshot.parse_header
 
 
 def required_block(size: int, ratio: float = INSTALL_BLOCK_RATIO) -> int:

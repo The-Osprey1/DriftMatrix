@@ -9,6 +9,11 @@ circle around home and low enough to see; the rest of the time it is absent.
 Positions come from adsb.lol's free, keyless community ADS-B feed over plain
 HTTPS from this PC, with adsb.fi's open data feed as the fallback.  Nothing about the house is sent except the circle centre,
 which is the same lat/lon the weather senders already use.
+
+Data: aircraft positions courtesy of adsb.lol (https://adsb.lol) and
+adsb.fi open data (https://adsb.fi), both community ADS-B networks; both ask
+to be credited.  A 429 reply's Retry-After is honoured, even past the usual
+backoff ceiling.
 """
 
 from __future__ import annotations
@@ -381,6 +386,50 @@ class SkyWatchConfig:
             object.__setattr__(self, "poll_seconds", self.burst_poll_seconds)
 
 
+class FeedRateLimited(RuntimeError):
+    """A feed answered 429; ``retry_after`` is its Retry-After in seconds, if any."""
+
+    def __init__(self, url: str, retry_after: float | None) -> None:
+        wait = f"; Retry-After {retry_after:.0f} s" if retry_after is not None else ""
+        super().__init__(f"429 Too Many Requests from {url.split('/lat/')[0]}{wait}")
+        self.retry_after = retry_after
+
+
+def parse_retry_after(value: Any, now: float | None = None) -> float | None:
+    """Seconds to wait from a Retry-After header: delta-seconds or an HTTP date."""
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        seconds = float(text)
+    except ValueError:
+        try:
+            from email.utils import parsedate_to_datetime
+
+            when = parsedate_to_datetime(text)
+        except (TypeError, ValueError):
+            return None
+        if when is None:
+            return None
+        seconds = when.timestamp() - (time.time() if now is None else now)
+    return max(0.0, seconds) if math.isfinite(seconds) else None
+
+
+def _retry_after(error: BaseException | None) -> float:
+    """The longest Retry-After on an error or the errors that caused it."""
+    longest = 0.0
+    seen: set[int] = set()
+    while error is not None and id(error) not in seen:
+        seen.add(id(error))
+        wait = getattr(error, "retry_after", None)
+        if isinstance(wait, (int, float)):
+            longest = max(longest, float(wait))
+        error = error.__cause__ or error.__context__
+    return longest
+
+
 def fetch_feed(
     config: SkyWatchConfig,
     url_template: str | None = None,
@@ -390,6 +439,9 @@ def fetch_feed(
     template = url_template or config.primary_feed_url
     url = template.format(lat=config.lat, lon=config.lon, nm=max(1, math.ceil(config.radius_nm + 1)))
     response = http_get(url, timeout=FEED_TIMEOUT_SECONDS)
+    if getattr(response, "status_code", None) == 429:
+        headers = getattr(response, "headers", None) or {}
+        raise FeedRateLimited(url, parse_retry_after(headers.get("Retry-After")))
     response.raise_for_status()
     return parse_aircraft(response.json())
 
@@ -448,9 +500,14 @@ class SkyWatchController:
         except Exception as primary_err:  # noqa: BLE001
             if self.secondary_fetcher is None:
                 raise primary_err
-            self.primary_backoff_seconds = min(
-                self.config.max_backoff_seconds,
-                max(self.config.primary_backoff_seconds, self.primary_backoff_seconds * 2),
+            # A Retry-After is honoured even past the usual ceiling: the
+            # feed has said how long to stay away.
+            self.primary_backoff_seconds = max(
+                min(
+                    self.config.max_backoff_seconds,
+                    max(self.config.primary_backoff_seconds, self.primary_backoff_seconds * 2),
+                ),
+                _retry_after(primary_err),
             )
             self.primary_resume_at = now + self.primary_backoff_seconds
             if self.active_source != "secondary":
@@ -477,9 +534,12 @@ class SkyWatchController:
             # Back off, doubling to a ceiling: a community feed that says 429
             # is asking us to slow down.  Leave any current page alone; its
             # 60 s lifetime clears it if the feed stays down.
-            self.backoff_seconds = min(
-                self.config.max_backoff_seconds,
-                max(self.config.burst_poll_seconds, self.backoff_seconds * 2),
+            self.backoff_seconds = max(
+                min(
+                    self.config.max_backoff_seconds,
+                    max(self.config.burst_poll_seconds, self.backoff_seconds * 2),
+                ),
+                _retry_after(err),
             )
             self.resume_at = now + self.backoff_seconds
             self.logger.warning("ADS-B feed failed (%s); retrying in %.0f s", err, self.backoff_seconds)

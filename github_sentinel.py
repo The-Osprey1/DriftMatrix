@@ -37,6 +37,7 @@ from visual_system import (
     TRACK,
     draw_lane_rail,
 )
+from http_identity import USER_AGENT
 
 try:
     import requests
@@ -391,7 +392,7 @@ class GitHubClient:
     def _headers(self) -> dict[str, str]:
         headers = {
             "Accept": "application/vnd.github+json",
-            "User-Agent": "AWTRIX-GitHub-Sentinel",
+            "User-Agent": USER_AGENT,
         }
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"

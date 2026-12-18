@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 import requests
 import sky_watch as sw
@@ -248,6 +249,69 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(c.backoff_seconds, 0.0)
         self.assertEqual(c.primary_backoff_seconds, 60.0)
         self.assertEqual(len(panel.pushes), 1)
+
+    def test_retry_after_on_a_429_is_honoured(self):
+        """The feed says how long to stay away; the next poll waits that long."""
+        clock, calls = FakeClock(), []
+
+        class Limited:
+            status_code = 429
+            headers = {"Retry-After": "600"}
+
+        def http_get(url, **kwargs):
+            calls.append(clock.t)
+            return Limited()
+
+        c = sw.SkyWatchController(
+            SpyPanel(),
+            clock=clock,
+            http_get=http_get,
+        )
+        c.secondary_fetcher = None
+        self.assertIsNone(c.tick())
+        self.assertEqual(c.backoff_seconds, 600.0)  # past the 300 s ceiling
+        clock.advance(599); c.tick()
+        self.assertEqual(len(calls), 1)
+        clock.advance(1); c.tick()
+        self.assertEqual(len(calls), 2)
+
+    def test_retry_after_on_the_primary_extends_the_failover(self):
+        secondary_plane = plane(hex_id="secondary2")
+
+        def primary(cfg):
+            raise sw.FeedRateLimited("https://api.adsb.lol/v2/lat/0/lon/0/dist/4", 900.0)
+
+        c = sw.SkyWatchController(
+            SpyPanel(), primary_fetcher=primary,
+            secondary_fetcher=lambda cfg: [secondary_plane], clock=FakeClock(),
+        )
+        self.assertEqual(c.tick().hex_id, "secondary2")
+        self.assertEqual(c.primary_backoff_seconds, 900.0)
+
+    def test_retry_after_forms(self):
+        self.assertEqual(sw.parse_retry_after("120"), 120.0)
+        self.assertEqual(sw.parse_retry_after(" 0 "), 0.0)
+        self.assertIsNone(sw.parse_retry_after(None))
+        self.assertIsNone(sw.parse_retry_after("soon"))
+        self.assertEqual(
+            sw.parse_retry_after("Wed, 21 Oct 2015 07:28:00 GMT", now=1445412420.0), 60.0
+        )
+
+    def test_the_feed_request_names_the_project(self):
+        import http_identity
+        import panel_scene
+
+        session = panel_scene._HTTPS_SESSION
+        try:
+            panel_scene._HTTPS_SESSION = None
+            with mock.patch("requests.Session.get", return_value="ok") as get:
+                panel_scene.https_get("https://example.invalid/feed")
+            self.assertTrue(get.called)
+            self.assertEqual(
+                panel_scene._HTTPS_SESSION.headers["User-Agent"], http_identity.USER_AGENT
+            )
+        finally:
+            panel_scene._HTTPS_SESSION = session
 
     def test_failover_on_network_timeout(self):
         panel, clock = SpyPanel(), FakeClock()

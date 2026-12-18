@@ -44,6 +44,7 @@ if _ROOT not in sys.path:
     sys.path.append(_ROOT)
 from visual_system import LABEL_GAP, MINT, MIST, PEARL, RGB, render_rich_lane  # noqa: E402
 import firmware_compat
+from http_identity import USER_AGENT  # noqa: E402
 import panel_gate  # noqa: E402
 import threading
 from service_runtime import DriftMatrixConfig, run_owned, worker_adapter, wait, in_quiet_hours, report_activity
@@ -595,7 +596,7 @@ def run(
             session.mount("https://", _Adapter())
         except (ImportError, AttributeError):
             pass
-        session.headers.update({"User-Agent": "AWTRIX-AQIBrief/1.0 (Open-Meteo/CAMS)"})
+        session.headers.update({"User-Agent": USER_AGENT})
         api_failures = 0
         panel_failures = 0
         safe_mode = bool(static_only)

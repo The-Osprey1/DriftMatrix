@@ -40,6 +40,7 @@ from visual_system import (
     new_frame,
     put_pixel,
 )
+from http_identity import USER_AGENT
 
 # Native scrolling text, tuned the same as Now Playing's.
 SCROLL_SPEED = 100
@@ -79,6 +80,7 @@ def https_get(url: str, **kwargs: Any) -> Any:
                 return super().init_poolmanager(*args, **kw)
 
         session = requests.Session()
+        session.headers["User-Agent"] = USER_AGENT
         session.mount("https://", _Adapter())
         _HTTPS_SESSION = session
     return _HTTPS_SESSION.get(url, **kwargs)

@@ -33,6 +33,7 @@ def responses(
     final_uptime: int = 102,
     empty_script: bool = False,
     script_name: str = "moon",
+    meta_version: str | None = "2.6",
 ):
     values = []
     for filename in snapshot.JSON_SURFACES:
@@ -45,7 +46,12 @@ def responses(
         elif filename == "apps.json":
             body = [
                 {"name": "Time", "present": True, "origin": "builtin"},
-                {"name": script_name, "present": True, "origin": "script"},
+                {
+                    "name": script_name,
+                    "present": True,
+                    "origin": "script",
+                    **({"meta": {"version": meta_version}} if meta_version else {}),
+                },
                 {"name": "missing", "present": False, "origin": "script"},
             ]
         else:
@@ -117,10 +123,68 @@ class PanelSnapshotTests(unittest.TestCase):
             from weather.minify_ax import minify
 
             expected = minify(
-                (Path(snapshot.__file__).resolve().parent / "weather" / "moon-panel.ax")
+                (Path(snapshot.__file__).resolve().parent / "weather" / "moon-panel-v2.6.ax")
                 .read_text(encoding="utf-8")
             ).encode("utf-8")
             self.assertEqual(entry["sha256"], hashlib.sha256(expected).hexdigest())
+            self.assertEqual(entry["metaVersion"], "2.6")
+            self.assertEqual(entry["sourceVersion"], "2.6")
+
+    def _assert_fallback_refused(self, meta_version, message: str) -> None:
+        session = Mock()
+        session.get.side_effect = responses(empty_script=True, meta_version=meta_version)
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(snapshot.SnapshotError, message):
+                snapshot.capture_snapshot(
+                    output_root=Path(folder),
+                    session=session,
+                    now=datetime(2026, 12, 15, 5, 0, tzinfo=timezone.utc),
+                )
+            self.assertEqual(list(Path(folder).glob("panel-snapshot-*[0-9]")), [])
+            partials = list(Path(folder).glob("*.partial"))
+            self.assertEqual(len(partials), 1)
+            self.assertFalse((partials[0] / "manifest.json").exists())
+
+    def test_a_fallback_on_a_different_version_fails_the_snapshot(self) -> None:
+        """A rebuilt Moon 2.6 must not stand in for an installed Moon 2.5."""
+        self._assert_fallback_refused("2.5", "version 2.6 while the panel runs 2.5")
+
+    def test_a_fallback_without_a_panel_version_fails_the_snapshot(self) -> None:
+        self._assert_fallback_refused(None, "cannot be proved to match")
+
+    def test_every_mapped_source_exists_and_is_versioned(self) -> None:
+        root = Path(snapshot.__file__).resolve().parent
+        for name, relative in snapshot.REPOSITORY_SOURCES.items():
+            if name == "sunset":
+                continue  # off the panel since 2026-10-04; kept for rollback only
+            with self.subTest(name=name):
+                path = root / relative
+                self.assertTrue(path.is_file(), relative)
+                meta = snapshot.parse_header(path.read_text(encoding="utf-8"))
+                self.assertIn("name", meta)
+                self.assertIn("version", meta)
+
+    def test_now_playing_default_template_is_the_snapshot_source(self) -> None:
+        """The media worker's fallback template and the rollback source agree."""
+        import now_playing_push
+
+        mapped = Path(snapshot.__file__).resolve().parent / snapshot.REPOSITORY_SOURCES["nowplaying"]
+        self.assertEqual(now_playing_push.SCRIPT_TEMPLATE_PATH.resolve(), mapped.resolve())
+
+    def test_rebuilt_sources_match_the_installed_bytes(self) -> None:
+        """Sizes and hashes the panel reported after the 2026-10-31 installs."""
+        installed = {
+            "moon": (11_845, "1a78e8d1"),
+            "ocean": (9_694, "e05ed8a4"),
+            "nightkeeper": (2_685, None),
+        }
+        for name, (size, prefix) in installed.items():
+            with self.subTest(name=name):
+                derived = snapshot._derive_from_repository(name)
+                self.assertIsNotNone(derived)
+                self.assertEqual(len(derived), size)
+                if prefix:
+                    self.assertTrue(hashlib.sha256(derived).hexdigest().startswith(prefix))
 
     def test_an_unknown_script_is_a_real_gap_not_a_guess(self) -> None:
         """No repository origin means the snapshot must fail loudly.

@@ -9,7 +9,7 @@ forecast and is the fallback when no station is fresh.
 Alerts are the NWS's active warnings and advisories for the panel's point --
 heat, wind, red flag, flood -- which the model has no notion of at all.
 
-Both endpoints are public and need only a descriptive User-Agent.  Nothing
+Both endpoints are public and need a User-Agent that says how to reach us.  Nothing
 here touches the panel.
 """
 
@@ -21,7 +21,9 @@ from typing import Any, Mapping, Sequence
 
 OBSERVATION_URL = "https://api.weather.gov/stations/{station}/observations/latest"
 ALERTS_URL = "https://api.weather.gov/alerts/active"
-USER_AGENT = "DriftMatrix-Weather/1.0 (local LED panel)"
+# Must equal http_identity.USER_AGENT (test_http_identity.py checks): NWS asks
+# for contact details, and this module runs with only weather/ on sys.path.
+USER_AGENT = "DriftMatrix/1.0 (+https://github.com/The-Osprey1/DriftMatrix)"
 
 # Corona Municipal first, then Riverside Municipal and Ontario International.
 DEFAULT_STATIONS: tuple[str, ...] = ("KAJO", "KRAL", "KONT")

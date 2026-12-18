@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import ipaddress
 import itertools
 import json
+import socket
 from pathlib import Path
 
 import pytest
@@ -33,6 +35,57 @@ from visual_system import (
     RGB,
     new_frame,
 )
+
+
+def _is_loopback(address: object) -> bool:
+    """True for a loopback or local-socket address; unknown hosts are not."""
+    if isinstance(address, (str, bytes)):  # AF_UNIX path
+        return True
+    if not isinstance(address, tuple) or not address:
+        return False
+    host = address[0]
+    if isinstance(host, bytes):
+        host = host.decode("ascii", "replace")
+    if host in ("localhost", ""):
+        return True
+    try:
+        return ipaddress.ip_address(str(host).split("%", 1)[0]).is_loopback
+    except ValueError:
+        return False
+
+
+@pytest.fixture(autouse=True)
+def _no_real_network(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fail any connection that leaves this machine.
+
+    One missed mock would otherwise write to the real panel or poll a public
+    feed. Loopback stays open for the local state-server tests. A test that
+    truly needs the network takes ``@pytest.mark.integration``.
+    """
+    if request.node.get_closest_marker("integration"):
+        return
+    real_connect = socket.socket.connect
+    real_connect_ex = socket.socket.connect_ex
+    test_id = request.node.nodeid
+
+    def refuse(address: object) -> None:
+        raise RuntimeError(
+            f"{test_id} tried to open a network connection to {address!r}; "
+            "mock it, or mark the test @pytest.mark.integration"
+        )
+
+    def guarded_connect(self: socket.socket, address: object):
+        if not _is_loopback(address):
+            refuse(address)
+        return real_connect(self, address)
+
+    def guarded_connect_ex(self: socket.socket, address: object):
+        if not _is_loopback(address):
+            refuse(address)
+        return real_connect_ex(self, address)
+
+    monkeypatch.setattr(socket.socket, "connect", guarded_connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", guarded_connect_ex)
 
 
 @pytest.fixture(scope="session")
