@@ -71,24 +71,30 @@ The performance comparison below uses separate upstream Berry runs with the runt
 
 Both habitats use more drawing calls than 5.1. These counts cannot predict physical frame rate. Hardware review should check free memory, animation speed, dim colors, phase changes and rotation with the other installed apps. The preview and tests make no device changes.
 
-## Ocean 5.3 · fewer drawing calls
+## Ocean 5.3 · calmer water, livelier visitors, fewer calls
 
-Ocean 5.2.1 ran at about 32 frames per second on the clock on December 17, against a 40–42 target. Earlier builds give a rough guide: Ocean 3.4.2 (about 47 calls a frame) and Moon 2.6 (about 49) both run at 40–42, so the target is roughly 50 calls a frame. Ocean 5.3 keeps every visitor, school and water change of 5.2, at the same moments, and draws the same scene with fewer calls:
+On December 18 the user found the quick, slight colour changes in the water distracting and some motion awkward, and asked for something more interesting. Ocean 5.3 answers that and draws with fewer calls.
 
-- **Reef.** Neighbouring shades merge into one stroke. The outline and palettes are unchanged (`REEFS_53` in `ocean_atlas.py`). Reef strokes call `line()` directly, and the 16 reef colours are retinted only when the light level moves.
-- **Surface glints** go from five to three. **Twilight motes** go from eleven to eight.
-- **School.** The tail flicks between rows instead of adding a pixel. In twilight, fish fade with closeness to a visitor and part a little earlier, so a lanternfish no longer blends into its school (December 17 finding).
-- **Visitor strokes** are clipped inline and drawn with one native call each.
+**Calmer.** 5.2's water light had a 61 ms shimmer. It made about 20 pixels a frame flick brighter, then darker. The light now breathes over 12 and 15 seconds, and twilight motes twinkle half as fast. Pixels that reverse brightness from one frame to the next drop from 20.8 to 2.0 a frame at noon and from 13.0 to 1.5 at 20:00 (`test_water_light_changes_slowly_instead_of_shimmering`).
+
+**Smoother.** A fish that turns back now mirrors cleanly instead of squashing its art into a few garbled frames. Strokes ease in and out instead of jumping between two speeds. Jellies and squid push, then coast down to a drift.
+
+**More interesting.**
+- In twilight, plankton wakes and glows cyan where a visitor swims through it.
+- The sun shafts lean with depth, and a pool of light on the seabed follows them.
+- In twilight, fish fade as a visitor comes near, so a lanternfish stands out (December 17 finding).
+
+**Fewer calls.** The reef merges neighbouring shades into one stroke. Its outline and palettes stay the same (`REEFS_53` in `ocean_atlas.py`). The 16 reef colours are retinted only when the light changes. Reef and visitor strokes each use one native call. There are 3 glints instead of 5 and 8 twilight motes instead of 11. A fish's tail flicks between rows instead of adding a pixel.
 
 | Build | Upload bytes | Mean calls at noon | Mean calls at 20:00 |
 | --- | ---: | ---: | ---: |
 | Ocean 5.2 | 12,255 | 88.0 | 79.9 |
-| Ocean 5.3 | 12,285 | 77.6 | 66.4 |
+| Ocean 5.3 | 12,263 | 81.6 | 66.2 |
 
-Measured offline over 24 seconds at 24 ms frames with `berry_lite`. The minified 5.3 SHA-256 is `8b3b3fdade21783991dfdc7c7dfb4784aba2d4d5667cc7e28909fb3d7e93b559`. The upload is 3 bytes under the 12,288 test cap, so any new feature needs bytes freed first.
+These were measured offline with `berry_lite` over two minutes at 25 ms frames. Shorter windows vary by a few calls. The minified 5.3 SHA-256 is `dcc8bc03de51c0dafee9f15a6f56739b493123554a1de7f473077f39b741b5b7`. It is 25 bytes under the 12,288 test cap.
 
-By the rough guide, 5.3 should land around 35–37 frames per second, not 40. What remains is mostly the visitors themselves (about 22 calls, one per pixel run of their shaded art) and the water (13). Only the clock can say where its time really goes, so measure before cutting further:
+Older builds near 50 calls a frame run at 40–42 frames per second: Ocean 3.4.2 uses about 47, and Moon 2.6 about 49. On that guide, 5.3 should land around 35–37, still short of 40. Most of the remaining calls go to the visitors' shaded art (about 22) and the water (13). Measure on the clock before cutting further:
 
-1. Install `docs/profiling/ocean-v5.3-timing.ax` (12650 bytes, version `5.3t`) with `script_swap.py`, which enforces the 75% ceiling.
-2. Read `GET /api/v1/logs`. Every 200 frames it logs `T 200 frame water reef floor school visitor`, each the sum in milliseconds. `frame` divided by 200 is the frame time. `docs/profiling/ocean-v5.2-timing.ax` gives the same split for 5.2. Both are made by `ocean_timing_build.py`.
+1. Install `docs/profiling/ocean-v5.3-timing.ax` (12,628 bytes, version `5.3t`) with `script_swap.py`. It enforces the 75% ceiling.
+2. Read `GET /api/v1/logs`. Every 200 frames the build logs `T 200 frame water reef floor school visitor`, each a sum in milliseconds. Divide `frame` by 200 to get the frame time. `docs/profiling/ocean-v5.2-timing.ax` gives the same split for 5.2. `ocean_timing_build.py` makes both.
 3. Put the plain build back.

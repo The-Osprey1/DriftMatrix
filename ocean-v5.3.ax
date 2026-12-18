@@ -84,7 +84,7 @@ class Ocean
     self.pose=self.roll(4)
     self.travel=first?(self.span+self.roll(7))*self.speed:0
     self.age=0 self.turn=0
-    # Some reef fish and lanternfish bank back towards their entry edge.
+    # Some reef fish and lanternfish turn back towards their entry edge.
     if (k==0||k==2||k==5)&&self.roll(3)==0 self.turn=11+self.roll(11) end
     self.gap=0
   end
@@ -127,13 +127,7 @@ class Ocean
         self.bar(wake+bump,wake+bump,0,0xFFFFFF)
       end
     end
-    # Contract around the body centre before and after banking.
-    var mid=u+self.span/2,bank=0
-    if self.turn!=0
-      var dist=(self.turn<0?-self.turn:self.turn)-mid
-      if dist<0 dist=-dist end
-      if dist<2 bank=2-dist end
-    end
+    var mid=u+self.span/2
     if s<0 mid=31-mid end
     var lum=128
     if k<5
@@ -157,10 +151,6 @@ class Ocean
     while layer<2
       while n<m
         var r=a.get(n,2),x=u+(r&31),w=(r>>5)&15,y=d+((r>>9)&7)
-        if bank>0
-          x=u+self.span/2+((r&31)-self.span/2)/(bank+1)
-          w/=bank+1
-        end
         if s<0 x=31-x-w end
         if x<32&&x+w>=0&&y>=0&&y<8
           var c=p.get(off+(r>>12)*3,-3)
@@ -191,7 +181,8 @@ class Ocean
     s.tide-=dt
     if s.tide<=0 s.mode=s.next s.change() end
     var mix=s.tide<8192?128-s.tide/64:0
-    var l=70+s.wave(t/130,30)+s.wave(t/619,22)+s.wave(t/61,6)
+    # Light breathes slowly. No fast shimmer: it read as colour noise.
+    var l=80+s.wave(t/260,24)+s.wave(t/619,22)
     # A long, independent clock for a passing cloud or a wave of living light.
     s.surge-=dt
     if s.surge<0 s.surge=90000+s.roll(151000) end
@@ -205,7 +196,7 @@ class Ocean
     while n<8
       var c=a.get(k,-3)
       if mix>0 c=s.tint(c,128-mix)+s.tint(a.get(j,-3),mix) end
-      var x=s.beam+s.wave(t/730+n,3)
+      var x=s.beam+n/2
       line(0,n,31,n,s.tint(c,l*9/10))
       if (n+d)%8<5 s.bar(x-7,x+6,n,s.tint(c,l)) end
       k+=3 j+=3 n+=1
@@ -228,7 +219,9 @@ class Ocean
 
   # Broken surface reflections, sand, a branching sea fan and rooted eelgrass.
   def flats(d,t,l)
-    var s=self,i=0
+    var s=self,i=s.beam+3
+    s.bar(i-2,i+2,d+7,s.tint(0xFFF0B0,l*3/4))
+    i=0
     while i<3
       var u=s.wave(t/(360+i*77)+i*13,6),x=10*i+u+1
       s.bar(x,x+u%3,d,s.tint(0xD9FFF1,40+l/2+u*4))
@@ -268,15 +261,19 @@ class Ocean
 
   # A deep canyon framing open water. The bloom lights motes in place.
   def deep(d,t,j)
-    var s=self,m=self.mode,i=0
+    var s=self,m=self.mode,i=0,w=-99
+    # Plankton wakes and glows where a visitor swims through it.
+    if s.kind>=0 w=s.travel/s.speed-s.span/2 if s.side<0 w=31-w end end
     while i<8
       var y=(t/(980+61*i)+i*5)%8
       var x=(i*19+t/(i%2==0?1830:3100))%32
       if m==2&&i<7 y=7-y x=3+s.wave(t/810+i,3) end
       var c=i%3==0?0xA886EF:(m==2?0x4DF9E0:0x558AFF)
-      var v=s.wave(t/90+i*11,26)
+      var v=s.wave(t/180+i*11,26),o=x-w
       var a=26+(m==1?2*v:v)
       if j>0&&i%3!=0 a+=j*v/32 c=0x5AFFE9 end
+      if o<0 o=-o end
+      if o<s.span/2+2 a=90-o*4 c=0x5AFFE9 end
       if y>0&&y<7 s.bar(x,x,d+y,s.tint(c,a)) end
       i+=1
     end
@@ -338,12 +335,12 @@ class Ocean
     var k=self.kind
     self.age+=dt
     var t=self.age,b=self.wave(t/100+self.pose,14)
-    var v=8+b
+    # Strokes ease in and out. Jellies and squid push, then coast to a drift.
+    var v=6+b*b/8,e=t+self.pose*400
     if k==1||k==3||k==9 v=12+b/2
-    elif k==6 v=(t/380+self.pose)%4==2?37:9
-    elif k==8 v=(t/250+self.pose)%4==0?43:8
-    elif k==7 v=b<6?4:24
-    elif b>11 v=34 end
+    elif k==6 e%=1520 v=e<300?40:9+(1520-e)/45
+    elif k==8 e%=1000 v=e<200?43:8+(1000-e)/23
+    elif k==7 v=4+b*b/10 end
     self.travel+=dt*v/16
     var w=self.span,s=self.speed
     if self.turn>0&&self.travel/s-w+w/2>=self.turn

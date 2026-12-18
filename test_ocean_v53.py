@@ -62,23 +62,73 @@ def test_merged_reef_keeps_the_52_outline_and_palettes():
             assert [c == "." for c in old] == [c == "." for c in new]
 
 
-@pytest.mark.parametrize("hour, ceiling", [(12, 0.9), (20, 0.85)])
+@pytest.mark.parametrize("hour, ceiling", [(12, 0.95), (20, 0.85)])
 def test_frames_make_fewer_native_calls_than_52(hour, ceiling):
     _, before = Clock(PREVIOUS.read_text(encoding="utf-8"), hour).run(60)
     _, after = Clock(SOURCE.read_text(encoding="utf-8"), hour).run(60)
     assert after <= before * ceiling, (before, after)
 
 
+def flicker(source, hour, frames=800):
+    """Pixels per frame whose brightness reverses direction from the last frame."""
+    clock = Clock(source, hour)
+    clock.run(5)
+    prev = step = None
+    flips = 0
+    for _ in range(frames):
+        px, _ = clock.frame()
+        lum = [(c >> 16) + ((c >> 8) & 255) + (c & 255) for c in px]
+        if prev is not None:
+            d = [a - b for a, b in zip(lum, prev)]
+            if step is not None:
+                flips += sum(1 for a, b in zip(d, step) if a * b < 0)
+            step = d
+        prev = lum
+    return flips / frames
+
+
 @pytest.mark.parametrize("hour", [12, 20])
-def test_visitors_and_their_timing_match_52(hour):
-    """Only drawing changed: the same visitors cross at the same moments."""
-    old = Clock(PREVIOUS.read_text(encoding="utf-8"), hour)
-    new = Clock(SOURCE.read_text(encoding="utf-8"), hour)
-    for _ in range(2400):
-        old.frame()
-        new.frame()
-        for name in ("kind", "travel", "side", "school", "mode", "light", "beam"):
-            assert getattr(old.page, name) == getattr(new.page, name), name
+def test_water_light_changes_slowly_instead_of_shimmering(hour):
+    """5.2's 61 ms shimmer made about 20 pixels a frame flick back and forth."""
+    assert flicker(PREVIOUS.read_text(encoding="utf-8"), hour) > 10
+    assert flicker(SOURCE.read_text(encoding="utf-8"), hour) < 3
+
+
+def test_swimming_speed_eases_without_jumps():
+    for kind in range(10):
+        clock = Clock(SOURCE.read_text(encoding="utf-8"), 12 if kind < 5 else 20)
+        clock.frame()
+        page = clock.page
+        page.zone, page.pose = kind // 5, 0
+        page.depth = page.goal = page.zone * 8
+        page.kind, page.side, page.span, page.speed = kind, 1, 20, 400
+        page.travel, page.age, page.turn = 0, 0, 0
+        last = None
+        for _ in range(400):
+            before = page.travel
+            page.swim(25, 0)
+            gain = page.travel - before
+            if last is not None and kind not in (6, 8):
+                assert abs(gain - last) <= 8, kind
+            last = gain
+
+
+def test_plankton_glows_where_a_visitor_swims():
+    clock = Clock(SOURCE.read_text(encoding="utf-8"), 20)
+    page = clock.page
+    glow = {page.tint(0x5AFFE9, a) for a in range(60, 129)}
+    clock.screen.clear()
+    page.kind = -1
+    page.deep(0, 4400, 0)
+    assert not glow & set(clock.screen.px)
+    page.kind, page.side, page.speed, page.span = 5, 1, 240, 12
+    lit = 0
+    for travel in range(0, 44 * 240, 240):
+        clock.screen.clear()
+        page.travel = travel
+        page.deep(0, 4400, 0)
+        lit += bool(glow & set(clock.screen.px))
+    assert lit >= 10
 
 
 def test_twilight_school_fades_near_a_visitor():
