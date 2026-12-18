@@ -6,6 +6,7 @@ other characters. It is a font model, not a calibrated firmware framebuffer.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 from functools import lru_cache
 import hashlib
 import json
@@ -43,10 +44,14 @@ class MoonPreview:
         self.next_loop = 1000
         self.fixed_phase = None
         self.screen = Screen(font or preview_font())
+        # Calendar date for shower checks. Tests set these directly.
+        stamp = datetime.fromtimestamp(epoch_ms / 1000, timezone.utc)
+        self.month, self.day = stamp.month, stamp.day
         self.page = compile_page(source, fill).run({
             'now_ms': lambda: self.clock.now_ms, 'epoch_ms': lambda: self.clock.epoch_ms,
             'year': lambda: self.clock.year, 'hour': lambda: self.clock.hour,
-            'minute': lambda: self.clock.minute, 'clear': self.screen.clear,
+            'minute': lambda: self.clock.minute, 'month': lambda: self.month,
+            'day': lambda: self.day, 'clear': self.screen.clear,
             'pixel': self.screen.pixel, 'line': self.screen.line,
             'text': self.screen.text, 'text_ink_width': self.screen.text_ink_width,
         })
