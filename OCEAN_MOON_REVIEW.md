@@ -5,7 +5,7 @@ These versioned scenes compare against the Ocean 3.5.1 and Moon 2.7.1 uploads fr
 ## Watch the scenes
 
 ```powershell
-$py = 'C:/Users/devyn/anaconda3/python.exe'
+$py = "$env:USERPROFILE/anaconda3/python.exe"  # Adjust for your environment
 & $py -X utf8 ocean_moon_review.py --out figures/ocean-moon
 ```
 

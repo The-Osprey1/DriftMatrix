@@ -36,7 +36,7 @@ The resident candidates are packaged separately from the installed scripts. The 
 From this checkout, export a trusted baseline to a fresh directory outside the test tree. The comparison runs Python code from the supplied directory in a separate interpreter.
 
 ```powershell
-$py = 'C:/Users/devyn/anaconda3/python.exe'
+$py = "$env:USERPROFILE/anaconda3/python.exe"  # Adjust for your environment
 $baseline = Join-Path $env:TEMP ("DriftMatrix-" + [guid]::NewGuid())
 git archive --format=zip --output "$baseline.zip" 0e7eb98
 Expand-Archive -LiteralPath "$baseline.zip" -DestinationPath $baseline

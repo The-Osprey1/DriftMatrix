@@ -2,6 +2,8 @@
 
 `ocean-v5.2.ax` is the current design. It retains the swimmers from 5.1. The package includes 4.0, 5.0 and 5.1 for rollback. Only one Ocean should be installed on the clock.
 
+See the [December 17 hardware trial and comparison](docs/clock-review-2026-12-17/README.md#ocean-on-the-clock) for the timed 5.2.1 tour, measured performance and return to normal rotation.
+
 ## Changing light and motion
 
 Light moves through the water by subtly changing the brightness of each row. The shallow reef has fan coral, broken sand, swaying eelgrass and a small crab. A distant jelly drifts through open water between two rock walls at night. Passing clouds dim the shallows. Deep animals cast light around their bells, lures or bellies. Brightness varies within Ocean’s RGB pixels and leaves the clock’s global brightness and power controls alone.
@@ -35,7 +37,7 @@ The shallows have moving light, a distant shoal, coral and a broken sand shelf. 
 Run from the checkout in PowerShell.
 
 ```powershell
-$py = 'C:/Users/devyn/anaconda3/python.exe'
+$py = "$env:USERPROFILE/anaconda3/python.exe"  # Adjust for your environment
 & $py -X utf8 ocean_preview.py
 & $py -X utf8 -m pytest -q -p no:cacheprovider test_ocean_v51.py test_ocean_v52.py
 & $py -X utf8 ocean_currents_soak.py --hour 12

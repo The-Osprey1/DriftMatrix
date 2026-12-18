@@ -5,13 +5,13 @@ background polling service. App relevance remains owned by each app: scripts use
 ``should_show()`` and pushed senders delete their page when it is no longer useful.
 
 Check only:
-    C:/Users/devyn/anaconda3/python.exe rotation_policy.py
+    & "$env:USERPROFILE/anaconda3/python.exe" rotation_policy.py
 
 Inspect just the effect and duration, preserving slot order and visit times:
-    C:/Users/devyn/anaconda3/python.exe rotation_policy.py --transitions-only
+    & "$env:USERPROFILE/anaconda3/python.exe" rotation_policy.py --transitions-only
 
 Apply after reviewing the diff:
-    C:/Users/devyn/anaconda3/python.exe rotation_policy.py --apply
+    & "$env:USERPROFILE/anaconda3/python.exe" rotation_policy.py --apply
 """
 
 from __future__ import annotations

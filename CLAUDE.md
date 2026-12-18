@@ -442,6 +442,8 @@ Python via Windows Security → Ransomware protection → Allow an app.
 
 ## Current release state
 
+**December 17, 2026 beta observation.** The [hardware record](docs/clock-review-2026-12-17/README.md) supersedes the older installed-version and memory figures for this trial. The panel reported Ocean 5.2.1, Moon 3.0, Now Playing 2.7 and Nightkeeper 3.0. The host used `c600a04` with Dim. Verify the actual device again before any swap.
+
 - **Firmware is 1.2.2.** It requires the `data:image/gif;base64,` prefix on
   pushed icons (`firmware_compat.prepare_payload`). The tests keep their own
   size caps: `weather/*.ax` ≤ 12,288 B minified, `moon-panel*.ax` and

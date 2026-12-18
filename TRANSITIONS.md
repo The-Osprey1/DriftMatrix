@@ -20,7 +20,7 @@ The finite cues omit the GIF loop extension. Verify how the clock handles the la
 To reproduce the comparison from this checkout, use a trusted baseline. The comparison runs its Python modules in a separate interpreter.
 
 ```powershell
-$py = 'C:/Users/devyn/anaconda3/python.exe'
+$py = "$env:USERPROFILE/anaconda3/python.exe"  # Adjust for your environment
 $before = Join-Path $env:TEMP ("DriftMatrix-" + [guid]::NewGuid())
 git archive --format=zip --output "$before.zip" e347919
 Expand-Archive -LiteralPath "$before.zip" -DestinationPath $before
