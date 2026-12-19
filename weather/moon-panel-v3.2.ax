@@ -15,7 +15,7 @@ class Moon
   var dim, lastd, lpc, ecl, sol
   var hw, span0, sky, st, neb, pal
   var litc, midc, shown, ls
-  var nr, nn, dr, nd, hc, pw, pws, cam
+  var nr, nn, dr, nd, hc, pw, pws, cam, tk, gl
   var sm, sk, sph, shw
 
   def init()
@@ -103,16 +103,9 @@ class Moon
       self.pnm = self.ecl==100 ? "BLOOD" : "LUNAR"
     elif self.sol > 0
       self.pnm = "SOLAR"
-    elif self.illum<=1
-      self.pnm = "NEW"
-    elif self.illum < 49
-      self.pnm = "CRES"
-    elif self.illum<=51
-      self.pnm = "QRTR"
-    elif self.illum < 99
-      self.pnm = "GIBB"
     else
-      self.pnm = "FULL"
+      # The card shows a word only at new or full; otherwise the percentage.
+      self.pnm = self.illum<=1 ? "NEW" : "FULL"
     end
     self.pcts = str(self.illum) + "%"
   end
@@ -199,6 +192,9 @@ class Moon
       self.midc=self.mix(self.midc, 0x3D0C00, self.ecl)
     end
     self.hc=self.mix(0, self.litc, 17)
+    # Rail track and glint, mixed here rather than every frame.
+    self.tk=self.mix(0, self.midc, 22)
+    self.gl=self.mix(self.midc, self.litc, 55)
     var P=self.pal, a=self.midc, b=self.litc
     P.set(12,a,-3)
     P.set(15,b,-3)
@@ -364,9 +360,9 @@ class Moon
     var df=real(self.dim) / 100.0, k=self.cam
     # Keep one dark column between the sky and the card.
     self.nebula(k > 0 ? 30 - k : 31)
-    self.draw_stars(t, real(k), df)
+    self.draw_stars(t, k, df)
     if self.valid&&k==0&&t-self.shown<3800 self.passage(c, df) end
-    self.draw_moon_body(real(k / 2))
+    self.draw_moon_body(k / 2)
     if k > 0 self.draw_card(32 - k, t) end
   end
 
@@ -489,12 +485,12 @@ class Moon
     end
     if ax<32 text(ax, 6, s, v ? (self.ecl > 0 ? 0xE87A5A : (self.sol > 0 ? 0xFFD9A0 : 0xC4D6EC)) : 0xFFD27F) end
     var f=v ? i * 21 / 100 : 0, b=self.midc
-    line(x0, 7, x0 + 21, 7, self.mix(0, b, 22))
+    line(x0, 7, x0 + 21, 7, self.tk)
     if f > 0 line(x0, 7, x0 + f - 1, 7, b) end
     pixel(x0 + f, 7, lc)
     if cue&&f > 1
       var m=(t / 120) % (f + 5)
-      if m < f pixel(self.wax ? x0 + m : x0 + f - 1 - m, 7, self.mix(b, lc, 55)) end
+      if m < f pixel(self.wax ? x0 + m : x0 + f - 1 - m, 7, self.gl) end
     end
   end
 
