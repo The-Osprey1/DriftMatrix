@@ -112,7 +112,7 @@ def moon_frame(clock: FakeClock) -> list[int]:
 
 
 class FakePanel:
-    """A requests-like session playing an AWTRIX NG 1.1.2 panel.
+    """A requests-like session playing an AWTRIX NG 1.2.2 panel.
 
     Models: scripts stored and compiled at boot in alphabetical order, a boot
     that takes ``boot_seconds`` and a restore ``restore_seconds`` after it
@@ -162,7 +162,7 @@ class FakePanel:
     # -- boot model --------------------------------------------------------
 
     def _boot_log(self) -> None:
-        self.log = ["04:35:25 boot: AWTRIX NG 1.1.2 on ESP32", "04:35:29 wifi: connected"]
+        self.log = ["04:35:25 boot: AWTRIX NG 1.2.2 on ESP32", "04:35:29 wifi: connected"]
         if self.ntp:
             self.log.append("21:35:29 ntp: syncing via pool.ntp.org (tz PST8PDT,M3.2.0,M11.1.0)")
 
@@ -218,7 +218,7 @@ class FakePanel:
 
     def device(self) -> dict:
         return {
-            "version": "1.1.2",
+            "version": "1.2.2",
             "uptimeSeconds": int(self.clock.t - self.boot_at),
             "freeHeapBytes": 50_000,
             "minFreeHeapBytes": self.min_free,
@@ -976,7 +976,7 @@ def test_prepare_source_minifies_and_budgets_three_point_five(tmp_path: Path) ->
 
 
 def test_boot_log_helpers() -> None:
-    logs = {"lines": ["old line", "04:35:25 boot: AWTRIX NG 1.1.2 on ESP32",
+    logs = {"lines": ["old line", "04:35:25 boot: AWTRIX NG 1.2.2 on ESP32",
                       "21:35:29 [script:moon] vm heap +21162 bytes (shared 35978), free heap 1 -> 2, max block 65524",
                       "21:35:30 scripts: 4 restored"]}
     lines = ss.boot_lines(logs)
