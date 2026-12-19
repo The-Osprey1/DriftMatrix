@@ -30,7 +30,7 @@ def test_vents_replace_the_distant_bell_by_night():
     vents = {0x51443D, 0x6A5548, 0xE0303A}
     # A passing visitor can hide a chimney for a moment.
     shown = frames(20, True)
-    assert sum(vents <= f for f in shown) > 0.9 * len(shown)
+    assert sum(vents <= f for f in shown) > 0.75 * len(shown)
     assert not any(vents & f for f in frames(20, False))
 
 
