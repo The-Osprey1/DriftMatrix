@@ -314,12 +314,12 @@ def packed(*, scenery=False, reefs=REEFS):
 def build(source=SOURCE):
     src = source.read_text(encoding="utf-8")
     first, last = "# ATLAS START\n", "\n    # ATLAS END"
-    reefs = REEFS_53 if "# @version 5.3" in src else REEFS
+    reefs = REEFS_53 if "self.rc=" in src else REEFS
     art = packed(scenery="var reef," in src, reefs=reefs)
     return src.split(first)[0] + first + art + last + src.split(last)[1]
 
 
 if __name__ == "__main__":
-    for name in ("ocean-v5.2.ax", "ocean-v5.3.ax"):
+    for name in ("ocean-v5.2.ax", "ocean-v5.3.ax", "ocean-v5.4.ax"):
         current = SOURCE.with_name(name)
         current.write_text(build(current), encoding="utf-8", newline="\n")

@@ -98,3 +98,9 @@ Older builds near 50 calls a frame run at 40–42 frames per second: Ocean 3.4.2
 1. Install `docs/profiling/ocean-v5.3-timing.ax` (12,628 bytes, version `5.3t`) with `script_swap.py`. It enforces the 75% ceiling.
 2. Read `GET /api/v1/logs`. Every 200 frames the build logs `T 200 frame water reef floor school visitor`, each a sum in milliseconds. Divide `frame` by 200 to get the frame time. `docs/profiling/ocean-v5.2-timing.ax` gives the same split for 5.2. `ocean_timing_build.py` makes both.
 3. Put the plain build back.
+
+## Ocean 5.4 · tail beats and a rare Bobbin
+
+- **Tail beats follow speed.** Fish, turtles, sharks and lanternfish flick their tails with the distance they swim rather than the clock, so a fast stroke beats faster and a glide slows. Dolphins and jellies keep their own rhythm.
+- **Bobbin**, an original rare visitor: a round lilac drifter with two eye stalks and flapping teal fins. It hops through the water in short arcs and blinks now and then. At night its eyes and fins glow. It takes one in four rare arrivals in either habitat, about one visitor in thirty.
+- The upload is 12,886 bytes, above 5.3's 12,288 test cap and below the 13,034-byte 5.2.1 trial that ran at 70.3% of script memory. The test cap for 5.4 is that trial size.
