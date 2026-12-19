@@ -61,3 +61,18 @@ distance, and the rail at brightness 1.
 - Moonrise time and days to the next full moon belong to the macropad's detail
   key, which can compute them on the PC at no clock memory.
 - Real local sunset for the time-of-day palette is a cross-app item in the plan.
+
+## Moon 3.2: eclipse moods
+
+Built on 3.1 (approved and on the clock since 2026-12-18); rollback is
+`moon-panel-v3.1.ax`. Outside an eclipse it draws exactly like 3.1 (tested).
+
+- **Blood moon** (total lunar eclipse): sky, disc and card turn red; card says `BLOOD`.
+- **Partial or penumbral lunar eclipse:** a milder red; card says `LUNAR`.
+- **Solar eclipse:** the sky darkens, the disc becomes a black silhouette inside a pale corona; card says `SOLAR`.
+
+Detection carries the Moon's latitude argument to the nearest full or new moon
+and checks how close it is to a node. Over 2026-2027 it flags exactly the nine
+real eclipses and no other dates. It means "an eclipse happens somewhere on
+Earth", not that it is visible from home. Offline memory model: 23,115 B fresh,
++1,224 B over 3.1; same draw calls.
