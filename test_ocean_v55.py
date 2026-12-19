@@ -1,6 +1,8 @@
 """Ocean 5.5: a shipwreck biome by day and thermal vents by night."""
 from pathlib import Path
 
+import pytest
+
 from ocean_atlas import build
 from test_ocean_v53 import Clock
 from weather.minify_ax import minify
@@ -14,24 +16,33 @@ def test_upload_carries_its_version():
     assert "# @version 5.5\n" in minify(TEXT)
 
 
-def frames(hour, alt, n=200):
+def region(hour, alt, x0, n=120):
+    """Pixels of rows 2-7 from column x0 rightward, over n frames."""
     clock = Clock(TEXT, hour)
     clock.page.alt = alt
-    return [set(clock.frame()[0]) for _ in range(n)]
+    clock.page.kind = -1
+    clock.page.gap = 10 ** 9
+    out = []
+    for _ in range(n):
+        px = clock.frame()[0]
+        out.append([px[y * 32 + x] for y in range(2, 8) for x in range(x0, 32)])
+    return out
 
 
-def test_shipwreck_replaces_eelgrass_by_day():
-    wreck = {0x3E2716, 0x5A3A22, 0x8A6038}
-    assert all(wreck <= f for f in frames(12, True))
-    assert not any(wreck & f for f in frames(12, False))
+@pytest.mark.parametrize("hour, x0", [(12, 16), (20, 8)])
+def test_other_biome_draws_its_own_scenery(hour, x0):
+    plain, other = region(hour, False, x0), region(hour, True, x0)
+    changed = [sum(a != b for a, b in zip(p, o)) for p, o in zip(plain, other)]
+    assert min(changed) >= 20
 
 
-def test_vents_replace_the_distant_bell_by_night():
-    vents = {0x51443D, 0x6A5548, 0xE0303A}
-    # A passing visitor can hide a chimney for a moment.
-    shown = frames(20, True)
-    assert sum(vents <= f for f in shown) > 0.75 * len(shown)
-    assert not any(vents & f for f in frames(20, False))
+def test_scenery_tables_hold_whole_strokes():
+    page = Clock(TEXT, 12).page
+    for table in (page.wk, page.vt):
+        assert len(table) % 6 == 0
+        for i in range(0, len(table), 6):
+            x, y, w = table[i], table[i + 1], table[i + 2]
+            assert 0 <= x and x + w <= 31 and 0 < y <= 7
 
 
 def test_about_one_visit_in_three_shows_the_other_biome():

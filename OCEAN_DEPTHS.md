@@ -109,7 +109,7 @@ Older builds near 50 calls a frame run at 40–42 frames per second: Ocean 3.4.2
 
 One visit in three shows the other biome of the current depth:
 
-- **Shipwreck (day).** It takes the place of the eelgrass. A wooden hull lies tilted on the sand, its broken side showing dark ribs, with a leaning mast. A porthole glows softly, and air bubbles leak upward.
-- **Thermal vents (night).** They take the place of the distant jelly. Two mineral chimneys have ember-lit mouths that pulse. Plumes shimmer upward and bend with the current, and red-tipped tube worms grow at the base.
+- **Shipwreck (day).** It takes the place of the eelgrass. A wooden hull lies half buried bow-first in the sand. It is drawn as shaded strokes lit like the reef: a lit deck edge, rust and encrustation, a patch of weed and sprung planks. A thin thread of air wobbles up from a hole.
+- **Thermal vents (night).** They take the place of the distant jelly. Two sulfide chimneys have crusted flanks, pale bacterial mats and red-tipped tube worms. Hot water shimmers dimly at the mouth, and dark smoke billows up, spreads and fades.
 
-The upload is 13,780 bytes, above the 13,034-byte 5.2.1 trial. The guarded swap's 75% check decides whether it fits on the clock. Mean calls are 84.1 at noon and 75.9 at 20:00, measured offline over all visits. Vent visits cost about ten more calls, so expect roughly 34–36 frames per second on those.
+The upload is 14,214 bytes, above the 13,034-byte 5.2.1 trial. The guarded swap's 75% check decides whether it fits on the clock. Mean calls are 84.1 at noon and 75.9 at 20:00, measured offline over all visits. Vent visits cost about ten more calls, so expect roughly 34–36 frames per second on those.

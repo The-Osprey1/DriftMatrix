@@ -7,7 +7,7 @@ class Ocean
   var reef,ink,idx,art,sea,visible,last,ms,seed,zone,depth,goal
   var kind,side,speed,span,travel,gap,pose,rest,prev,rare
   var mode,next,tide,light,beam,school,flow,size,pace
-  var age,turn,surge,rc,rq,fin,alt
+  var age,turn,surge,rc,rq,fin,alt,wk,vt
   def init()
     # ATLAS START
     self.ink=bytes("071733FFFFF4FFCA45FF771BE53730FFF58C9CFF7B27CC7940EBBE076461B6FBFF49CFFF2160DD2B408B679CE4C1C9FF020627FFFFFAFFE55CFF7834F13272FFB382AAFF670797AF50FFD26B34B6BCFBFF26DCFF3375E93035839B87FFFF70CB")
@@ -20,6 +20,8 @@ class Ocean
     self.sea=bytes("58EFDC24CECF10B1CA078EB80870A0105A8A114F77EDA3622144871B34731224500E193C091031080A2406071C050515FFDB91FA9A6ACE6E6E9554775A4477403769232F58DB805C582F894023702D1C5D1E1046130C3010082609072307051B99F8C643DDA718B79A10948B0A746F0A595D093C52B8A3531766750E485F09394E072A43041C35031427050E21030819ADD6FF6BA2ED487BD13C55AA373E872B316C242851BD88812642681C2F4C13223E0A153208102C070B20070919060816")
     self.school=0 self.light=128 self.surge=30000 self.rq=-1
     self.rc=[] self.rc.resize(16)
+    self.wk=bytes("1B02007A61461A03004D3A2A1B03007A61461304057A61461904004D3A2A1A04007A61461B04008C7A5A1105014D3A2A1305006B4F3A1405004D3A2A150500120D0A1605024D3A2A1905006B4F3A1A05014D3A2A1C0500120D0A1D05014D3A2A1006012E22191206004F7A3A1306022E2219160600120D0A1706012E22191906006B4F3A1A06032E22191E06004D3A2A1F06002E22190E0702B896681107062E22191807006B4F3A1907062E2219")
+    self.vt=bytes("1402004A3D341403002E26221503006E5A480A04004A3D341304002E26221404014A3D341604008A6A3A0905002E26220A05006E5A480B05002E26221305002E26221405004A3D341505006E5A481605002E26220906024A3D340C0600C8C4B0100600D8283A110600C8C4B01206012E26221406008A6A3A1506012E2622190600D8283A0807041E1A18100700E8E4D81107071E1A18190700E8E4D8")
     self.visible=false self.ms=0 self.seed=0 self.zone=-1
     self.depth=0 self.goal=0 self.kind=-1 self.gap=0
     self.rest=[0,0] self.prev=[-1,-1] self.rare=[-1,-1]
@@ -302,40 +304,37 @@ class Ocean
     end
   end
 
-  # A wooden wreck lies tilted on the sand. Its broken side shows dark ribs,
-  # a porthole glows as if something lives inside, and air leaks upward.
-  def wreck(d,t)
-    var s=self,i=0
-    s.bar(17,31,d+7,0x3E2716)
-    s.bar(19,31,d+6,0x5A3A22)
-    s.bar(23,24,d+6,0x1A120C)
-    s.bar(27,27,d+6,0x1A120C)
-    s.bar(21,30,d+5,0x6E4A2C)
-    s.bar(22,30,d+4,0x8A6038)
-    while i<3 s.bar(25-i,25-i,d+3-i,0x7A5230) i+=1 end
-    s.bar(29,29,d+5,s.tint(0xFFD27A,60+s.wave(t/140,60)))
-    i=(t/260)%7
-    s.bar(26+i/3%2,26+i/3%2,d+3-i,0xBDF4FF)
+  # Shaded scenery strokes (x, y, width-1, rgb), lit like the reef.
+  def scene(b,d)
+    var i=0,n=b.size()
+    while i<n
+      var x=b[i]
+      self.bar(x,x+b[i+2],d+b[i+1],self.tint(b.get(i+3,-3),self.rq))
+      i+=6
+    end
   end
 
-  # Two mineral chimneys with ember-lit mouths. Plumes shimmer upward and
-  # bend with the current, and red-tipped tube worms crowd their bases.
+  # A wooden hull half buried bow-first in the sand, encrusted and weedy,
+  # with sprung planks. A thin thread of air wobbles up from a hole.
+  def wreck(d,t)
+    var s=self
+    s.scene(s.wk,d)
+    var a=(t/210)%9,x=21+s.wave(t/330,1)
+    if a<6 s.bar(x,x,d+4-a,s.tint(0xCFF6FF,110-a*12)) end
+  end
+
+  # Two sulfide chimneys with crusted flanks, bacterial mats and tube worms.
+  # Hot water shimmers at the mouths and dark smoke billows, spreads and fades.
   def vents(d,t)
-    var s=self,i=0,g=s.wave(t/110,40)
-    s.bar(19,22,d+7,0x51443D)
-    s.bar(20,21,d+6,0x6A5548)
-    s.bar(21,21,d+5,0x86664F)
-    s.bar(10,12,d+7,0x51443D)
-    s.bar(11,11,d+6,0x6A5548)
-    s.bar(21,21,d+4,s.tint(0xFF7A1A,88+g))
-    s.bar(11,11,d+5,s.tint(0xFF5A10,78+g))
-    while i<3
-      var a=(t/170+i*3)%9,x=(i<2?21:11)+s.wave(t/400+i*5,2)-1
-      s.bar(x,x,d+(i<2?3:4)-a/2,s.tint(a<3?0xFFB060:0xB0A89A,120-a*10))
+    var s=self,i=0
+    s.scene(s.vt,d)
+    s.bar(20,20,d+1,s.tint(0xB4502A,30+s.wave(t/90,24)))
+    while i<4
+      var a=(t/140+i*3)%12,m=i<3,x=(m?20:10)+a/4+s.wave(t/500+i,1)
+      var y=d+(m?0:3)-a/3
+      if y>=d-1 s.bar(x,x+(a>5?1:0),y,s.tint(0x5E554C,110-a*8)) end
       i+=1
     end
-    s.bar(18,18,d+6,0xE0303A)
-    s.bar(23,23,d+6,0xE0303A)
   end
 
   # The leader sets the line. Followers echo its turns with a lag.
