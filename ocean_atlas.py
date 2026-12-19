@@ -320,6 +320,6 @@ def build(source=SOURCE):
 
 
 if __name__ == "__main__":
-    for name in ("ocean-v5.2.ax", "ocean-v5.3.ax", "ocean-v5.4.ax"):
+    for name in ("ocean-v5.2.ax", "ocean-v5.3.ax", "ocean-v5.4.ax", "ocean-v5.5.ax"):
         current = SOURCE.with_name(name)
         current.write_text(build(current), encoding="utf-8", newline="\n")

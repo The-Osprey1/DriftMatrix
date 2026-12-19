@@ -104,3 +104,12 @@ Older builds near 50 calls a frame run at 40–42 frames per second: Ocean 3.4.2
 - **Tail beats follow speed.** Fish, turtles, sharks and lanternfish flick their tails with the distance they swim rather than the clock, so a fast stroke beats faster and a glide slows. Dolphins and jellies keep their own rhythm.
 - **Bobbin**, an original rare visitor: a round lilac drifter with two eye stalks and flapping teal fins. It hops through the water in short arcs and blinks now and then. At night its eyes and fins glow. It takes one in four rare arrivals in either habitat, about one visitor in thirty.
 - The upload is 12,886 bytes, above 5.3's 12,288 test cap and below the 13,034-byte 5.2.1 trial that ran at 70.3% of script memory. The test cap for 5.4 is that trial size.
+
+## Ocean 5.5 · shipwreck and thermal vents
+
+One visit in three shows the other biome of the current depth:
+
+- **Shipwreck (day).** It takes the place of the eelgrass. A wooden hull lies tilted on the sand, its broken side showing dark ribs, with a leaning mast. A porthole glows softly, and air bubbles leak upward.
+- **Thermal vents (night).** They take the place of the distant jelly. Two mineral chimneys have ember-lit mouths that pulse. Plumes shimmer upward and bend with the current, and red-tipped tube worms grow at the base.
+
+The upload is 13,780 bytes, above the 13,034-byte 5.2.1 trial. The guarded swap's 75% check decides whether it fits on the clock. Mean calls are 84.1 at noon and 75.9 at 20:00, measured offline over all visits. Vent visits cost about ten more calls, so expect roughly 34–36 frames per second on those.
