@@ -44,15 +44,24 @@ MIN_MUTATION_SPACING_SECONDS = 2.0
 
 # Time appears twice so the clock remains the visual anchor even after the
 # contextual pages and future apps fill out the product.
+#
+# 2026-12-18: Ocean sits between the two Time slots.  On the Dec 17 hardware
+# review the weather, outlook and media pages were all inactive, so the two
+# Time slots met: the same reading dimmed and came back, then the clock went
+# 41 s without the time.  Ocean is resident and always eligible, so the
+# anchors can never meet, and the quiet loop's longest gap drops to ~30 s.
+# Sky Tonight and Countdown are pushed and exist only when relevant.
 TARGET_ORDER = (
     "Time",
     "wxalert",
     "weatherbrief",
     "wxnext",
     "nowplaying",
-    "Time",
     "ocean",
+    "Time",
     "moon",
+    "skytonight",
+    "countdown",
     "aqibrief",
     "pcstats0",
     "networksentinel",

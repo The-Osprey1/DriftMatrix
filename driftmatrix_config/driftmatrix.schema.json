@@ -661,6 +661,42 @@
             }
           }
         },
+        "sky_tonight": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "countdown": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "holidays": {
+              "type": "boolean"
+            },
+            "events": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "date"],
+                "properties": {
+                  "name": {"type": "string", "minLength": 1, "maxLength": 60},
+                  "date": {"type": "string", "pattern": "^([0-9]{4}-)?[0-9]{2}-[0-9]{2}$"},
+                  "theme": {"enum": ["tree", "fireworks", "heart", "pumpkin", "cake", "plane", "gift"]},
+                  "show_days": {"type": "integer", "minimum": 1, "maximum": 99}
+                }
+              }
+            }
+          }
+        },
         "desk_reminder": {
           "type": "object",
           "additionalProperties": false,
