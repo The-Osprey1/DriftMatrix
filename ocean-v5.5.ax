@@ -21,7 +21,7 @@ class Ocean
     self.school=0 self.light=128 self.surge=30000 self.rq=-1
     self.rc=[] self.rc.resize(16)
     self.wk=bytes("1E02005A7A3A1103007C6E5C1503005A4E421E03007C6E5C1204003E362F1504005A4E421804003E362F1E04005A4E421205003E362F1505003E362F1805003E362F1B05005A4E421C05007C6E5C1D05015A4E421F05003E362F100600D9773A1106025A4E42140600241E191506025A4E421806008A5A9A1906025A4E421C0600241E191D06015A4E421F06003E362F0E0701C9AE80100700241E1911070B3E362F1D0701C9AE80")
-    self.vt=bytes("130300D8D6CC0A0400D8D6CC1204012B25221404008A5A2A0905002B25220A05008A5A2A0B05002B25221205002B25221305004A44401405002B25220906022B25220C0600E0203A100600E0203A110600EDEBE01206022B25221506008A5A2A160600EDEBE0170600E0203A08070416120F0D0702B8B6A610070716120F")
+    self.vt=bytes("140200F0EEE21303009A8A7814030062574D1304009A8A7814040062574D150400A8692C090500F0EEE21305009A8A7814050162574D1605003A332E0806009A8A7809060062574D0F0600E8263E100600F2F0E61206009A8A7813060062574D140600A8692C15060062574D1606013A332E190600F2F0E61A0600E8263E050701C4C2B20707009A8A780807003A332E09070062574D0A07013A332E0F07023A332E1207009A8A7813070262574D1607043A332E")
     self.visible=false self.ms=0 self.seed=0 self.zone=-1
     self.depth=0 self.goal=0 self.kind=-1 self.gap=0
     self.rest=[0,0] self.prev=[-1,-1] self.rare=[-1,-1]
@@ -324,16 +324,16 @@ class Ocean
     if a<6 s.bar(x,x,d+5-a,s.tint(0xCFF6FF,110-a*12)) end
   end
 
-  # Black smokers: near-black sulfide spires stained ochre, white anhydrite
-  # tips, red-plumed tube worms and pale mats. Black smoke rises from each
-  # tip, widens and drifts with the current. They do not glow.
+  # Black smokers seen in a sub's floodlight: a tall sulfide tower and a small
+  # one, lit on one side, ochre-stained, with white mineral tips, red-plumed
+  # tube worms and pale mats. Grey-black smoke billows up and drifts.
   def vents(d,t)
     var s=self,i=0
     s.scene(s.vt,d)
     while i<5
-      var a=(t/150+i*3)%12,m=i<3,x=(m?19:10)+a/4+s.wave(t/500+i,1)
-      var y=d+(m?2:3)-a/3
-      if y>=d-1 s.bar(x,x+(a>4?1:0),y,0x07070A) end
+      var a=(t/150+i*3)%12,m=i<4,x=(m?20:9)+a/4+s.wave(t/500+i,1)-(a>4?1:0)
+      var y=d+(m?1:4)-a/3
+      if y>=d-1 s.bar(x,x+(a>4?2:0),y,s.tint(0x4A4A52,120-a*6)) end
       i+=1
     end
   end

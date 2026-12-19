@@ -110,7 +110,7 @@ Older builds near 50 calls a frame run at 40–42 frames per second: Ocean 3.4.2
 One visit in three shows the other biome of the current depth:
 
 - **Shipwreck (day).** It takes the place of the eelgrass. Modelled on NOAA wreck surveys: after decades only the lower hull of a wooden wreck survives. Grey-brown frames stand out of the sand over buried planking, with a taller stern post, sponge and weed growth, and air trickling up from a pocket.
-- **Thermal vents (night).** They take the place of the distant jelly. Modelled on WHOI and NOAA black-smoker imagery: near-black sulfide spires stained ochre, with white anhydrite tips, red-plumed white tube worms and pale bacterial mats. Black smoke rises from each tip, widens and drifts. Nothing glows.
+- **Thermal vents (night).** They take the place of the distant jelly. Modelled on WHOI and NOAA black-smoker imagery, as seen in a submersible floodlight: a tall sulfide tower and a small one, lit on one side and stained ochre, with white mineral tips, red-plumed tube worms and pale mats. Grey-black smoke billows up and drifts. Nothing glows.
 
 The upload is 14,073 bytes, above 5.3's 12,288 test cap and below the 13,034-byte 5.2.1 trial that ran at 70.3% of script memory. The test cap for 5.4 is that trial size.
 
