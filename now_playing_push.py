@@ -83,7 +83,7 @@ STATE_SERVER_PORT = 8765
 STATE_STALE_SECONDS = 15.0
 # The installed Now Playing script (CLAUDE.md, installed-scripts table). The
 # live config overrides it with options.script_path; this is the fallback.
-SCRIPT_TEMPLATE_PATH = Path(__file__).with_name("now_playing-v2.5.1.ax")
+SCRIPT_TEMPLATE_PATH = Path(__file__).with_name("now_playing-v2.7.ax")
 
 WIDTH = 32
 HEIGHT = 8

@@ -30,36 +30,42 @@ the panel rather than guessing. At boot, `GET /api/v1/logs` logs
 `vm heap +N (shared N)`, `max block N` and `install low-water N` for each
 script.
 
-- **What is installed** (`GET /apps` and the boot log, 2026-10-31). The repo is not the device:
+- **What is installed** (the panel's report in the 2026-12-17 hardware trial,
+  `docs/clock-review-2026-12-17/README.md`). The repo is not the device:
 
-  | Script | Repo source | Minified bytes | `meta.version` | VM heap at boot |
-  | --- | --- | --- | --- | --- |
-  | `moon` | `weather/moon-panel-v2.6.ax` | 11,845 (sha256 `1a78e8d1…`) | 2.6 | 20,378 |
-  | `nightkeeper` | `nightkeeper.ax` | 2,685 | 3.0 | 4,081 |
-  | `nowplaying` | `now_playing-v2.5.1.ax` + PC LAN URL | 9,900 | 2.5.1 | 14,652 |
-  | `ocean` | `ocean-v3.4.2.ax` | 9,694 (sha256 `e05ed8a4…`) | 3.4.2 | 19,622 |
+  | Script | Repo source | Minified bytes | `meta.version` |
+  | --- | --- | --- | --- |
+  | `moon` | `weather/moon-panel-v3.0.ax` | 10,538 (sha256 `868af2a3…`) | 3.0 |
+  | `nightkeeper` | `nightkeeper.ax` | 2,685 | 3.0 |
+  | `nowplaying` | `now_playing-v2.7.ax` + PC LAN URL | depends on the URL | 2.7 |
+  | `ocean` | **trial build**: `ocean-v5.2.ax` + `docs/clock-review-2026-12-17/tour.diff` | 13,034 (sha256 `b403c53c…`) | 5.2.1 |
 
-  Ocean 3.4.2, Moon 2.6 and Now Playing 2.5.1 were installed with `script_swap.py` on
-  2026-10-31 and read back byte-exact. Rollback sources stay in the repo:
-  Ocean 3.3 / 3.4 / 3.4.1, Moon 2.4 / 2.5 / 2.5.1, Now Playing 2.4. The
-  media worker refuses to start unless the installed script equals its
-  `script_path` template rendered with the PC's LAN URL; that path is now
-  `%LOCALAPPDATA%/AWTRIX/scripts/now_playing-v2.5.1.ax` (2.4's was a backup
-  copy). `script_swap.py` takes a rendered file for `nowplaying`
+  Ocean 5.2.1 is a one-off tour build whose date gate has expired; it has no
+  installable file. Replace it with the packaged `ocean-v5.2.ax` (12,255 B,
+  sha256 `0e80a976…`) at the next swap. Until then `panel_snapshot.py` (which
+  maps `ocean` to 5.2) refuses to rebuild Ocean, by design. Per-script boot
+  heap was not recorded for these versions; read it from the next boot log.
+  Rollback sources stay in the repo: Ocean 3.3–5.1, Moon 2.4–2.7.1, Now
+  Playing 2.4–2.6. The media worker refuses to start unless the installed
+  script equals its `script_path` template rendered with the PC's LAN URL;
+  the default template (`now_playing_push.SCRIPT_TEMPLATE_PATH`) is now
+  `now_playing-v2.7.ax`, and the live config's `script_path` must name 2.7
+  too. `script_swap.py` takes a rendered file for `nowplaying`
   (`now_playing_bridge.install_source`). A guarded swap drops the target
   from `/apploop.json`; run `rotation_policy.py --apply` afterwards.
   `sunset` has been off since 2026-10-04. Live weather is the *pushed*
   `weatherbrief`, `wxnext`, `wxalert` and `aqibrief`. Pushed apps live in
   RAM and vanish on reboot; their senders re-push within minutes. Always
   check `GET /apps`.
-- **Budget: 73,501 of 98,304 B (74.8%) after boot** (2026-10-31). That is
-  the boot log's `shared` total: the four scripts' 58,733 B plus ~14,800 B
-  the VM holds before any script loads. Compare `shared` with the budget, not
-  the per-script sum. 75% (73,728 B) is the ceiling `script_swap.py`
-  enforces after every install — it rolls back an install that crosses it,
-  and did so for a timing build 212 B over and for Now Playing 2.5 112 B
-  over. With 227 B to spare, anything added needs something removed. The panel panicked on 2026-10-04 at 14:51
-  with five scripts at 85%; the root cause is not established.
+- **Budget: 69,113 of 98,304 B (70.3%)** (2026-12-17 trial, smallest
+  largest-free-block 34,804 B). That is the boot log's `shared` total: the
+  scripts plus ~14,800 B the VM holds before any script loads. Compare
+  `shared` with the budget, not the per-script sum. 75% (73,728 B) is the
+  ceiling `script_swap.py` enforces after every install — it rolls back an
+  install that crosses it, and did so for a timing build 212 B over and for
+  Now Playing 2.5 112 B over. That leaves ~4,600 B. Swapping 5.2.1 for 5.2
+  should lower it slightly; re-measure. The panel panicked on 2026-10-04 at
+  14:51 with five scripts at 85%; the root cause is not established.
 - **Cost is not proportional to source.** VM heap has run from 0.4× to
   2.5× the source size, because tables built in `init()` dominate. Only a
   post-reboot boot log is honest; install-time figures include compile
@@ -370,9 +376,9 @@ utility_hub.py / panel_client.py           Hub process + shared, rate-limited pa
 panel_gate.py / panel_heap_report.py       cross-process write gate + journal; read-only log report
 panel_maintenance.py / hub_status.py       nightly reboot; 30 s health probe -> panel_health.jsonl
 nightkeeper.ax / nightkeeper_logic.py      bedtime fade, blackout, morning fade (v3.0: display.power())
-now_playing-v2.5.1.ax / now_playing_push.py   media -> panel (record + rail); installed
+now_playing-v2.7.ax / now_playing_push.py     media -> panel (record + rail); installed
 now_playing_bridge.py                      device/script install + state-bridge helpers
-ocean-v3.4.2.ax, weather/moon-panel-v2.6.ax   installed scenes (both minified)
+ocean-v5.2.ax, weather/moon-panel-v3.0.ax     installed scenes (Ocean is the 5.2.1 trial; see above)
 ocean.ax, weather/moon-panel.ax, now_playing.ax   older unversioned sources, not installed
 http_identity.py                           shared User-Agent (project link) for public feeds
 panel_snapshot.py / panel_soak.py          read-only rollback capture + day/night gate
@@ -442,7 +448,7 @@ Python via Windows Security → Ransomware protection → Allow an app.
 
 ## Current release state
 
-**December 17, 2026 beta observation.** The [hardware record](docs/clock-review-2026-12-17/README.md) supersedes the older installed-version and memory figures for this trial. The panel reported Ocean 5.2.1, Moon 3.0, Now Playing 2.7 and Nightkeeper 3.0. The host used `c600a04` with Dim. Verify the actual device again before any swap.
+**December 17, 2026 beta observation.** The [hardware record](docs/clock-review-2026-12-17/README.md) is the source of the installed-script table and budget above. The panel reported Ocean 5.2.1, Moon 3.0, Now Playing 2.7 and Nightkeeper 3.0. The host used `c600a04` with Dim. Verify the actual device again before any swap.
 
 - **Firmware is 1.2.2.** It requires the `data:image/gif;base64,` prefix on
   pushed icons (`firmware_compat.prepare_payload`). The tests keep their own
