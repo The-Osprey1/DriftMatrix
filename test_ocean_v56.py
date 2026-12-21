@@ -19,7 +19,7 @@ def test_upload_carries_its_version_and_current_tables():
     assert build(SOURCE) == TEXT
     assert ocean_sun.build(SOURCE) == TEXT
     upload = minify(TEXT)
-    assert "# @version 5.6\n" in upload and len(upload.encode()) <= 14489
+    assert "# @version 5.6\n" in upload and len(upload.encode()) <= 14660
 
 
 def test_sun_table_is_within_five_minutes_all_year():
@@ -108,10 +108,10 @@ def test_before_the_clock_is_set_it_shows_day_without_failing():
     assert run.page.zone == 0
 
 
-def calls(source, minute):
+def calls(source, minute, alt=0):
     total = 0
     for start in (0, 7777, 15554):
-        run = Day(source, WINTER, minute)
+        run = Day(source, WINTER, minute, alt)
         run.ms = start
         for _ in range(600):
             run.frame()
@@ -124,6 +124,10 @@ def test_drawing_calls_stay_level_with_55(minute):
     assert calls(TEXT, minute) <= calls(PREVIOUS.read_text(encoding="utf-8"), minute) + 4
 
 
+def test_kelp_forest_draws_no_more_than_the_wreck():
+    assert calls(TEXT, 720, 2) <= calls(TEXT, 720, 1)
+
+
 def test_anglerfish_redraw_is_only_in_56_and_keeps_its_lure_under_the_halo():
     from ocean_atlas import pose_rows
     for pose in range(3):
@@ -133,3 +137,71 @@ def test_anglerfish_redraw_is_only_in_56_and_keeps_its_lure_under_the_halo():
         assert new[0][6:9] == list("JJJ")  # the stalk arches over the head
         assert sum(row.count("W") for row in new) >= 4  # fangs
     assert build(PREVIOUS) == PREVIOUS.read_text(encoding="utf-8")
+
+
+def visits(minute, n=4000):
+    page = Day(TEXT, WINTER, minute).page
+    kinds = []
+    for _ in range(n):
+        page.enter(False)
+        kinds.append((page.kind, page.turn))
+    return kinds
+
+
+@pytest.mark.parametrize("minute", [720, 22 * 60])
+def test_octopus_is_rare_and_always_turns_back(minute):
+    kinds = visits(minute)
+    octopus = [turn for kind, turn in kinds if kind == 10]
+    assert 0.005 < len(octopus) / len(kinds) < 0.06
+    assert all(9 <= turn <= 14 for turn in octopus)
+    assert 0.005 < sum(kind == 11 for kind, _ in kinds) / len(kinds) < 0.06
+
+
+def test_octopus_creeps_in_and_darts_out():
+    run = Day(TEXT, WINTER, 720)
+    page = run.page
+    while page.kind != 10:
+        page.rest[0] = 0
+        page.enter(False)
+    page.side, page.travel = 1, 0
+    xs = []
+    while page.kind == 10 and len(xs) < 4000:
+        run.frame()
+        xs.append((page.side, page.travel // page.speed))
+    turned = next(i for i, (side, _) in enumerate(xs) if side != xs[0][0])
+    assert page.kind == -1                      # it left
+    assert turned > 2 * (len(xs) - turned)      # the way out is much faster
+    assert max(travel for _, travel in xs[:turned]) <= 14 + page.span
+
+
+def test_bobbin_blinks_and_flaps_from_the_sprite_sheet():
+    from ocean_atlas import pose_rows
+    poses = [pose_rows(11, pose, angler=True) for pose in range(3)]
+    assert poses[0][1][3] == "W" and poses[2][1][3] == "J"   # blink
+    assert poses[0][3][0] == "T" and poses[1][4][0] == "T"   # fin flaps
+
+
+def kelp_pixels(minute, alt):
+    run = Day(TEXT, WINTER, minute, alt)
+    run.page.kind, run.page.gap, run.page.school = -1, 10 ** 9, -10 ** 9
+    for _ in range(40):
+        px = run.frame()
+    return px
+
+
+def test_kelp_forest_is_a_third_biome_by_day():
+    reef, kelp = kelp_pixels(720, 0), kelp_pixels(720, 2)
+    assert sum(a != b for a, b in zip(reef, kelp)) >= 20
+    # At night the third pick keeps the channel.
+    assert kelp_pixels(22 * 60, 2) == kelp_pixels(22 * 60, 0)
+
+
+def test_each_biome_comes_up_about_a_third_of_visits():
+    page = Day(TEXT, WINTER, 720).page
+    seen = []
+    for _ in range(600):
+        page.on_hide()
+        page.on_show()
+        seen.append(page.alt)
+    for biome in (0, 1, 2):
+        assert 0.25 < seen.count(biome) / len(seen) < 0.42

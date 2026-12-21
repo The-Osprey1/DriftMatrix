@@ -121,6 +121,30 @@ ANGLER_56 = """
     ..KDDDDDWKW
     ...KKDDDDDD
     """
+# Ocean 5.6's rare, cautious visitor: an octopus, mantle first, arms trailing.
+# It creeps in, thinks better of it and darts back out (the script turns it).
+OCTOPUS_56 = """
+    ......YYY..
+    .....YYOOY.
+    ....YOOOOOR
+    ....OOOOOOR
+    ...OWKOOOR.
+    ..OOOOORR..
+    ...........
+    ...........
+    """
+# From 5.6 Bobbin is packed too, in the night palette: two eye stalks, a lit
+# lilac crown, a shaded body with a pale highlight, and a flapping teal fin.
+BOBBIN_56 = """
+    .......
+    ...W.W.
+    ..PPPP.
+    .PPPPK.
+    .RYYRR.
+    ..JJJ..
+    .......
+    .......
+    """
 TAIL = (((0, 1, "O"), (0, 2, "AO"), (0, 3, "RO"), (1, 4, "R")),
         ((0, 2, "O"), (0, 3, "AO"), (0, 4, "AO"), (0, 5, "R")),
         ((1, 3, "R"), (0, 4, "RO"), (0, 5, "AO"), (0, 6, "O")))
@@ -136,6 +160,20 @@ def angler_56(pose):
     yield 0, (3, 4, 2)[pose], "V"
     yield 0, (5, 6, 4)[pose], "V"
     yield 3, (6, 7, 6)[pose], "J" if pose == 2 else "V"
+
+
+def octopus_56(pose):
+    # Three trailing arms ripple back from under the mantle.
+    yield from (((0, 5, "RR"), (1, 6, "RR.RRR"), (0, 7, "R...R")),
+                ((0, 4, "R"), (0, 5, "R"), (1, 6, "RRR.RR"), (1, 7, "R..R")),
+                ((0, 6, "RRR"), (4, 6, "RR"), (1, 7, "R.R.R"), (0, 5, "R")))[pose]
+
+
+def bobbin_56(pose):
+    # Fin up, fin down, and a blink with the fin up.
+    yield 0, (3, 4, 3)[pose], "T"
+    if pose == 2:
+        yield 3, 1, "J.J"
 
 
 def motion(kind, pose):
@@ -201,12 +239,15 @@ def motion(kind, pose):
 
 def pose_rows(kind, pose, angler=False):
     new = angler and kind == 7
-    body = ANGLER_56 if new else BODIES[kind]
+    body = (OCTOPUS_56 if kind == 10 else BOBBIN_56 if kind == 11
+            else ANGLER_56 if new else BODIES[kind])
     rows = [list(row.strip()) for row in body.strip().splitlines()]
     assert len(rows) <= 8 and len({len(row) for row in rows}) == 1
     w = len(rows[0])
     rows.extend([list("." * w) for _ in range(8 - len(rows))])
-    for x, y, strip in (angler_56(pose) if new else motion(kind, pose)):
+    moves = (octopus_56(pose) if kind == 10 else bobbin_56(pose) if kind == 11
+             else angler_56(pose) if new else motion(kind, pose))
+    for x, y, strip in moves:
         assert 0 <= x and x + len(strip) <= w and 0 <= y < 8
         rows[y][x:x+len(strip)] = strip.replace("-", ".")
     return rows
@@ -228,7 +269,8 @@ def atlas(angler=False):
     # Store each shared run once. Offsets index bytes, not run counts.
     data = bytearray()
     table = bytearray()
-    for kind in range(len(NAMES)):
+    # From 5.6 the octopus is kind 10 and Bobbin kind 11.
+    for kind in range(len(NAMES) + (2 if angler else 0)):
         count = 6 if kind == 9 else 4 if kind == 8 else 3
         poses = [pose_rows(kind, i, angler) for i in range(count)]
         table.append(len(poses[0][0]))
