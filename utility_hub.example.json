@@ -77,6 +77,17 @@
   "iss": {
     "enabled": false
   },
+  "sky_tonight": {
+    "enabled": false
+  },
+  "countdown": {
+    "enabled": false,
+    "holidays": true,
+    "events": [
+      {"name": "Trip", "date": "2027-02-06", "theme": "plane"},
+      {"name": "Birthday", "date": "03-14", "theme": "cake", "show_days": 21}
+    ]
+  },
   "maintenance": {
     "enabled": false,
     "window_start": "21:35",

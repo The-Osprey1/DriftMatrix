@@ -38,6 +38,8 @@ import meeting_sentinel
 import miku_sentinel
 import game_mode
 import iss_watch
+import sky_tonight
+import countdown
 import notify_mirror
 import panel_down_alert
 import panel_maintenance
@@ -201,6 +203,18 @@ class IssHubConfig:
 
 
 @dataclass(frozen=True)
+class SkyTonightHubConfig:
+    enabled: bool = False
+
+
+@dataclass(frozen=True)
+class CountdownHubConfig:
+    enabled: bool = False
+    holidays: bool = True
+    events: tuple = ()
+
+
+@dataclass(frozen=True)
 class NotificationsHubConfig:
     enabled: bool = False
     max_age_minutes: float = 15.0
@@ -249,6 +263,8 @@ class HubConfig:
     quakes: QuakesHubConfig = QuakesHubConfig()
     game_mode: GameModeHubConfig = GameModeHubConfig()
     iss: IssHubConfig = IssHubConfig()
+    sky_tonight: SkyTonightHubConfig = SkyTonightHubConfig()
+    countdown: CountdownHubConfig = CountdownHubConfig()
     maintenance: MaintenanceHubConfig = MaintenanceHubConfig()
     notifications: NotificationsHubConfig = NotificationsHubConfig()
     panel_down_alert: PanelDownAlertHubConfig = PanelDownAlertHubConfig()
@@ -594,6 +610,17 @@ def config_from_mapping(value: Mapping[str, Any]) -> HubConfig:
     iss_raw = _mapping(value.get("iss", {}), "iss")
     iss = IssHubConfig(enabled=bool(iss_raw.get("enabled", False)))
 
+    sky_raw = _mapping(value.get("sky_tonight", {}), "sky_tonight")
+    sky = SkyTonightHubConfig(enabled=bool(sky_raw.get("enabled", False)))
+
+    countdown_raw = _mapping(value.get("countdown", {}), "countdown")
+    holidays = countdown_raw.get("holidays", True)
+    if not isinstance(holidays, bool):
+        raise ValueError("countdown.holidays must be true or false")
+    countdown_cfg = CountdownHubConfig(enabled=bool(countdown_raw.get("enabled", False)),
+                                       holidays=holidays,
+                                       events=countdown.parse_events(countdown_raw.get("events", [])))
+
     maint_raw = _mapping(value.get("maintenance", {}), "maintenance")
     maint_defaults = MaintenanceHubConfig()
     min_uptime = maint_raw.get("min_uptime_hours", maint_defaults.min_uptime_hours)
@@ -666,6 +693,8 @@ def config_from_mapping(value: Mapping[str, Any]) -> HubConfig:
         quakes=quakes,
         game_mode=game,
         iss=iss,
+        sky_tonight=sky,
+        countdown=countdown_cfg,
         maintenance=maintenance,
         notifications=notifications,
         panel_down_alert=panel_down,
@@ -1448,6 +1477,21 @@ def run_hub(config: HubConfig, stop_event=None, *, timezone_name=None) -> None:
             services.append(iss_watch.IssWatchController(panel, cfg, logger=logger.getChild("iss")))
             names.append("ISS Watch")
             intervals.append(cfg.burst_poll_seconds)
+        if config.sky_tonight.enabled:
+            cfg = sky_tonight.SkyTonightConfig(
+                quiet_start_minute=config.quiet_start_minute, quiet_end_minute=config.quiet_end_minute,
+            )
+            services.append(sky_tonight.SkyTonightController(panel, cfg, logger=logger.getChild("sky_tonight")))
+            names.append("Sky Tonight")
+            intervals.append(cfg.check_seconds)
+        if config.countdown.enabled:
+            cfg = countdown.CountdownConfig(
+                events=config.countdown.events, holidays=config.countdown.holidays,
+                quiet_start_minute=config.quiet_start_minute, quiet_end_minute=config.quiet_end_minute,
+            )
+            services.append(countdown.CountdownController(panel, cfg, logger=logger.getChild("countdown")))
+            names.append("Countdown")
+            intervals.append(cfg.check_seconds)
         if config.maintenance.enabled:
             cfg = build_maintenance_config(config.maintenance)
             services.append(panel_maintenance.MaintenanceController(

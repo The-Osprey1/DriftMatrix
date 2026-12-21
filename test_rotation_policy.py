@@ -21,9 +21,11 @@ class RotationPolicyTests(unittest.TestCase):
                 "weatherbrief",
                 "wxnext",
                 "nowplaying",
-                "Time",
                 "ocean",
+                "Time",
                 "moon",
+                "skytonight",
+                "countdown",
                 "aqibrief",
                 "pcstats0",
                 "networksentinel",
@@ -61,21 +63,18 @@ class RotationPolicyTests(unittest.TestCase):
             self.assertIn(name, policy.TARGET_ORDER)
         self.assertEqual(policy.TARGET_ORDER[-1], "nightkeeper")
 
-    def test_the_calm_page_still_follows_the_second_time_anchor(self) -> None:
-        """Ocean took meridian's place; the shape of the sequence is the point.
+    def test_an_always_eligible_page_separates_the_time_anchors(self) -> None:
+        """Dec 17 review: with weather and media inactive, Time met Time.
 
-        The second Time anchor is followed by the calm ambient page and then
-        the celestial one, so the rotation still alternates between reading
-        something and just looking at something.
+        Ocean is resident and always eligible, so it sits between the two
+        anchors and Moon follows the second; the two Time readings can never
+        play back to back, and the quiet loop never goes ~41 s without one.
         """
-        time_positions = [
-            index for index, name in enumerate(policy.TARGET_ORDER) if name == "Time"
-        ]
-        self.assertEqual(len(time_positions), 2)
-        self.assertEqual(
-            policy.TARGET_ORDER[time_positions[1] + 1 : time_positions[1] + 3],
-            ("ocean", "moon"),
-        )
+        order = policy.TARGET_ORDER
+        first, second = [i for i, name in enumerate(order) if name == "Time"]
+        self.assertEqual(order[second - 1], "ocean")
+        self.assertEqual(order[second + 1], "moon")
+        self.assertIn("ocean", order[first + 1:second])
 
     def test_retired_pages_stay_disabled(self) -> None:
         self.assertEqual(
