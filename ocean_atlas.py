@@ -402,7 +402,7 @@ def packed(*, scenery=False, reefs=REEFS, angler=False):
 def build(source=SOURCE):
     src = source.read_text(encoding="utf-8")
     first, last = "# ATLAS START\n", "\n    # ATLAS END"
-    reefs = REEFS_53 if "self.rc=" in src else REEFS
+    reefs = REEFS_53 if re.search(r"\b\w+\.rc=", src) else REEFS
     version = re.search(r"# @version (\d+)\.(\d+)", src)
     angler = version is not None and tuple(map(int, version.groups())) >= (5, 6)
     art = packed(scenery="var reef," in src, reefs=reefs, angler=angler)

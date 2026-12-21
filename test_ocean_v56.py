@@ -19,7 +19,7 @@ def test_upload_carries_its_version_and_current_tables():
     assert build(SOURCE) == TEXT
     assert ocean_sun.build(SOURCE) == TEXT
     upload = minify(TEXT)
-    assert "# @version 5.6\n" in upload and len(upload.encode()) <= 15123
+    assert "# @version 5.6\n" in upload and len(upload.encode()) <= 14361
 
 
 def test_sun_table_is_within_five_minutes_all_year():
