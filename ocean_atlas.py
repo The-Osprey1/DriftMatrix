@@ -1,5 +1,6 @@
 """Original Ocean 5.0 sprite sheets. Run this after editing the art to repack the resident."""
 from pathlib import Path
+import re
 
 SOURCE = Path(__file__).with_name("ocean-v5.0.ax")
 KEY = "KWAORYLGTJICBDVP"
@@ -108,12 +109,33 @@ BODIES = (
     .....................R.
     """,
 )
+# Ocean 5.6 redraws the anglerfish: a lit stalk arching to the lure, a round
+# dark body with a lit back and shaded belly, an eye, and an underbite of fangs.
+ANGLER_56 = """
+    ......JJJ..
+    .....J...J.
+    ....VVVV...
+    ..VJJJJIJ..
+    .JJJDDDDWKW
+    .DDDDDDDKKK
+    ..KDDDDDWKW
+    ...KKDDDDDD
+    """
 TAIL = (((0, 1, "O"), (0, 2, "AO"), (0, 3, "RO"), (1, 4, "R")),
         ((0, 2, "O"), (0, 3, "AO"), (0, 4, "AO"), (0, 5, "R")),
         ((1, 3, "R"), (0, 4, "RO"), (0, 5, "AO"), (0, 6, "O")))
 FLUKES = (((0, 2, "V"), (1, 3, "VB"), (2, 4, "BB"), (1, 5, "D")),
           ((0, 2, "V"), (0, 3, "VB"), (1, 4, "BBB"), (0, 5, "DB"), (0, 6, "D")),
           ((1, 3, "V"), (2, 4, "BB"), (1, 5, "DB"), (0, 6, "D"), (0, 7, "D")))
+
+
+def angler_56(pose):
+    # The bulb pulses at the end of the stalk; it stays at (9, 2) so the
+    # script's halo lands on it. The tail sweeps and a pectoral fin paddles.
+    yield 9, 2, "LAW"[pose]
+    yield 0, (3, 4, 2)[pose], "V"
+    yield 0, (5, 6, 4)[pose], "V"
+    yield 3, (6, 7, 6)[pose], "J" if pose == 2 else "V"
 
 
 def motion(kind, pose):
@@ -177,12 +199,14 @@ def motion(kind, pose):
                 yield i * 2, y + 1, "BB"
 
 
-def pose_rows(kind, pose):
-    rows = [list(row.strip()) for row in BODIES[kind].strip().splitlines()]
+def pose_rows(kind, pose, angler=False):
+    new = angler and kind == 7
+    body = ANGLER_56 if new else BODIES[kind]
+    rows = [list(row.strip()) for row in body.strip().splitlines()]
     assert len(rows) <= 8 and len({len(row) for row in rows}) == 1
     w = len(rows[0])
     rows.extend([list("." * w) for _ in range(8 - len(rows))])
-    for x, y, strip in motion(kind, pose):
+    for x, y, strip in (angler_56(pose) if new else motion(kind, pose)):
         assert 0 <= x and x + len(strip) <= w and 0 <= y < 8
         rows[y][x:x+len(strip)] = strip.replace("-", ".")
     return rows
@@ -200,13 +224,13 @@ def runs(rows):
             x = end
 
 
-def atlas():
+def atlas(angler=False):
     # Store each shared run once. Offsets index bytes, not run counts.
     data = bytearray()
     table = bytearray()
     for kind in range(len(NAMES)):
         count = 6 if kind == 9 else 4 if kind == 8 else 3
-        poses = [pose_rows(kind, i) for i in range(count)]
+        poses = [pose_rows(kind, i, angler) for i in range(count)]
         table.append(len(poses[0][0]))
         sets = [set(runs(rows)) for rows in poses]
         common = set.intersection(*sets)
@@ -302,8 +326,8 @@ def reef_bytes(reefs=REEFS):
     return bytes(colors + data), len(colors), len(colors)+split
 
 
-def packed(*, scenery=False, reefs=REEFS):
-    fields = dict(zip(("ink", "idx", "art"), atlas(), strict=True))
+def packed(*, scenery=False, reefs=REEFS, angler=False):
+    fields = dict(zip(("ink", "idx", "art"), atlas(angler), strict=True))
     if scenery:
         data, start, split = reef_bytes(reefs)
         fields["reef"] = bytes((start+3, split+3, len(data)+3)) + data
@@ -315,11 +339,13 @@ def build(source=SOURCE):
     src = source.read_text(encoding="utf-8")
     first, last = "# ATLAS START\n", "\n    # ATLAS END"
     reefs = REEFS_53 if "self.rc=" in src else REEFS
-    art = packed(scenery="var reef," in src, reefs=reefs)
+    version = re.search(r"# @version (\d+)\.(\d+)", src)
+    angler = version is not None and tuple(map(int, version.groups())) >= (5, 6)
+    art = packed(scenery="var reef," in src, reefs=reefs, angler=angler)
     return src.split(first)[0] + first + art + last + src.split(last)[1]
 
 
 if __name__ == "__main__":
-    for name in ("ocean-v5.2.ax", "ocean-v5.3.ax", "ocean-v5.4.ax", "ocean-v5.5.ax"):
+    for name in ("ocean-v5.2.ax", "ocean-v5.3.ax", "ocean-v5.4.ax", "ocean-v5.5.ax", "ocean-v5.6.ax"):
         current = SOURCE.with_name(name)
         current.write_text(build(current), encoding="utf-8", newline="\n")

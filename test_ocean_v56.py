@@ -19,7 +19,7 @@ def test_upload_carries_its_version_and_current_tables():
     assert build(SOURCE) == TEXT
     assert ocean_sun.build(SOURCE) == TEXT
     upload = minify(TEXT)
-    assert "# @version 5.6\n" in upload and len(upload.encode()) <= 14521
+    assert "# @version 5.6\n" in upload and len(upload.encode()) <= 14489
 
 
 def test_sun_table_is_within_five_minutes_all_year():
@@ -122,3 +122,14 @@ def calls(source, minute):
 @pytest.mark.parametrize("minute", [720, 21 * 60])
 def test_drawing_calls_stay_level_with_55(minute):
     assert calls(TEXT, minute) <= calls(PREVIOUS.read_text(encoding="utf-8"), minute) + 4
+
+
+def test_anglerfish_redraw_is_only_in_56_and_keeps_its_lure_under_the_halo():
+    from ocean_atlas import pose_rows
+    for pose in range(3):
+        new, old = pose_rows(7, pose, angler=True), pose_rows(7, pose)
+        assert new != old and len(new[0]) == len(old[0]) == 11
+        assert new[2][9] in "LAW"          # the bulb, where the halo is cast
+        assert new[0][6:9] == list("JJJ")  # the stalk arches over the head
+        assert sum(row.count("W") for row in new) >= 4  # fangs
+    assert build(PREVIOUS) == PREVIOUS.read_text(encoding="utf-8")
