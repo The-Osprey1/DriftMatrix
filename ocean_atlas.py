@@ -1,5 +1,6 @@
 """Original Ocean 5.0 sprite sheets. Run this after editing the art to repack the resident."""
 from pathlib import Path
+import re
 
 SOURCE = Path(__file__).with_name("ocean-v5.0.ax")
 KEY = "KWAORYLGTJICBDVP"
@@ -108,12 +109,91 @@ BODIES = (
     .....................R.
     """,
 )
+# Ocean 5.6 redraws the anglerfish: a lit stalk arching to the lure, a round
+# dark body with a lit back and shaded belly, an eye, and an underbite of fangs.
+ANGLER_56 = """
+    ......JJJ..
+    .....J...J.
+    ....VVVV...
+    ..VJJJJIJ..
+    .JJJDDDDWKW
+    .DDDDDDDKKK
+    ..KDDDDDWKW
+    ...KKDDDDDD
+    """
+# Ocean 5.6's rare, cautious visitor: an octopus, mantle first, arms trailing.
+# It creeps in, thinks better of it and darts back out (the script turns it).
+OCTOPUS_56 = """
+    ......YYY..
+    .....YYOOY.
+    ....YOOOOOR
+    ....OOOOOOR
+    ...OWKOOOR.
+    ..OOOOORR..
+    ...........
+    ...........
+    """
+# From 5.6 Bobbin is packed too, in the night palette: two eye stalks, a lit
+# lilac crown, a shaded body with a pale highlight, and a flapping teal fin.
+BOBBIN_56 = """
+    .......
+    ...W.W.
+    ..PPPP.
+    .PPPPK.
+    .RYYRR.
+    ..JJJ..
+    .......
+    .......
+    """
+# A California sea lion for the kelp forest, in its own brown palette: sunlit
+# back, wet brown body, dark belly and flippers, eye and pale muzzle.
+SEALION_PALETTE = "1E140E FFFFF4 FFCA45 FF771B E53730 FFF58C 9CFF7B 27CC79 40EBBE 076461 E8D2A8 49CFFF 2160DD 7A5232 C99A62 C1C9FF"
+SEALION_56 = """
+    .............
+    .........VVV.
+    ....VVVVVVVKV
+    ..VVDDDDDDDDI
+    .DDDDDDDDDKK.
+    ...KKKKK.....
+    .............
+    .............
+    """
 TAIL = (((0, 1, "O"), (0, 2, "AO"), (0, 3, "RO"), (1, 4, "R")),
         ((0, 2, "O"), (0, 3, "AO"), (0, 4, "AO"), (0, 5, "R")),
         ((1, 3, "R"), (0, 4, "RO"), (0, 5, "AO"), (0, 6, "O")))
 FLUKES = (((0, 2, "V"), (1, 3, "VB"), (2, 4, "BB"), (1, 5, "D")),
           ((0, 2, "V"), (0, 3, "VB"), (1, 4, "BBB"), (0, 5, "DB"), (0, 6, "D")),
           ((1, 3, "V"), (2, 4, "BB"), (1, 5, "DB"), (0, 6, "D"), (0, 7, "D")))
+
+
+def angler_56(pose):
+    # The bulb pulses at the end of the stalk; it stays at (9, 2) so the
+    # script's halo lands on it. The tail sweeps and a pectoral fin paddles.
+    yield 9, 2, "LAW"[pose]
+    yield 0, (3, 4, 2)[pose], "V"
+    yield 0, (5, 6, 4)[pose], "V"
+    yield 3, (6, 7, 6)[pose], "J" if pose == 2 else "V"
+
+
+def octopus_56(pose):
+    # Three trailing arms ripple back from under the mantle.
+    yield from (((0, 5, "RR"), (1, 6, "RR.RRR"), (0, 7, "R...R")),
+                ((0, 4, "R"), (0, 5, "R"), (1, 6, "RRR.RR"), (1, 7, "R..R")),
+                ((0, 6, "RRR"), (4, 6, "RR"), (1, 7, "R.R.R"), (0, 5, "R")))[pose]
+
+
+def bobbin_56(pose):
+    # Fin up, fin down, and a blink with the fin up.
+    yield 0, (3, 4, 3)[pose], "T"
+    if pose == 2:
+        yield 3, 1, "J.J"
+
+
+def sealion_56(pose):
+    # Rear flippers scull and the fore-flipper strokes.
+    yield 0, (3, 4, 2)[pose], "D"
+    yield 0, (5, 5, 3)[pose], "K" if pose != 1 else "-"
+    yield 6, (5, 6, 5)[pose], "DD" if pose != 2 else "D"
 
 
 def motion(kind, pose):
@@ -177,12 +257,18 @@ def motion(kind, pose):
                 yield i * 2, y + 1, "BB"
 
 
-def pose_rows(kind, pose):
-    rows = [list(row.strip()) for row in BODIES[kind].strip().splitlines()]
+def pose_rows(kind, pose, angler=False):
+    new = angler and kind == 7
+    body = (OCTOPUS_56 if kind == 10 else BOBBIN_56 if kind == 11
+            else SEALION_56 if kind == 12 else ANGLER_56 if new else BODIES[kind])
+    rows = [list(row.strip()) for row in body.strip().splitlines()]
     assert len(rows) <= 8 and len({len(row) for row in rows}) == 1
     w = len(rows[0])
     rows.extend([list("." * w) for _ in range(8 - len(rows))])
-    for x, y, strip in motion(kind, pose):
+    moves = (octopus_56(pose) if kind == 10 else bobbin_56(pose) if kind == 11
+             else sealion_56(pose) if kind == 12
+             else angler_56(pose) if new else motion(kind, pose))
+    for x, y, strip in moves:
         assert 0 <= x and x + len(strip) <= w and 0 <= y < 8
         rows[y][x:x+len(strip)] = strip.replace("-", ".")
     return rows
@@ -200,13 +286,14 @@ def runs(rows):
             x = end
 
 
-def atlas():
+def atlas(angler=False):
     # Store each shared run once. Offsets index bytes, not run counts.
     data = bytearray()
     table = bytearray()
-    for kind in range(len(NAMES)):
+    # From 5.6 the octopus is kind 10, Bobbin 11 and the sea lion 12.
+    for kind in range(len(NAMES) + (3 if angler else 0)):
         count = 6 if kind == 9 else 4 if kind == 8 else 3
-        poses = [pose_rows(kind, i) for i in range(count)]
+        poses = [pose_rows(kind, i, angler) for i in range(count)]
         table.append(len(poses[0][0]))
         sets = [set(runs(rows)) for rows in poses]
         common = set.intersection(*sets)
@@ -216,7 +303,8 @@ def atlas():
                 data.extend(run.to_bytes(2, "little"))
         for _ in range(7 - count):
             table.extend(len(data).to_bytes(2, "little"))
-    return [bytes.fromhex(" ".join(PALETTES)), bytes(table), bytes(data)]
+    ink = PALETTES + ((SEALION_PALETTE,) if angler else ())
+    return [bytes.fromhex(" ".join(ink)), bytes(table), bytes(data)]
 
 
 # Fixed shoreline contours in screen coordinates. Dots leave open water.
@@ -248,12 +336,41 @@ REEFS = (
     ),
 )
 
+# Ocean 5.3 keeps the 5.2 silhouettes and palettes but merges neighbouring
+# shades, so each frame makes about a third fewer scenery calls.
+REEFS_53 = (
+    (
+        REEFS[0][0],
+        (
+            "........  ........  ........  ........",
+            "...10...  ........  ........  ........",
+            "01.2..1.  ........  ........  ........",
+            ".222.22.  ........  ........  .......8",
+            "333.22..  ........  ........  ....8889",
+            "44444366  6.......  .....666  ..889999",
+            "55555.77  ...7..6.  ....77..  .9999999",
+        ),
+    ),
+    (
+        REEFS[1][0],
+        (
+            "........  ........  ........  ........",
+            "........  ........  ........  .......4",
+            "........  ........  ........  .....333",
+            "4.......  ........  ........  ......22",
+            "22..5...  ........  ........  ....5422",
+            "12222...  ........  ........  ...22111",
+            "1111222.  ........  ........  ...21111",
+        ),
+    ),
+)
 
-def reef_bytes():
+
+def reef_bytes(reefs=REEFS):
     """Encode horizontal strokes as x:5, y:3, width minus one:3, pigment:5."""
     data = bytearray()
     colors = bytearray()
-    for palette, rows in REEFS:
+    for palette, rows in reefs:
         offset = len(colors) // 3
         colors.extend(bytes.fromhex(palette))
         for y, text in enumerate(rows, 1):
@@ -273,10 +390,10 @@ def reef_bytes():
     return bytes(colors + data), len(colors), len(colors)+split
 
 
-def packed(*, scenery=False):
-    fields = dict(zip(("ink", "idx", "art"), atlas(), strict=True))
+def packed(*, scenery=False, reefs=REEFS, angler=False):
+    fields = dict(zip(("ink", "idx", "art"), atlas(angler), strict=True))
     if scenery:
-        data, start, split = reef_bytes()
+        data, start, split = reef_bytes(reefs)
         fields["reef"] = bytes((start+3, split+3, len(data)+3)) + data
     return "\n".join(f'    self.{name}=bytes("{raw.hex().upper()}")'
                      for name, raw in fields.items())
@@ -285,10 +402,14 @@ def packed(*, scenery=False):
 def build(source=SOURCE):
     src = source.read_text(encoding="utf-8")
     first, last = "# ATLAS START\n", "\n    # ATLAS END"
-    art = packed(scenery="var reef," in src)
+    reefs = REEFS_53 if re.search(r"\b\w+\.rc=", src) else REEFS
+    version = re.search(r"# @version (\d+)\.(\d+)", src)
+    angler = version is not None and tuple(map(int, version.groups())) >= (5, 6)
+    art = packed(scenery="var reef," in src, reefs=reefs, angler=angler)
     return src.split(first)[0] + first + art + last + src.split(last)[1]
 
 
 if __name__ == "__main__":
-    current = SOURCE.with_name("ocean-v5.2.ax")
-    current.write_text(build(current), encoding="utf-8", newline="\n")
+    for name in ("ocean-v5.2.ax", "ocean-v5.3.ax", "ocean-v5.4.ax", "ocean-v5.5.ax", "ocean-v5.6.ax"):
+        current = SOURCE.with_name(name)
+        current.write_text(build(current), encoding="utf-8", newline="\n")
