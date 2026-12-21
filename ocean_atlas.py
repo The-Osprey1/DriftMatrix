@@ -145,6 +145,19 @@ BOBBIN_56 = """
     .......
     .......
     """
+# A California sea lion for the kelp forest, in its own brown palette: sunlit
+# back, wet brown body, dark belly and flippers, eye and pale muzzle.
+SEALION_PALETTE = "1E140E FFFFF4 FFCA45 FF771B E53730 FFF58C 9CFF7B 27CC79 40EBBE 076461 E8D2A8 49CFFF 2160DD 7A5232 C99A62 C1C9FF"
+SEALION_56 = """
+    .............
+    .........VVV.
+    ....VVVVVVVKV
+    ..VVDDDDDDDDI
+    .DDDDDDDDDKK.
+    ...KKKKK.....
+    .............
+    .............
+    """
 TAIL = (((0, 1, "O"), (0, 2, "AO"), (0, 3, "RO"), (1, 4, "R")),
         ((0, 2, "O"), (0, 3, "AO"), (0, 4, "AO"), (0, 5, "R")),
         ((1, 3, "R"), (0, 4, "RO"), (0, 5, "AO"), (0, 6, "O")))
@@ -174,6 +187,13 @@ def bobbin_56(pose):
     yield 0, (3, 4, 3)[pose], "T"
     if pose == 2:
         yield 3, 1, "J.J"
+
+
+def sealion_56(pose):
+    # Rear flippers scull and the fore-flipper strokes.
+    yield 0, (3, 4, 2)[pose], "D"
+    yield 0, (5, 5, 3)[pose], "K" if pose != 1 else "-"
+    yield 6, (5, 6, 5)[pose], "DD" if pose != 2 else "D"
 
 
 def motion(kind, pose):
@@ -240,12 +260,13 @@ def motion(kind, pose):
 def pose_rows(kind, pose, angler=False):
     new = angler and kind == 7
     body = (OCTOPUS_56 if kind == 10 else BOBBIN_56 if kind == 11
-            else ANGLER_56 if new else BODIES[kind])
+            else SEALION_56 if kind == 12 else ANGLER_56 if new else BODIES[kind])
     rows = [list(row.strip()) for row in body.strip().splitlines()]
     assert len(rows) <= 8 and len({len(row) for row in rows}) == 1
     w = len(rows[0])
     rows.extend([list("." * w) for _ in range(8 - len(rows))])
     moves = (octopus_56(pose) if kind == 10 else bobbin_56(pose) if kind == 11
+             else sealion_56(pose) if kind == 12
              else angler_56(pose) if new else motion(kind, pose))
     for x, y, strip in moves:
         assert 0 <= x and x + len(strip) <= w and 0 <= y < 8
@@ -269,8 +290,8 @@ def atlas(angler=False):
     # Store each shared run once. Offsets index bytes, not run counts.
     data = bytearray()
     table = bytearray()
-    # From 5.6 the octopus is kind 10 and Bobbin kind 11.
-    for kind in range(len(NAMES) + (2 if angler else 0)):
+    # From 5.6 the octopus is kind 10, Bobbin 11 and the sea lion 12.
+    for kind in range(len(NAMES) + (3 if angler else 0)):
         count = 6 if kind == 9 else 4 if kind == 8 else 3
         poses = [pose_rows(kind, i, angler) for i in range(count)]
         table.append(len(poses[0][0]))
@@ -282,7 +303,8 @@ def atlas(angler=False):
                 data.extend(run.to_bytes(2, "little"))
         for _ in range(7 - count):
             table.extend(len(data).to_bytes(2, "little"))
-    return [bytes.fromhex(" ".join(PALETTES)), bytes(table), bytes(data)]
+    ink = PALETTES + ((SEALION_PALETTE,) if angler else ())
+    return [bytes.fromhex(" ".join(ink)), bytes(table), bytes(data)]
 
 
 # Fixed shoreline contours in screen coordinates. Dots leave open water.

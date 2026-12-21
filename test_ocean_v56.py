@@ -19,7 +19,7 @@ def test_upload_carries_its_version_and_current_tables():
     assert build(SOURCE) == TEXT
     assert ocean_sun.build(SOURCE) == TEXT
     upload = minify(TEXT)
-    assert "# @version 5.6\n" in upload and len(upload.encode()) <= 14660
+    assert "# @version 5.6\n" in upload and len(upload.encode()) <= 15123
 
 
 def test_sun_table_is_within_five_minutes_all_year():
@@ -205,3 +205,27 @@ def test_each_biome_comes_up_about_a_third_of_visits():
         seen.append(page.alt)
     for biome in (0, 1, 2):
         assert 0.25 < seen.count(biome) / len(seen) < 0.42
+
+
+def test_sea_lions_patrol_only_the_kelp_forest_by_day():
+    for minute, alt, expect in ((720, 2, True), (720, 0, False), (22 * 60, 2, False)):
+        page = Day(TEXT, WINTER, minute, alt).page
+        kinds = []
+        for _ in range(600):
+            page.enter(False)
+            kinds.append(page.kind)
+        share = kinds.count(12) / len(kinds)
+        assert (0.25 < share < 0.55) if expect else share == 0
+
+
+def test_kelp_forest_grows_on_rock_not_coral():
+    def palette(alt):
+        run = Day(TEXT, WINTER, 720, alt)
+        run.page.kind, run.page.gap = -1, 10 ** 9
+        run.page.rq = -1
+        run.frame()
+        return [run.page.rc[n] for n in range(16)], run.page.rq
+    (reef, q1), (kelp, q2) = palette(0), palette(2)
+    assert q1 == q2
+    assert all(a != b for a, b in zip(reef[:6], kelp[:6]))   # coral swapped
+    assert reef[10:] == kelp[10:]                            # deep unchanged
