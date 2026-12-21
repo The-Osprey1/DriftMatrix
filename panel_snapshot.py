@@ -113,10 +113,10 @@ def _request_json(
 # and a mismatch fails the snapshot rather than saving the wrong rollback copy.
 REPOSITORY_SOURCES = {
     "nightkeeper": "nightkeeper.ax",
-    "moon": "weather/moon-panel-v3.0.ax",
+    "moon": "weather/moon-panel-v3.2.ax",
     "sunset": "weather/sunset.ax",
     "nowplaying": "now_playing-v2.7.ax",
-    "ocean": "ocean-v5.2.ax",
+    "ocean": "ocean-v5.6.ax",
 }
 # Scripts installed exactly as they sit in the repository, not minified.
 # (The unversioned ocean.ax was; Ocean 3.3 and later go through script_swap,

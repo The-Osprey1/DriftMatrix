@@ -35,7 +35,7 @@ driftmatrix = "driftmatrix:main"
 [tool.setuptools]
 packages = ["driftmatrix_config", "weather"]
 py-modules = [
-    "calendar_source", "commute_radar", "config_loader", "countdown", "config_migration",
+    "animation_guard", "calendar_source", "commute_radar", "config_loader", "countdown", "config_migration",
     "control_status", "desk_companion", "desk_controls", "desk_preferences", "desk_reminder",
     "deferred_cue", "display_policy", "drift_ecosystem", "drift_link_core", "driftmatrix",
     "firmware_compat", "focus_control", "focus_controller", "focus_sprint", "focus_sprint_preview",

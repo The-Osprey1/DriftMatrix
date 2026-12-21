@@ -15,7 +15,7 @@ import json
 from pathlib import Path
 import threading
 import unittest
-from unittest.mock import ANY, Mock, patch
+from unittest.mock import ANY, AsyncMock, Mock, patch
 
 import now_playing_bridge as bridge
 import now_playing_push as app
@@ -606,6 +606,36 @@ class ProductionBridgeStartupTests(unittest.IsolatedAsyncioTestCase):
         make_server.assert_called_once()
         self.assertEqual(inspect_origin.call_count, 2)
 
+    async def test_startup_continues_when_the_running_script_cannot_be_read_back(self) -> None:
+        stop = threading.Event()
+        store_reads = []
+
+        async def manager():
+            return object()
+
+        async def read(_manager):
+            store_reads.append(True)
+            stop.set()
+            return None
+
+        with patch.object(app, "configure_logging", return_value=Mock()), \
+                patch.object(app, "SCRIPT_TEMPLATE_PATH", self.template_path()), \
+                patch.object(app.socket, "gethostbyname", return_value=self.PANEL_IP), \
+                patch.object(app, "resolve_lan_ip", return_value=self.LAN_IP), \
+                patch.object(app, "make_server", return_value=self.inert_server()), \
+                patch.object(app, "remove_legacy_pushed_app", return_value=False), \
+                patch.object(app, "ensure_script_installed", side_effect=bridge.ScriptUnreadable("empty")), \
+                patch.object(app, "same_version_running", return_value=True) as running, \
+                patch.object(app, "request_media_manager", manager), \
+                patch.object(app, "read_snapshot", read), \
+                patch.object(app, "async_wait", AsyncMock()) as waited, \
+                patch.object(app.asyncio, "to_thread", self.immediate_to_thread):
+            await app.run_script_bridge(stop_event=stop, poll_seconds=0)
+
+        running.assert_called_once()
+        self.assertEqual(store_reads, [True])
+        self.assertLessEqual(waited.await_count, 1)  # the poll interval; no setup retry
+
     async def test_existing_script_survives_full_startup_handoff(self) -> None:
         stop = threading.Event()
         server = self.inert_server()
@@ -888,6 +918,51 @@ class ScriptInstallTests(unittest.TestCase):
 
         session.put.assert_called_once()
         self.assert_script_endpoint_only(session)
+
+
+class UnreadableScriptTests(unittest.TestCase):
+    """The clock cannot read back a 7 KB script once its memory is fragmented."""
+
+    SOURCE = "# @version 2.7\nvar a = 1\nreturn Player()\n"
+
+    def inspect(self, response, **kwargs):
+        session = Mock()
+        session.get.side_effect = [response]
+        try:
+            return bridge.ensure_script_installed(
+                "http://192.0.2.10", "nowplaying", self.SOURCE, session=session, **kwargs)
+        finally:
+            session.put.assert_not_called()
+
+    def test_empty_truncated_and_failed_readbacks_never_reinstall(self) -> None:
+        for response in (FakeResponse(200, ""), FakeResponse(200, self.SOURCE[:20]),
+                         FakeResponse(500, "no memory"), bridge.requests.Timeout("slow")):
+            for allow_install in (True, False):
+                with self.subTest(response=response, allow_install=allow_install):
+                    with self.assertRaises(bridge.ScriptUnreadable):
+                        self.inspect(response, allow_install=allow_install)
+
+    def running(self, entry) -> bool:
+        session = Mock()
+        inventory = FakeResponse(200)
+        inventory.json = Mock(return_value=[entry])
+        session.get.return_value = inventory
+        return bridge.same_version_running("http://192.0.2.10", "nowplaying", self.SOURCE, session=session)
+
+    def test_only_a_healthy_script_of_the_same_version_counts(self) -> None:
+        good = {"name": "nowplaying", "present": True, "origin": "script",
+                "error": None, "meta": {"version": "2.7"}}
+        self.assertTrue(self.running(good))
+        for change in ({"present": False}, {"origin": "pushed"}, {"error": {"message": "out of memory"}},
+                       {"meta": {"version": "2.6"}}, {"meta": None}, {"name": "ocean"}):
+            with self.subTest(change=change):
+                self.assertFalse(self.running({**good, **change}))
+
+    def test_an_unreachable_clock_proves_nothing(self) -> None:
+        session = Mock()
+        session.get.side_effect = bridge.requests.ConnectionError("down")
+        self.assertFalse(bridge.same_version_running(
+            "http://192.0.2.10", "nowplaying", self.SOURCE, session=session))
 
 
 class LegacyHandoffTests(unittest.TestCase):

@@ -331,6 +331,7 @@ def test_run_publication_error_still_cleans_up_children_and_control(make_config,
             raise OSError("disk failure")
         publish()
     monkeypatch.setattr(supervisor, "publish", fail_after_start)
+    monkeypatch.setattr(app, "PUBLISH_FAILURE_SECONDS", 0)
     previous = signal.getsignal(signal.SIGTERM)
     with pytest.raises(OSError, match="disk failure"):
         supervisor.run()
@@ -339,6 +340,25 @@ def test_run_publication_error_still_cleans_up_children_and_control(make_config,
     assert signal.getsignal(signal.SIGTERM) == previous
     with runtime.supervisor_ownership(config.panel.url, config.runtime.data_dir):
         pass
+
+
+def test_a_briefly_locked_status_file_does_not_stop_the_services(make_config, monkeypatch):
+    child = fake_child()
+    supervisor = app.Supervisor(make_config(), spawn=lambda *args: child)
+    monkeypatch.setattr(app, "HEARTBEAT_SECONDS", 0)
+    publish = supervisor.publish
+    calls = []
+    def locked_twice():
+        calls.append(supervisor.state)
+        if len(calls) in (2, 3):
+            assert not child.stop_event.is_set()
+            raise PermissionError("status file is being read")
+        publish()
+        if len(calls) == 5:
+            supervisor.stop_event.set()
+    monkeypatch.setattr(supervisor, "publish", locked_twice)
+    assert supervisor.run() == 0
+    assert calls[1:5] == ["RUNNING"] * 4
 
 
 def test_reserved_config_path_is_never_overwritten(make_config):

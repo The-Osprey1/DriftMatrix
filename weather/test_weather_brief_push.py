@@ -828,39 +828,63 @@ class CadenceAndSafetyTests(unittest.TestCase):
         self.assertFalse(app.unplanned_reboot(old, app.PanelHealth(950, "panic")))
         self.assertFalse(app.unplanned_reboot(None, app.PanelHealth(12, "panic")))
 
-    def test_repeated_panel_failures_latch_the_next_attempt_to_static(self) -> None:
+    def _frames_per_push(self, failures: list[Exception | None], minutes: float) -> list[int]:
+        """Icon frame count of each push, with ``minutes`` between attempts."""
         class StopLoop(Exception):
             pass
 
-        snapshot = app.parse_weather(open_meteo_payload(), now=NOW)
-        pushed: list[dict[str, object]] = []
+        pushed: list[int] = []
+        clock = [1_000.0]
 
-        def fail_then_succeed(session: object, base_url: str, payload: object) -> None:
+        def push(_session: object, _base: str, payload: object) -> None:
             assert isinstance(payload, dict)
-            pushed.append(payload)
-            if len(pushed) <= app.SAFE_MODE_FAILURES:
-                raise RuntimeError("simulated panel rejection")
+            pushed.append(len(gif_frames(base64.b64decode(payload["icon"], validate=True))[0]))
+            error = failures[len(pushed) - 1]
+            if error is not None:
+                raise error
 
-        sleeps = [None] * app.SAFE_MODE_FAILURES + [StopLoop()]
-        with patch.object(app, "fetch_weather", return_value=snapshot):
-            with patch.object(app, "read_panel_health", return_value=None):
-                with patch.object(app, "push_payload", side_effect=fail_then_succeed):
-                    with patch.object(app.time, "sleep", side_effect=sleeps):
-                        with redirect_stdout(StringIO()):
-                            with self.assertRaises(StopLoop):
-                                app.run()
+        def pause(_event: object, _delay: float, **_kwargs: object) -> None:
+            clock[0] += minutes * 60
+            if len(pushed) == len(failures):
+                raise StopLoop
 
-        self.assertEqual(len(pushed), app.SAFE_MODE_FAILURES + 1)
-        for payload in pushed[: app.SAFE_MODE_FAILURES]:
-            frames, _, _ = gif_frames(
-                base64.b64decode(payload["icon"], validate=True)
-            )
-            self.assertGreater(len(frames), 1)
-        final_frames, _, _ = gif_frames(
-            base64.b64decode(pushed[-1]["icon"], validate=True)
-        )
-        self.assertEqual(len(final_frames), 1)
+        with patch.object(app, "fetch_weather", return_value=app.parse_weather(open_meteo_payload(), now=NOW)), \
+                patch.object(app, "read_panel_health", return_value=None), \
+                patch.object(app, "push_payload", side_effect=push), \
+                patch.object(app, "wait", side_effect=pause), \
+                patch.object(app.time, "monotonic", side_effect=lambda: clock[0]), \
+                redirect_stdout(StringIO()), self.assertRaises(StopLoop):
+            app.run()
+        return pushed
 
+    def test_an_unreachable_panel_never_costs_animation(self) -> None:
+        """Six lost pushes are a Wi-Fi outage, not evidence against the GIF."""
+        lost = app.requests.ConnectionError("no route")
+        frames = self._frames_per_push([lost] * 6 + [None], minutes=1)
+        self.assertEqual(len(frames), 7)
+        self.assertGreater(min(frames), 1)
+
+    def test_a_refused_page_goes_static_then_animation_returns(self) -> None:
+        refused = RuntimeError("AWTRIX HTTP 507")
+        frames = self._frames_per_push([refused, None, None], minutes=3)
+        self.assertGreater(frames[0], 1)   # refused
+        self.assertEqual(frames[1], 1)     # 3 min later: held static
+        self.assertGreater(frames[2], 1)   # 6 min later: the hold has expired
+
+    def test_a_second_refusal_waits_longer(self) -> None:
+        refused = RuntimeError("AWTRIX HTTP 507")
+        frames = self._frames_per_push([refused, refused, None, None], minutes=6)
+        self.assertGreater(frames[1], 1)   # probe after the 5 min hold, refused
+        self.assertEqual(frames[2], 1)     # the 10 min hold still stands
+        self.assertGreater(frames[3], 1)
+
+    def test_static_only_is_never_lifted(self) -> None:
+        with patch.object(app, "fetch_weather", return_value=app.parse_weather(open_meteo_payload(), now=NOW)), \
+                patch.object(app, "read_panel_health", return_value=None), \
+                patch.object(app, "push_payload") as push, redirect_stdout(StringIO()):
+            app.run(once=True, static_only=True)
+        icon = base64.b64decode(push.call_args.args[2]["icon"], validate=True)
+        self.assertEqual(len(gif_frames(icon)[0]), 1)
 
 
 class RichIconTests(unittest.TestCase):

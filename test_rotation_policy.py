@@ -251,6 +251,43 @@ class RotationPolicyTests(unittest.TestCase):
         self.assertTrue(result.settings_changed)
         self.assertEqual(result.postflight_uptimes, (104, 106))
 
+    def test_order_only_leaves_the_transition_and_timing_alone(self) -> None:
+        """The clock runs Dim by choice; restoring the order must not undo that."""
+        current = policy.LoopState(("Time",), ())
+        dim = {"appDurationMs": 8_000, "transitionEffect": "Dim", "transitionDurationMs": 360}
+        with (
+            patch.object(policy, "verify_panel_stable", side_effect=[(1, 2), (3, 4)]),
+            patch.object(policy, "fetch_state", side_effect=[current, policy.TARGET_STATE]),
+            patch.object(policy, "fetch_rotation_settings", return_value=dim),
+            patch.object(policy, "save_settings_backup", return_value=Path("settings.json")),
+            patch.object(policy, "save_backup", return_value=Path("order.json")),
+            patch.object(policy, "apply_rotation_settings") as settings_write,
+            patch.object(policy, "apply_state") as order_write,
+        ):
+            result = policy.apply_policy(Mock(), order_only=True)
+        settings_write.assert_not_called()
+        order_write.assert_called_once()
+        self.assertEqual((result.order_changed, result.settings_changed), (True, False))
+
+    def test_order_only_cannot_be_combined_with_transitions(self) -> None:
+        with self.assertRaises(ValueError):
+            policy.apply_policy(Mock(), order_only=True, transitions=policy.TARGET_SETTINGS)
+        with patch("sys.argv", ["rotation_policy.py", "--order-only", "--transitions-only"]), \
+                patch("sys.stderr"), self.assertRaises(SystemExit):
+            policy.parse_args()
+
+    def test_order_only_command_ignores_a_different_transition(self) -> None:
+        dim = {"appDurationMs": 8_000, "transitionEffect": "Dim", "transitionDurationMs": 360}
+        with (
+            patch("sys.argv", ["rotation_policy.py", "--order-only", "--apply"]),
+            patch.object(policy, "fetch_state", return_value=policy.TARGET_STATE),
+            patch.object(policy, "fetch_rotation_settings", return_value=dim),
+            patch.object(policy, "apply_policy") as apply,
+            patch("builtins.print"),
+        ):
+            policy.main()
+        apply.assert_not_called()
+
     def test_failed_settings_readback_prevents_order_mutation(self) -> None:
         current = policy.LoopState(("Time",), ())
         old_settings = {

@@ -24,7 +24,7 @@ A "MM-DD" date repeats every year; a full "YYYY-MM-DD" date happens once.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, time as wall_time, timedelta
+from datetime import date, datetime, time as wall_time
 import logging
 import time
 from typing import Any, Callable, Iterable, Mapping, Sequence

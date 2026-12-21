@@ -230,8 +230,9 @@ class PresenceScene:
 
     ``show`` pushes when the key changes (a new plane, a new quake) or when
     ``refresh_seconds`` have passed, so the page's lifetime never lapses while
-    it is still true.  ``hide`` deletes it once, only if this scene put it
-    there.  Neither raises: a tick must not kill the sender.
+    it is still true.  It also pushes again after the panel reboots, because
+    a reboot drops every pushed page.  ``hide`` deletes it once, only if this
+    scene put it there.  Neither raises: a tick must not kill the sender.
     """
 
     def __init__(self, panel: Any, app_name: str, refresh_seconds: float,
@@ -245,6 +246,12 @@ class PresenceScene:
         self.showing = False
         self.last_push_at: float | None = None
         self.revision = 0
+        self.pushed_generation: int | None = None
+
+    def _generation(self) -> int | None:
+        """The panel client's reboot count, when it keeps one."""
+        value = getattr(self.panel, "reboot_generation", None)
+        return value if type(value) is int else None
 
     def _now(self) -> float:
         return getattr(self.clock, "monotonic")()
@@ -253,7 +260,9 @@ class PresenceScene:
         now = self._now()
         changed = key != self.key
         due = self.last_push_at is None or now - self.last_push_at >= self.refresh_seconds
-        if not (changed or due or not self.showing):
+        generation = self._generation()
+        lost = generation != self.pushed_generation
+        if not (changed or due or lost or not self.showing):
             return False
         if changed:
             self.revision += 1
@@ -267,6 +276,7 @@ class PresenceScene:
         if changed:
             self.logger.info("%s now showing %s", self.app_name, key)
         self.key, self.showing, self.last_push_at = key, True, now
+        self.pushed_generation = generation
         return True
 
     def hide(self) -> bool:

@@ -33,7 +33,7 @@ def responses(
     final_uptime: int = 102,
     empty_script: bool = False,
     script_name: str = "moon",
-    meta_version: str | None = "3.0",
+    meta_version: str | None = "3.2",
 ):
     values = []
     for filename in snapshot.JSON_SURFACES:
@@ -123,12 +123,12 @@ class PanelSnapshotTests(unittest.TestCase):
             from weather.minify_ax import minify
 
             expected = minify(
-                (Path(snapshot.__file__).resolve().parent / "weather" / "moon-panel-v3.0.ax")
+                (Path(snapshot.__file__).resolve().parent / "weather" / "moon-panel-v3.2.ax")
                 .read_text(encoding="utf-8")
             ).encode("utf-8")
             self.assertEqual(entry["sha256"], hashlib.sha256(expected).hexdigest())
-            self.assertEqual(entry["metaVersion"], "3.0")
-            self.assertEqual(entry["sourceVersion"], "3.0")
+            self.assertEqual(entry["metaVersion"], "3.2")
+            self.assertEqual(entry["sourceVersion"], "3.2")
 
     def _assert_fallback_refused(self, meta_version, message: str) -> None:
         session = Mock()
@@ -147,7 +147,7 @@ class PanelSnapshotTests(unittest.TestCase):
 
     def test_a_fallback_on_a_different_version_fails_the_snapshot(self) -> None:
         """A rebuilt Moon 2.6 must not stand in for an installed Moon 2.5."""
-        self._assert_fallback_refused("2.6", "version 3.0 while the panel runs 2.6")
+        self._assert_fallback_refused("2.6", "version 3.2 while the panel runs 2.6")
 
     def test_a_fallback_without_a_panel_version_fails_the_snapshot(self) -> None:
         self._assert_fallback_refused(None, "cannot be proved to match")
@@ -164,6 +164,14 @@ class PanelSnapshotTests(unittest.TestCase):
                 self.assertIn("name", meta)
                 self.assertIn("version", meta)
 
+    def test_every_mapped_root_script_is_packaged(self) -> None:
+        """A wheel without the running script cannot rebuild its rollback."""
+        packaged = (Path(snapshot.__file__).resolve().parent / "setup.py").read_text(encoding="utf-8")
+        for relative in snapshot.REPOSITORY_SOURCES.values():
+            if "/" not in relative:
+                with self.subTest(source=relative):
+                    self.assertIn(f'"{relative}"', packaged)
+
     def test_now_playing_default_template_is_the_snapshot_source(self) -> None:
         """The media worker's fallback template and the rollback source agree."""
         import now_playing_push
@@ -172,10 +180,10 @@ class PanelSnapshotTests(unittest.TestCase):
         self.assertEqual(now_playing_push.SCRIPT_TEMPLATE_PATH.resolve(), mapped.resolve())
 
     def test_rebuilt_sources_match_the_installed_bytes(self) -> None:
-        """Sizes and hashes of the uploads recorded for Moon 3.0 and Ocean 5.2."""
+        """Sizes and hashes of the uploads recorded for Moon 3.2 and Ocean 5.6."""
         installed = {
-            "moon": (10_538, "868af2a3"),
-            "ocean": (12_255, "0e80a976"),
+            "moon": (10_926, "7392c226"),
+            "ocean": (14_361, "e3584f9a"),
             "nightkeeper": (2_685, None),
         }
         for name, (size, prefix) in installed.items():

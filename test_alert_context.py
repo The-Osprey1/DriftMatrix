@@ -281,6 +281,19 @@ def test_failed_push_does_not_acknowledge_presence_or_change_retry_identity():
     assert panel.push_app.call_count == 2 and scene.showing
 
 
+def test_a_reboot_puts_the_page_back_before_the_refresh_is_due():
+    class RebootingPanel(SpyPanel):
+        reboot_generation = 0
+    panel, clock = RebootingPanel(), FakeClock()
+    scene = panel_scene.PresenceScene(panel, 'countdown', 240, clock, Mock())
+    assert scene.show('key', lambda _: {'text': 'same'})
+    assert not scene.show('key', lambda _: {'text': 'same'})
+    panel.reboot_generation = 1
+    assert scene.show('key', lambda _: {'text': 'same'})
+    assert not scene.show('key', lambda _: {'text': 'same'})
+    assert len(panel.pushes) == 2 and scene.revision == 1
+
+
 def test_legacy_presence_callers_keep_the_two_argument_contract(capsys):
     class LegacyPanel:
         def push_app(self, name, payload):
