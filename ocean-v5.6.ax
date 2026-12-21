@@ -1,0 +1,474 @@
+# @name Ocean
+# @version 5.6
+# @desc Coral gardens and midnight drifters
+# Ocean 5.6. Reef or shipwreck by day, rock channel or thermal vents by night.
+# The light follows the real sun at the clock's location (ocean_sun.py).
+# ocean_atlas.py packs the art.
+class Ocean
+  var reef,ink,idx,art,sea,visible,last,ms,seed,zone,depth,goal
+  var kind,side,speed,span,travel,gap,pose,rest,prev,rare
+  var mode,next,tide,light,beam,school,flow,size,pace
+  var age,turn,surge,rc,rq,fin,alt,wk,k,sx
+  def init()
+    var o=self
+    # ATLAS START
+    self.ink=bytes("071733FFFFF4FFCA45FF771BE53730FFF58C9CFF7B27CC7940EBBE076461B6FBFF49CFFF2160DD2B408B679CE4C1C9FF020627FFFFFAFFE55CFF7834F13272FFB382AAFF670797AF50FFD26B34B6BCFBFF26DCFF3375E93035839B87FFFF70CB1E140EFFFFF4FFCA45FF771BE53730FFF58C9CFF7B27CC7940EBBE076461E8D2A849CFFF2160DD7A5232C99A62C1C9FF")
+    self.idx=bytes("0B000038004C00620074007400740074000D7400AA00B600C400D200D200D200D2000BD200FA00060112011E011E011E011E01161E0166018201A201BA01BA01BA01BA0111BA01D801E001E801F201F201F201F2010CF20118022A023C024E024E024E024E020B4E02880294029E02B002B002B002B0020BB002D802E402F002FC02FC02FC02FC0214FC021C033C035E037E03A003A003A00317A003B603E0030E0440046C049A04CA040BCA04EA04F40400050C050C050C050C05070C051A05200526052C052C052C052C050D2C053C0546054C055805580558055805")
+    self.art=bytes("090604140814041607160818051A081A2522032409240A26253403360836033806382938033A073A093A053C0748044A064A064C07A404A805180024052600320134013606360046024621480518002605260028003401360636013802460248004A0528002A25360138013A003C2146004802480C08456203642B660B680872047406740874027604760676087629788278037A2B7A058401882788079409940396059607960996029A445A056E017A277A077C069C085A245A046E017A267A067C059C045A275A036E257A017C057C049C450404062806230825B209B40AB625B627C203C408C407C622C602C8A5C864CA04D403DA28DA45DC002201240126003601380054002401260128003A005600580128012A002C01360038005A140809A40CA40FA412A407A60BA60FA609A80CA811A853AA50AC0DC02CC206C648C64CC670C615C82AC832C846C86DC850CA25DA0FDC0EDE13E427E42AE42DE430E405E614E605E82DAC48AC02C642C82DCA87CA0CCC01DA0CDA0FDA0BDC0ADE00E401E60EAC68AC01C661C801CA0ECAA7CA0DCC00DA0DDA0FDA00DC0CDC0BDE00E400E688AC42C802CAC7CA0ECC01DA2EDA00DC0DDC00DE0CDE01E60C0605A923AAE4C608CA08D008D223D809DA08DC07E2E5E403E60DE64EE801C621C800D800E402C801CA00DC20E802C801CA01CC00DE00EC0A16058A078A098A0AAA09B625C245C403C609C806CC03D428D402D684D62AD8A3D807E204E4041A00B406BA08BA00C201C401C600E601E8061A00B600B804BA08BA00C401C601C800EA081A00BA04BA06BA01C801CA00CC01E600E8051644A002A208A203A805A807A803B207B201B409B404B806B801C609C644E222E427E402E608E602E808E802EA04EA06EA08EA44F423F626F601B809B804BE02CC08CC05FC02BE05BE09CC03FC06FC01B809B803BE06BE01CC07CC00E80AE804FC0908480A020C090C08180A18081C0A1C46900592099208966396419807A664D8C1DAA5DE64E402E6230E096464DC00E600EA03EC040E092483DC00E800EC03EE230E0914039C64DC00E400E80B080A188B361042AC440A465046CC484E4A2C4C28560AAA2CF20BF413F64BFA2636013824382838223A244A224C664C014E00520058005E01F222F466F424F6243622386638013A224A014C244C284C264E0054005A005C26F201F424F428F422F62236013824382838263A014A224C664C244E00560058005A24F222F466F401F6013622386638243A264A014C244C284C224E00540056005C22F201F424F428F426F615081618134012421442144C154E15A614E653EA32F66244AE44204626462C46684843A64FA607A820A82CA852A80BAA28AA6EC82CCA68CC02E60EE606E80AEA324460446C4424462A463046664803A60FA620A62CA60BA824A890A847AA6CC82ACA30CA28CC02E60EE60AE806EA204432446A44224628462E463048644820A64BA603A80FA828A852A807AA24AA30AA6AC828CA2ECA30CC0AE602E80EE806EA32446844204626462C4662486E480BA628A607A820A82CA852A843AA4FAA68C82CCA6ECC0AE606E802EA0EEA3244664424462A46304660486C4847A60BA824A890A803AA0FAA20AA2CAA28C82ACA30CA6CCC06E60AE802EA0EEA64447044224628462E4620486A4807A624A630A603A80FA828A852A820AA4BAA30C828CA2ECA6ACC06E602E80EE80AEA0508041827328534A43603384638823A0A440A460948274A4650095225520454204A214C444C004E044E0048004A254C414C014E044E004A244C404C014E034E054E0506014824482258429A62F461F60312051200860312051200880086039205920B042A080CA6E4D649E20CE4C4E422E6000A430A00D601D926DA830A20D926DC0006070A430A00D401D906DA")
+    self.reef=bytes("336587FFCC78FF8554EB4350AB344F77384C48374FFFE297D67C4E117172134851060A20101537151F531A337024528E2396A4430844006000610863106608811285119F40A01AA411BC42BF48C024C518C632D532DA41DC4BE02CE639EB38EE30F439F94E5F707D6A80709E61A061A478BC78BD70BE61C058C163DB61DD5AE05BE462FB60FC5B")
+    # ATLAS END
+    # Four paired depth ramps: lagoon, amber, kelp, storm.
+    # Each ramp is eight shallow rows followed by eight twilight rows.
+    o.sea=bytes("58EFDC24CECF10B1CA078EB80870A0105A8A114F77EDA3622144871B34731224500E193C091031080A2406071C050515FFDB91FA9A6ACE6E6E9554775A4477403769232F58DB805C582F894023702D1C5D1E1046130C3010082609072307051B99F8C643DDA718B79A10948B0A746F0A595D093C52B8A3531766750E485F09394E072A43041C35031427050E21030819ADD6FF6BA2ED487BD13C55AA373E872B316C242851BD88812642681C2F4C13223E0A153208102C070B20070919060816")
+    o.k=999 o.sx=16
+    # One stroke table (x, y, width-1, rgb): wreck from 0, vents from 168,
+    # sand crab from 348, distant bell from 384. Then sunrise and sunset for
+    # each week in local standard minutes, from 408 (ocean_sun.py packs it).
+    # From 514, the kelp forest's rocks: grey-brown boulders, purple urchins
+    # and surfgrass in place of the coral's ten colours.
+    var sun="9218921E90248E2B893284397E4076466E4C66525C58535D49624067366D2E7225771E7C188212870E8C0B9109950998099A0B9B0E9B129916961B92208D25862A7F2F77346E39643D5B425147474C3D5134572B5D23631C69177012770E7D0C830C890D8D0F90129117"
+    o.wk=bytes("1E02005A7A3A1103007C6E5C1503005A4E421E03007C6E5C1204003E362F1504005A4E421804003E362F1E04005A4E421205003E362F1505003E362F1805003E362F1B05005A4E421C05007C6E5C1D05015A4E421F05003E362F100600D9773A1106025A4E42140600241E191506025A4E421806008A5A9A1906025A4E421C0600241E191D06015A4E421F06003E362F0E0701C9AE80100700241E1911070B3E362F1D0701C9AE80"+
+      "140200F0EEE21303009A8A7814030062574D1304009A8A7814040062574D150400A8692C090500F0EEE21305009A8A7814050162574D1605003A332E0806009A8A7809060062574D0F0600E8263E100600F2F0E61206009A8A7813060062574D140600A8692C15060062574D1606013A332E190600F2F0E61A0600E8263E050701C4C2B20707009A8A780807003A332E09070062574D0A07013A332E0F07023A332E1207009A8A7813070262574D1607043A332E"+
+      "010602EF4435000500FF9441040500FF8041020500FD7543010700B44234030700B442340100009A91FC0001026658C70002004552A00202004467BA"+sun+
+      "C9B48EA08C6E7E6E5A5E52484A2E5233292EFFE2978F6A4A3E6A3A2A4630")
+    o.school=0 o.light=128 o.surge=30000 o.rq=-1
+    o.rc=[] o.rc.resize(16)
+    o.visible=false o.ms=0 o.zone=-1
+    o.depth=0 o.goal=0 o.kind=-1 o.gap=0
+    o.rest=[0,0] o.prev=[-1,-1] o.rare=[-1,-1]
+    o.seed=(now_ms()^int(epoch_ms()/60000.0)^1234567)&0x3FFFFFFF
+    o.rest[0]=3+o.roll(4) o.rest[1]=3+o.roll(4)
+  end
+
+  # Nightkeeper still owns power. Ocean does not request a wake.
+  def should_show() return true end
+  def duration()
+    var h=hour(),d=h>=7&&h<10?14000:30000,k="nowplaying.pace",p=shared.get(k)
+    if p!=nil
+      var a=shared.age(k)
+      if a!=nil&&a>=0&&a<10000
+        if p=="b" return 8000 end
+        if p=="m"&&d>20000 return 20000 end
+      end
+    end
+    return d
+  end
+
+  # k is minutes from the nearer sunrise or sunset, negative at night, and sx
+  # the sun's column across the sky. Clock time comes from UTC plus the fixed
+  # standard offset, so daylight saving never moves the sun.
+  def choose_zone()
+    var s=self,k=s.k
+    if hour()>=0
+      # Standard-time minutes since 1970; day of year to within a day.
+      var a=int(epoch_ms()/60000.0)-480,u=a%1440,n=(a/1440*4+2)%1461/4
+      var b=s.wk,i=408+n/7*2,r=270+b[i],e=990+b[i+1]
+      k=u-r
+      if e-u<k k=e-u end
+      s.k=k s.sx=k<0?16:(u-r)*32/(e-r)
+    end
+    # Shallows from 8 minutes before sunrise to 8 minutes after sunset.
+    var z=k<-8?1:0
+    s.goal=z*8
+    if s.zone<0
+      s.zone=z s.depth=s.goal
+      s.change() s.mode=s.next
+      s.enter(true)
+    end
+    # Golden hour and dusk, 40 minutes before to 50 minutes after sunrise or
+    # sunset, own the amber sea. Start the crossfade now.
+    if ((k-5)*(k-5)<2025)!=(s.next==1)
+      s.change()
+      if s.tide>8192 s.tide=8192 end
+    end
+  end
+
+  def roll(n)
+    self.seed=(self.seed*1103515245+12345)&0x3FFFFFFF
+    return (self.seed>>9)%n
+  end
+
+  # Cooldowns count arrivals rather than wall time. Only reroll at a crossing.
+  def enter(first)
+    var o=self
+    var z=o.zone,k=o.roll(3)
+    if o.rest[z]==0
+      k=3+o.roll(2)
+      if k==o.rare[z]&&o.roll(3)!=0 k=7-k end
+      o.rare[z]=k o.rest[z]=5+o.roll(6)
+    else
+      if k==o.prev[z] k=(k+1+o.roll(2))%3 end
+      o.prev[z]=k o.rest[z]-=1
+    end
+    k+=5*z
+    # A rare arrival is sometimes Bobbin (11) or the cautious octopus (10).
+    if k%5>2 var r=o.roll(4) if r==0 k=11 elif r==1 k=10 end end
+    # Sea lions patrol the kelp forest.
+    if o.alt==2&&z==0&&o.roll(5)<2 k=12 end
+    o.kind=k
+    o.side=o.roll(2)==0?1:-1
+    o.span=o.idx[17*k]
+    o.speed=240+o.roll(95)
+    if k==6 o.speed=385 elif k==4 o.speed=175 elif k==9 o.speed=288 elif k==10 o.speed=320 elif k==12 o.speed=205 end
+    o.pose=o.roll(4)
+    o.travel=first?(o.span+o.roll(7))*o.speed:0
+    o.age=0 o.turn=0 o.fin=0
+    # Some reef fish and lanternfish turn back towards their entry edge.
+    if (k==0||k==2||k==5)&&o.roll(3)==0 o.turn=11+o.roll(11) end
+    # The octopus only ever peeks in, then thinks better of it.
+    if k==10 o.turn=9+o.roll(6) end
+    o.gap=0
+  end
+
+  def on_show()
+    var o=self
+    o.visible=true o.last=now_ms() o.choose_zone()
+    # Each visit picks a biome: the reef or channel, the wreck or vents, or
+    # by day the kelp forest.
+    o.alt=o.roll(3) o.rq=-1
+  end
+  def on_hide() self.visible=false end
+  def loop() if self.visible self.choose_zone() end end
+
+  # Mirroring and clipping happen before every native drawing call.
+  def bar(x,b,y,c)
+    if y<0||y>7||b<0||x>31 return end
+    if x<0 x=0 end if b>31 b=31 end
+    line(x,y,b,y,c)
+  end
+
+  # Two indexed run lists per pose: fixed body, then articulated parts.
+  def animal(d)
+    var o=self
+    var k=o.kind,t=o.travel,a=o.art,i=o.idx,p=o.ink
+    var u=t/o.speed-o.span,s=o.side
+    var h=k*17,off=k==12?96:(k>=5?48:0)
+    var f=((k==4?o.age/180:(k==6?o.age/380:o.fin/4000))+o.pose)%4
+    if k==9 f=(o.age/210+o.pose)%6 elif k!=8&&f==3 f=1 end
+    var b=(o.age/930+o.pose)%4
+    # Bobbin flaps every 120 ms, blinks now and then, and hops in short arcs.
+    if k==11 f=o.age%2600<150?2:o.age/120%2 b=o.wave(o.age/90,4) d+=b*b/5 end
+    # The sea lion swoops up and down through the kelp.
+    if k==12 d+=o.wave(o.age/170,2)-1 end
+    if k==0||k==2||k==5
+      d+=b==0?-1:(b==2?1:0)
+    elif k==6
+      if f==1 d-=1 end
+    elif k==1||k==3||k==7||k==8||k==9
+      if (t/1900+o.pose)%4==0 d-=1 end
+    elif k==4
+      # Crest the bright band, with a wake left at the point of takeoff.
+      var crest=u-7
+      if crest<0 crest=-crest end
+      d+=crest>14?2:(crest>9?1:(crest>4?0:-1))
+    end
+    var mid=u+o.span/2
+    if s<0 mid=31-mid end
+    var lum=128
+    if k<5||k==12
+      var ray=o.beam+3-mid
+      if ray<0 ray=-ray end
+      lum=92+o.light/8+(ray<7?20-ray*3:0)
+      o.bar(mid-2,mid+2,7-o.depth,o.tint(0xA05944,o.light))
+    else
+      var g=o.wave(o.age/48,32)
+      lum=104+g*3/4
+      # Cast a halo around the angler lure, jelly bell or lantern belly.
+      if k<8
+        var q=mid+(k==7?4*s:0),r=d+(k==5?5:2)
+        var glow=k==7?0x7FFFA5:(k==6?0x914AFF:0x29BCF5)
+        o.bar(q-3,q+3,r,o.tint(glow,14+g))
+        o.bar(q-2,q+2,r-1,o.tint(glow,10+g/2))
+        o.bar(q-2,q+2,r+1,o.tint(glow,10+g/2))
+      end
+    end
+    var n=i.get(h+1,2),m=i.get(h+3,2),layer=0
+    while layer<2
+      while n<m
+        var r=a.get(n,2),x=u+(r&31),w=(r>>5)&15,y=d+((r>>9)&7)
+        if s<0 x=31-x-w end
+        if x<32&&x+w>=0&&y>=0&&y<8
+          var c=p.get(off+(r>>12)*3,-3)
+          if (r>>12)!=1 c=o.tint(c,lum) end
+          line(x<0?0:x,y,x+w>31?31:x+w,y,c)
+        end
+        n+=2
+      end
+      layer+=1
+      if layer==1 n=i.get(h+3+f*2,2) m=i.get(h+5+f*2,2) end
+    end
+  end
+
+  # Triangular oscillators and fixed-point RGB. The clock owns global brightness.
+  def wave(t,n)
+    var x=t%(2*n)
+    return x>n?2*n-x:x
+  end
+  def tint(c,n)
+    return (((c&16711935)*n>>7)&16711935)|(((c&65280)*n>>7)&65280)
+  end
+  # Day and night wander between lagoon, kelp and storm water; the amber sea
+  # holds from 40 minutes before to 50 minutes after sunrise or sunset.
+  def change()
+    var o=self
+    var m=o.roll(3)
+    o.next=(o.k-5)*(o.k-5)<2025?1:(m>0?m+1:0)
+    o.tide=36000+o.roll(64000)
+  end
+  def water(d,t,dt)
+    var s=self
+    s.tide-=dt
+    if s.tide<=0 s.mode=s.next s.change() end
+    var mix=s.tide<8192?128-s.tide/64:0
+    # Light breathes slowly. No fast shimmer: it read as colour noise.
+    # Low light at sunrise and sunset, full an hour and a half up.
+    var h=s.k,l=(h>=0&&h<90?62+h/5:80)+s.wave(t/260,24)+s.wave(t/619,22)
+    # A long, independent clock for a passing cloud or a wave of living light.
+    s.surge-=dt
+    if s.surge<0 s.surge=90000+s.roll(151000) end
+    var jolt=s.surge<12000?s.wave(s.surge/100,60):0
+    l-=jolt*(8-d)/16
+    s.light=l
+    var a=s.sea,k=s.mode*48+3*d,j=s.next*48+3*d
+    # Light the water itself. Feather a pool of the same hue into each row.
+    # By day the pool drifts around the sun's column and the shafts lean away
+    # from it: long slants at sunrise and sunset, straight down at noon.
+    # In amber light the shafts stand out more against the water.
+    var w=h<0?34:6,g=h<0?2:(16-s.sx)/4,e=s.mode==1?l*3/4:l*9/10
+    s.beam=s.sx-5-w/2+s.wave(t/430,w)+s.wave(t/850,4)
+    var n=0
+    while n<8
+      var c=a.get(k,-3)
+      if mix>0 c=s.tint(c,128-mix)+s.tint(a.get(j,-3),mix) end
+      var x=s.beam+n*g/4
+      line(0,n,31,n,s.tint(c,e))
+      if (n+d)%8<5 s.bar(x-7,x+6,n,s.tint(c,l)) end
+      k+=3 j+=3 n+=1
+    end
+    var r=s.reef,i=d==8?r[1]:r[0],b=d==0?r[1]:r[2],q=84+l/3
+    # Scenery strokes never need clipping. Retint its palette only when q moves.
+    if q!=s.rq
+      s.rq=q n=0
+      # The kelp forest grows on rock, not coral.
+      while n<16 s.rc[n]=s.tint(n<10&&s.alt==2?s.wk.get(514+n*3,-3):r.get(3+n*3,-3),q) n+=1 end
+    end
+    while i<b
+      var u=r[i],v=r[i+1],p=u&31
+      var y=(u>>5)-d+(i>=r[1]?8:0)
+      if y>=0&&y<8 line(p,y,p+(v&7),y,s.rc[v>>3]) end
+      i+=2
+    end
+    if d<8 s.flats(-d,t,l) end
+    if d>0 s.deep(8-d,t,jolt) end
+  end
+
+  # Broken surface reflections, sand, a branching sea fan and rooted eelgrass.
+  def flats(d,t,l)
+    var s=self,i=s.beam+3,o=s.mode==1
+    # Golden-hour glints and the pool on the sand take the low sun's colour.
+    s.bar(i-2,i+2,d+7,s.tint(o?0xFFB46A:0xFFF0B0,l*3/4))
+    i=0
+    while i<3
+      var u=s.wave(t/(360+i*77)+i*13,6),x=10*i+u+1
+      s.bar(x,x+u%3,d,s.tint(o?0xFFD9A0:0xD9FFF1,40+l/2+u*4))
+      if u==4 s.bar(x-1,x,d+1,s.tint(o?0xFFA77A:0x99EFE0,l)) end
+      i+=1
+    end
+    if s.alt==1 s.wreck(d,t) elif s.alt==2 s.kelp(d,t,l) else
+    i=0
+    while i<3
+      var h=i==1?4:2+i/2
+      if s.mode==2 h+=1 end
+      var y=0
+      while y<h
+        var x=25+2*i+(y==0?1:s.wave(t/980+i+y/2,2))
+        s.bar(x,x,6+d-y,y==h-1?0x9BDD59:(y==0?0x0F9065:0x35BD70))
+        y+=1
+      end
+      i+=1
+    end
+    end
+    # A sand crab makes short sideways runs between the rocks.
+    var a=(t/370+56)%87
+    if a<23
+      var x=6+a*2/3
+      s.scene(348,384,d,x)
+    end
+  end
+
+  # A deep canyon framing open water. The bloom lights motes in place.
+  def deep(d,t,j)
+    var s=self,m=self.mode,i=0,w=-99
+    # Plankton wakes and glows where a visitor swims through it.
+    if s.kind>=0 w=s.travel/s.speed-s.span/2 if s.side<0 w=31-w end end
+    while i<8
+      var y=(t/(980+61*i)+i*5)%8
+      var x=(i*19+t/(i%2==0?1830:3100))%32
+      if m==2&&i<7 y=7-y x=3+s.wave(t/810+i,3) end
+      var c=i%3==0?0xA886EF:(m==2?0x4DF9E0:0x558AFF)
+      var v=s.wave(t/180+i*11,26),o=x-w
+      var a=26+(m==1?2*v:v)
+      if j>0&&i%3!=0 a+=j*v/32 c=0x5AFFE9 end
+      if o<0 o=-o end
+      if o<s.span/2+2 a=90-o*4 c=0x5AFFE9 end
+      if y>0&&y<7 s.bar(x,x,d+y,s.tint(c,a)) end
+      i+=1
+    end
+    if s.alt==1 s.vents(d,t) return end
+    # A distant bell drifts up from the dark with trailing filaments.
+    var h=8-(t/830+17)%31
+    if h>=0&&h<8
+      var x=9+s.wave(t/1370,12),y=d+h
+      s.scene(384,408,y,x)
+      if t/480%2==1 s.bar(x,x,y+3,0x3D4387) end
+    end
+  end
+
+  # Shaded scenery strokes (x, y, width-1, rgb), lit like the reef.
+  def scene(i,n,d,o)
+    var q=self
+    var b=q.wk
+    while i<n
+      var x=b[i]+o
+      q.bar(x,x+b[i+2],d+b[i+1],q.tint(b.get(i+3,-3),q.rq))
+      i+=6
+    end
+  end
+
+  # Kelp forest: three giant kelp stalks rise from the sand to a golden canopy
+  # at the surface. Blades leave alternate sides, lit from above; the tops
+  # sway most and the holdfasts stay put.
+  def kelp(d,t,l)
+    var s=self,i=0
+    while i<3
+      var b=12+i*6+i/2*3,w=s.wave(t/1300+i*9,4)-2,y=7,x=b
+      while y>0
+        x=b+w*(7-y)/6
+        if (y+i)%2==0
+          var o=(y+i)%4==0?-1:0
+          s.bar(x+o,x+o+1,d+y,s.tint(0xD8A23E,l-y*5))
+        else
+          s.bar(x,x,d+y,s.tint(0x6E6A22,l-y*4))
+        end
+        y-=1
+      end
+      s.bar(x-1,x+1,d,s.tint(0xC08A2C,l))
+      i+=1
+    end
+  end
+
+  # After decades a wooden wreck is mostly its lower hull: grey-brown frames
+  # standing out of the sand over buried planking, a stern post, sponge and
+  # weed growth. Air trickles up from a pocket under the planks.
+  def wreck(d,t)
+    var s=self
+    s.scene(0,168,d,0)
+    var a=(t/210)%9,x=21+s.wave(t/330,1)
+    if a<6 s.bar(x,x,d+5-a,s.tint(0xCFF6FF,110-a*12)) end
+  end
+
+  # Black smokers seen in a sub's floodlight: a tall sulfide tower and a small
+  # one, lit on one side, ochre-stained, with white mineral tips, red-plumed
+  # tube worms and pale mats. Grey-black smoke billows up and drifts.
+  def vents(d,t)
+    var s=self,i=0
+    s.scene(168,348,d,0)
+    while i<5
+      var a=(t/150+i*3)%12,m=i<4,x=(m?20:9)+a/4+s.wave(t/500+i,1)-(a>4?1:0)
+      var y=d+(m?1:4)-a/3
+      if y>=d-1 s.bar(x,x+(a>4?2:0),y,s.tint(0x4A4A52,120-a*6)) end
+      i+=1
+    end
+  end
+
+  # The leader sets the line. Followers echo its turns with a lag.
+  # The two wings open when the visitor passes, then close behind it.
+  def shoal(dt,d)
+    var o=self
+    var t=o.school+dt
+    if t>0&&o.school<=0
+      o.flow=o.roll(2) o.size=5+o.roll(3)
+      o.pace=115+o.roll(85)
+    end
+    o.school=t
+    if t<=0 return end
+    var j=t/o.pace
+    if j>57 o.school=-4200-o.roll(17400) return end
+    var mid=o.travel/o.speed-o.span/2
+    if o.side<0 mid=31-mid end
+    var i=0,z=o.zone
+    while i<o.size
+      var a=(i+1)/2,x=j-3-(5+o.size%2)*a+(i%2)
+      if o.flow==1 x=31-x end
+      var v=x-mid
+      if v<0 v=-v end
+      var spread=i==0?0:1,nr=o.kind>=0&&v<o.span/2+8
+      if nr spread+=1 end
+      var y=d+2+o.wave(t/500+12-a,2)+(i%2==0?spread:-spread)
+      var u=x+(o.flow==0?-2:2),eye=x+(o.flow==0?1:-1)
+      # Twilight fish fade with closeness to a visitor so it reads against them.
+      var n=z==1&&nr?64+v*3:128
+      o.bar(x-1,x+1,y,o.tint(z==0?0x62CBFA:0x3876D9,n))
+      # The tail flicks between rows instead of adding a pixel.
+      o.bar(u,u,y+((t/320+i)%2==0?(i%2==0?1:-1):0),o.tint(z==0?0xFFAE50:0x55A3F9,n))
+      o.bar(eye,eye,y,o.tint(z==0?0xFFFACC:0x77FFF1,n))
+      i+=1
+    end
+  end
+
+  # Travel and fin phase are separate. Jellyfish pulse, squid jet, and
+  # the slower animals glide between strokes. Reflect the path at a turn.
+  def swim(dt,d)
+    var o=self
+    var k=o.kind
+    o.age+=dt
+    var t=o.age,b=o.wave(t/100+o.pose,14)
+    # Strokes ease in and out. Jellies and squid push, then coast to a drift.
+    var v=6+b*b/8,e=t+o.pose*400
+    if k==1||k==3||k==9 v=12+b/2
+    elif k==6 e%=1520 v=e<300?40:9+(1520-e)/45
+    elif k==8 e%=1000 v=e<200?43:8+(1000-e)/23
+    elif k==7 v=4+b*b/10
+    # The octopus creeps in short, wary pushes, then darts back out.
+    elif k==10 e%=1800 v=o.turn<0?36:(e<300?22:2) end
+    o.travel+=dt*v/16 o.fin+=dt*v
+    var w=o.span,s=o.speed
+    if o.turn>0&&o.travel/s-w+w/2>=o.turn
+      o.side=-o.side o.turn=-(32-w%2-o.turn)
+      o.travel=(32+w)*s-o.travel
+    end
+    if o.travel>=(32+w)*s
+      o.kind=-1 o.gap=850+o.roll(1400)
+    else
+      o.animal(d)
+    end
+  end
+
+  def draw()
+    var o=self
+    if !o.visible return end
+    var stamp=now_ms(),dt=stamp-o.last o.last=stamp
+    if dt<0 dt=0 end if dt>200 dt=200 end
+    var old=o.ms,t=(old+dt)%86400000 o.ms=t
+    var d=o.depth
+    # Sink or surface slowly: a quarter second a row.
+    if d!=o.goal&&t/250!=old/250
+      d+=d<o.goal?1:-1 o.depth=d
+    end
+    if d==o.goal&&o.zone*8!=d
+      o.zone=d/8 o.enter(false)
+    end
+    o.water(d,t,dt)
+    var y=o.zone*8-d
+    o.shoal(dt,y)
+    if o.kind<0
+      o.gap-=dt
+      if o.gap<=0&&d==o.goal o.enter(false) end
+    else
+      o.swim(dt,y)
+    end
+  end
+end
+var page=Ocean()
+Ocean.init=nil
+return page
