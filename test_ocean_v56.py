@@ -1,0 +1,124 @@
+"""Ocean 5.6: the light follows the real sun at the clock's location."""
+from datetime import date, timedelta
+from pathlib import Path
+
+import pytest
+
+import ocean_sun
+from ocean_atlas import build
+from ocean_day_preview import Day, crossing, sun_minutes
+from weather.minify_ax import minify
+
+SOURCE = Path(__file__).resolve().with_name("ocean-v5.6.ax")
+PREVIOUS = SOURCE.with_name("ocean-v5.5.ax")
+TEXT = SOURCE.read_text(encoding="utf-8")
+WINTER, SUMMER = date(2026, 12, 21), date(2027, 6, 21)
+
+
+def test_upload_carries_its_version_and_current_tables():
+    assert build(SOURCE) == TEXT
+    assert ocean_sun.build(SOURCE) == TEXT
+    upload = minify(TEXT)
+    assert "# @version 5.6\n" in upload and len(upload.encode()) <= 14521
+
+
+def test_sun_table_is_within_five_minutes_all_year():
+    day = date(2027, 1, 1)
+    while day.year == 2027:
+        rise, fall = ocean_sun.crossings(day)
+        table_rise, table_fall = sun_minutes(day)
+        assert abs(table_rise - rise) <= 5 and abs(table_fall - fall) <= 5, day
+        day += timedelta(days=1)
+
+
+@pytest.mark.parametrize("day, offset, zone, amber", [
+    (WINTER, -120, 1, False),   # night
+    (WINTER, -25, 1, True),     # violet twilight before dawn
+    (WINTER, 20, 0, True),      # golden morning
+    (WINTER, 180, 0, False),    # day
+    (SUMMER, -25, 1, True),
+    (SUMMER, 20, 0, True),
+    (SUMMER, 300, 0, False),
+])
+def test_phase_follows_sunrise(day, offset, zone, amber):
+    rise, _ = sun_minutes(day)
+    page = Day(TEXT, day, rise + offset).page
+    assert page.zone == zone
+    assert (page.mode == 1) == amber
+
+
+@pytest.mark.parametrize("day", [WINTER, SUMMER])
+def test_evening_runs_golden_then_violet_then_night(day):
+    _, fall = sun_minutes(day)
+    seen = [(Day(TEXT, day, fall + m).page.zone, Day(TEXT, day, fall + m).page.mode)
+            for m in (-30, 20)]
+    assert seen == [(0, 1), (1, 1)]
+    assert Day(TEXT, day, fall + 120).page.mode != 1
+
+
+def test_summer_sunset_is_after_8_pm_daylight_time():
+    # The table is in standard time; the clock shows daylight time in June.
+    _, fall = sun_minutes(SUMMER)
+    assert 19 * 60 <= fall <= 19 * 60 + 15
+
+
+def test_sunset_sinks_into_twilight_over_a_few_seconds():
+    _, fall = sun_minutes(WINTER)
+    run = Day(TEXT, WINTER, crossing(WINTER, fall + 3, -8))
+    depths = []
+    for _ in range(250):
+        run.frame()
+        depths.append(run.page.depth)
+    assert depths[0] == 0 and depths[-1] == 8
+    assert depths == sorted(depths)
+    steps = [i for i in range(1, len(depths)) if depths[i] != depths[i - 1]]
+    assert steps[-1] - steps[0] >= 40  # at least 1.6 s, not a jump
+
+
+@pytest.mark.parametrize("offset, side", [(25, "east"), (-25, "west")])
+def test_light_pool_sits_on_the_sun_side_and_shafts_lean_away(offset, side):
+    rise, fall = sun_minutes(WINTER)
+    run = Day(TEXT, WINTER, (rise if side == "east" else fall) + offset)
+    beams = []
+    for _ in range(300):
+        run.frame()
+        beams.append(run.page.beam + 3)
+    centre = sum(beams) / len(beams)
+    assert centre < 9 if side == "east" else centre > 23
+    lean = (16 - run.page.sx) // 4
+    assert lean > 0 if side == "east" else lean < 0
+
+
+def test_noon_pool_is_central():
+    run = Day(TEXT, WINTER, 720)
+    beams = []
+    for _ in range(300):
+        run.frame()
+        beams.append(run.page.beam + 3)
+    assert 13 <= sum(beams) / len(beams) <= 19
+
+
+def test_before_the_clock_is_set_it_shows_day_without_failing():
+    run = Day(TEXT, WINTER, 0)
+    run.hour = -1
+    run.page.k = 999
+    run.page.zone = -1
+    run.page.loop()
+    run.frame()
+    assert run.page.zone == 0
+
+
+def calls(source, minute):
+    total = 0
+    for start in (0, 7777, 15554):
+        run = Day(source, WINTER, minute)
+        run.ms = start
+        for _ in range(600):
+            run.frame()
+            total += run.screen.calls
+    return total / 1800
+
+
+@pytest.mark.parametrize("minute", [720, 21 * 60])
+def test_drawing_calls_stay_level_with_55(minute):
+    assert calls(TEXT, minute) <= calls(PREVIOUS.read_text(encoding="utf-8"), minute) + 4
