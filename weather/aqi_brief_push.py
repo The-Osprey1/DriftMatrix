@@ -48,7 +48,7 @@ import firmware_compat
 from http_identity import USER_AGENT  # noqa: E402
 import panel_gate  # noqa: E402
 import threading
-from service_runtime import DriftMatrixConfig, run_owned, worker_adapter, wait, in_quiet_hours, report_activity
+from service_runtime import DriftMatrixConfig, run_owned, worker_adapter, wait, wait_while_page_lives, in_quiet_hours, report_activity
 from focus_control import default_data_dir
 
 try:
@@ -739,7 +739,12 @@ def run(
 
             if once:
                 return
-            wait(stop_event, refresh, sleep=time.sleep)
+            if dry_run:
+                wait(stop_event, refresh, sleep=time.sleep)
+            elif wait_while_page_lives(stop_event, refresh,
+                                       lambda: http(read_panel_health, session, awtrix),
+                                       sleep=time.sleep):
+                print("Panel rebooted; sending the page again")
     finally:
         session.close()
 

@@ -843,7 +843,7 @@ class CadenceAndSafetyTests(unittest.TestCase):
             if error is not None:
                 raise error
 
-        def pause(_event: object, _delay: float, **_kwargs: object) -> None:
+        def pause(_event: object, _delay: float, *_args: object, **_kwargs: object) -> None:
             clock[0] += minutes * 60
             if len(pushed) == len(failures):
                 raise StopLoop
@@ -852,6 +852,7 @@ class CadenceAndSafetyTests(unittest.TestCase):
                 patch.object(app, "read_panel_health", return_value=None), \
                 patch.object(app, "push_payload", side_effect=push), \
                 patch.object(app, "wait", side_effect=pause), \
+                patch.object(app, "wait_while_page_lives", side_effect=pause), \
                 patch.object(app.time, "monotonic", side_effect=lambda: clock[0]), \
                 redirect_stdout(StringIO()), self.assertRaises(StopLoop):
             app.run()
