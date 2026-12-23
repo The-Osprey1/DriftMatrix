@@ -157,7 +157,8 @@ def test_feed_worker_forwards_settings_wakes_and_closes_session(make_config, mon
     else:
         fetch.assert_called_once_with(session, 1, 2, timeout=0.7)
     session.close.assert_called_once()
-    assert event.delays[-1] == (3600 if failure is None else 30 if name == "aqi" and failure == "source" else 15)
+    # After a delivery the refresh is waited in slices that check for a reboot.
+    assert event.delays[-1] == (30 if failure is None else 30 if name == "aqi" and failure == "source" else 15)
     if failure != "source":
         build.assert_called_once()
         assert build.call_args.kwargs["animated"] is False

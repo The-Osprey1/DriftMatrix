@@ -20,7 +20,7 @@ _ATTENTION_FILE = "attention.json"
 _ATTENTION_SECONDS = 30
 _FOREGROUND = frozenset({"networksentinel", "nextup", "focus", "deskreminder", "onair0", "quake0"})
 _OPTIONAL = frozenset({"notify0", "ghsentinel", "iss0"})
-_GLANCES = _OPTIONAL | {"planes0", "companion0", "commute0", "miku0"}
+_GLANCES = _OPTIONAL | {"planes0", "companion0", "commute0", "miku0", "countdown"}
 
 
 def _path(panel_url: str | None, filename: str) -> Path | None:

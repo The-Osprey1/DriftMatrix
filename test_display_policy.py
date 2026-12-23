@@ -42,7 +42,7 @@ def test_optional_interruptions_stay_in_rotation_while_busy(panel, app):
     assert not policy.yield_to_cue(URL)
 
 
-@pytest.mark.parametrize("app", ["companion0", "commute0", "miku0", "planes0"])
+@pytest.mark.parametrize("app", ["companion0", "commute0", "miku0", "planes0", "countdown"])
 def test_duration_adapts_at_next_push_without_touching_cached_art(panel, app):
     source = {"durationMs": 8000, "lifetimeMs": 60000, "draw": [["pixel", 1, 2, "#ff00aa"]]}
     still = {**source, "draw": []}

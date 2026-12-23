@@ -66,7 +66,15 @@ def atomic_json(path: Path, value: object) -> None:
             handle.write(body)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(name, path)
+        # Windows refuses the swap while anything has the old file open.
+        for attempt in range(6):
+            try:
+                os.replace(name, path)
+                break
+            except PermissionError:
+                if attempt == 5:
+                    raise
+                time.sleep(0.01 * (attempt + 1))
     finally:
         Path(name).unlink(missing_ok=True)
 

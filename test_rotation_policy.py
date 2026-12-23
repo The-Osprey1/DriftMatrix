@@ -21,9 +21,11 @@ class RotationPolicyTests(unittest.TestCase):
                 "weatherbrief",
                 "wxnext",
                 "nowplaying",
-                "Time",
                 "ocean",
+                "Time",
                 "moon",
+                "skytonight",
+                "countdown",
                 "aqibrief",
                 "pcstats0",
                 "networksentinel",
@@ -61,21 +63,18 @@ class RotationPolicyTests(unittest.TestCase):
             self.assertIn(name, policy.TARGET_ORDER)
         self.assertEqual(policy.TARGET_ORDER[-1], "nightkeeper")
 
-    def test_the_calm_page_still_follows_the_second_time_anchor(self) -> None:
-        """Ocean took meridian's place; the shape of the sequence is the point.
+    def test_an_always_eligible_page_separates_the_time_anchors(self) -> None:
+        """Dec 17 review: with weather and media inactive, Time met Time.
 
-        The second Time anchor is followed by the calm ambient page and then
-        the celestial one, so the rotation still alternates between reading
-        something and just looking at something.
+        Ocean is resident and always eligible, so it sits between the two
+        anchors and Moon follows the second; the two Time readings can never
+        play back to back, and the quiet loop never goes ~41 s without one.
         """
-        time_positions = [
-            index for index, name in enumerate(policy.TARGET_ORDER) if name == "Time"
-        ]
-        self.assertEqual(len(time_positions), 2)
-        self.assertEqual(
-            policy.TARGET_ORDER[time_positions[1] + 1 : time_positions[1] + 3],
-            ("ocean", "moon"),
-        )
+        order = policy.TARGET_ORDER
+        first, second = [i for i, name in enumerate(order) if name == "Time"]
+        self.assertEqual(order[second - 1], "ocean")
+        self.assertEqual(order[second + 1], "moon")
+        self.assertIn("ocean", order[first + 1:second])
 
     def test_retired_pages_stay_disabled(self) -> None:
         self.assertEqual(
@@ -251,6 +250,43 @@ class RotationPolicyTests(unittest.TestCase):
         self.assertTrue(result.order_changed)
         self.assertTrue(result.settings_changed)
         self.assertEqual(result.postflight_uptimes, (104, 106))
+
+    def test_order_only_leaves_the_transition_and_timing_alone(self) -> None:
+        """The clock runs Dim by choice; restoring the order must not undo that."""
+        current = policy.LoopState(("Time",), ())
+        dim = {"appDurationMs": 8_000, "transitionEffect": "Dim", "transitionDurationMs": 360}
+        with (
+            patch.object(policy, "verify_panel_stable", side_effect=[(1, 2), (3, 4)]),
+            patch.object(policy, "fetch_state", side_effect=[current, policy.TARGET_STATE]),
+            patch.object(policy, "fetch_rotation_settings", return_value=dim),
+            patch.object(policy, "save_settings_backup", return_value=Path("settings.json")),
+            patch.object(policy, "save_backup", return_value=Path("order.json")),
+            patch.object(policy, "apply_rotation_settings") as settings_write,
+            patch.object(policy, "apply_state") as order_write,
+        ):
+            result = policy.apply_policy(Mock(), order_only=True)
+        settings_write.assert_not_called()
+        order_write.assert_called_once()
+        self.assertEqual((result.order_changed, result.settings_changed), (True, False))
+
+    def test_order_only_cannot_be_combined_with_transitions(self) -> None:
+        with self.assertRaises(ValueError):
+            policy.apply_policy(Mock(), order_only=True, transitions=policy.TARGET_SETTINGS)
+        with patch("sys.argv", ["rotation_policy.py", "--order-only", "--transitions-only"]), \
+                patch("sys.stderr"), self.assertRaises(SystemExit):
+            policy.parse_args()
+
+    def test_order_only_command_ignores_a_different_transition(self) -> None:
+        dim = {"appDurationMs": 8_000, "transitionEffect": "Dim", "transitionDurationMs": 360}
+        with (
+            patch("sys.argv", ["rotation_policy.py", "--order-only", "--apply"]),
+            patch.object(policy, "fetch_state", return_value=policy.TARGET_STATE),
+            patch.object(policy, "fetch_rotation_settings", return_value=dim),
+            patch.object(policy, "apply_policy") as apply,
+            patch("builtins.print"),
+        ):
+            policy.main()
+        apply.assert_not_called()
 
     def test_failed_settings_readback_prevents_order_mutation(self) -> None:
         current = policy.LoopState(("Time",), ())

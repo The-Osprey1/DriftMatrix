@@ -55,11 +55,12 @@ _ROOT = str(Path(__file__).resolve().parent.parent)
 if _ROOT not in sys.path:
     sys.path.append(_ROOT)
 from visual_system import MIST, render_glance_lane  # noqa: E402
+from animation_guard import AnimationGuard  # noqa: E402
 import firmware_compat
 from http_identity import USER_AGENT  # noqa: E402
 import panel_gate  # noqa: E402
 import threading
-from service_runtime import DriftMatrixConfig, run_owned, worker_adapter, wait, report_activity
+from service_runtime import DriftMatrixConfig, run_owned, worker_adapter, wait, wait_while_page_lives, report_activity
 from focus_control import default_data_dir
 
 try:
@@ -150,7 +151,6 @@ RAIN_PROBABILITY_THRESHOLD = 45
 RAIN_AMOUNT_THRESHOLD_MM = 0.10
 MAX_OBSERVATION_AGE_SECONDS = 45 * 60
 MAX_OBSERVATION_LEAD_SECONDS = 20 * 60
-SAFE_MODE_FAILURES = 5
 
 
 @dataclass(frozen=True)
@@ -1069,9 +1069,9 @@ def run(
         session.headers.update({"User-Agent": USER_AGENT})
         api_failures = 0
         panel_failures = 0
-        safe_mode = bool(static_only)
+        guard = AnimationGuard()
         previous_health: PanelHealth | None = None
-        animated_push_succeeded = False
+        animated_page_up = False  # the page the panel last took carries a moving icon
         last_outfit = None
         last_outfit_push = 0.0
         print(f"Weather Brief -> {awtrix.rstrip('/')}{PUSH_PATH} every {refresh}s")
@@ -1113,13 +1113,16 @@ def run(
                 rebooted = panel_rebooted_since(previous_health, health)
                 if rebooted:
                     last_outfit = None
-                if animated_push_succeeded and unplanned_reboot(previous_health, health):
-                    safe_mode = True
-                    print("Panel reboot detected after animated weather; using static icon safety mode")
+                if animated_page_up and unplanned_reboot(previous_health, health):
+                    guard.refused(time.monotonic())
+                    print("Panel reboot detected after animated weather; holding static icons")
                 if health is not None:
                     previous_health = health
 
-            payload = build_payload(scene, animated=not safe_mode)
+            now = time.monotonic()
+            guard.settle(now)
+            animated = not static_only and guard.animate(now)
+            payload = build_payload(scene, animated=animated)
             if preview_path is not None:
                 saved = save_preview(scene, preview_path)
                 print(f"Preview: {saved}")
@@ -1137,12 +1140,14 @@ def run(
                     if stop_event is not None and stop_event.is_set():
                         return
                     http(push_payload, session, awtrix, payload)
-                    animated_push_succeeded = animated_push_succeeded or not safe_mode
+                    animated_page_up = animated
+                    if animated:
+                        guard.succeeded(time.monotonic())
                     panel_failures = 0
-                    report_activity("delivered", next_check_seconds=refresh, animated=not safe_mode)
+                    report_activity("delivered", next_check_seconds=refresh, animated=animated)
                     source = f"obs {observation.station}" if observation is not None else "model"
                     print(f"Updated: {_scene_summary(scene)} [{source}]"
-                          f"{' [static safety]' if safe_mode else ''}")
+                          f"{'' if animated else ' [static icon]'}")
                     deliver_extra_pages(extras, session, awtrix, snapshot, observation,
                                         timeout, rebooted)
                     if snapshot.outfit is not None:
@@ -1166,10 +1171,15 @@ def run(
                 except (requests.RequestException, RuntimeError, OSError) as error:
                     panel_failures += 1
                     report_activity("panel_unavailable", next_check_seconds=min(refresh, 15 * (2 ** min(panel_failures - 1, 5))))
-                    if panel_failures >= SAFE_MODE_FAILURES and not safe_mode:
-                        safe_mode = True
-                        print("Repeated panel failures; latching static icon safety mode")
-                    if panel_failures in (1, 3, SAFE_MODE_FAILURES) or panel_failures % 12 == 0:
+                    # Only an answer from the panel is evidence against the icon;
+                    # a push that never arrived says nothing about animation.
+                    if isinstance(error, RuntimeError):
+                        if animated:
+                            guard.refused(time.monotonic())
+                            print("Panel refused the animated page; holding static icons")
+                    else:
+                        guard.unreachable()
+                    if panel_failures in (1, 3, 5) or panel_failures % 12 == 0:
                         print(f"Panel unavailable ({panel_failures}): {error}")
                     if once:
                         raise
@@ -1179,8 +1189,12 @@ def run(
 
             if once:
                 return
-            delay = refresh
-            wait(stop_event, delay, sleep=time.sleep)
+            if dry_run:
+                wait(stop_event, refresh, sleep=time.sleep)
+            elif wait_while_page_lives(stop_event, refresh,
+                                       lambda: http(read_panel_health, session, awtrix),
+                                       sleep=time.sleep):
+                print("Panel rebooted; sending the page again")
     finally:
         session.close()
 

@@ -44,11 +44,13 @@ from now_playing_bridge import (
     BridgeState,
     BridgeStateStore,
     STATE_PATH,
+    ScriptUnreadable,
     ensure_script_installed,
     install_source,
     make_server,
     remove_legacy_pushed_app,
     resolve_lan_ip,
+    same_version_running,
 )
 import panel_gate
 from service_runtime import DriftMatrixConfig, run_owned, worker_adapter, async_wait, report_activity
@@ -83,7 +85,7 @@ STATE_SERVER_PORT = 8765
 STATE_STALE_SECONDS = 15.0
 # The installed Now Playing script (CLAUDE.md, installed-scripts table). The
 # live config overrides it with options.script_path; this is the fallback.
-SCRIPT_TEMPLATE_PATH = Path(__file__).with_name("now_playing-v2.5.1.ax")
+SCRIPT_TEMPLATE_PATH = Path(__file__).with_name("now_playing-v2.7.ax")
 
 WIDTH = 32
 HEIGHT = 8
@@ -1197,6 +1199,14 @@ async def run_script_bridge(
                         **({"allow_install": False} if not allow_script_install else {}),
                     )
                 except RuntimeError as error:
+                    if isinstance(error, ScriptUnreadable) and await asyncio.to_thread(
+                            same_version_running, endpoint, APP_NAME, source):
+                        # Waiting for a readable panel would leave the page
+                        # dead until the next reboot. The version matches; the
+                        # address inside the script is the part left unproved.
+                        logger.warning("Resident script could not be read back (%s); "
+                                       "its version matches, so continuing", error)
+                        break
                     install_failures += 1
                     report_activity("media_setup_wait", next_check_seconds=network_retry_delay(install_failures))
                     if should_log_failure(install_failures):

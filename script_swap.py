@@ -174,7 +174,7 @@ SCRIPT_PATH = panel_snapshot.SCRIPT_PATH
 LOGS_PATH = pm.LOGS_PATH
 SCREEN_PATH = "/api/v1/display/screen"
 APPLOOP_PATH = "/apploop.json"
-EXPECTED_FIRMWARE = "1.1.2"
+EXPECTED_FIRMWARE = "1.2.2"
 REPORT_NAME = "script_installs.json"
 LOG_NAME = "script_swap.log"
 

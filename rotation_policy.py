@@ -10,6 +10,10 @@ Check only:
 Inspect just the effect and duration, preserving slot order and visit times:
     & "$env:USERPROFILE/anaconda3/python.exe" rotation_policy.py --transitions-only
 
+Restore just the page order after a script install, keeping the transition the
+clock is using now (the user runs Dim, which a plain --apply would replace):
+    & "$env:USERPROFILE/anaconda3/python.exe" rotation_policy.py --order-only --apply
+
 Apply after reviewing the diff:
     & "$env:USERPROFILE/anaconda3/python.exe" rotation_policy.py --apply
 """
@@ -44,15 +48,24 @@ MIN_MUTATION_SPACING_SECONDS = 2.0
 
 # Time appears twice so the clock remains the visual anchor even after the
 # contextual pages and future apps fill out the product.
+#
+# 2026-12-18: Ocean sits between the two Time slots.  On the Dec 17 hardware
+# review the weather, outlook and media pages were all inactive, so the two
+# Time slots met: the same reading dimmed and came back, then the clock went
+# 41 s without the time.  Ocean is resident and always eligible, so the
+# anchors can never meet, and the quiet loop's longest gap drops to ~30 s.
+# Sky Tonight and Countdown are pushed and exist only when relevant.
 TARGET_ORDER = (
     "Time",
     "wxalert",
     "weatherbrief",
     "wxnext",
     "nowplaying",
-    "Time",
     "ocean",
+    "Time",
     "moon",
+    "skytonight",
+    "countdown",
     "aqibrief",
     "pcstats0",
     "networksentinel",
@@ -311,6 +324,8 @@ def parse_args() -> argparse.Namespace:
                        help="change only the global effect and transition time")
     scope.add_argument("--restore-transitions", type=Path, metavar="BACKUP",
                        help="restore just the two transition fields from saved settings")
+    scope.add_argument("--order-only", action="store_true",
+                       help="change only the app order and disabled list")
     parser.add_argument("--backup-dir", type=Path, default=Path("backups/rotation"))
     parser.add_argument("--health-samples", type=int, default=DEFAULT_HEALTH_SAMPLES)
     parser.add_argument(
@@ -341,6 +356,7 @@ def apply_policy(
     health_interval_seconds: float = DEFAULT_HEALTH_INTERVAL_SECONDS,
     mutation_spacing_seconds: float = MIN_MUTATION_SPACING_SECONDS,
     transitions: Mapping[str, Any] | None = None,
+    order_only: bool = False,
 ) -> ApplyResult:
     """Apply the exact policy with pre-write backups and post-write stability.
 
@@ -351,6 +367,8 @@ def apply_policy(
 
     if mutation_spacing_seconds < 0:
         raise ValueError("mutation spacing cannot be negative")
+    if order_only and transitions is not None:
+        raise ValueError("order_only and transitions are different scopes")
 
     preflight = verify_panel_stable(
         session,
@@ -364,7 +382,7 @@ def apply_policy(
     current = fetch_state(session, base_url)
     current_settings = fetch_rotation_settings(session, base_url)
     scoped = transitions is not None
-    patch = transition_fields(transitions) if scoped else TARGET_SETTINGS
+    patch = transition_fields(transitions) if scoped else {} if order_only else TARGET_SETTINGS
     expected_settings = {**current_settings, **patch}
     order_changed = not scoped and current != TARGET_STATE
     settings_changed = current_settings != expected_settings
@@ -432,9 +450,13 @@ def main() -> None:
         transitions = transition_fields(TARGET_SETTINGS)
     if transitions is None:
         print(describe_change(current))
-    target = transitions or TARGET_SETTINGS
-    observed = current_settings if transitions is None else transition_fields(current_settings)
-    print(describe_settings_change(observed, target))
+    if args.order_only:
+        observed = target = current_settings
+        print(f"Rotation timing is left alone: {current_settings}")
+    else:
+        target = transitions or TARGET_SETTINGS
+        observed = current_settings if transitions is None else transition_fields(current_settings)
+        print(describe_settings_change(observed, target))
     order_changed = transitions is None and current != TARGET_STATE
     settings_changed = observed != target
     if settings_changed and not args.apply:
@@ -448,6 +470,7 @@ def main() -> None:
         health_samples=args.health_samples,
         health_interval_seconds=args.health_interval,
         transitions=transitions,
+        order_only=args.order_only,
     )
     print(f"Panel stability preflight passed: uptime {list(result.preflight_uptimes)}")
     if not result.order_changed and not result.settings_changed:
