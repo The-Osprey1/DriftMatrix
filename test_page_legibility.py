@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent
 # Modules that build pages the panel actually shows.
 LIVE_PAGE_MODULES = (
     "pc_stats_push.py", "network_readout.py", "network_sentinel_preview.py",
-    "quake_watch.py", "game_mode.py", "sky_watch.py", "notify_mirror.py",
+    "quake_watch.py", "game_mode.py", "notify_mirror.py",
     "desk_companion.py", "focus_sprint_preview.py", "next_up_preview.py",
     "weather/weather_brief_push.py", "weather/aqi_brief_push.py", "weather/wx_pages.py",
 )

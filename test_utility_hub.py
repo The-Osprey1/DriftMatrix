@@ -176,15 +176,22 @@ class UtilityHubConfigTests(unittest.TestCase):
 class NewAppConfigTests(unittest.TestCase):
     def test_new_apps_are_off_unless_enabled(self) -> None:
         config = hub.config_from_mapping({})
-        self.assertFalse(config.planes.enabled or config.quakes.enabled or config.game_mode.enabled)
+        self.assertFalse(config.quakes.enabled or config.game_mode.enabled)
+
+    def test_removed_planes_and_sky_tonight_sections_are_ignored(self) -> None:
+        """A live config that still names them must keep the Hub starting."""
+        import config_loader
+        removed = {"planes": {"enabled": True, "radius_nm": 4}, "sky_tonight": {"enabled": True}}
+        self.assertEqual(hub.config_from_mapping(removed), hub.config_from_mapping({}))
+        schema = config_loader.schema_document()
+        config_loader.check_schema(removed, {**schema["definitions"]["hubOptions"],
+                                             "definitions": schema["definitions"]})
 
     def test_new_app_settings_parse(self) -> None:
         config = hub.config_from_mapping({
-            "planes": {"enabled": True, "radius_nm": 4, "include_light_aircraft": True},
             "quakes": {"enabled": True, "min_magnitude": 3.0},
             "game_mode": {"enabled": True, "extra_games": ["osu!.exe"]},
         })
-        self.assertEqual((config.planes.radius_nm, config.planes.include_light_aircraft), (4, True))
         self.assertEqual(config.quakes.min_magnitude, 3.0)
         self.assertTrue(config.quakes.sound_alarm)  # on unless switched off
         self.assertEqual(config.game_mode.extra_games, ("osu!.exe",))

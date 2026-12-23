@@ -220,7 +220,7 @@ Four scripts are installed (as of 2026-10-31; `CLAUDE.md` keeps the current tabl
 
 Live weather is not a script: the pushed pages `weatherbrief`, `wxnext`, `wxalert` and `aqibrief` come from `weather/weather_brief_push.py` and `weather/aqi_brief_push.py`. The script weather stack (`weather/wx*.ax`, `aqi.ax`, `soon.ax`) and `timepiece.ax` stay in the repo but are not installed; adding any of them needs a script removed first, because the script heap has about 227 B to spare.
 
-Planes use aircraft positions courtesy of [adsb.lol](https://adsb.lol) and [adsb.fi](https://adsb.fi) open data; earthquakes come from the USGS.
+Earthquakes come from the USGS.
 
 ---
 

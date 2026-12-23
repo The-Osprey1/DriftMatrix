@@ -43,7 +43,6 @@ def test_icons():
         icon_library.weather_icon("cloudy"),
         icon_library.lungs_icon(level=0),
         icon_library.lungs_icon(aqi_or_level=125),
-        icon_library.aircraft_icon(45.0),
         weather_sets[1],
         weather_sets[2],
         weather_sets[3],
@@ -104,7 +103,6 @@ def test_frame_counts():
     assert len(icon_library.controller_icon()) == 4
     assert len(icon_library.gamepad_icon()) == 4
     assert len(icon_library.earthquake_icon(0.5)) == 8
-    assert len(icon_library.aircraft_icon()) == 4
     assert len(icon_library.companion_icon()) == icon_library.COMPANION_FRAMES
     assert len(icon_library.lungs_icon(level=2)) == 4
     assert len(icon_library.weather_icon("storm")) == 8
@@ -112,79 +110,6 @@ def test_frame_counts():
     assert len(icon_library.weather_icon("fog")) == 8
     assert len(icon_library.miku_icon()) == 4
     assert len(icon_library.pc_icon("cpu")) == 4
-
-
-# ---------------------------------------------------------------- Aircraft Tests
-
-def test_aircraft_icon_categories():
-    """Verify all 4 aircraft categories render with correct canonical colors and 4 frames."""
-    expected_colors = {
-        "airliner": ICE,
-        "light": MINT,
-        "jet": ICE,
-        "heli": GOLD,
-    }
-    for kind, body_col in expected_colors.items():
-        frames = icon_library.aircraft_icon(0, kind=kind)
-        assert len(frames) == 4
-        # Verify 120 ms beacon timing: beat 0 has RED_HOT, beats 1..3 do not
-        has_beacon_0 = any(
-            frames[0][y][x] == RED_HOT for y in range(8) for x in range(8)
-        )
-        assert has_beacon_0, f"Kind {kind} missing RED_HOT beacon on beat 0"
-        for beat in (1, 2, 3):
-            has_beacon_rest = any(
-                frames[beat][y][x] == RED_HOT for y in range(8) for x in range(8)
-            )
-            assert not has_beacon_rest, f"Kind {kind} beacon must not be RED_HOT on beat {beat}"
-
-        # Verify optical dominant channel >= 174 on all non-black pixels
-        for f in frames:
-            for y in range(8):
-                for x in range(8):
-                    px = f[y][x]
-                    if px != BLACK:
-                        assert max(px) >= 174, f"Sub-threshold pixel {px} in {kind}"
-                # Column 8 safety gutter must be strictly black
-                assert f[y][8] == BLACK
-
-
-def test_aircraft_icon_compass_headings():
-    """Verify all 8 compass octants produce distinct hand-drawn silhouettes."""
-    headings = [0, 45, 90, 135, 180, 225, 270, 315]
-    compass_labels = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-
-    for kind in ("airliner", "light", "jet"):
-        patterns_from_deg = [
-            icon_library.heading_pattern(deg, kind=kind) for deg in headings
-        ]
-        patterns_from_str = [
-            icon_library.heading_pattern(lbl, kind=kind) for lbl in compass_labels
-        ]
-        # Degrees and string labels must match
-        assert patterns_from_deg == patterns_from_str
-        # All 8 headings must be unique
-        assert len(set(patterns_from_deg)) == 8
-
-
-def test_aircraft_icon_heli_invariance():
-    """Verify helicopter maintains side-view regardless of heading."""
-    base_frames = icon_library.aircraft_icon(0, kind="heli")
-    for deg in (45, 90, 180, 270, "SW"):
-        other_frames = icon_library.aircraft_icon(deg, kind="heli")
-        for b in range(4):
-            assert base_frames[b] == other_frames[b]
-
-
-def test_aircraft_icon_color_override():
-    """Verify custom body color override."""
-    frames = icon_library.aircraft_icon(0, kind="airliner", color=PEARL)
-    assert len(frames) == 4
-    # Beat 1..3 should have beacon and body at PEARL
-    body_pixels = [
-        frames[1][y][x] for y in range(8) for x in range(8) if frames[1][y][x] != BLACK
-    ]
-    assert all(px == PEARL for px in body_pixels)
 
 
 # ---------------------------------------------------------------- Environmental Tests

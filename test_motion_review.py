@@ -11,7 +11,6 @@ import miku_sentinel as voice
 import motion_review
 from panel_scene import encode_icon_gif
 import quake_watch
-import sky_watch
 import visual_system as vs
 
 
@@ -27,22 +26,6 @@ def assert_exact_cycle(frames, beat=120):
             assert gif.info["duration"] % beat == 0
             seen.extend([gif.convert("RGB").tobytes()] * (gif.info["duration"] // beat))
     assert seen == [bytes(ch for row in frame for pixel in row[:8] for ch in pixel) for frame in frames]
-
-
-@pytest.mark.parametrize("model,category", [("B738", "A3"), ("C172", "A1"), ("GLF6", "A2"), ("R44", "A7")])
-def test_turning_aircraft_preserve_lights_and_heading(model, category):
-    for heading in range(0, 360, 45):
-        aircraft = sky_watch.Aircraft("sample", "SAMPLE", model, category, 3500, heading, 1.5, 90)
-        frames = sky_watch.icon_frames(aircraft)
-        assert_exact_cycle(frames)
-        if category == "A7":
-            assert [sum(p != vs.BLACK for p in f[0]) for f in frames] == [7, 5, 3, 5] * 2
-        else:
-            pattern = sky_watch.heading_pattern(heading, sky_watch.plane_class(aircraft))
-            port, starboard = sky_watch.wingtips(pattern, heading)
-            for f in frames:
-                assert f[port[1]][port[0]] == sky_watch.NAV_PORT
-                assert f[starboard[1]][starboard[0]] == sky_watch.NAV_STARBOARD
 
 
 @pytest.mark.parametrize("magnitude", [2.5, 3.0, 5.5, 8.0])
@@ -81,7 +64,7 @@ def test_host_gallery_has_bounded_payloads_and_keeps_all_values_still(monkeypatc
     monkeypatch.setattr(requests.Session, "request", lambda *a, **kw: pytest.fail("network request"))
     scenes = motion_review.capture_host()
     assert {"gaming", "iss", "miku-live", "cpu", "gpu", "combined", "companion-idle",
-            "airliner", "forecast", "wear-tee", "meeting", "ride-clear", "ci-running",
+            "forecast", "wear-tee", "meeting", "ride-clear", "ci-running",
             "pr", "night", "alert", "outlook", "aqi-72", "done", "mail",
             "calendar-review", "reminder-normal", "net-loss"} <= set(scenes)
     for key, sample in scenes.items():

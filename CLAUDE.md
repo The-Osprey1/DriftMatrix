@@ -140,16 +140,24 @@ rejected). What that means in practice:
 Per-page designs and the history of rejected attempts are in
 `scene-design-qa.md`.
 
-Planes (`sky_watch.py`: adsb.lol, falling back to adsb.fi open data), Quakes
-(`quake_watch.py`, USGS) and Game Mode (`game_mode.py`) run inside the Utility
-Hub, switched by the `planes`, `quakes` and `game_mode` sections of
-`%LOCALAPPDATA%\AWTRIX\utility_hub.json`. All three are alert-only and pace
-themselves (Planes 20 s while a plane is overhead and 60 s when clear;
-Quakes 60 s, 20 s while a felt quake is under 1 h old; Game Mode 5 s), because
-the hub ticks every service every few seconds. adsb.lol still answers 429 now
-and then at that cadence. Planes hides light aircraft by default: Corona
-Municipal is ~2 nm away. The two feed apps verify HTTPS against the Windows
-store via `panel_scene.https_get` (certifi fails here).
+Quakes (`quake_watch.py`, USGS) and Game Mode (`game_mode.py`) run inside the
+Utility Hub, switched by the `quakes` and `game_mode` sections of
+`%LOCALAPPDATA%\AWTRIX\utility_hub.json`. Both are alert-only and pace
+themselves (Quakes 60 s, 20 s while a felt quake is under 1 h old; Game Mode
+5 s), because the hub ticks every service every few seconds. Quakes verifies
+HTTPS against the Windows store via `panel_scene.https_get` (certifi fails
+here).
+
+**Ocean 5.7 is built but not installed (2026-12-23).** Same art as 5.6 plus the
+dolphin's spray, the bubble chain and the crab's claw, for 17–40% fewer draws
+and helper calls a frame. Offline it retains ~400 B more than 5.6, against 711 B
+spare. Its art is one table (`ocean_atlas.art_bytes`): each separate bytes
+member costs ~100 B. `REPOSITORY_SOURCES` stays on 5.6 until it is swapped in.
+
+**Planes and Sky Tonight were removed on 2026-12-23 at the user's request; do
+not bring them back.** Their `planes` and `sky_tonight` config sections are
+still accepted and ignored. Both were pushed pages, so removing them freed no
+script memory. Countdown's `plane` theme (for trips) stays.
 
 **Quake Watch (2026-11-28, after the M5.0 Manhattan Beach swarm).**
 - *Felt, not near:* a quake shows only if it was probably felt at home

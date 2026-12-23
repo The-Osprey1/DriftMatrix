@@ -19,7 +19,6 @@ import miku_sentinel as miku
 import next_up_preview as calendar
 import pc_stats_push as pc
 import quake_watch
-import sky_watch
 
 
 def samples():
@@ -58,12 +57,6 @@ def samples():
             lambda animated, label=label, value=value: pc.metric_payload(label, value, animated=animated))
     add('combined', 'CPU + RAM · combined reading', 'PC alerts',
         lambda animated: pc.combined_payload(82, 91, animated=animated))
-    for key, aircraft in (
-        ('airliner', sky_watch.Aircraft('sample', 'SAMPLE', 'B738', 'A3', 4000, 45, 1.5, 90)),
-        ('helicopter', sky_watch.Aircraft('sample', 'SAMPLE', 'R44', 'A7', 1200, 180, 1.0, 180)),
-    ):
-        add(key, 'Aircraft · ' + key, 'Aircraft', lambda animated, a=aircraft:
-            sky_watch.build_payload(a), safety=False)
     for magnitude in (2.5, 5.5):
         quake = quake_watch.Quake('sample', magnitude, 'Illustrative event', 1000000,
                                  33.95, -117.8, 10)
@@ -147,7 +140,7 @@ def export(before, after, destination):
     template = template.replace('Values stay still while the icon moves.',
         'Calendar cards hold the time and compact title in turn; each value stays still while shown.')
     template = template.replace('The deployed weather and air quality services currently use static mode. Animated\nviews below show what each design can do; they do not claim that motion is enabled on the clock.',
-        'Safety view uses actual safety payloads where supplied. Aircraft, earthquake and gaming '
+        'Safety view uses actual safety payloads where supplied. Earthquake and gaming '
         'senders have no separate safety payload; that view freezes their first frame for inspection.')
     template = template.replace('actual static fallback', 'safety / first-frame inspection')
     template = template.replace('Static fallback</option>', 'Safety / still inspection</option>')

@@ -297,12 +297,6 @@ def sample_hub_config() -> dict[str, object]:
                 "Team stand-up": "STANDUP",
             },
         },
-        "planes": {
-            "enabled": False,
-            "radius_nm": 2.5,
-            "max_altitude_ft": 12000,
-            "include_light_aircraft": False,
-        },
         "quakes": {
             "enabled": False,
             "radius_km": 150,

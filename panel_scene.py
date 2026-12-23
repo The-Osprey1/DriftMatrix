@@ -4,7 +4,7 @@ Every scene here has the same shape: an 8x8 GIF icon, the black column-8
 gutter, and a 23px lane that is either a static bitmap or the firmware's own
 scrolling text over a one-row rail.  Commute, Miku and friends each carry a
 private copy of the GIF encoder and payload builder; the newer apps
-(sky_watch, quake_watch, game_mode) share this one instead.
+(quake_watch, game_mode, countdown) share this one instead.
 
 Pattern icons are tuples of strings, one per row, where "." is black and any
 other character is looked up in a palette -- the same convention as the
@@ -228,7 +228,7 @@ def lane_payload(
 class PresenceScene:
     """Push a page while something is worth showing; remove it the moment it is not.
 
-    ``show`` pushes when the key changes (a new plane, a new quake) or when
+    ``show`` pushes when the key changes (a new quake) or when
     ``refresh_seconds`` have passed, so the page's lifetime never lapses while
     it is still true.  It also pushes again after the panel reboots, because
     a reboot drops every pushed page.  ``hide`` deletes it once, only if this
