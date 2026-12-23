@@ -1,0 +1,233 @@
+# @name Ocean
+# @version 5.0
+# @desc Sunlit shallows and the twilight zone, with rare visitors in each
+# Ocean 5.0. One resident, two habitats. ocean_atlas.py packs the art.
+class Ocean
+  var ink,idx,art,sea,visible,last,ms,seed,zone,depth,goal
+  var kind,side,speed,span,travel,gap,pose,rest,prev,rare
+  def init()
+    # ATLAS START
+    self.ink=bytes("071733FFFFF4FFCA45FF771BE53730FFF58C9CFF7B27CC7940EBBE076461B6FBFF49CFFF2160DD2B408B679CE4C1C9FF020627FFFFFAFFE55CFF7834F13272FFB382AAFF670797AF50FFD26B34B6BCFBFF26DCFF3375E93035839B87FFFF70CB")
+    self.idx=bytes("0B000038004C00620074007400740074000D7400AA00B600C400D200D200D200D2000BD200FA00060112011E011E011E011E01161E0166018201A201BA01BA01BA01BA0111BA01D801E001E801F201F201F201F2010CF20118022A023C024E024E024E024E020B4E02880294029E02B002B002B002B0020BB002EE02F80202030C030C030C030C03140C032C034C036E038E03B003B003B00317B003C603F0031E0450047C04AA04DA04")
+    self.art=bytes("090604140814041607160818051A081A2522032409240A26253403360836033806382938033A073A093A053C0748044A064A064C07A404A805180024052600320134013606360046024621480518002605260028003401360636013802460248004A0528002A25360138013A003C2146004802480C08456203642B660B680872047406740874027604760676087629788278037A2B7A058401882788079409940396059607960996029A445A056E017A277A077C069C085A245A046E017A267A067C059C045A275A036E257A017C057C049C450404062806230825B209B40AB625B627C203C408C407C622C602C8A5C864CA04D403DA28DA45DC002201240126003601380054002401260128003A005600580128012A002C01360038005A140809A40CA40FA412A407A60BA60FA609A80CA811A853AA50AC0DC02CC206C648C64CC670C615C82AC832C846C86DC850CA25DA0FDC0EDE13E427E42AE42DE430E405E614E605E82DAC48AC02C642C82DCA87CA0CCC01DA0CDA0FDA0BDC0ADE00E401E60EAC68AC01C661C801CA0ECAA7CA0DCC00DA0DDA0FDA00DC0CDC0BDE00E400E688AC42C802CAC7CA0ECC01DA2EDA00DC0DDC00DE0CDE01E60C0605A923AAE4C608CA08D008D223D809DA08DC07E2E5E403E60DE64EE801C621C800D800E402C801CA00DC20E802C801CA01CC00DE00EC0A16058A078A098A0AAA09B625C245C403C609C806CC03D428D402D684D62AD8A3D807E204E4041A00B406BA08BA00C201C401C600E601E8061A00B600B804BA08BA00C401C601C800EA081A00BA04BA06BA01C801CA00CC01E600E8051644A002A208A203A805A807A803B207B201B409B404B806B801C609C644E222E427E402E608E602E808E802EA04EA06EA08EA44F423F626F601B809B804BE02CC08CC05FC02BE05BE09CC03FC06FC01B809B803BE06BE01CC07CC00E80AE804FC4808070A070C090C05160A1C05280A74639426960198059A07A806AA06AC08AC08B009B207C009C084C207C408C643CC23D606D842D823DAA4DE03E202E409642196029A08B400E6092408740296029A00E809140296219A08B400EA0B080A188B361042AC440A465046CC484E4A2C4C28560AAA2CF20BF413F64BFA2636013824382838223A244A224C664C014E00520058005E01F222F466F424F6243622386638013A224A014C244C284C264E0054005A005C26F201F424F428F422F62236013824382838263A014A224C664C244E00560058005A24F222F466F401F6013622386638243A264A014C244C284C224E00540056005C22F201F424F428F426F615081618134012421442144C154E15A614E653EA32F66244AE44204626462C46684843A64FA607A820A82CA852A80BAA28AA6EC82CCA68CC02E60EE606E80AEA324460446C4424462A463046664803A60FA620A62CA60BA824A890A847AA6CC82ACA30CA28CC02E60EE60AE806EA204432446A44224628462E463048644820A64BA603A80FA828A852A807AA24AA30AA6AC828CA2ECA30CC0AE602E80EE806EA32446844204626462C4662486E480BA628A607A820A82CA852A843AA4FAA68C82CCA6ECC0AE606E802EA0EEA3244664424462A46304660486C4847A60BA824A890A803AA0FAA20AA2CAA28C82ACA30CA6CCC06E60AE802EA0EEA64447044224628462E4620486A4807A624A630A603A80FA828A852A820AA4BAA30C828CA2ECA6ACC06E602E80EE80AEA")
+    # ATLAS END
+    # Colour by depth. Shallows have a two-row sand shelf. No floor at night.
+    self.sea=bytes("40DAD722C4D20DA5CA0788BD086CA8105287F7BB6DB976591B28681A1D531315420F11360B0D2A07091D050617030312")
+    self.visible=false self.ms=0 self.seed=0 self.zone=-1
+    self.depth=0 self.goal=0 self.kind=-1 self.gap=0
+    self.rest=[0,0] self.prev=[-1,-1] self.rare=[-1,-1]
+  end
+
+  # Nightkeeper still owns power. Ocean does not request a wake.
+  def should_show() return true end
+  def duration()
+    var h=hour(),d=h>=7&&h<10?14000:30000,k="nowplaying.pace",p=shared.get(k)
+    if p!=nil
+      var a=shared.age(k)
+      if a!=nil&&a>=0&&a<10000
+        if p=="b" return 8000 end
+        if p=="m"&&d>20000 return 20000 end
+      end
+    end
+    return d
+  end
+
+  def choose_zone()
+    var h=hour(),z=h<0?self.zone:((h>=17||h<7)?1:0)
+    var k="sunset.phase",p=shared.get(k)
+    if p!=nil
+      var a=shared.age(k)
+      if a!=nil&&a>=0&&a<300000
+        if p=="day" z=0 elif p=="night"||p=="sunset" z=1 end
+      end
+    end
+    if z<0 z=0 end
+    self.goal=z*8
+    if self.zone<0
+      self.zone=z self.depth=self.goal
+      self.seed=(now_ms()^int(epoch_ms()/60000.0)^1234567)&0x3FFFFFFF
+      self.rest[0]=3+self.roll(4) self.rest[1]=3+self.roll(4)
+      self.enter(true)
+    end
+  end
+
+  def roll(n)
+    self.seed=(self.seed*1103515245+12345)&0x3FFFFFFF
+    return (self.seed>>9)%n
+  end
+
+  # Cooldowns count arrivals rather than wall time. Only reroll at a crossing.
+  def enter(first)
+    var z=self.zone,k=self.roll(3)
+    if self.rest[z]==0
+      k=3+self.roll(2)
+      if k==self.rare[z]&&self.roll(3)!=0 k=7-k end
+      self.rare[z]=k self.rest[z]=5+self.roll(6)
+    else
+      if k==self.prev[z] k=(k+1+self.roll(2))%3 end
+      self.prev[z]=k self.rest[z]-=1
+    end
+    k+=5*z self.kind=k
+    self.side=self.roll(2)==0?1:-1
+    self.span=self.idx[17*k]
+    self.speed=240+self.roll(95)
+    if k==6 self.speed=385 elif k==4 self.speed=175 elif k==9 self.speed=288 end
+    self.pose=self.roll(4)
+    self.travel=first?(self.span+self.roll(7))*self.speed:0
+    self.gap=0
+  end
+
+  def on_show()
+    self.visible=true self.last=now_ms() self.choose_zone()
+  end
+  def on_hide() self.visible=false end
+  def loop() if self.visible self.choose_zone() end end
+
+  # Mirroring and clipping happen before every native drawing call.
+  def bar(x,b,y,c)
+    if y<0||y>7||b<0||x>31 return end
+    if x<0 x=0 end if b>31 b=31 end
+    if x==b pixel(x,y,c) else line(x,y,b,y,c) end
+  end
+
+  # Two indexed run lists per pose: fixed body, then articulated parts.
+  def animal(d)
+    var k=self.kind,t=self.travel,a=self.art,i=self.idx,p=self.ink
+    var u=t/self.speed-self.span,s=self.side
+    var h=k*17,off=k>=5?48:0
+    var f=(t/(k==4?180:(k==6?380:250))+self.pose)%4
+    if k==9 f=(t/210+self.pose)%6 elif k!=8&&f==3 f=1 end
+    var b=(t/1150+self.pose)%4
+    if k==0||k==2||k==5
+      d+=b==0?-1:(b==2?1:0)
+    elif k==6
+      if b==0 d-=1 end
+    elif k==4
+      # Crest the bright band, with a wake left at the point of takeoff.
+      var crest=u-7
+      if crest<0 crest=-crest end
+      d+=crest>14?2:(crest>9?1:(crest>4?0:-1))
+      if crest<=6&&d>=-1
+        var wake=s==1?7:24,bump=crest<4?2:1
+        self.bar(wake-bump,wake-bump,0,0xFFFFFF)
+        self.bar(wake+bump,wake+bump,0,0xFFFFFF)
+      end
+    end
+    var n=i.get(h+1,2),m=i.get(h+3,2),layer=0
+    while layer<2
+      while n<m
+        var r=a.get(n,2),x=u+(r&31),w=(r>>5)&15,y=d+((r>>9)&7)
+        if s<0 x=31-x-w end
+        if x<32&&x+w>=0&&y>=0&&y<8
+          var c=p.get(off+(r>>12)*3,-3)
+          if w==0 pixel(x,y,c) else self.bar(x,x+w,y,c) end
+        end
+        n+=2
+      end
+      layer+=1
+      if layer==1 n=i.get(h+3+f*2,2) m=i.get(h+5+f*2,2) end
+    end
+  end
+
+  # Refracted sunlight, distant shoal, broken sand shelf and two coral heads.
+  def flats(d,t)
+    var q=t/420,b=(t/720)%6
+    if b>3 b=6-b end
+    var x=-14+(q%32)
+    if x>0 x-=32 end
+    while x<32
+      self.bar(x,x+9,d,0x94FFF0)
+      self.bar(x+2,x+7,d+1,0x4ADBD7)
+      self.bar(x+3,x+5,d+2,0x22BCD1)
+      self.bar(x+4,x+4,d+3,0x159BCC)
+      self.bar(x+1+b,x+3+b,d,0xE8FFDA)
+      self.bar(x+17-b,x+21-b,d,0x76F5EA)
+      self.bar(x+18-b,x+19-b,d+1,0x51DFE3)
+      x+=32
+    end
+    self.bar(5,14,6+d,0x105B95)
+    self.bar(20,27,6+d,0x105B95)
+    self.bar(6,12,7+d,0xE99465)
+    self.bar(10+b,11+b,7+d,0xFFCC78)
+    self.bar(16,19,6+d,0xFFECA0)
+    self.bar(28,31,6+d,0xFFDD80)
+    self.bar(0,4,6+d,0x843D61)
+    self.bar(1,2,5+d,0xF04454)
+    self.bar(0,0,4+d,0xFF9163)
+    self.bar(2,2,4+d,0xFF6861)
+    self.bar(3,3,3+d,0xFFB362)
+    self.bar(26,30,7+d,0x1C776F)
+    self.bar(27,27,6+d,0x06AE77)
+    self.bar(b<2?26:27,27,5+d,0x88EF7F)
+    self.bar(29,29,6+d,0x61D466)
+    self.bar(29,29,5+d,0x17B088)
+    self.bar(29,b<2?29:30,4+d,0xBCFF77)
+    x=(t/360)%44-8
+    self.bar(x,x+1,2+d,0x05688B)
+    self.bar(x+3,x+4,1+d,0x097CA2)
+    self.bar(x+6,x+7,2+d,0x05688B)
+    self.bar(22,22,d+6-(t/410)%7,0xA9FFFF)
+    self.bar(24,24,d+6-((t/350+3)%7),0x84F6FF)
+  end
+
+  # Open water. Sparse cold shafts above a slow fall of marine snow.
+  def deep(d,t)
+    var b=(t/1700)%8
+    if b>4 b=8-b end
+    var x=2+b
+    self.bar(x,x+6,d,0x284A8F)
+    self.bar(x+1,x+4,d+1,0x203476)
+    self.bar(x+1,x+2,d+2,0x1B265D)
+    self.bar(22-b,25-b,d,0x29458F)
+    self.bar(21-b,22-b,d+1,0x1A2D67)
+    var i=0
+    while i<12
+      x=(i*19+t/(i%2==0?2300:3900))%32
+      var y=d+(t/(1300+71*i)+i*5)%8
+      var v=(t/320+i*9)%24
+      var c=i%3==0?0x394A8A:0x213868
+      if v==1 c=i%2==0?0x72FFEB:0xDD84FF elif v<3 c=0x516CBE end
+      self.bar(x,x,y,c)
+      i+=1
+    end
+    var a=(t/580)%43-9
+    self.bar(31-a,32-a,d+5,0x2986B1)
+    self.bar(34-a,35-a,d+4,0x285889)
+    self.bar(37-a,38-a,d+6,0x4A61AE)
+  end
+
+  def draw()
+    if !self.visible return end
+    var stamp=now_ms(),dt=stamp-self.last self.last=stamp
+    if dt<0 dt=0 end if dt>200 dt=200 end
+    var old=self.ms,t=(old+dt)%86400000 self.ms=t
+    var d=self.depth
+    if d!=self.goal&&t/180!=old/180
+      d+=d<self.goal?1:-1 self.depth=d
+    end
+    if d==self.goal&&self.zone*8!=d
+      self.zone=d/8 self.enter(false)
+    end
+    var i=0
+    while i<8
+      line(0,i,31,i,self.sea.get((d+i)*3,-3))
+      i+=1
+    end
+    if d<8 self.flats(-d,t) end
+    if d>0 self.deep(8-d,t) end
+    if self.kind<0
+      self.gap-=dt
+      if self.gap<=0&&d==self.goal self.enter(false) end
+    else
+      self.travel+=dt
+      if self.travel>=(32+self.span)*self.speed
+        self.kind=-1 self.gap=850+self.roll(1400)
+      else
+        self.animal(self.zone*8-d)
+      end
+    end
+  end
+end
+var page=Ocean()
+Ocean.init=nil
+return page

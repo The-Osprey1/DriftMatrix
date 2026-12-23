@@ -176,17 +176,46 @@ class UtilityHubConfigTests(unittest.TestCase):
 class NewAppConfigTests(unittest.TestCase):
     def test_new_apps_are_off_unless_enabled(self) -> None:
         config = hub.config_from_mapping({})
-        self.assertFalse(config.planes.enabled or config.quakes.enabled or config.game_mode.enabled)
+        self.assertFalse(config.quakes.enabled or config.game_mode.enabled)
+
+    def test_removed_planes_and_sky_tonight_sections_are_ignored(self) -> None:
+        """A live config that still names them must keep the Hub starting."""
+        import config_loader
+        removed = {"planes": {"enabled": True, "radius_nm": 4}, "sky_tonight": {"enabled": True}}
+        self.assertEqual(hub.config_from_mapping(removed), hub.config_from_mapping({}))
+        schema = config_loader.schema_document()
+        config_loader.check_schema(removed, {**schema["definitions"]["hubOptions"],
+                                             "definitions": schema["definitions"]})
 
     def test_new_app_settings_parse(self) -> None:
         config = hub.config_from_mapping({
-            "planes": {"enabled": True, "radius_nm": 4, "include_light_aircraft": True},
             "quakes": {"enabled": True, "min_magnitude": 3.0},
             "game_mode": {"enabled": True, "extra_games": ["osu!.exe"]},
         })
-        self.assertEqual((config.planes.radius_nm, config.planes.include_light_aircraft), (4, True))
         self.assertEqual(config.quakes.min_magnitude, 3.0)
+        self.assertTrue(config.quakes.sound_alarm)  # on unless switched off
         self.assertEqual(config.game_mode.extra_games, ("osu!.exe",))
+
+    def test_quake_sound_alarm_can_be_switched_off_but_not_misspelt(self) -> None:
+        config = hub.config_from_mapping({"quakes": {"enabled": True, "sound_alarm": False}})
+        self.assertFalse(config.quakes.sound_alarm)
+        with self.assertRaises(ValueError):
+            hub.config_from_mapping({"quakes": {"sound_alarm": "no"}})
+
+    def test_quake_alarm_device_and_night_wake_parse(self) -> None:
+        config = hub.config_from_mapping({})
+        self.assertIsNone(config.quakes.alarm_device)
+        self.assertTrue(config.quakes.wake_panel)
+        self.assertTrue(config.quakes.unmute_for_alarm)
+        self.assertFalse(hub.config_from_mapping(
+            {"quakes": {"unmute_for_alarm": False}}).quakes.unmute_for_alarm)
+        config = hub.config_from_mapping({"quakes": {"alarm_device": " VG27AQL1A ",
+                                                     "wake_panel": False}})
+        self.assertEqual((config.quakes.alarm_device, config.quakes.wake_panel), ("VG27AQL1A", False))
+        for bad in ({"alarm_device": ""}, {"alarm_device": 3}, {"wake_panel": 1},
+                    {"unmute_for_alarm": "yes"}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                hub.config_from_mapping({"quakes": bad})
 
     def test_extra_games_must_be_names(self) -> None:
         with self.assertRaises(ValueError):

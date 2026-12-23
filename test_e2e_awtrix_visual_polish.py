@@ -37,7 +37,6 @@ import panel_scene as ps
 import pc_stats_push
 import pc_stats_preview
 import game_mode
-import sky_watch
 import quake_watch
 import scene_preview
 import new_apps_preview
@@ -176,22 +175,6 @@ class TestTier1FeatureCoverage(unittest.TestCase):
         vs.validate_awtrix_payload(payload)
         assert_payload_wire_budget(self, payload)
 
-    def test_t1_f2_05_sky_watch_payload_size(self) -> None:
-        """F2: sky_watch payload wire size is well under 2,048 bytes."""
-        plane = sky_watch.Aircraft(
-            hex_id="a1b2c3",
-            callsign="UAL456",
-            type_code="B789",
-            category="A5",
-            altitude_ft=8500,
-            track_deg=180.0,
-            distance_nm=3.2,
-            bearing_deg=0.0,
-        )
-        payload = sky_watch.build_payload(plane)
-        vs.validate_awtrix_payload(payload)
-        assert_payload_wire_budget(self, payload)
-
     def test_t1_f2_06_quake_watch_payload_size(self) -> None:
         """F2: quake_watch payload wire size is well under 2,048 bytes."""
         quake = quake_watch.Quake(
@@ -249,15 +232,6 @@ class TestTier1FeatureCoverage(unittest.TestCase):
             with Image.open(BytesIO(gif)) as img:
                 self.assertIn(img.n_frames, (2, 4, 5))
 
-    def test_t1_f3_05_aircraft_beacon_cadence(self) -> None:
-        """F3: Aircraft icon has exactly 4 frames representing 4-beat cycle with single beacon flash."""
-        frames = il.aircraft_icon(track_deg=0.0)
-        self.assertEqual(len(frames), 4)
-        # Beat 0 beacon at (x=3, y=6) is RED_HOT, other 3 are ICE
-        self.assertEqual(frames[0][6][3], vs.RED_HOT)
-        for i in (1, 2, 3):
-            self.assertEqual(frames[i][6][3], vs.ICE)
-
     def test_t1_f3_06_cycle_length_deduplication(self) -> None:
         """F3: cycle_length finds shortest repeating period to avoid redundant GIF frames."""
         f1, f2 = vs.new_frame(), vs.new_frame()
@@ -305,7 +279,6 @@ class TestTier1FeatureCoverage(unittest.TestCase):
             il.network_icon(),
             il.controller_icon(),
             il.earthquake_icon(0.5),
-            il.aircraft_icon(270.0),
         ]
         for frames in test_icons:
             for frame in frames:
@@ -431,14 +404,6 @@ class TestTier1FeatureCoverage(unittest.TestCase):
                 for y in range(8):
                     for x in range(8, 32):
                         self.assertEqual(frame[y][x], vs.BLACK)
-
-    def test_t1_f7_02_directional_aircraft_octants(self) -> None:
-        """F7: aircraft_icon produces valid directional silhouettes for all 8 octants."""
-        headings = [0, 45, 90, 135, 180, 225, 270, 315]
-        for heading in headings:
-            frames = il.aircraft_icon(float(heading))
-            self.assertEqual(len(frames), 4)
-            assert_non_black_pixels_meet_dominant_channel(self, frames[0])
 
     def test_t1_f7_03_earthquake_magnitude_scaling(self) -> None:
         """F7: earthquake_icon scales trace amplitude and color based on magnitude ratio."""
@@ -599,12 +564,6 @@ class TestTier2BoundaryAndCornerCases(unittest.TestCase):
         with Image.open(BytesIO(gif)) as img:
             self.assertEqual(img.n_frames, 1)
 
-    def test_t2_f3_bva_02_aircraft_track_degrees_boundary_wrapping(self) -> None:
-        """F3-BVA: Aircraft track degrees negative, 0, 360, and >360 wrap correctly."""
-        for deg in (-720.0, -45.0, 0.0, 359.9, 360.0, 405.0):
-            frames = il.aircraft_icon(deg)
-            self.assertEqual(len(frames), 4)
-
     def test_t2_f3_bva_03_earthquake_level_boundaries_0_33_66(self) -> None:
         """F3-BVA: Earthquake levels at exact thresholds 0.0, 0.33, 0.66, 1.0 transition cleanly."""
         for lvl in (0.0, 0.329, 0.33, 0.659, 0.66, 1.0):
@@ -740,12 +699,6 @@ class TestTier2BoundaryAndCornerCases(unittest.TestCase):
         self.assertEqual(len(under), 1)
         self.assertEqual(len(over), 1)
 
-    def test_t2_f7_bva_03_aircraft_none_track_defaults_north(self) -> None:
-        """F7-BVA: aircraft_icon(None) defaults to track 0 (North)."""
-        frames_none = il.aircraft_icon(None)
-        frames_north = il.aircraft_icon(0.0)
-        self.assertEqual(frames_none[0], frames_north[0])
-
     def test_t2_f7_bva_04_companion_unknown_mood_defaults_idle(self) -> None:
         """F7-BVA: companion_icon with unknown mood string defaults gracefully to idle."""
         frames_unknown = il.companion_icon("undefined_mood")
@@ -758,7 +711,7 @@ class TestTier2BoundaryAndCornerCases(unittest.TestCase):
             il.cpu_icon(), il.gpu_icon(), il.network_icon(), il.sun_icon(),
             il.rain_icon(), il.cloud_icon(), il.calendar_icon(), il.bell_icon(),
             il.hourglass_icon(), il.warning_icon(), il.heart_icon(), il.lock_icon(),
-            il.controller_icon(), il.earthquake_icon(), il.aircraft_icon(),
+            il.controller_icon(), il.earthquake_icon(),
             il.companion_icon(),
         ]
         for frames in icons:
@@ -845,14 +798,6 @@ class TestTier3CrossFeatureCombinations(unittest.TestCase):
         dark = scene_preview.one_bit(lane)
         # The full-CORAL pixel beside the leader survives the 1-bit threshold
         self.assertEqual(dark[7][vs.LANE_X0 + filled - 2][0], 255)
-
-    def test_t3_05_sky_watch_proximity_radar_composite_preview(self) -> None:
-        """T3-05: Sky Watch proximity radar composited frame satisfies layout, gutter, and preview sheet."""
-        plane = sky_watch.Aircraft("abc", "SWA123", "B738", "A3", 3500, 265.0, 0.9, 210.0)
-        payload = sky_watch.build_payload(plane)
-        vs.validate_awtrix_payload(payload)
-        img = new_apps_preview.row_image("Sky Watch", payload)
-        self.assertGreater(img.width, 400)
 
     def test_t3_06_quake_watch_tremor_pulse_meter_interaction(self) -> None:
         """T3-06: Quake Watch major tremor 5-beat pulse integrates cleanly with alert meter."""
@@ -962,41 +907,6 @@ class TestTier4RealWorldScenarios(unittest.TestCase):
         payload = game_mode.build_payload(reading, 45)
         vs.validate_awtrix_payload(payload)
         assert_payload_wire_budget(self, payload)
-
-    def test_t4_s3_sky_watch_proximity_radar_scenario(self) -> None:
-        """S3: Overhead airspace radar tracking commercial airliner descending on approach.
-
-        Flight: SWA1234, Boeing 737, alt 3200 ft, track 265° W, dist 0.8 nm.
-        Exercises: F1 (gutter), F2 (wire budget), F3 (beacon pulse), F4 (legibility), F6 (lane), F7 (aircraft icon).
-        """
-        airliner = sky_watch.Aircraft(
-            hex_id="a45b6c",
-            callsign="SWA1234",
-            type_code="B738",
-            category="A3",
-            altitude_ft=3200,
-            track_deg=265.0,
-            distance_nm=0.8,
-            bearing_deg=0.0,
-        )
-        self.assertEqual(sky_watch.model_label(airliner), "737")
-
-        # Aircraft icon pointing West with blinking red beacon
-        frames = il.aircraft_icon(airliner.track_deg)
-        self.assertEqual(len(frames), 4)
-        # Beat 0 beacon at (x=6, y=3) is RED_HOT (255, 25, 35)
-        self.assertEqual(frames[0][3][6], vs.RED_HOT)
-        # At beat 1, the beacon turns off (no RED_HOT pixels)
-        self.assertFalse(any(frames[1][y][x] == vs.RED_HOT for y in range(8) for x in range(8)))
-
-        # Payload generation
-        payload = sky_watch.build_payload(airliner)
-        vs.validate_awtrix_payload(payload)
-        assert_payload_wire_budget(self, payload)
-
-        # Preview row rendering
-        img = new_apps_preview.row_image("Approach Radar", payload)
-        self.assertIsInstance(img, Image.Image)
 
     def test_t4_s4_quake_watch_major_tremor_scenario(self) -> None:
         """S4: USGS feed reports major tremor (M5.4, 12 km depth, 4 min ago).

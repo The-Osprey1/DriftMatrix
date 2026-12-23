@@ -9,6 +9,10 @@ import socket
 from pathlib import Path
 
 import pytest
+
+# No test may play sound or change the PC's volume (quake_watch checks this).
+import os as _os
+_os.environ.setdefault("DRIFTMATRIX_NO_AUDIO", "1")
 from unittest.mock import MagicMock
 
 import firmware_compat
@@ -292,12 +296,6 @@ def sample_hub_config() -> dict[str, object]:
                 "Dentist appointment": "DENTIST",
                 "Team stand-up": "STANDUP",
             },
-        },
-        "planes": {
-            "enabled": False,
-            "radius_nm": 2.5,
-            "max_altitude_ft": 12000,
-            "include_light_aircraft": False,
         },
         "quakes": {
             "enabled": False,

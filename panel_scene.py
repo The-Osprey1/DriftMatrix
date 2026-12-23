@@ -4,7 +4,7 @@ Every scene here has the same shape: an 8x8 GIF icon, the black column-8
 gutter, and a 23px lane that is either a static bitmap or the firmware's own
 scrolling text over a one-row rail.  Commute, Miku and friends each carry a
 private copy of the GIF encoder and payload builder; the newer apps
-(sky_watch, quake_watch, game_mode) share this one instead.
+(quake_watch, game_mode, countdown) share this one instead.
 
 Pattern icons are tuples of strings, one per row, where "." is black and any
 other character is looked up in a palette -- the same convention as the
@@ -99,13 +99,15 @@ def pattern_frame(pattern: Sequence[str], palette: Mapping[str, RGB]) -> Frame:
     return frame
 
 
-def encode_icon_gif(frames: Sequence[Frame], beat_ms: int = FRAME_BEAT_MS) -> bytes:
-    """Encode the icon area of each frame as an 8x8 GIF on the 120 ms beat."""
+def encode_icon_gif(
+    frames: Sequence[Frame], beat_ms: int = FRAME_BEAT_MS, *, loop: bool = True
+) -> bytes:
+    """Encode an 8x8 GIF. A finite cue retains its full playback timeline."""
     if not frames:
         raise ValueError("an icon needs at least one frame")
     if beat_ms % FRAME_BEAT_MS:
         raise ValueError(f"frame delay must be a multiple of {FRAME_BEAT_MS} ms")
-    count = cycle_length(list(frames))
+    count = cycle_length(list(frames)) if loop else len(frames)
     images = []
     for frame in frames[:count]:
         image = Image.new("RGB", (ICON_WIDTH, ICON_HEIGHT), BLACK)
@@ -113,9 +115,25 @@ def encode_icon_gif(frames: Sequence[Frame], beat_ms: int = FRAME_BEAT_MS) -> by
         images.append(image)
     stream = BytesIO()
     if count > 1:
+        # Use one exact colour table for the entire animation. The ISS
+        # reflections would otherwise pay for eight local tables. Preserve
+        # the per-frame encoder for arbitrary callers with >256 colours.
+        colors = list(dict.fromkeys(pixel for image in images for pixel in image.getdata()))
+        options = {}
+        if len(colors) <= 256:
+            palette = bytes(channel for color in colors for channel in color)
+            indices = {color: index for index, color in enumerate(colors)}
+            for i, image in enumerate(images):
+                indexed = Image.new("P", image.size)
+                indexed.putpalette(palette)
+                indexed.putdata([indices[pixel] for pixel in image.getdata()])
+                images[i] = indexed
+            options["palette"] = palette
+        if loop:
+            options["loop"] = 0
         images[0].save(
             stream, format="GIF", save_all=True, append_images=images[1:],
-            duration=[beat_ms] * count, loop=0, disposal=1, optimize=False,
+            duration=[beat_ms] * count, disposal=1, optimize=False, **options,
         )
     else:
         images[0].save(stream, format="GIF", optimize=True)
@@ -210,10 +228,11 @@ def lane_payload(
 class PresenceScene:
     """Push a page while something is worth showing; remove it the moment it is not.
 
-    ``show`` pushes when the key changes (a new plane, a new quake) or when
+    ``show`` pushes when the key changes (a new quake) or when
     ``refresh_seconds`` have passed, so the page's lifetime never lapses while
-    it is still true.  ``hide`` deletes it once, only if this scene put it
-    there.  Neither raises: a tick must not kill the sender.
+    it is still true.  It also pushes again after the panel reboots, because
+    a reboot drops every pushed page.  ``hide`` deletes it once, only if this
+    scene put it there.  Neither raises: a tick must not kill the sender.
     """
 
     def __init__(self, panel: Any, app_name: str, refresh_seconds: float,
@@ -227,6 +246,12 @@ class PresenceScene:
         self.showing = False
         self.last_push_at: float | None = None
         self.revision = 0
+        self.pushed_generation: int | None = None
+
+    def _generation(self) -> int | None:
+        """The panel client's reboot count, when it keeps one."""
+        value = getattr(self.panel, "reboot_generation", None)
+        return value if type(value) is int else None
 
     def _now(self) -> float:
         return getattr(self.clock, "monotonic")()
@@ -235,7 +260,9 @@ class PresenceScene:
         now = self._now()
         changed = key != self.key
         due = self.last_push_at is None or now - self.last_push_at >= self.refresh_seconds
-        if not (changed or due or not self.showing):
+        generation = self._generation()
+        lost = generation != self.pushed_generation
+        if not (changed or due or lost or not self.showing):
             return False
         if changed:
             self.revision += 1
@@ -249,6 +276,7 @@ class PresenceScene:
         if changed:
             self.logger.info("%s now showing %s", self.app_name, key)
         self.key, self.showing, self.last_push_at = key, True, now
+        self.pushed_generation = generation
         return True
 
     def hide(self) -> bool:

@@ -165,6 +165,35 @@ def wait(stop_event, seconds, *, sleep=None):
     return False
 
 
+PAGE_CHECK_SECONDS = 30.0
+_BOOT_SLACK_SECONDS = 5
+
+
+def wait_while_page_lives(stop_event, seconds, probe, *, sleep=None, clock=None):
+    """Wait out a refresh, returning True early if a reboot took the page away.
+
+    Pushed pages live in the panel's memory. ``probe`` reads its health, or
+    None when it does not answer; an uptime shorter than this wait means the
+    panel started after the page was sent. Callers without a stop event keep
+    one plain wait.
+    """
+    if stop_event is None:
+        wait(None, seconds, sleep=sleep)
+        return False
+    clock = clock or time.monotonic
+    started, waited = clock(), 0.0
+    while True:
+        # Slow probes count against the refresh; so does a wait on a fake event.
+        remaining = seconds - max(waited, clock() - started)
+        if wait(stop_event, min(remaining, PAGE_CHECK_SECONDS)) or remaining <= PAGE_CHECK_SECONDS:
+            return False
+        waited += PAGE_CHECK_SECONDS
+        health = probe()
+        if (health is not None
+                and health.uptime_seconds + _BOOT_SLACK_SECONDS < max(waited, clock() - started)):
+            return True
+
+
 async def async_wait(stop_event, seconds):
     if stop_event is None:
         await asyncio.sleep(seconds)

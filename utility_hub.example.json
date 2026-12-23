@@ -53,18 +53,14 @@
       "Team stand-up": "STANDUP"
     }
   },
-  "planes": {
-    "enabled": false,
-    "radius_nm": 2.5,
-    "max_altitude_ft": 12000,
-    "include_light_aircraft": false,
-    "burst_poll_seconds": 20,
-    "relaxed_poll_seconds": 60
-  },
   "quakes": {
     "enabled": false,
-    "radius_km": 150,
-    "min_magnitude": 2.5
+    "radius_km": 400,
+    "min_magnitude": 2.5,
+    "sound_alarm": true,
+    "alarm_device": null,
+    "unmute_for_alarm": true,
+    "wake_panel": true
   },
   "game_mode": {
     "enabled": false,
@@ -72,6 +68,14 @@
   },
   "iss": {
     "enabled": false
+  },
+  "countdown": {
+    "enabled": false,
+    "holidays": true,
+    "events": [
+      {"name": "Trip", "date": "2027-02-06", "theme": "plane"},
+      {"name": "Birthday", "date": "03-14", "theme": "cake", "show_days": 21}
+    ]
   },
   "maintenance": {
     "enabled": false,

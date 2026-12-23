@@ -1,0 +1,489 @@
+# @name Moon
+# @desc Silver highlands, quiet stars and passing lights
+# @author Devyn + Codex + Claude
+# @version 3.1
+# Offline, 11-second visits. The disc stays in view beside its percentage
+# and a waxing or waning arrow. Rollback script is moon-panel-v3.0.ax.
+
+var HORIZON_ALT=0.30
+var HORIZON_WARM=70
+var HORIZON_TINT=0xE8A24C
+
+class Moon
+  var illum, wax, phf, pnm, pcts, valid
+  var dim, lastd, lpc, ecl
+  var hw, span0, sky, st, neb, pal
+  var litc, midc, shown, ls
+  var nr, nn, dr, nd, hc, pw, pws, cam
+  var sm, sk, sph, shw
+
+  def init()
+    self.illum=50
+    self.wax=true
+    self.phf=0.5
+    self.pnm = "SYNC"
+    self.pcts = "--%"
+    self.valid=false
+    self.dim=100
+    self.lastd=-999
+    self.lpc=-999000
+    self.ecl=0
+    self.litc=0xFFF2D9
+    self.midc=0x8291B1
+    self.shown=now_ms()
+    self.ls=-1
+    # Star colours, five meteor colours, then six pairs of sky tints.
+    self.sky=bytes("90BDFFB7E2FFF5F3FFFFFFEEFFE2D2FFC379FF8862FFFFFFFFEDD4FFAB71E36DA9795EBE0A14361230481C1440203A50241A382E3A4A1A2038203A482A14302E2A440C10421A2C5E")
+    self.hw = bytes("EC51F83F14AE4740A4706D407B147E407B147E40A4706D4014AE4740EC51F83F")
+    self.span0 = bytes("02040106000800080008000801060204")
+    # 16 far stars then 8 near ones. x, y, period in 100ms, colour.
+    self.st = bytes("030034010703580019063A031C01520123033E042B06360133014C023B044200010545051802320127004803370550011F0738022F044E003E0740062102560105063D001B045C0125052F0535034A01080155021E003B012D0745043D023506")
+    # Twilight map, four cells per byte. Runs use two bytes per span.
+    self.neb=bytes("0000000000000000005015000000000050150000000000000000000000000000A41A0000000000000000000000000000A81A0000000000650100000000000000A90600000000A42A0000000000000000540000000000E96F00000000000000000000000000A4BF01000000A41600000000000000FFFF03000000FCFF0F000000")
+    self.pal=bytes()
+    self.pal.resize(27)
+    self.nr=bytes()
+    self.nr.resize(52)
+    self.nn=0
+    self.dr=bytes()
+    self.dr.resize(104)
+    self.hc=0
+    self.pw=0
+    self.pws=nil
+    self.cam=0
+    # Sunlit grades by row. 2 highlands, 3 limb, 4 seas, 5 deep basins.
+    self.sm=bytes("00000303030300000002020202020200020404040202040202050502020405020204020204040402020203020202020200030302020202000000030303030000")
+    self.sk=bytes()
+    self.sk.resize(72)
+    self.sph=-1
+    self.shw=false
+    self.build_disc()
+    self.compute_phase()
+    self.shade()
+    self.compute_position()
+    self.build_pal()
+    self.build_map()
+  end
+
+  def on_show()
+    self.shown=now_ms()
+    self.ls=self.shown
+    self.sph=-1
+    self.cam=0
+  end
+
+  def sn(x)
+    x=x - int(x)
+    if x < 0.0 x=x + 1.0 end
+    var n=false
+    if x > 0.5
+      x=x - 0.5
+      n=true
+    end
+    var f=x * 2.0
+    var u=f * (1.0 - f)
+    var v=16.0 * u / (5.0 - 4.0 * u)
+    return n ? -v : v
+  end
+
+  def mix(a, b, n)
+    var ar=(a >> 16) & 0xFF
+    var ag=(a >> 8) & 0xFF
+    var ab=a & 0xFF
+    var br=(b >> 16) & 0xFF
+    var bg=(b >> 8) & 0xFF
+    var bb=b & 0xFF
+    return (int(ar + (br - ar) * n / 100) << 16) | (int(ag + (bg - ag) * n / 100) << 8) | int(ab + (bb - ab) * n / 100)
+  end
+
+  def name_phase()
+    if self.ecl > 0
+      self.pnm = "ECL"
+    elif self.illum<=1
+      self.pnm = "NEW"
+    elif self.illum < 49
+      self.pnm = "CRES"
+    elif self.illum<=51
+      self.pnm = "QRTR"
+    elif self.illum < 99
+      self.pnm = "GIBB"
+    else
+      self.pnm = "FULL"
+    end
+    self.pcts = str(self.illum) + "%"
+  end
+
+  def compute_phase()
+    if year() < 2020
+      self.valid=false
+      self.pnm = "SYNC"
+      self.pcts = "--%"
+      return
+    end
+    var T=(epoch_ms() / 86400000.0 - 10957.5) / 36525.0
+    var D=297.8501921 + 445267.1114034 * T
+    var M=357.5291092 + 35999.0502909 * T
+    var Mp=134.9633964 + 477198.8675055 * T
+    var F=93.2720950 + 483202.0175233 * T
+
+    var i=180.0 - D
+    i-=6.289 * self.sn(Mp / 360.0)
+    i+=2.100 * self.sn(M / 360.0)
+    i-=1.274 * self.sn((2.0 * D - Mp) / 360.0)
+    i-=0.658 * self.sn(D / 180.0)
+    i-=0.214 * self.sn(Mp / 180.0)
+    i-=0.110 * self.sn(D / 360.0)
+
+    var k=(1.0 + self.sn(i / 360.0 + 0.25)) / 2.0
+    if k < 0.0 k=0.0 end
+    if k > 1.0 k=1.0 end
+    self.illum=int(k * 100.0 + 0.5)
+
+    var dd=D / 360.0
+    dd=dd - int(dd)
+    if dd < 0.0 dd=dd + 1.0 end
+    self.wax=dd < 0.5
+    self.phf=dd
+
+    self.ecl=0
+    if self.illum>=99
+      var sf=self.sn(F / 360.0)
+      if sf < 0.0 sf=-sf end
+      if sf < 0.36
+        self.ecl=int((0.36 - sf) * 278.0)
+        if self.ecl > 100 self.ecl=100 end
+      end
+    end
+
+    self.valid=true
+    # Shower peaks in hex, month then day: Quadrantids, Lyrids, Eta
+    # Aquariids, Perseids, Orionids, Leonids, Geminids. One day each side.
+    var sp=bytes("010304160506080C0A150B110C0E"), mo=month(), dy=day(), j=0
+    self.shw=false
+    while j<14
+      if sp[j]==mo&&dy>=sp[j+1]-1&&dy<=sp[j+1]+1 self.shw=true end
+      j+=2
+    end
+    self.name_phase()
+    self.build_disc()
+  end
+
+  def compute_position()
+    var tr=12.0 + self.phf * 24.0
+    while tr>=24.0 tr-=24.0 end
+    var h=(real(hour()) + real(minute()) / 60.0) - tr
+    while h > 12.0 h-=24.0 end
+    while h < -12.0 h+=24.0 end
+
+    var alt=self.sn(h / 24.0 + 0.25)
+    var warm=0
+    if alt>=0.0&&alt < HORIZON_ALT
+      warm=int((HORIZON_ALT - alt) * HORIZON_WARM / HORIZON_ALT)
+    end
+    self.litc=self.mix(0xFFF2D9, HORIZON_TINT, warm)
+    self.midc=self.mix(0x8291B1, 0x886481, warm)
+
+    if self.ecl > 0
+      self.litc=self.mix(self.litc, 0x8B2500, self.ecl)
+      self.midc=self.mix(self.midc, 0x3D0C00, self.ecl)
+    end
+    self.hc=self.mix(0, self.litc, 17)
+    var P=self.pal, a=self.midc, b=self.litc
+    P.set(12,a,-3)
+    P.set(15,b,-3)
+    # Thin crescents need every lit pixel. Bring back terrain gradually.
+    if self.illum<45 a=self.mix(b,a,self.illum<=20 ? 0 : (self.illum-20)*4) end
+    P.set(18,self.mix(a,b,80),-3)
+    P.set(21,self.mix(a,b,50),-3)
+    P.set(24,self.mix(a,b,22),-3)
+  end
+
+  # Cache spans only when the phase changes. Bits 0..2 and 3..5 are
+  # x endpoints, 6..8 the row, 9..11 the shade. At most 52 cells.
+  def build_disc()
+    var dc=0x36476B
+    if self.illum < 20 dc=self.mix(0x36476B, 0x53688B, (20 - self.illum) * 5) end
+    if self.ecl > 0 dc=self.mix(dc, 0x2A0A06, self.ecl) end
+    if self.illum < 40 dc=self.mix(dc, 0x243759, (40 - self.illum) * 2) end
+    self.pal.set(9,dc,-3)
+    var n=0
+    var tcos=1.0 - 2.0 * (real(self.illum) / 100.0)
+    var H=self.hw, S=self.span0, W=self.wax, D=self.dr, r=0, thin=self.illum<=20
+    while r < 8
+      var eg=tcos * H.getfloat(r * 4), c=S[r * 2]
+      var last=c + S[r * 2 + 1] - 1
+      var s=c, pk=-1
+      while c<=last + 1
+        var k=-1
+        if c<=last
+          var xn=real(c) - 3.5
+          var d=W ? (xn - eg) : (-eg - xn)
+          k=d>=0.25 ? (thin ? 2 : self.sm[r*8+c]) : (d>=-0.75 ? 1 : 0)
+        end
+        if k!=pk
+          if pk>=0
+            D.set(n*2,(pk<<9)|(r<<6)|((c-1)<<3)|s,2)
+            n+=1
+          end
+          s=c
+          pk=k
+        end
+        c+=1
+      end
+      r+=1
+    end
+    self.nd=n
+  end
+
+  def shade()
+    var h=hour()
+    var m=minute()
+    if h==6&&m < 30
+      self.dim=15 + (m * 85) / 30
+    elif h==20&&m>=30
+      self.dim=100 - ((m - 30) * 85) / 30
+      if self.dim < 15 self.dim=15 end
+    elif h>=21||h < 6
+      self.dim=15
+    else
+      self.dim=100
+    end
+  end
+
+  def build_pal()
+    # Closed breathing cycle with two brighter grades for the nebula.
+    var v=int(now_ms() / 400) % 200
+    if v > 100 v=200 - v end
+    var h=hour(), S=self.sky
+    var slot=h<4 ? 0 : (h<7 ? 6 : (h<10 ? 12 : (h<18 ? 18 : (h<21 ? 24 : 30))))
+    var b=self.mix(S.get(36+slot, -3), S.get(39+slot, -3), v)
+    # Ease into the next tint over the final hour, so dusk deepens to night.
+    if h==3||h==6||h==9||h==17||h==20||h==23
+      var n=(slot+6)%36
+      b=self.mix(b, self.mix(S.get(36+n, -3), S.get(39+n, -3), v), minute()*100/60)
+    end
+    var i=0
+    while i < 3
+      var co=i==0 ? b : (i==1 ? self.mix(0,b,145) : self.mix(0,self.mix(b,0x3B1C57,48),190))
+      self.pal.set(i * 3, self.mix(0, co, self.dim), -3)
+      i+=1
+    end
+  end
+
+  def build_map()
+    var d=int(now_ms() / 3400) % 64
+    if d==self.lastd return end
+    self.lastd=d
+    var N=self.neb, R=self.nr, k=0, y=0
+    while y < 8
+      var yo=y * 16, x=0, s=0, pv=0
+      while x<=32
+        var n=0
+        if x < 32
+          var col=(x+d)%64
+          n=(N[yo + col/4] >> ((col%4)*2)) & 3
+        end
+        if n!=pv
+          if pv > 0&&k < 26
+            R.set(k * 2, s | ((x - 1) << 5) | (y << 10) | ((pv - 1) << 13), 2)
+            k+=1
+          end
+          s=x
+          pv=n
+        end
+        x+=1
+      end
+      y+=1
+    end
+    self.nn=k
+  end
+
+  def loop()
+    var t=now_ms()
+    self.shade()
+    if !self.valid||t - self.lpc > 60000
+      self.compute_phase()
+      self.lpc=t
+    end
+    self.compute_position()
+    self.build_pal()
+    self.build_map()
+  end
+
+  def should_show()
+    if !self.valid return false end
+    var elapsed=now_ms()-self.ls
+    if self.ls<0||elapsed<0 return true end
+    var h=hour()
+    if h>=7&&h<10 return elapsed>=120000 end
+    var pace=shared.get("nowplaying.pace")
+    if pace!=nil
+      var age=shared.age("nowplaying.pace")
+      if age==nil||age<0||age>=10000 pace=nil end
+    end
+    if pace=="b" return elapsed>=90000 end
+    return h<10||h>=17||pace=="m"||elapsed>=60000
+  end
+
+  def duration()
+    return 11000
+  end
+
+  def draw()
+    clear()
+    var t=now_ms()
+    var c=(t - self.shown) % 11000
+    # After the opening, the card slides in and the disc moves aside with
+    # it. Both then hold until the visit ends: nothing leaves mid-visit.
+    var aim=0
+    if t-self.shown>=4900
+      aim=22
+    elif c>=3800
+      var p=real(c - 3800) / 1100.0
+      aim=int(22.0 * (p * p * (3.0 - 2.0 * p)) + 0.5)
+    end
+    # Limit movement to one column per completed frame.
+    if aim > self.cam self.cam+=1 elif aim < self.cam self.cam-=1 end
+    var df=real(self.dim) / 100.0, k=self.cam
+    # Keep one dark column between the sky and the card.
+    self.nebula(k > 0 ? 30 - k : 31)
+    self.draw_stars(t, real(k), df)
+    if self.valid&&k==0&&t-self.shown<3800 self.passage(c, df) end
+    self.draw_moon_body(real(k / 2))
+    if k > 0 self.draw_card(32 - k, t) end
+  end
+
+  def nebula(edge)
+    var R=self.nr, P=self.pal, n=self.nn, i=0
+    while i < n
+      var p=R.get(i * 2, 2), col=P.get((p >> 13) * 3, -3), a=p & 31, b=(p >> 5) & 31, y=(p >> 10) & 7
+      if a<=edge line(a, y, b>edge ? edge : b, y, col) end
+      i+=1
+    end
+  end
+
+  # Drift between visits, parallax during the pan. Warm the entire cache
+  # on entry, then refresh a third of the smooth pulses per frame.
+  def draw_stars(t, cam, df)
+    var T=self.st, K=self.sk, ph=self.sph, d=(self.shown/13000)%64
+    var shift=int(cam*0.34+0.5), i=0, lim=self.cam>0 ? 31-self.cam : 32
+    self.sph=(ph+1)%3
+    while i<24
+      if i==16 shift=self.cam d*=2 end
+      var j=i*4, u=(T[j]+d)%64
+      if u<32
+        if ph<0||i%3==ph
+          var P=T[j+2]*100
+          var v=self.sn(real((t%P+i*370)%P)/real(P))
+          var n=int((i<16 ? 36.0+18.0*v : 62.0+33.0*v)*df)
+          K.set(i*3,self.mix(0,self.sky.get(T[j+3]*3,-3),n),-3)
+        end
+        var x=u-shift
+        if x>=0&&x<lim pixel(x,T[j+1],K.get(i*3,-3)) end
+      end
+      i+=1
+    end
+  end
+
+  # One event at most. Meteor embers follow the same path as the head.
+  # A satellite briefly catches sunlight on either side of the disc.
+  # Near a real shower peak most visits open with a meteor.
+  def passage(c, df)
+    var slot=(self.shown/13000)%11
+    if slot==5||slot%2==0&&(slot==0||self.shw)
+      var m=c-1000
+      if m<0||m>=1200 return end
+      var h=m/80, k=0
+      while k<5&&k<=h
+        var x=h-k
+        if x<11
+          var v=k==0 ? 100 : 107-k*17-(m%80)/5
+          if m<160 v=v*m/160 elif m>920 v=v*(1200-m)/280 end
+          pixel(slot%2==0 ? x : 31-x,1+x/2,self.mix(0,self.sky.get(21+k*3,-3),int(v*df)))
+        end
+        k+=1
+      end
+    elif slot==3&&c>=350&&c<3550
+      var m=c-350, x=m/100, y=5-x/7
+      if x>=12&&x<=19 return end
+      var a=m%1600-800
+      if a<0 a=-a end
+      var v=a<320 ? 100-a/5 : 36
+      pixel(x,y,self.mix(0,0xDCFFFF,int(v*df)))
+      if v>55
+        var w=self.mix(0,0x88C4FF,int((v-55)*df))
+        pixel(x-1,y,w)
+        pixel(x+1,y,w)
+      end
+    end
+  end
+
+  def draw_moon_body(cam)
+    var bx=12-int(cam)
+    if !self.valid||self.illum>=96
+      var hc=self.valid ? self.hc : 0x9BB0CF, S=self.span0, hr=0
+      var halo=self.valid ? 1 : 0
+      while hr < 8
+        var hr2=hr * 2, x=bx + S[hr2]
+        var a=x-halo, b=x+S[hr2+1]-1+halo
+        # The disc will cover the middle. Use one call for both edges.
+        if self.valid
+          line(a,hr,b,hr,hc)
+        else
+          pixel(a,hr,hc)
+          pixel(b,hr,hc)
+        end
+        hr+=1
+      end
+      if !self.valid return end
+    end
+    var D=self.dr, P=self.pal, i=0
+    while i<self.nd
+      var p=D.get(i*2,2), a=bx+(p&7), b=bx+((p>>3)&7)
+      var r=(p>>6)&7, col=P.get(9+(p>>9)*3,-3)
+      if a<b line(a,r,b,r,col) else pixel(a,r,col) end
+      i+=1
+    end
+  end
+
+  # Card from x0 to x0+21. Rows 1-5 hold an arrow (up while waxing, down
+  # while waning) and the percentage, or the phase word at new, full or
+  # an eclipse. Row 7 is the lit fraction as a rail whose glint runs the
+  # way the light is going.
+  def draw_card(x0, t)
+    var v=self.valid, i=self.illum, s=self.pcts
+    var cue=v&&self.ecl==0&&i>1&&i<99
+    if !cue s=self.pnm end
+    if self.pws!=s
+      self.pw=text_ink_width(s)
+      self.pws=s
+    end
+    var w=self.pw
+    if cue&&w<=18 w+=4 else cue=false end
+    var ax=x0 + (22 - w) / 2, lc=self.litc
+    if cue&&ax<30
+      var y=self.wax ? 1 : 5, d=self.wax ? 1 : -1
+      pixel(ax+1, y, lc)
+      line(ax, y+d, ax+2, y+d, lc)
+      pixel(ax+1, y+2*d, lc)
+      pixel(ax+1, y+3*d, lc)
+      pixel(ax+1, y+4*d, lc)
+      ax+=4
+    end
+    if ax<32 text(ax, 6, s, v ? (self.ecl > 0 ? 0xE87A5A : 0xC4D6EC) : 0xFFD27F) end
+    var f=v ? i * 21 / 100 : 0, b=self.midc
+    line(x0, 7, x0 + 21, 7, self.mix(0, b, 22))
+    if f > 0 line(x0, 7, x0 + f - 1, 7, b) end
+    pixel(x0 + f, 7, lc)
+    if cue&&f > 1
+      var m=(t / 120) % (f + 5)
+      if m < f pixel(self.wax ? x0 + m : x0 + f - 1 - m, 7, self.mix(b, lc, 55)) end
+    end
+  end
+
+end
+
+# The runtime retains just this instance.
+var page=Moon()
+Moon.init=nil
+return page

@@ -124,3 +124,28 @@ def test_reminder_is_opt_in_and_strictly_validated():
     assert utility_hub.config_from_mapping({"desk_reminder": {"enabled": True}}).reminders_enabled
     with pytest.raises(ValueError):
         utility_hub.config_from_mapping({"desk_reminder": {"enabled": "false"}})
+
+
+def test_a_momentarily_locked_file_is_replaced_on_a_later_try(tmp_path, monkeypatch):
+    """Windows answered "Access is denied" once on the live clock's status file."""
+    path = tmp_path / "status.json"
+    replace, calls = reminder.os.replace, []
+
+    def locked_once(source, target):
+        calls.append(target)
+        if len(calls) == 1:
+            raise PermissionError("in use")
+        replace(source, target)
+
+    monkeypatch.setattr(reminder.os, "replace", locked_once)
+    reminder.atomic_json(path, {"ok": True})
+    assert json.loads(path.read_text()) == {"ok": True}
+    assert [item.name for item in tmp_path.iterdir()] == ["status.json"]
+
+
+def test_a_permanently_locked_file_still_reports_the_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(reminder.os, "replace", Mock(side_effect=PermissionError("in use")))
+    monkeypatch.setattr(reminder.time, "sleep", Mock())
+    with pytest.raises(PermissionError):
+        reminder.atomic_json(tmp_path / "status.json", {})
+    assert list(tmp_path.iterdir()) == []

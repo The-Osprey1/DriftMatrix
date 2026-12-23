@@ -28,7 +28,7 @@ import json
 import math
 from typing import Any, Iterable, Mapping, Sequence
 
-from visual_system import LANE_X0 as GLANCE_LANE_X0, gamma_lerp, render_glance_lane, format_remaining_time
+from visual_system import LANE_X0 as GLANCE_LANE_X0, render_glance_lane, format_remaining_time
 from PIL import Image
 
 
@@ -178,23 +178,21 @@ FONT_3X5: dict[str, tuple[str, ...]] = {
 
 PIP_X = (5, 9, 13, 17)
 
-# A Pomodoro tomato (2026-10-03, to the Now Playing standard): a red fruit
-# shaded at its lower right with a highlight, green stem and leaves, and a
-# two-pixel bead sweeping a dial ring round its face like a kitchen timer.
-# Every pixel stays lit; only colour moves, so the silhouette never blinks.
+# Light comes from the upper left. The recessed dial has a dark red bezel
+# and one fixed glint on the tomato's shoulder, outside the moving hand.
 TOMATO_ART = (
-    "...LL...",
-    "..LGGL..",
-    ".RRRRRR.",
-    "RRRRRRRR",
-    "RhRRRRRR",
-    "RRRRRRRR",
+    "....L...",
+    ".LGGLGL.",
+    ".RRLLRR.",
+    ".hRDDDRs",
+    "RRRDsDRs",
+    "RRRDDDRs",
     ".RRRRRs.",
     "..ssss..",
 )
 TOMATO_TONES: dict[str, RGB] = {
-    "R": (255, 70, 70), "h": (255, 210, 200), "s": (200, 40, 50),
-    "L": (60, 220, 110), "G": (130, 255, 150),
+    "R": (255, 79, 61), "h": (255, 194, 130), "s": (207, 37, 70),
+    "D": (200, 28, 44), "L": (35, 203, 123), "G": (142, 248, 97),
 }
 FOCUS_BEAD_PATH: tuple[tuple[int, int], ...] = (
     (3, 3), (4, 3), (5, 3), (5, 4), (5, 5), (4, 5), (3, 5), (3, 4),
@@ -222,10 +220,12 @@ MUG_FOOT = frozenset((x, 7) for x in range(1, 6))
 MUG_HANDLE = frozenset({(6, 4), (7, 4), (7, 5), (7, 6), (6, 6)})
 MUG_COFFEE = frozenset((x, 4) for x in range(2, 5))
 MUG_TONES: dict[str, RGB] = {
-    "rim": (255, 214, 140), "wall": (255, 150, 45), "dark": (220, 120, 36), "coffee": (150, 80, 30),
+    "rim": (255, 231, 176), "wall": (255, 160, 54), "dark": (211, 88, 45),
+    "coffee": (134, 50, 36), "ceramic": (255, 205, 101),
 }
-STEAM_TRACK: RGB = (170, 205, 230)
-STEAM_HEAD: RGB = (236, 246, 255)
+STEAM_TRACK: RGB = (82, 153, 212)
+STEAM_HEAD: RGB = (238, 249, 255)
+STEAM_WAKE: RGB = (117, 215, 244)
 STEAM_PATH_A: tuple[tuple[int, int], ...] = (
     (2, 2), (2, 1), (3, 1), (3, 0), (3, 1), (2, 1)
 )
@@ -242,19 +242,17 @@ READY_ARROW = frozenset(
 )
 READY_TIP = frozenset({(6, 3)})
 
-DONE_CHECK = frozenset(
-    {
-        (1, 4), (2, 4), (2, 5), (3, 5), (3, 6),
-        (4, 6), (4, 5), (5, 5), (5, 4), (6, 4), (6, 3),
-    }
-)
+DONE_CHECK = frozenset({(1, 4), (2, 5), (3, 6), (4, 5), (5, 4), (6, 3), (7, 2)})
+# A warm spark opens and settles as light follows the check's rising bevel.
+# Keep the mint stroke intact and land back on the static icon.
 DONE_SPARKLE_STEPS: tuple[frozenset[tuple[int, int]], ...] = (
     frozenset(),
-    frozenset({(1, 2), (4, 2), (6, 2)}),
-    frozenset({(0, 2), (4, 1), (7, 2)}),
-    frozenset({(4, 0)}),
+    frozenset({(2, 2)}),
+    frozenset({(2, 1), (2, 0), (1, 1), (3, 1), (2, 2)}),
+    frozenset({(1, 1), (3, 1)}),
     frozenset(),
 )
+DONE_GLINT = ((), ((2, 6), (3, 7)), ((4, 6), (5, 5)), ((6, 4), (7, 3)), ())
 
 
 def normalize_state(value: Any) -> FocusState:
@@ -613,7 +611,7 @@ def _focus_icon(phase: int | None, *, paused: bool) -> Frame:
         index = int(phase) % len(FOCUS_BEAD_PATH)
         tail = FOCUS_BEAD_PATH[index]
         head = FOCUS_BEAD_PATH[(index + 1) % len(FOCUS_BEAD_PATH)]
-        _put(frame, *tail, gamma_lerp(frame[tail[1]][tail[0]], PEARL, 0.5))
+        _put(frame, *tail, GOLD)
         _put(frame, *head, PEARL)
     return frame
 
@@ -629,32 +627,45 @@ def _mug_icon(
     _paint(frame, MUG_RIM, MUG_TONES["rim"])
     _paint(frame, MUG_FOOT | MUG_HANDLE, MUG_TONES["dark"])
     _paint(frame, MUG_COFFEE, MUG_TONES["coffee"])
+    # A ceramic lip and a curved highlight keep the hollow handle legible.
+    _paint(frame, ((2, 5), (2, 6), (3, 5), (4, 5), (6, 4)), MUG_TONES["ceramic"])
+    _paint(frame, ((3, 6), (4, 6)), MUG_TONES["wall"])
+    _put(frame, 2, 5, PEARL)
     paths = (STEAM_PATH_A, STEAM_PATH_B) if long_break else (STEAM_PATH_A,)
-    for path in paths:
+    for plume, path in enumerate(paths):
         _paint(frame, path, STEAM_TRACK)
+        if phase is not None and not paused:
+            # Opposite phases, with a softer trailing pixel. The returning
+            # curl is distinguishable from the rising one at the same point.
+            index = (int(phase) + plume * (len(path) // 2)) % len(path)
+            _put(frame, *path[index - 1], STEAM_WAKE)
+            _put(frame, *path[index], STEAM_HEAD)
     if paused:
         _paint(frame, BREAK_PAUSE_BARS, PEARL)
-    elif phase is not None:
-        index = int(phase) % len(STEAM_PATH_A)
-        _put(frame, *STEAM_PATH_A[index], STEAM_HEAD)
-        if long_break:
-            second = (index + len(STEAM_PATH_B) // 2) % len(STEAM_PATH_B)
-            _put(frame, *STEAM_PATH_B[second], STEAM_HEAD)
     return frame
 
 
 def _done_icon(phase: int | None) -> Frame:
     frame = new_frame(ICON_WIDTH)
     _paint(frame, DONE_CHECK, MINT)
+    _paint(frame, ((x, y + 1) for x, y in DONE_CHECK), TEAL_DIM)
     if phase is not None:
         step = min(max(0, int(phase)), len(DONE_SPARKLE_STEPS) - 1)
-        _paint(frame, DONE_SPARKLE_STEPS[step], PEARL)
+        _paint(frame, DONE_SPARKLE_STEPS[step], AMBER if step == 3 else GOLD)
+        if step == 2:
+            _put(frame, 2, 1, PEARL)
+        if DONE_GLINT[step]:
+            trail, head = DONE_GLINT[step]
+            _put(frame, *trail, TEAL)
+            _put(frame, *head, ICE)
     return frame
 
 
 def _ready_icon() -> Frame:
     frame = new_frame(ICON_WIDTH)
     _paint(frame, READY_ARROW, MINT)
+    _paint(frame, ((4, 4), (5, 4), (4, 5)), TEAL_DIM)
+    _paint(frame, ((4, 1), (5, 2)), ICE)
     _paint(frame, READY_TIP, PEARL)
     return frame
 
@@ -730,7 +741,7 @@ def motion_points(
         return frozenset(points)
     if normal_state is FocusState.FOCUS_DONE_CUE:
         index = min(max(0, int(phase)), len(DONE_SPARKLE_STEPS) - 1)
-        return DONE_SPARKLE_STEPS[index]
+        return DONE_SPARKLE_STEPS[index].union(DONE_GLINT[index])
     return frozenset()
 
 
@@ -902,11 +913,20 @@ def validate_frames(frames: Iterable[Frame]) -> None:
         raise ValueError("Focus Sprint animation needs at least one frame")
 
 
-def _image(frame: Frame) -> Image.Image:
-    width = len(frame[0])
-    image = Image.new("RGB", (width, HEIGHT), BLACK)
-    image.putdata([color for row in frame for color in row])
-    return image
+def _indexed_icons(frames: list[Frame]) -> tuple[list[Image.Image], bytes]:
+    """Keep the full shaded palette and pay for one color table per loop."""
+    colors = list(dict.fromkeys(pixel for frame in frames for row in frame for pixel in row))
+    if len(colors) > 256:
+        raise ValueError("Focus artwork exceeds the exact GIF palette")
+    palette = bytes(channel for color in colors for channel in color)
+    indices = {color: index for index, color in enumerate(colors)}
+    images = []
+    for frame in frames:
+        image = Image.new("P", (ICON_WIDTH, ICON_HEIGHT))
+        image.putpalette(palette)
+        image.putdata([indices[pixel] for row in frame for pixel in row])
+        images.append(image)
+    return images, palette
 
 
 @lru_cache(maxsize=32)
@@ -916,7 +936,7 @@ def _cached_icon_gif(
     long_break: bool,
 ) -> bytes:
     frames, durations, loops = _icon_sequence(state, motion, long_break=long_break)
-    images = [_image(frame) for frame in frames]
+    images, palette = _indexed_icons(frames)
     stream = BytesIO()
     if len(images) == 1:
         images[0].save(stream, format="GIF", optimize=True)
@@ -927,7 +947,8 @@ def _cached_icon_gif(
             "append_images": images[1:],
             "duration": list(durations),
             "disposal": 1,
-            "optimize": True,
+            "optimize": False,
+            "palette": palette,
         }
         if loops:
             options["loop"] = 0

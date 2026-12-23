@@ -392,23 +392,21 @@ def controller_icon() -> list[Frame]:
     return frames
 
 def gamepad_icon() -> list[Frame]:
-    """8x8 controller (2026-10-03, to the Now Playing standard).
-
-    A shaded body (lit top edge, shadowed grips), a PEARL d-pad cross and four
-    face buttons always softly lit in their colours; each beat one is pressed
-    and flashes toward PEARL, in the order 1 (top) -> 3 (right) -> 2 (left) ->
-    4 (bottom).  Every lit pixel keeps a dominant channel >= 174 except the
-    grip shadow, which may fade at brightness 1.
-    """
+    """Shoulder catches the light on a press. All four buttons stay visible."""
     frames = []
-    for lit in "1324":
+    for beat, lit in enumerate("1324"):
         f = new_frame()
         for y, row in enumerate(GAMEPAD_BODY):
             for x, ch in enumerate(row):
                 if ch in GAMEPAD_TONES:
                     put_pixel(f, x, y, GAMEPAD_TONES[ch])
+        # Alternating shoulder reflections and the thumb rocking across
+        # the d-pad keep the grip outline still, even at brightness one.
+        put_pixel(f, (2, 3, 4, 3)[beat], 1, ICE)
         for x, y in GAMEPAD_DPAD:
             put_pixel(f, x, y, GAMEPAD_DPAD_COLOR)
+        dx, dy = ((2, 2), (3, 3), (2, 4), (1, 3))[beat]
+        put_pixel(f, dx, dy, (89, 185, 255))
         for key, (x, y) in GAMEPAD_BUTTONS.items():
             colour = GAMEPAD_BUTTON_COLORS[key]
             put_pixel(f, x, y, gamma_lerp(colour, PEARL, 0.65) if key == lit else colour)
@@ -419,14 +417,15 @@ def gamepad_icon() -> list[Frame]:
 GAMEPAD_BODY = (
     "........",
     ".TTTTTT.",
-    "TBBBBBBT",
-    "BBBBBBBB",
-    "BBBBBBBB",
-    "BBB..BBB",
-    ".S....S.",
+    "LBBBBBBL",
+    "LBBBBBBS",
+    "BBBSBBBS",
+    "LB....BS",
+    "SS....SS",
     "........",
 )
-GAMEPAD_TONES = {"T": (206, 132, 255), "B": (160, 84, 230), "S": (96, 46, 150)}
+GAMEPAD_TONES = {"T": (191, 136, 255), "L": (126, 176, 255),
+                 "B": (107, 58, 206), "S": (68, 42, 177)}
 GAMEPAD_DPAD = ((2, 2), (1, 3), (2, 3), (3, 3), (2, 4))
 GAMEPAD_DPAD_COLOR = (232, 232, 244)
 GAMEPAD_BUTTONS = {"1": (5, 2), "3": (6, 3), "2": (4, 3), "4": (5, 4)}
@@ -555,178 +554,6 @@ def earthquake_icon(
     return frames
 
 
-# ---------------------------------------------------------------- Aircraft & Rotorcraft
-
-# One silhouette per kind of aircraft, each drawn nose-up (N) and nose to the
-# upper right (NE); the other six headings are quarter turns of those two.
-# "B" is the body, "L" the tail beacon that blinks RED_HOT on beat 0.
-# Drawn in the 7x7 box at top left so a quarter turn keeps row and column 7 empty.
-# Diagonals are hand-drawn to preserve crisp single-pixel fuselages and wings.
-_AIRCRAFT_SILHOUETTES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
-    # Swept wings with a visible sweep, wide tailplane.
-    "airliner": (
-        (
-            "...B...",
-            "...B...",
-            "..BBB..",
-            ".BBBBB.",
-            "BB.B.BB",
-            "...B...",
-            "..BLB..",
-        ),
-        (
-            "......B",
-            ".....B.",
-            ".BBBB..",
-            "...BB..",
-            "..B.B..",
-            "BL..B..",
-            ".B.....",
-        ),
-    ),
-    # Straight wing right behind the nose, long thin tail: Cessna or Piper.
-    "light": (
-        (
-            "...B...",
-            "BBBBBBB",
-            "...B...",
-            "...B...",
-            "...B...",
-            ".BBLBB.",
-            ".......",
-        ),
-        (
-            "..B....",
-            "...B.B.",
-            "....B..",
-            "...B.B.",
-            "B.B...B",
-            ".L.....",
-            "..B....",
-        ),
-    ),
-    # Small swept wing set far back, like a dart: business jet.
-    "jet": (
-        (
-            "...B...",
-            "...B...",
-            "...B...",
-            "..BBB..",
-            ".BBBBB.",
-            "...B...",
-            "..BLB..",
-        ),
-        (
-            "......B",
-            ".....B.",
-            "....B..",
-            ".BBB...",
-            "..BB...",
-            "BL.B...",
-            ".B.....",
-        ),
-    ),
-}
-
-# Side view with rotor on top and tail beacon at row 3 col 7.
-# A helicopter's heading matters less than telling it apart at a glance, so it does not rotate.
-_HELI_SILHOUETTE: tuple[str, ...] = (
-    "BBBBBBB.",
-    "...B....",
-    ".BBBB...",
-    "BBBBBBBL",
-    ".BBBB...",
-    "..B.B...",
-    ".BBBBB..",
-    "........",
-)
-
-AIRCRAFT_DEFAULT_COLORS: dict[str, RGB] = {
-    "airliner": ICE,
-    "light": MINT,
-    "jet": ICE,
-    "heli": GOLD,
-}
-
-_COMPASS_OCTANTS: dict[str, int] = {
-    "N": 0, "NORTH": 0,
-    "NE": 1, "NORTHEAST": 1,
-    "E": 2, "EAST": 2,
-    "SE": 3, "SOUTHEAST": 3,
-    "S": 4, "SOUTH": 4,
-    "SW": 5, "SOUTHWEST": 5,
-    "W": 6, "WEST": 6,
-    "NW": 7, "NORTHWEST": 7,
-}
-
-
-def _rotate_pattern(pattern: tuple[str, ...], quarter_turns: int) -> tuple[str, ...]:
-    """Rotate clockwise inside the 7x7 box at the top-left, keeping row/col 7 empty."""
-    grid = [row[:7].ljust(7, ".") for row in pattern[:7]]
-    for _ in range(quarter_turns % 4):
-        grid = ["".join(grid[6 - c][r] for c in range(7)) for r in range(7)]
-    return tuple(row + "." for row in grid) + ("........",)
-
-
-def heading_pattern(
-    track_deg: float | int | str | None = None,
-    kind: str = "airliner",
-) -> tuple[str, ...]:
-    """Return 8x8 pattern strings for the given heading and aircraft kind."""
-    k = kind.lower()
-    if k in ("heli", "helicopter", "rotorcraft"):
-        return _HELI_SILHOUETTE
-    if k not in _AIRCRAFT_SILHOUETTES:
-        k = "airliner"
-
-    if track_deg is None:
-        octant = 0
-    elif isinstance(track_deg, str):
-        cleaned = track_deg.strip().upper()
-        if cleaned in _COMPASS_OCTANTS:
-            octant = _COMPASS_OCTANTS[cleaned]
-        else:
-            try:
-                deg = float(cleaned)
-                octant = int(((deg % 360) + 22.5) // 45) % 8
-            except ValueError:
-                octant = 0
-    else:
-        octant = int(((float(track_deg) % 360) + 22.5) // 45) % 8
-
-    north, northeast = _AIRCRAFT_SILHOUETTES[k]
-    return _rotate_pattern(north if octant % 2 == 0 else northeast, octant // 2)
-
-
-def aircraft_icon(
-    track_deg: float | int | str | None = None,
-    kind: str = "airliner",
-    color: RGB | None = None,
-) -> list[Frame]:
-    """8x8 directional aircraft silhouette with blinking beacon.
-
-    Args:
-        track_deg: Heading angle in degrees (0..360, clockwise from north),
-                   compass string ('N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'),
-                   or None (defaults to north). Ignored for rotorcraft ('heli').
-        kind: Aircraft category ('airliner', 'light', 'jet', 'heli').
-        color: Optional body color override. Defaults to category canonical color:
-               ICE for airliner/jet, MINT for light, GOLD for heli.
-
-    Returns:
-        4-frame list of 8x8 frames (120 ms cadence):
-        Beat 0: Tail beacon is RED_HOT (flash).
-        Beats 1..3: Tail beacon is body color (rest).
-    """
-    k = kind.lower()
-    body = color if color is not None else AIRCRAFT_DEFAULT_COLORS.get(k, ICE)
-    pat = heading_pattern(track_deg, k)
-    return [
-        _build_frame(pat, {"B": body, "L": (RED_HOT if beat == 0 else body)})
-        for beat in range(4)
-    ]
-
-
 # ---------------------------------------------------------------- Character Avatars
 
 COMPANION_BEAT_MS = 240  # a gentle 1.92 s cycle, on the panel's 120 ms beat
@@ -751,12 +578,12 @@ COMPANION_PALETTES: dict[str, dict[str, RGB]] = {
 COMPANION_TONES = COMPANION_PALETTES["idle"]
 COMPANION_ART = (
     "..LLLL..",
-    ".LBBBBL.",
-    "LSSSSSSS",
-    "LSbbbbSS",
-    "LSbbbbSS",
-    ".LbbbbS.",
-    "..SSSS..",
+    ".LBBBBb.",
+    "LSSSSSSB",
+    "BSSSSSSB",
+    "BSSSSSSB",
+    ".BbbbbB.",
+    "..BbbB..",
     "..F..F..",
 )
 COMPANION_EYES = ((2, 2), (5, 2))  # top-left of each 2x2 eye
@@ -790,19 +617,24 @@ def companion_icon(mood: str = "idle") -> list[Frame]:
         bob = 1 if t >= (4 if mood_str == "sleep" else 5) else 0
         # The light belongs to the object: a broad upper-left highlight and
         # gently changing body tone, rather than a white dot orbiting the face.
-        breath = (0.96, 0.98, 1.0, 0.99, 0.97, 0.94, 0.92, 0.93)[t]
+        breath = (0.94, 0.98, 1.0, 0.98, 0.94, 0.92, 0.90, 0.92)[t]
         for y, row in enumerate(COMPANION_ART):
             for x, ch in enumerate(row):
                 if ch in tones:
-                    colour = tones[ch] if ch in ('L', 'S', 'F') else tuple(round(c * breath) for c in tones[ch])
+                    colour = tuple(round(c * breath) for c in tones[ch]) if ch == "b" else tones[ch]
                     put(x, y + (bob if y < 7 else 0), colour)
         put(1, 1 + bob, PEARL)
+        # Keep the cheeks and visor separated even in the dipped pose.
+        put(0, 3 + bob, tones["L"])
+        put(7, 3 + bob, tones["F"])
         blink = t == COMPANION_FRAMES - 1
         look = (0, 1, 1, 0, -1, -1, 0, 0)[t] if mood_str == "idle" else 0
 
         def open_eyes() -> None:
             for ex, ey in COMPANION_EYES:
                 if blink:
+                    put(ex, ey + bob, tones["b"])
+                    put(ex + 1, ey + bob, tones["b"])
                     put(ex, ey + 1 + bob, COMPANION_PUPIL)
                     put(ex + 1, ey + 1 + bob, COMPANION_PUPIL)
                     continue
@@ -832,7 +664,10 @@ def companion_icon(mood: str = "idle") -> list[Frame]:
             for x in range(1, 7):
                 put(x, 2 + bob, GOLD)
             # Reflection sweeps back rather than jumping across the glasses.
-            put((1, 2, 3, 4, 5, 6, 5, 4)[t], 2 + bob, PEARL)
+            # Two reflections move together within the lenses.
+            for lens in (1, 4):
+                put(lens + (0, 0, 1, 2, 2, 2, 1, 0)[t], 2 + bob, PEARL)
+            put(4, 3 + bob, GOLD)
             put(3, 5 + bob, tones["S"])
             put(4, 5 + bob, tones["S"])
         elif mood_str == "on_air":
@@ -845,6 +680,7 @@ def companion_icon(mood: str = "idle") -> list[Frame]:
             put(6, 5 + bob, RED_HOT)
             put(5, 5 + bob, PEARL)  # headset boom microphone
             put(3, 5 + bob, COMPANION_PUPIL)
+            put(4, 5 + bob, COMPANION_PUPIL if t in (2, 3, 6) else tones["b"])
             if t in (2, 3, 6):
                 put(3, 4 + bob, COMPANION_PUPIL)
         elif mood_str == "rest":
@@ -858,16 +694,22 @@ def companion_icon(mood: str = "idle") -> list[Frame]:
             put(6, 5 + bob, MINT)
             put(7, 4 + bob, AMBER)
             put(7, 5 + bob, AMBER)
-            # Curl upward and back into the cup; no left-to-right wrap jump.
-            steam_x, steam_y = ((6, 3), (7, 2), (7, 1), (6, 0),
-                                (5, 0), (5, 1), (6, 2), (6, 3))[t]
-            put(steam_x, steam_y, COMPANION_STEAM)
+            # Two rising curls, fading as they clear the mug. Each new
+            # wisp starts at the rim, never travelling back into the drink.
+            step = t % 4
+            steam_x = ((6, 7, 7, 6), (6, 6, 7, 7))[t // 4][step]
+            put(steam_x, 3 + bob - step, (COMPANION_STEAM, ICE, ICE, tones["L"])[step])
         else:  # sleep
             closed_eyes(COMPANION_PUPIL)
             # A little nightcap, with the tassel rocking softly as it breathes.
+            for x in (2, 3, 4):
+                put(x, bob, tones["F"])
             put(5, 0 + bob, VIOLET)
             put(6, 0 + bob, VIOLET)
             put(7, (1 if t in (2, 3, 4, 5) else 0) + bob, PEARL)
+            put(3, 5 + bob, tones["S"])
+            if t in (2, 3, 4):
+                put(4, 5 + bob, tones["S"])
         frames.append(f)
     return frames
 
@@ -986,7 +828,7 @@ def weather_icon(condition: str = "clear", is_day: bool = True) -> list[Frame]:
     kind = WEATHER_ALIASES.get(key, "clear")
 
     if weather_icons is not None:
-        art_frames, _ = weather_icons.frames(kind, is_day=is_day)
+        art_frames, _ = weather_icons.panel_frames(kind, is_day=is_day)
         frames: list[Frame] = []
         for art in art_frames:
             f = new_frame()

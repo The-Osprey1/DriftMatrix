@@ -24,6 +24,7 @@ from typing import Iterable
 
 from PIL import Image
 
+from panel_scene import encode_icon_gif
 from visual_system import LANE_X0 as GLANCE_LANE_X0, gamma_lerp, render_glance_lane
 
 
@@ -268,13 +269,24 @@ def lane_bytes(
     return bytes(channel for row in frame for color in row for channel in color)
 
 
-def _paint_arcs(state: NetworkState, levels: tuple[float, float, float, float]) -> Frame:
+def _paint_arcs(state: NetworkState, levels: tuple[float, float, float, float],
+                phase: int | None = None) -> Frame:
     frame = new_frame(ICON_WIDTH)
     colour = LABEL_COLORS[state] if state is not NetworkState.SLOW else AMBER
-    tint = tuple(max(0, min(255, round(c * ARC_TINT))) for c in colour)
+    tint = tuple(round(c * ARC_TINT) for c in colour)
+    sweep = (1.0, 0.6, 0.22, 0.0, 0.1, 0.36)
     for arc, level in zip(WIFI_ARCS, levels):
-        shade = gamma_lerp(tint, colour, level)  # type: ignore[arg-type]
-        _paint(frame, arc, shade)
+        if level == 1:
+            _paint(frame, arc, colour)
+            continue
+        # A packet travels from the crown to both ends of the arc. Omitted
+        # packets get only a dim afterglow, even in consecutive loss frames.
+        # The afterglow also prevents GIF merging at 100% packet loss.
+        for x, y in arc:
+            radius = min(abs(x - 3), abs(x - 4))
+            crest = 0 if phase is None else sweep[(phase - radius) % FRAME_COUNT]
+            strength = level * (.76 + .24 * crest) + (1 - level) * .075 * crest
+            _put(frame, x, y, gamma_lerp(tint, colour, strength))
     if state is NetworkState.ROUTER:
         _paint(frame, ROUTER_SLASH, PEARL)
     return frame
@@ -329,7 +341,7 @@ def arc_levels(
 
     state = normalize_state(state)
     phase = int(phase) % FRAME_COUNT
-    # Every beat differs from the last, or the GIF encoder merges frames.
+    # Full arcs carry the diagnostic state. Partial arcs get a travelling crest.
     breath = (1.0, 0.8, 0.6, 0.4, 0.6, 0.8)[phase]
     if state is NetworkState.ROUTER:
         # The whole fan, struck through (see ROUTER_SLASH): a lone dot over
@@ -340,7 +352,7 @@ def arc_levels(
         sweep = (0.0, 0.15, 0.3, 0.45, 0.3, 0.15)
         return (1.0, 1.0, sweep[phase], sweep[(phase + 3) % FRAME_COUNT])
     if state in (NetworkState.DNS, NetworkState.LOGIN):
-        return (1.0, 1.0, 1.0, breath)
+        return (1.0, 1.0, 1.0, (1.0, .78, .36, .17, .36, .78)[phase])
     if state is NetworkState.LOSS:
         if phase in loss_omission_phases(loss_percent):
             return (1.0, 1.0, 0.0, 0.0)
@@ -357,7 +369,7 @@ def icon_frame(
     loss_percent: float = 30,
 ) -> Frame:
     state = normalize_state(state)
-    return _paint_arcs(state, arc_levels(state, phase, loss_percent=loss_percent))
+    return _paint_arcs(state, arc_levels(state, phase, loss_percent=loss_percent), int(phase))
 
 
 def icon_frames(
@@ -398,6 +410,12 @@ def _image(frame: Frame) -> Image.Image:
 @lru_cache(maxsize=64)
 def _cached_icon_gif(state: NetworkState, loss_percent: int, animated: bool) -> bytes:
     frames = icon_frames(state, loss_percent=loss_percent)
+    if animated and state is NetworkState.RECOVERY:
+        # Once the signal has returned, leave all arcs lit. Repeated drops
+        # back to a single dot suggest a connection that is still failing.
+        data = encode_icon_gif(frames, FRAME_MS, loop=False)
+        validate_icon_gif(data)
+        return data
     if not animated:
         frames = [_base_icon(state)]
     images = [_image(frame) for frame in frames]

@@ -107,7 +107,7 @@ changes. Runtime snapshots remain private and outside the source repository.
   gate and the new fields take effect only when each one is restarted. No
   journal exists yet. Nothing was sent to the panel, and no task was
   restarted.
-- **Planes feed.** In the code, the Sky Watch fallback is now adsb.fi:
+- **Planes feed (removed 2026-12-23).** In the code, the Sky Watch fallback is now adsb.fi:
   airplanes.live has answered 403 since at least 2026-10-02. The running Hub
   picks up adsb.fi only when it is restarted. adsb.lol still answers 429 now
   and then at the 20 s / 60 s cadence.

@@ -4,10 +4,76 @@ For the desktop focus controls and optional countdown/reminder page, see
 [Desk controls and reminders](DESK_CONTROLS.md). Reminders are disabled by
 default and share this Hub's existing panel transport when enabled.
 
-The Utility Hub is the one PC process that will host Network Sentinel, Next Up,
-and Focus Sprint. Keeping them together gives every app the same panel
-write-rate limit, activation cooldown, quiet hours, reboot detector, and static
-safety fallback.
+The Utility Hub runs the enabled services on one PC and shares the panel
+write limit, activation cooldown, quiet hours, reboot detection and static
+artwork fallback.
+
+## How pages share the display
+
+Publishing a page adds it to the rotation. Activating it asks the clock to
+show it immediately. The Hub allows one activation every ten seconds.
+
+- When several cues arrive together, Network Sentinel and Next Up run ahead
+  of Focus Sprint, Desk Reminder and On-Air. A confirmed outage, a Focus
+  transition, a due reminder or a call start can retry a cooldown refusal
+  for up to 30 seconds while still relevant. The next eligible tick can
+  bring forward the existing page without sending its artwork again.
+  Dismissals, replacements, quiet-hour refusals and uncertain sends stop
+  retries. The short network recovery page gets one chance.
+- During a focus session, call or game, GitHub, ISS and mirrored
+  notifications stay in rotation without jumping to the front. Each failed
+  workflow attempt gets at most one interruption opportunity per Hub run.
+  Unchanged single-repository status refreshes every 30 seconds.
+- Routine icon pages are capped at four seconds when busy, six in the
+  daytime and five in the evening. Morning glances get four seconds,
+  except Commute, which keeps its full six. The next normal push applies
+  the new limit. Scrolling text, alerts and page expiry are unchanged.
+- Game Mode shows GPU temperature for six seconds. A steady temperature
+  refreshes at 15 seconds with the default polling cadence. A change in
+  severity or sensor availability updates at the next poll. While Game
+  Mode is current, PC Stats drops its GPU load page and keeps CPU load
+  passive. RAM and network alerts retain precedence.
+- Supervised workers share three timestamps in each panel's service lock
+  folder. Game Mode clears `gaming.json` on exit. A successful push keeps
+  it fresh for 25 seconds. A running focus session or microphone capture
+  refreshes `attention.json` every ten seconds and clears it on exit.
+  It expires after 30 seconds. Both CPU and GPU load stay passive during
+  Focus or calls. RAM and network alerts can still come forward.
+- A successful activation of Network, Next Up, Focus, Reminder, On-Air,
+  Quake, PC Stats or unhealthy air quality updates `foreground.json`.
+  This reserves ten seconds of reading time against media jumps. PC Stats
+  also checks the timestamp before interrupting. Missing or expired
+  timestamps are ignored. No title or meeting details go into these files.
+
+## Adaptive playback and rotation
+
+Now Playing 2.7 uses the existing one-second media poll. Playback starting
+from idle can come forward immediately. Later track identities settle for
+1.5 seconds from the first panel poll that sees them, usually two polls.
+Changing track again restarts the wait. Only the latest track survives.
+A higher-priority cue holds playback back until its reading window ends.
+Quiet hours, Focus, calls and games keep track changes in normal rotation.
+Short titles get four seconds during games instead of seven. Longer titles
+finish scrolling or showing their reduced-motion cards before advancing.
+
+The optional integer `a` in the media response means passive (0), regular
+(1), game (2), or hold (3). It is sent only for an `adaptive_media`
+template. Reduced motion remains independent. The resident shares one
+short value in `nowplaying.pace` for Moon and Ocean, refreshed even when
+idle. After ten seconds without a fresh value both fall back to local time.
+
+| Local time or activity | Ocean 3.5.1 visit | Moon 2.7.1 minimum spacing |
+| --- | --- | --- |
+| 07:00 to 10:00 | 14 seconds | 120 seconds |
+| 10:00 to 17:00 | 30 seconds | 60 seconds |
+| Daytime music after 10:00 | 20 seconds | Every rotation |
+| Evening | Follows the existing daylight rule | Every rotation |
+| Busy or protected cue | 8 seconds if eligible | 90 seconds, or 120 in the morning |
+
+Moon still completes its 11-second sequence. Spacing is measured from
+the previous visit's start. The first valid visit can always appear.
+The clock retains its saved app order and both Time slots. These changes
+leave Nightkeeper, power, brightness and service enablement untouched.
 
 ## Network Sentinel
 
@@ -59,26 +125,13 @@ Absent unless the International Space Station can actually be seen from the
 house: above 10 degrees, in sunlight, and the sun here more than 6 degrees
 below the horizon. The lane says where to look, `NW 42` (compass point and
 degrees above the horizon), and the row-7 meter grows as it climbs. The page
-is brought forward once per pass, because a pass lasts only a few minutes.
+requests the foreground once per pass. If the Hub is busy or another
+cue just took the foreground, it waits for its turn in rotation.
 
 Nothing is fetched in daylight or during the blackout. In the dark it polls
 the keyless [wheretheiss.at](https://wheretheiss.at) feed once a minute,
 switching to every 10 s once the station is within 2,500 km. That is at least
 two minutes before it rises. Enable with `"iss": {"enabled": true}`.
-
-## Planes Overhead feeds
-
-Positions come from adsb.lol's keyless community ADS-B feed. When it fails
-or answers 429, Sky Watch switches to adsb.fi's open data feed for 60 s,
-doubling up to 300 s while adsb.lol keeps failing. adsb.fi serves the same
-readsb `ac` document from the same lat/lon/distance path. It replaced
-airplanes.live in the code on 2026-10-06. That feed had answered 403, with a
-request to email them for access, since at least its first logged use on
-2026-10-02. The running Hub started before the change and keeps falling
-back to airplanes.live until it is restarted. Sky Watch polls every 60 s
-while the sky is clear and every 20 s while a plane is overhead. adsb.lol
-still answers 429 now and then at that cadence, which is what the fallback
-is for. Only the circle centre (the weather senders' lat/lon) is sent.
 
 ## Notification Mirror
 
@@ -87,7 +140,8 @@ notification centre that is under `max_age_minutes` old (default 15). The
 icon says what kind (envelope, chat bubble with typing dots, bell), the lane
 names the app in one short word (`MAIL`, `TEAMS`, `CHAT`), and the meter
 counts what is waiting, full at five. Dismiss the notification in Windows and
-the page leaves the panel. A new one brings the page forward once.
+the page leaves the panel. A new one can bring the page forward once
+when the Hub is free.
 
 It reads only each notification's app name, id and time, never the title,
 text or sender; `test_notify_mirror.py` fails if the code reaches for them.

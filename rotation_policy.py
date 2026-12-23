@@ -5,10 +5,17 @@ background polling service. App relevance remains owned by each app: scripts use
 ``should_show()`` and pushed senders delete their page when it is no longer useful.
 
 Check only:
-    C:/Users/devyn/anaconda3/python.exe rotation_policy.py
+    & "$env:USERPROFILE/anaconda3/python.exe" rotation_policy.py
+
+Inspect just the effect and duration, preserving slot order and visit times:
+    & "$env:USERPROFILE/anaconda3/python.exe" rotation_policy.py --transitions-only
+
+Restore just the page order after a script install, keeping the transition the
+clock is using now (the user runs Dim, which a plain --apply would replace):
+    & "$env:USERPROFILE/anaconda3/python.exe" rotation_policy.py --order-only --apply
 
 Apply after reviewing the diff:
-    C:/Users/devyn/anaconda3/python.exe rotation_policy.py --apply
+    & "$env:USERPROFILE/anaconda3/python.exe" rotation_policy.py --apply
 """
 
 from __future__ import annotations
@@ -41,15 +48,23 @@ MIN_MUTATION_SPACING_SECONDS = 2.0
 
 # Time appears twice so the clock remains the visual anchor even after the
 # contextual pages and future apps fill out the product.
+#
+# 2026-12-18: Ocean sits between the two Time slots.  On the Dec 17 hardware
+# review the weather, outlook and media pages were all inactive, so the two
+# Time slots met: the same reading dimmed and came back, then the clock went
+# 41 s without the time.  Ocean is resident and always eligible, so the
+# anchors can never meet, and the quiet loop's longest gap drops to ~30 s.
+# Countdown is pushed and exists only when relevant.
 TARGET_ORDER = (
     "Time",
     "wxalert",
     "weatherbrief",
     "wxnext",
     "nowplaying",
-    "Time",
     "ocean",
+    "Time",
     "moon",
+    "countdown",
     "aqibrief",
     "pcstats0",
     "networksentinel",
@@ -86,12 +101,13 @@ TARGET_ORDER = (
 TARGET_DISABLED = ("Battery", "Date", "timepiece", "pcstats1", "meridian", "sunset")
 
 # Two shorter Time appearances preserve roughly the same total clock time as
-# the old single 15-second visit, but break up the contextual pages. A fixed,
-# shorter transition makes the product rhythm predictable.
+# the old single 15-second visit. Let the firmware move the whole frame over
+# four 120 ms animation beats, keeping the sender out of the drawing loop.
+TRANSITION_KEYS = ("transitionEffect", "transitionDurationMs")
 TARGET_SETTINGS = {
     "appDurationMs": 8_000,
-    "transitionEffect": "Dim",
-    "transitionDurationMs": 360,
+    "transitionEffect": "Slide",
+    "transitionDurationMs": 480,
 }
 
 
@@ -244,7 +260,7 @@ def apply_state(
 
 def save_backup(state: LoopState, directory: Path) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S")
+    stamp = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S-%f")
     path = directory / f"apploop-before-relevance-{stamp}.json"
     path.write_text(json.dumps(state.payload(), indent=2) + "\n", encoding="utf-8")
     return path
@@ -252,7 +268,7 @@ def save_backup(state: LoopState, directory: Path) -> Path:
 
 def save_settings_backup(settings: Mapping[str, Any], directory: Path) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S")
+    stamp = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S-%f")
     path = directory / f"settings-before-relevance-{stamp}.json"
     path.write_text(json.dumps(dict(settings), indent=2) + "\n", encoding="utf-8")
     return path
@@ -269,13 +285,32 @@ def describe_change(current: LoopState, target: LoopState = TARGET_STATE) -> str
     return "\n".join(lines)
 
 
-def describe_settings_change(current: Mapping[str, Any]) -> str:
-    if dict(current) == TARGET_SETTINGS:
+def transition_fields(settings: Mapping[str, Any]) -> dict[str, Any]:
+    """Whitelist only the two transition preferences, including during restore."""
+    if not isinstance(settings, Mapping):
+        raise ValueError("Expected a rotation settings backup")
+    effect, duration = (settings.get(key) for key in TRANSITION_KEYS)
+    if not isinstance(effect, str) or not effect or type(duration) is not int or not 0 <= duration <= 5000:
+        raise ValueError("Invalid transition effect or duration")
+    return {key: settings[key] for key in TRANSITION_KEYS}
+
+
+def verify_effect(session: requests.Session, base_url: str, effect: str) -> None:
+    response = session.get(f"{base_url.rstrip('/')}/api/v1/capabilities", timeout=REQUEST_TIMEOUT_SECONDS)
+    response.raise_for_status()
+    capabilities = response.json()
+    choices = capabilities.get("transitions") if isinstance(capabilities, Mapping) else None
+    if not isinstance(choices, list) or effect not in choices:
+        raise RuntimeError(f"Panel does not advertise the {effect!r} app transition")
+
+
+def describe_settings_change(current: Mapping[str, Any], target: Mapping[str, Any] = TARGET_SETTINGS) -> str:
+    if dict(current) == target:
         return "Rotation timing already matches the product policy."
     return (
         "Rotation-timing change:\n"
         f"  current: {dict(current)}\n"
-        f"  target:  {TARGET_SETTINGS}"
+        f"  target:  {dict(target)}"
     )
 
 
@@ -283,6 +318,13 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--awtrix", default=AWTRIX)
     parser.add_argument("--apply", action="store_true")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--transitions-only", action="store_true",
+                       help="change only the global effect and transition time")
+    scope.add_argument("--restore-transitions", type=Path, metavar="BACKUP",
+                       help="restore just the two transition fields from saved settings")
+    scope.add_argument("--order-only", action="store_true",
+                       help="change only the app order and disabled list")
     parser.add_argument("--backup-dir", type=Path, default=Path("backups/rotation"))
     parser.add_argument("--health-samples", type=int, default=DEFAULT_HEALTH_SAMPLES)
     parser.add_argument(
@@ -312,6 +354,8 @@ def apply_policy(
     health_samples: int = DEFAULT_HEALTH_SAMPLES,
     health_interval_seconds: float = DEFAULT_HEALTH_INTERVAL_SECONDS,
     mutation_spacing_seconds: float = MIN_MUTATION_SPACING_SECONDS,
+    transitions: Mapping[str, Any] | None = None,
+    order_only: bool = False,
 ) -> ApplyResult:
     """Apply the exact policy with pre-write backups and post-write stability.
 
@@ -322,6 +366,8 @@ def apply_policy(
 
     if mutation_spacing_seconds < 0:
         raise ValueError("mutation spacing cannot be negative")
+    if order_only and transitions is not None:
+        raise ValueError("order_only and transitions are different scopes")
 
     preflight = verify_panel_stable(
         session,
@@ -334,8 +380,11 @@ def apply_policy(
     # check-only display may be several seconds old by now.
     current = fetch_state(session, base_url)
     current_settings = fetch_rotation_settings(session, base_url)
-    order_changed = current != TARGET_STATE
-    settings_changed = current_settings != TARGET_SETTINGS
+    scoped = transitions is not None
+    patch = transition_fields(transitions) if scoped else {} if order_only else TARGET_SETTINGS
+    expected_settings = {**current_settings, **patch}
+    order_changed = not scoped and current != TARGET_STATE
+    settings_changed = current_settings != expected_settings
     if not order_changed and not settings_changed:
         return ApplyResult(
             order_changed=False,
@@ -343,18 +392,22 @@ def apply_policy(
             preflight_uptimes=preflight,
         )
 
+    if settings_changed:
+        verify_effect(session, base_url, patch["transitionEffect"])
     settings_backup = save_settings_backup(current_settings, backup_dir)
     order_backup = save_backup(current, backup_dir)
     print(f"Settings backup: {settings_backup.resolve()}")
     print(f"Order backup: {order_backup.resolve()}")
 
     if settings_changed:
-        apply_rotation_settings(session, TARGET_SETTINGS, base_url)
+        apply_rotation_settings(session, patch, base_url)
         verified_settings = fetch_rotation_settings(session, base_url)
-        if verified_settings != TARGET_SETTINGS:
+        if verified_settings != expected_settings:
             raise RuntimeError(
                 f"AWTRIX rotation-timing verification failed: {verified_settings!r}"
             )
+        if scoped and fetch_state(session, base_url) != current:
+            raise RuntimeError("App order or disabled list changed during transition update")
 
     if settings_changed and order_changed and mutation_spacing_seconds:
         time.sleep(mutation_spacing_seconds)
@@ -389,10 +442,24 @@ def main() -> None:
     session = requests.Session()
     current = fetch_state(session, args.awtrix)
     current_settings = fetch_rotation_settings(session, args.awtrix)
-    print(describe_change(current))
-    print(describe_settings_change(current_settings))
-    order_changed = current != TARGET_STATE
-    settings_changed = current_settings != TARGET_SETTINGS
+    transitions = None
+    if args.restore_transitions:
+        transitions = transition_fields(json.loads(args.restore_transitions.read_text(encoding="utf-8-sig")))
+    elif args.transitions_only:
+        transitions = transition_fields(TARGET_SETTINGS)
+    if transitions is None:
+        print(describe_change(current))
+    if args.order_only:
+        observed = target = current_settings
+        print(f"Rotation timing is left alone: {current_settings}")
+    else:
+        target = transitions or TARGET_SETTINGS
+        observed = current_settings if transitions is None else transition_fields(current_settings)
+        print(describe_settings_change(observed, target))
+    order_changed = transitions is None and current != TARGET_STATE
+    settings_changed = observed != target
+    if settings_changed and not args.apply:
+        verify_effect(session, args.awtrix, target["transitionEffect"])
     if not args.apply or (not order_changed and not settings_changed):
         return
     result = apply_policy(
@@ -401,6 +468,8 @@ def main() -> None:
         backup_dir=args.backup_dir,
         health_samples=args.health_samples,
         health_interval_seconds=args.health_interval,
+        transitions=transitions,
+        order_only=args.order_only,
     )
     print(f"Panel stability preflight passed: uptime {list(result.preflight_uptimes)}")
     if not result.order_changed and not result.settings_changed:

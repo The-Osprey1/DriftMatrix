@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import logging
+import re
 import socket
 import sys
 import threading
@@ -94,6 +95,9 @@ class BridgeStateStore:
         if not isinstance(reduced_motion, bool):
             raise ValueError('reduced_motion must be a boolean')
         self._reduced_motion = reduced_motion
+        # Only configured for templates declaring adaptive_media.
+        self.presentation: Callable[[str], int] | None = None
+        self._response_lock = threading.Lock()
         self._clock = clock
         self._stale_after = max(1.0, float(stale_after))
         self._lock = threading.Lock()
@@ -126,7 +130,12 @@ class BridgeStateStore:
         return self._reduced_motion
 
     def payload(self) -> dict[str, object]:
-        payload = self.snapshot().to_dict()
+        # Serialize concurrent polls without blocking media updates on disk I/O.
+        with self._response_lock:
+            state = self.snapshot()
+            payload = state.to_dict()
+            if self.presentation is not None:
+                payload["a"] = int(self.presentation(state.identity))
         if self.reduced_motion:
             payload['m'] = True
         return payload
@@ -241,6 +250,39 @@ def install_source(template: str, state_url: str) -> str:
     return minify(render_script_source(template, state_url))
 
 
+class ScriptUnreadable(RuntimeError):
+    """The panel would not hand the script back, which says nothing about it.
+
+    Readback needs one large free block (it has failed at 22,516 bytes and
+    below), and the panel answers with an error, an empty body or part of the
+    source.  None of those mean the script differs or is missing.
+    """
+
+
+def same_version_running(base_url: str, script_name: str, source: str,
+                         session: Any = requests, timeout: float = 10.0) -> bool:
+    """Whether the panel reports this script healthy at ``source``'s version.
+
+    Weaker than comparing bytes: it cannot see which address was built into
+    the script.  Use it only when the bytes cannot be read.
+    """
+    version = re.search(r"(?m)^#\s*@version\s+(\S+)", source)
+    if version is None:
+        return False
+    try:
+        response = session.get(f"{str(base_url).rstrip('/')}/api/v1/apps", timeout=timeout)
+        inventory = response.json() if response.status_code == 200 else None
+    except (requests.RequestException, TypeError, ValueError):
+        return False
+    for app in inventory if isinstance(inventory, list) else ():
+        if isinstance(app, dict) and app.get("name") == script_name:
+            meta = app.get("meta")
+            return (app.get("present") is True and app.get("origin") == "script"
+                    and not app.get("error")
+                    and isinstance(meta, dict) and meta.get("version") == version[1])
+    return False
+
+
 def ensure_script_installed(
     base_url: str,
     script_name: str,
@@ -260,12 +302,16 @@ def ensure_script_installed(
     try:
         current = session.get(endpoint, timeout=timeout)
     except requests.RequestException as error:
-        raise RuntimeError(f"Could not inspect device script: {type(error).__name__}") from error
+        raise ScriptUnreadable(f"Could not inspect device script: {type(error).__name__}") from error
 
     if current.status_code == 200 and current.text == source:
         return False
+    if current.status_code == 200 and source.startswith(current.text):
+        # Empty or cut short: the panel ran out of room, so an install now
+        # would be sent into the same shortage.
+        raise ScriptUnreadable(f"Script readback returned {len(current.text)} of {len(source)} characters")
     if current.status_code not in (200, 404):
-        raise RuntimeError(f"Script inspection HTTP {current.status_code}: {current.text[:200]}")
+        raise ScriptUnreadable(f"Script inspection HTTP {current.status_code}: {current.text[:200]}")
     if not allow_install:
         raise RuntimeError("Resident media script differs or is missing; use guarded script_swap before starting this bridge")
 

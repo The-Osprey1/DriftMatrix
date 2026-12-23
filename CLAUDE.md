@@ -30,36 +30,40 @@ the panel rather than guessing. At boot, `GET /api/v1/logs` logs
 `vm heap +N (shared N)`, `max block N` and `install low-water N` for each
 script.
 
-- **What is installed** (`GET /apps` and the boot log, 2026-10-31). The repo is not the device:
+- **What is installed** (`GET /apps` and the boot log, 2026-12-22). The repo is not the device:
 
   | Script | Repo source | Minified bytes | `meta.version` | VM heap at boot |
   | --- | --- | --- | --- | --- |
-  | `moon` | `weather/moon-panel-v2.6.ax` | 11,845 (sha256 `1a78e8d1…`) | 2.6 | 20,378 |
+  | `moon` | `weather/moon-panel-v3.2.ax` | 10,926 (sha256 `7392c226…`) | 3.2 | 18,353 |
   | `nightkeeper` | `nightkeeper.ax` | 2,685 | 3.0 | 4,081 |
-  | `nowplaying` | `now_playing-v2.5.1.ax` + PC LAN URL | 9,900 | 2.5.1 | 14,652 |
-  | `ocean` | `ocean-v3.4.2.ax` | 9,694 (sha256 `e05ed8a4…`) | 3.4.2 | 19,622 |
+  | `nowplaying` | `now_playing-v2.7.ax` + PC LAN URL | depends on the URL | 2.7 | 12,337 |
+  | `ocean` | `ocean-v5.7.ax` | 14,467 (sha256 `4275cfe8…`) | 5.7 | 24,030 |
 
-  Ocean 3.4.2, Moon 2.6 and Now Playing 2.5.1 were installed with `script_swap.py` on
-  2026-10-31 and read back byte-exact. Rollback sources stay in the repo:
-  Ocean 3.3 / 3.4 / 3.4.1, Moon 2.4 / 2.5 / 2.5.1, Now Playing 2.4. The
-  media worker refuses to start unless the installed script equals its
-  `script_path` template rendered with the PC's LAN URL; that path is now
-  `%LOCALAPPDATA%/AWTRIX/scripts/now_playing-v2.5.1.ax` (2.4's was a backup
-  copy). `script_swap.py` takes a rendered file for `nowplaying`
-  (`now_playing_bridge.install_source`). A guarded swap drops the target
-  from `/apploop.json`; run `rotation_policy.py --apply` afterwards.
+  Rollback sources stay in the repo: Ocean 3.3–5.6, Moon 2.4–3.1, Now
+  Playing 2.4–2.6. At startup the media worker compares the installed script
+  with its `script_path` template rendered with the PC's LAN URL, and refuses
+  a different or missing one. When the panel cannot return the source (small
+  block), a healthy script at the template's version is accepted with a
+  warning; the address inside it is then unproved. `script_swap.py` takes a
+  rendered file for `nowplaying` (`now_playing_bridge.install_source`). A
+  guarded swap drops the target from `/apploop.json`; run
+  `rotation_policy.py --order-only --apply` afterwards. **Not plain
+  `--apply`**: that also replaces the user's Dim transition with Slide.
   `sunset` has been off since 2026-10-04. Live weather is the *pushed*
   `weatherbrief`, `wxnext`, `wxalert` and `aqibrief`. Pushed apps live in
   RAM and vanish on reboot; their senders re-push within minutes. Always
   check `GET /apps`.
-- **Budget: 73,501 of 98,304 B (74.8%) after boot** (2026-10-31). That is
-  the boot log's `shared` total: the four scripts' 58,733 B plus ~14,800 B
-  the VM holds before any script loads. Compare `shared` with the budget, not
-  the per-script sum. 75% (73,728 B) is the ceiling `script_swap.py`
-  enforces after every install — it rolls back an install that crosses it,
-  and did so for a timing build 212 B over and for Now Playing 2.5 112 B
-  over. With 227 B to spare, anything added needs something removed. The panel panicked on 2026-10-04 at 14:51
-  with five scripts at 85%; the root cause is not established.
+- **Budget: 73,569 of 98,304 B (74.8%)** (boot log, 2026-12-22; block
+  40,948 at boot). That is the boot log's `shared` total: the scripts plus
+  ~14,800 B the VM holds before any script loads. Compare `shared` with the
+  budget, not the per-script sum. 75% (73,728 B) is the ceiling
+  `script_swap.py` enforces after every install — it rolls back an install
+  that crosses it, and did so for a timing build 212 B over and for Now
+  Playing 2.5 112 B over. **159 B are left**, so anything added needs
+  something trimmed. With Ocean deleted and the panel rebooted the block was
+  51,188, so an Ocean upload over ~14,600 B cannot be installed (3.5×). The
+  panel panicked on 2026-10-04 at 14:51 with five scripts at 85%; the root
+  cause is not established.
 - **Cost is not proportional to source.** VM heap has run from 0.4× to
   2.5× the source size, because tables built in `init()` dominate. Only a
   post-reboot boot log is honest; install-time figures include compile
@@ -99,9 +103,11 @@ script.
   tight for TLS`). Use `http://` for public read-only APIs; TLS needs a
   script removed first.
 - **Scene scheduling.** `sunset` (when installed) publishes `shared` key
-  `sunset.phase` (`day` / `sunset` / `night`). `ocean` shows only by day and
-  falls back to fixed hours (07–17) without a fresh phase, which is the case
-  while `sunset` is off. `moon` stays in the loop all day: night-only was
+  `sunset.phase` (`day` / `sunset` / `night`). Ocean through 4.0 shows only by day.
+  [Ocean 5.0 and later](OCEAN_DEPTHS.md) stay eligible at night, descending
+  at sunset and rising at dawn: 5.0–5.5 on this key, with 07–17 as the day
+  without a fresh phase, and 5.6 and later on its own sunrise and sunset table.
+  `moon` stays in the loop all day: night-only was
   tried, and the user wanted the phase visible at any hour.
   `test_scene_schedule.py` keeps the key and values in agreement.
 
@@ -134,16 +140,57 @@ rejected). What that means in practice:
 Per-page designs and the history of rejected attempts are in
 `scene-design-qa.md`.
 
-Planes (`sky_watch.py`: adsb.lol, falling back to adsb.fi open data), Quakes
-(`quake_watch.py`, USGS) and Game Mode (`game_mode.py`) run inside the Utility
-Hub, switched by the `planes`, `quakes` and `game_mode` sections of
-`%LOCALAPPDATA%\AWTRIX\utility_hub.json`. All three are alert-only and pace
-themselves (Planes 20 s while a plane is overhead and 60 s when clear;
-Quakes 60 s; Game Mode 5 s), because the hub ticks every service every few
-seconds. adsb.lol still answers 429 now and then at that cadence. Planes hides light
-aircraft by default: Corona Municipal is ~2 nm away. The two feed apps
-verify HTTPS against the Windows store via `panel_scene.https_get` (certifi
-fails here).
+Quakes (`quake_watch.py`, USGS) and Game Mode (`game_mode.py`) run inside the
+Utility Hub, switched by the `quakes` and `game_mode` sections of
+`%LOCALAPPDATA%\AWTRIX\utility_hub.json`. Both are alert-only and pace
+themselves (Quakes 60 s, 20 s while a felt quake is under 1 h old; Game Mode
+5 s), because the hub ticks every service every few seconds. Quakes verifies
+HTTPS against the Windows store via `panel_scene.https_get` (certifi fails
+here).
+
+**Ocean 5.7 (installed 2026-12-22, evening).** Same art as 5.6 plus the
+dolphin's spray, the bubble chain and the crab's claw, for 17–40% fewer draws
+and helper calls a frame. On the clock: 38–42 FPS, average 40.6 (24 samples
+soon after a reboot; one log reading of 32), against 34.8 for 5.6. Its art is
+one table (`ocean_atlas.art_bytes`): each separate bytes member costs ~100 B.
+
+**Planes and Sky Tonight were removed on 2026-12-23 at the user's request; do
+not bring them back.** Their `planes` and `sky_tonight` config sections are
+still accepted and ignored. Both were pushed pages, so removing them freed no
+script memory. Countdown's `plane` theme (for trips) stays.
+
+**Quake Watch (2026-11-28, after the M5.0 Manhattan Beach swarm).**
+- *Felt, not near:* a quake shows only if it was probably felt at home
+  (`felt_radius_km`: 20 km at M2.5, x2.5 per magnitude). `radius_km` (400 in
+  the live config) is just the outer limit. The newest felt quake is shown and
+  brought forward once; a ShakeAlert (`ew…`) origin and its catalogue event are
+  merged.
+- *Only while it matters* (the user's rule, 2026-11-28 evening): a quake shows
+  for 15 minutes from its origin time (`SHOW_MINUTES`), whatever its size, from
+  USGS's real-time `all_hour.geojson` feed (range applied locally; a feed over
+  5 min old is logged). Every 5 min the week's biggest felt M4+ (FDSN query) is
+  checked against its `oaf` forecast; `quake1` shows only while the one-week
+  chance is at least 10% (`ELEVATED_CHANCE`), and only until that forecast's
+  week ends (`timeEnd`), even if USGS stops answering. The question it asks
+  (`forecast_reading`, 2026-12-01 review): an M5+ after a smaller quake ("M5+
+  12%"); after an M5+, a quake bigger than it (`aboveMainshockMag`, "M5.8+
+  12%"), not the M5+ bin, which an M7.4's aftershocks fill to 99%.
+- *Dangerous:* predicted shaking at home of MMI VI+ (Atkinson & Wald 2007;
+  ~M6.0 within 15 km, M7.0 within 47 km) sounds a PC alarm: the CC0 recording
+  `sounds/evacuation-alarm-2.wav` plus Windows speech, twice, on the output
+  named by `quakes.alarm_device` (live: `VG27AQL1A`), unmuted and raised to
+  80% then restored (`unmute_for_alarm`). It also lights a dark panel for 90 s
+  at brightness 45 despite quiet hours (`wake_panel`); Nightkeeper takes that
+  as a manual override until its next transition. `sound_alarm` turns the
+  sound off. The wake is tracked apart from the siren: while the quake is
+  current, a failed push, read or write is retried without a second siren,
+  each change is recorded before it is sent so it is always put back, and a
+  `sent=False` activation (the Hub client's 10 s cooldown) counts as failed.
+- *Limits:* it is 1–3 minutes after the quake, never early warning, and silent
+  while the PC sleeps (it does, nightly): the user relies on ShakeAlert on the
+  phone at night. The panel cannot poll USGS itself (HTTPS only; TLS does not
+  fit). The user rejected the panel buzzer and synthesized alarm tones.
+- *Tests* never touch real audio: `conftest.py` sets `DRIFTMATRIX_NO_AUDIO`.
 
 ## Pushed apps
 
@@ -200,6 +247,10 @@ These facts were verified in the firmware source *and* on the panel:
   Moon 2.6 40–42 (2.4: 35–42); Now Playing 2.5.1 37–41 (2.4: 30–34, its
   scrolling title 13.4 ms of a 17 ms draw; 2.5 rebuilds the title's runs
   once per scroll step).
+- **Measured 2026-12-17..21** (panel lit, 30 s probes): Moon 3.2 averages 41;
+  Ocean fell from 41.5 (3.4.2) to 33.6 (5.2.1), 37 (5.3), 34.9 (5.5) and 34.3
+  (5.6, lowest 25). Offline, 5.6 makes 64–106 drawing calls a frame, most in the
+  wreck and vents; ~50 is what reached 40.
 - **Nebula brightness.** At brightness 45 a channel below 23 does not light an
   LED; 2.4's nebula (4–40% of a deep blue) never did. Moon 2.6 uses three
   levels at 1×, 1.45× and 1.9× the time-of-day base (LED levels ~3, 6 and 11;
@@ -333,12 +384,13 @@ var raw = (real(jdn(year(), month(), day()) - 2451550) - 0.1) / 29.530588853
 
 ```
 utility_hub.py / panel_client.py           Hub process + shared, rate-limited panel client
+animation_guard.py                         when a sender may animate its icon (static hold, probe, back-off)
 panel_gate.py / panel_heap_report.py       cross-process write gate + journal; read-only log report
 panel_maintenance.py / hub_status.py       nightly reboot; 30 s health probe -> panel_health.jsonl
 nightkeeper.ax / nightkeeper_logic.py      bedtime fade, blackout, morning fade (v3.0: display.power())
-now_playing-v2.5.1.ax / now_playing_push.py   media -> panel (record + rail); installed
+now_playing-v2.7.ax / now_playing_push.py     media -> panel (record + rail); installed
 now_playing_bridge.py                      device/script install + state-bridge helpers
-ocean-v3.4.2.ax, weather/moon-panel-v2.6.ax   installed scenes (both minified)
+ocean-v5.7.ax, weather/moon-panel-v3.2.ax     installed scenes; ocean_atlas.py and ocean_sun.py pack Ocean's tables
 ocean.ax, weather/moon-panel.ax, now_playing.ax   older unversioned sources, not installed
 http_identity.py                           shared User-Agent (project link) for public feeds
 panel_snapshot.py / panel_soak.py          read-only rollback capture + day/night gate
@@ -407,6 +459,8 @@ Python via Windows Security → Ransomware protection → Allow an app.
   `panel-log-2026-08-20.md` for the `moon` crash this caused.
 
 ## Current release state
+
+**Read from the clock on December 22, 2026:** Ocean 5.7, Moon 3.2, Now Playing 2.7, Nightkeeper 3.0, transition Dim at 360 ms. The table and budget above come from that boot. Verify the actual device again before any swap.
 
 - **Firmware is 1.2.2.** It requires the `data:image/gif;base64,` prefix on
   pushed icons (`firmware_compat.prepare_payload`). The tests keep their own

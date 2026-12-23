@@ -43,11 +43,12 @@ _ROOT = str(Path(__file__).resolve().parent.parent)
 if _ROOT not in sys.path:
     sys.path.append(_ROOT)
 from visual_system import LABEL_GAP, MINT, MIST, PEARL, RGB, render_rich_lane  # noqa: E402
+from animation_guard import AnimationGuard  # noqa: E402
 import firmware_compat
 from http_identity import USER_AGENT  # noqa: E402
 import panel_gate  # noqa: E402
 import threading
-from service_runtime import DriftMatrixConfig, run_owned, worker_adapter, wait, in_quiet_hours, report_activity
+from service_runtime import DriftMatrixConfig, run_owned, worker_adapter, wait, wait_while_page_lives, in_quiet_hours, report_activity
 from focus_control import default_data_dir
 
 try:
@@ -122,7 +123,6 @@ ICON_FRAME_MS = (720, 600, 600, 480, 480, 360)
 
 MAX_OBSERVATION_AGE_SECONDS = 90 * 60
 MAX_OBSERVATION_LEAD_SECONDS = 20 * 60
-SAFE_MODE_FAILURES = 5
 
 # AQI is an attention page, not a permanent dashboard. Good air disappears
 # from the rotation unless the next five hours cross into Moderate with a
@@ -337,6 +337,14 @@ AQI_RAIL_STOPS = ((0.0, LUNG_COLOR), (1.0, LUNG_COLOR))
 def _icon_frame(level: int, phase: int) -> Image.Image:
     frame = new_frame()
     draw_lungs_jewel(frame, level, phase, color=LUNG_COLOR)
+    # A pair of highlights follows the air from the fork into each lobe,
+    # then recedes along the same path. Keep the silhouette and airway steady.
+    depth = (0, 1, 2, 1)[phase % 4]
+    for x, y in ((0, 3), (0, 4), (0, 5), (1, 6), (2, 7)):
+        if frame[y][x] != LUNG_COLOR:
+            frame[y][x] = frame[y][7 - x] = (34, 176, 161)
+    for x, y in ((2, 3), (2, 4), (1, 5))[:depth + 1]:
+        frame[y][x] = frame[y][7 - x] = (153, 255, 219)
     image = Image.new("RGB", (ICON_WIDTH, ICON_HEIGHT), BLACK)
     image.putdata([frame[y][x] for y in range(ICON_HEIGHT) for x in range(ICON_WIDTH)])
     return image
@@ -479,7 +487,8 @@ def delete_app(session: requests.Session, base_url: str, *, timeout: float = REQ
             timeout=timeout,
         )
         gate.observe(response)
-    if not 200 <= response.status_code < 300:
+    # 404 means a reboot already took the page away, which is the state wanted.
+    if not 200 <= response.status_code < 300 and response.status_code != 404:
         raise RuntimeError(f"AWTRIX HTTP {response.status_code}: {response.text[:200]}")
 
 
@@ -492,6 +501,9 @@ def activate_app(session: requests.Session, base_url: str, *, timeout: float = R
             timeout=timeout,
         )
         gate.observe(response)
+        if 200 <= response.status_code < 300:
+            from display_policy import protect_cue
+            protect_cue(base_url)
     if not 200 <= response.status_code < 300:
         raise RuntimeError(f"AWTRIX HTTP {response.status_code}: {response.text[:200]}")
 
@@ -588,9 +600,9 @@ def run(
         session.headers.update({"User-Agent": USER_AGENT})
         api_failures = 0
         panel_failures = 0
-        safe_mode = bool(static_only)
+        guard = AnimationGuard()
         previous_health: PanelHealth | None = None
-        animated_push_succeeded = False
+        animated_page_up = False  # the page the panel last took carries a moving icon
         remote_visible: bool | None = None
         previous_aqi: int | None = None
         activation_pending = False
@@ -637,6 +649,7 @@ def run(
                     try:
                         http(delete_app, session, awtrix)
                         remote_visible = False
+                        animated_page_up = False
                         panel_failures = 0
                         print(f"Hidden: {relevance_reason(snapshot)}")
                     except (requests.RequestException, RuntimeError, OSError) as error:
@@ -661,13 +674,16 @@ def run(
 
             if not dry_run:
                 health = http(read_panel_health, session, awtrix)
-                if animated_push_succeeded and unplanned_reboot(previous_health, health):
-                    safe_mode = True
-                    print("Panel reboot detected after animated AQI; using static icon safety mode")
+                if animated_page_up and unplanned_reboot(previous_health, health):
+                    guard.refused(time.monotonic())
+                    print("Panel reboot detected after animated AQI; holding static icons")
                 if health is not None:
                     previous_health = health
 
-            payload = build_payload(snapshot, animated=not safe_mode)
+            now = time.monotonic()
+            guard.settle(now)
+            animated = not static_only and guard.animate(now)
+            payload = build_payload(snapshot, animated=animated)
             if preview_path is not None:
                 saved = save_preview(snapshot, preview_path)
                 print(f"Preview: {saved}")
@@ -685,12 +701,14 @@ def run(
                         return
                     http(push_payload, session, awtrix, payload)
                     remote_visible = True
-                    report_activity("delivered", next_check_seconds=refresh, animated=not safe_mode)
-                    animated_push_succeeded = animated_push_succeeded or not safe_mode
+                    report_activity("delivered", next_check_seconds=refresh, animated=animated)
+                    animated_page_up = animated
+                    if animated:
+                        guard.succeeded(time.monotonic())
                     panel_failures = 0
                     print(
                         f"Updated: {display_text(snapshot.us_aqi)}; PM2.5={snapshot.pm2_5:g}"
-                        f"{' [static safety]' if safe_mode else ''}"
+                        f"{'' if animated else ' [static icon]'}"
                     )
                     if activation_pending:
                         try:
@@ -702,10 +720,15 @@ def run(
                 except (requests.RequestException, RuntimeError, OSError) as error:
                     panel_failures += 1
                     report_activity("panel_unavailable", next_check_seconds=min(refresh, 15 * (2 ** min(panel_failures - 1, 5))))
-                    if panel_failures >= SAFE_MODE_FAILURES and not safe_mode:
-                        safe_mode = True
-                        print("Repeated panel failures; latching static AQI icon safety mode")
-                    if panel_failures in (1, 3, SAFE_MODE_FAILURES) or panel_failures % 12 == 0:
+                    # Only an answer from the panel is evidence against the icon;
+                    # a push that never arrived says nothing about animation.
+                    if isinstance(error, RuntimeError):
+                        if animated:
+                            guard.refused(time.monotonic())
+                            print("Panel refused the animated AQI page; holding static icons")
+                    else:
+                        guard.unreachable()
+                    if panel_failures in (1, 3, 5) or panel_failures % 12 == 0:
                         print(f"Panel unavailable ({panel_failures}): {error}")
                     if once:
                         raise
@@ -716,7 +739,12 @@ def run(
 
             if once:
                 return
-            wait(stop_event, refresh, sleep=time.sleep)
+            if dry_run:
+                wait(stop_event, refresh, sleep=time.sleep)
+            elif wait_while_page_lives(stop_event, refresh,
+                                       lambda: http(read_panel_health, session, awtrix),
+                                       sleep=time.sleep):
+                print("Panel rebooted; sending the page again")
     finally:
         session.close()
 

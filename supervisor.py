@@ -31,6 +31,8 @@ STATUS_FILE = "supervisor_status.json"
 CONTROL_FILE = "supervisor_control.json"
 TICK_SECONDS = 0.1
 HEARTBEAT_SECONDS = 1.0
+# How long the status file may stay unwritable before the run gives up.
+PUBLISH_FAILURE_SECONDS = 60.0
 
 
 def utc_now():
@@ -210,6 +212,7 @@ class Supervisor:
     def __init__(self, config, stop_event=None, *, spawn=spawn_child, monotonic=time.monotonic):
         self.config, self.stop_event = config, stop_event or threading.Event()
         self.spawn, self.monotonic = spawn, monotonic
+        self.publish_failing_since = None
         self.services = {name: ServiceState(name, "STARTING" if config.services[name].enabled else "DISABLED")
                          for name in SERVICE_NAMES}
         self.instance = uuid.uuid4().hex
@@ -310,6 +313,25 @@ class Supervisor:
     def publish(self):
         atomic_json(self.directory / STATUS_FILE, self.snapshot())
 
+    def publish_heartbeat(self):
+        """Ride out a status file that Windows will not replace for a moment.
+
+        A reader, a virus scanner or a full disk must not take every clock
+        service down over a progress report.  Failing for a whole minute is a
+        broken data directory, and then the run ends as it always did.
+        """
+        try:
+            self.publish()
+        except OSError as error:
+            now = self.monotonic()
+            if self.publish_failing_since is None:
+                self.publish_failing_since = now
+                self.logger.warning("status publication failed, retrying: %s", type(error).__name__)
+            if now - self.publish_failing_since >= PUBLISH_FAILURE_SECONDS:
+                raise
+        else:
+            self.publish_failing_since = None
+
     def publish_shutdown(self):
         try:
             self.publish()
@@ -384,7 +406,7 @@ class Supervisor:
                         while not self.stop_event.is_set():
                             self.step()
                             if self.monotonic() - last_publish >= HEARTBEAT_SECONDS:
-                                self.publish()
+                                self.publish_heartbeat()
                                 last_publish = self.monotonic()
                             self.stop_event.wait(TICK_SECONDS)
                     finally:

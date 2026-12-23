@@ -782,5 +782,38 @@ class WifiHealthTests(unittest.TestCase):
                 self.assertEqual(health.wifi_last_error, expected)
 
 
+
+class EmergencyDisplayTests(unittest.TestCase):
+    """2026-11-28: a dangerous earthquake may light the panel during quiet hours."""
+
+    def test_an_emergency_activation_ignores_quiet_hours_but_keeps_the_cooldown(self) -> None:
+        clock = FakeClock(wall=datetime(2026, 8, 21, 2, 30))
+        client, session, _ = make_client(clock=clock)
+        self.assertEqual(client.activate_app("quake0").reason, "quiet-hours")
+        outcome = client.activate_app("quake0", ignore_quiet_hours=True)
+        self.assertTrue(outcome.sent)
+        session.put.assert_called_once_with(
+            "http://panel.local/api/v1/apps/active", timeout=5.0,
+            json={"name": "quake0", "fast": True})
+        self.assertEqual(client.activate_app("quake0", ignore_quiet_hours=True).reason, "cooldown")
+
+    def test_power_and_brightness_use_the_display_and_settings_endpoints(self) -> None:
+        client, session, _ = make_client()
+        session.patch.return_value = FakeResponse(200)
+        client.set_power(True)
+        client.set_brightness(45)
+        self.assertEqual(session.patch.call_args_list[0].args, ("http://panel.local/api/v1/display",))
+        self.assertEqual(session.patch.call_args_list[0].kwargs["json"], {"power": True})
+        self.assertEqual(session.patch.call_args_list[1].args, ("http://panel.local/api/v1/settings",))
+        self.assertEqual(session.patch.call_args_list[1].kwargs["json"], {"brightness": 45})
+
+    def test_brightness_must_be_a_panel_level(self) -> None:
+        client, session, _ = make_client()
+        for bad in (-1, 256, 4.5, True):
+            with self.assertRaises(ValueError):
+                client.set_brightness(bad)
+        session.patch.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

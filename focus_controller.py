@@ -21,6 +21,7 @@ from pathlib import Path
 import time
 from typing import Any, Protocol
 
+from deferred_cue import DeferredCue
 from focus_control import (
     CommandType,
     FocusCommand,
@@ -43,7 +44,6 @@ from focus_sprint import (
 )
 import focus_sprint_preview as art
 from panel_client import (
-    ActivationOutcome,
     MutationPriority,
     PanelClient,
     PanelClientError,
@@ -186,6 +186,7 @@ class FocusController:
         self.last_push_at: float | None = None
         self.last_phase: Phase | None = None
         self.last_remaining_int: int | None = None
+        self._cue = DeferredCue(self.clock.monotonic)
         self.panel_failures = 0
         self.next_panel_attempt_at = 0.0
 
@@ -307,49 +308,47 @@ class FocusController:
                 if self.policy.motion == "calm"
                 else self.policy.static_refresh_seconds
             )
-            phase_changed = state.phase != self.last_phase
+            if state.phase != self.last_phase or any(e.kind in ACTIVATION_EVENTS for e in all_events):
+                # A newer stage supersedes any outstanding cue. Mark its artwork
+                # dirty until published without restarting the deadline on failure.
+                self.last_phase = state.phase
+                self.last_push_at = None
+                visible_for = state.remaining_seconds
+                if state.is_paused and state.paused_at_wall is not None:
+                    visible_for = self.policy.paused_visibility_seconds - (now_wall - state.paused_at_wall)
+                self._cue.start(visible_for)
             current_rem_int = int(math.ceil(state.remaining_seconds))
             time_due = (
                 self.last_push_at is None
                 or (now_mono - self.last_push_at) >= interval
             )
-            should_push = (
-                phase_changed
-                or time_due
-                or not self.remote_present
-                or bool(all_events)
-            )
+            should_push = time_due or not self.remote_present or bool(all_events)
 
-            if should_push:
+            if should_push or self._cue.pending:
                 if not self._can_contact_panel(now_mono):
                     panel_deferred = True
                 else:
-                    primary_payload, static_payload = self._build_payloads(state)
                     try:
-                        self.panel.push_app(
-                            APP_NAME,
-                            primary_payload,
-                            static_payload=static_payload,
-                        )
-                        self._panel_succeeded(now_mono)
-                        self.remote_present = True
-                        self.last_push_at = now_mono
-                        self.last_phase = state.phase
-                        self.last_remaining_int = current_rem_int
-                        pushed = True
-
-                        # Activate once on meaningful stage transitions
-                        has_activation_event = any(e.kind in ACTIVATION_EVENTS for e in all_events)
-                        if has_activation_event or phase_changed:
-                            outcome = self.panel.activate_app(
+                        if should_push:
+                            primary_payload, static_payload = self._build_payloads(state)
+                            self.panel.push_app(
                                 APP_NAME,
-                                priority=MutationPriority.FOCUS,
+                                primary_payload,
+                                static_payload=static_payload,
                             )
-                            activated = outcome.sent
+                            self._panel_succeeded(now_mono)
+                            self.remote_present = True
+                            self.last_push_at = now_mono
+                            self.last_remaining_int = current_rem_int
+                            pushed = True
+                        activated = self._cue.activate(self.panel, APP_NAME, priority=MutationPriority.FOCUS)
+                        panel_deferred = self._cue.pending
                     except (PanelClientError, OSError, RuntimeError) as error:
                         self._panel_failed(now_mono, error)
                         panel_deferred = True
         else:
+            self._cue.cancel()
+            self.last_phase = None
             # Not visible - remove if previously pushed
             if self.remote_present:
                 if not self._can_contact_panel(now_mono):
@@ -360,7 +359,6 @@ class FocusController:
                         self._panel_succeeded(now_mono)
                         self.remote_present = False
                         self.last_push_at = None
-                        self.last_phase = None
                         self.last_remaining_int = None
                         deleted = True
                     except (PanelClientError, OSError, RuntimeError) as error:

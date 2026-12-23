@@ -57,7 +57,10 @@ def test_elapsed_labels_floor_age_without_claiming_play_time(minutes, label):
 def test_custom_origin_controls_distance_and_proximity_together():
     q = event()
     assert quake.distance_label(q, (0, 0)) == '14 MI'
-    assert quake.closeness(q, 150, (0, 0)) > .8
+    # Proximity is measured against the range an M3.2 is felt over (~38 km).
+    expected = 1 - quake.haversine_km(0, 0, 0, .2) / quake.felt_radius_km(3.2)
+    assert expected > .4
+    assert quake.closeness(q, 150, (0, 0)) == pytest.approx(expected)
     assert quake.closeness(q, 150) == 0
     assert '14 MI E' in quake.describe(q, NOW * 1000, (0, 0))
     antipode = event(lat=0, lon=180)
@@ -157,17 +160,20 @@ def test_canonical_and_legacy_hub_reject_bad_or_unpaired_origin(options, tmp_pat
 
 
 def test_feed_query_description_and_both_payloads_use_same_origin(monkeypatch):
+    def feature(eid, lat, lon):
+        return {'id': eid, 'properties': {'mag': 3.2, 'place': 'x', 'time': NOW * 1000},
+                'geometry': {'coordinates': [lon, lat, 8]}}
     response = Mock()
-    response.json.return_value = {'features': []}
+    response.json.return_value = {'features': [feature('near', 0, .2), feature('far', 0, 5)]}
     request = Mock(return_value=response)
     monkeypatch.setattr(quake, 'https_get', request)
     cfg = quake.QuakeWatchConfig(lat=0, lon=0, radius_km=75)
-    assert quake.fetch_feed(cfg) == []
-    params = request.call_args.kwargs['params']
-    assert (params['latitude'], params['longitude'], params['maxradiuskm']) == (0, 0, 75)
+    assert [q.event_id for q in quake.fetch_feed(cfg)] == ['near']  # range applied to the origin
+    assert request.call_args.args[0] == quake.LIVE_FEED_URL
     panel, clock = SpyPanel(), FakeClock(NOW)
     fetch = Mock(return_value=[event()])
-    controller = quake.QuakeWatchController(panel, cfg, fetcher=fetch, clock=clock)
+    controller = quake.QuakeWatchController(panel, cfg, fetcher=fetch, clock=clock,
+                                            candidate_fetcher=lambda _cfg: [])
     assert controller.tick() == event()
     assert '14 MI E' in controller.scene.key[1]
     assert panel.pushes[0][1] == quake.build_payload(event(), 75, home=(0, 0))
@@ -273,6 +279,19 @@ def test_failed_push_does_not_acknowledge_presence_or_change_retry_identity():
     assert not scene.showing and scene.key is None and scene.last_push_at is None
     assert scene.show('key', lambda _: {'text': 'value'}, static_build=lambda _: {'text': 'safe'})
     assert panel.push_app.call_count == 2 and scene.showing
+
+
+def test_a_reboot_puts_the_page_back_before_the_refresh_is_due():
+    class RebootingPanel(SpyPanel):
+        reboot_generation = 0
+    panel, clock = RebootingPanel(), FakeClock()
+    scene = panel_scene.PresenceScene(panel, 'countdown', 240, clock, Mock())
+    assert scene.show('key', lambda _: {'text': 'same'})
+    assert not scene.show('key', lambda _: {'text': 'same'})
+    panel.reboot_generation = 1
+    assert scene.show('key', lambda _: {'text': 'same'})
+    assert not scene.show('key', lambda _: {'text': 'same'})
+    assert len(panel.pushes) == 2 and scene.revision == 1
 
 
 def test_legacy_presence_callers_keep_the_two_argument_contract(capsys):
