@@ -1,6 +1,6 @@
 """Pack Ocean's sun table: sunrise and sunset for each week of the year.
 
-Ocean 5.6 follows the real day at the clock's location without trigonometry
+Ocean (since 5.6) follows the real day at the clock's location without trigonometry
 on the panel. Each entry holds sunrise and sunset in minutes of the
 location's standard time (no daylight saving: the panel reads UTC from
 epoch_ms() and adds a fixed offset), one byte each, offset by RISE_BASE and
@@ -15,11 +15,11 @@ import re
 
 from meridian_preview import LATITUDE, LONGITUDE, _horizon_crossing
 
-SOURCE = Path(__file__).with_name("ocean-v5.6.ax")
+SOURCE = Path(__file__).with_name("ocean-v5.7.ax")
 STANDARD_OFFSET = round(LONGITUDE / 15) * 60  # minutes; -480 at the clock
 RISE_BASE = 270
 SET_BASE = 990
-OFFSET = 408  # where the table starts inside Ocean's stroke table
+OFFSET = 60  # where the table starts inside Ocean's stroke table (408 in 5.6)
 WEEKS = 53  # entry w covers days 7w..7w+6 of the year (0-based)
 
 

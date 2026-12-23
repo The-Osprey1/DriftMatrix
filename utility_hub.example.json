@@ -53,14 +53,6 @@
       "Team stand-up": "STANDUP"
     }
   },
-  "planes": {
-    "enabled": false,
-    "radius_nm": 2.5,
-    "max_altitude_ft": 12000,
-    "include_light_aircraft": false,
-    "burst_poll_seconds": 20,
-    "relaxed_poll_seconds": 60
-  },
   "quakes": {
     "enabled": false,
     "radius_km": 400,
@@ -75,9 +67,6 @@
     "extra_games": []
   },
   "iss": {
-    "enabled": false
-  },
-  "sky_tonight": {
     "enabled": false
   },
   "countdown": {

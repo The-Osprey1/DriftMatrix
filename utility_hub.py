@@ -38,13 +38,11 @@ import meeting_sentinel
 import miku_sentinel
 import game_mode
 import iss_watch
-import sky_tonight
 import countdown
 import notify_mirror
 import panel_down_alert
 import panel_maintenance
 import quake_watch
-import sky_watch
 import next_up_controller as nextup_controller
 from panel_client import (
     MutationPriority,
@@ -154,16 +152,6 @@ class MikuHubConfig:
     refresh_seconds: float = 30.0
 
 
-@dataclass(frozen=True)
-class PlanesHubConfig:
-    enabled: bool = False
-    radius_nm: float = 2.5
-    max_altitude_ft: int = 12_000
-    include_light_aircraft: bool = False
-    burst_poll_seconds: float = 20.0
-    relaxed_poll_seconds: float = 60.0
-
-
 def _quake_flag(value: Any, name: str) -> bool:
     if not isinstance(value, bool):
         raise ValueError(f"quakes.{name} must be true or false")
@@ -199,11 +187,6 @@ class GameModeHubConfig:
 
 @dataclass(frozen=True)
 class IssHubConfig:
-    enabled: bool = False
-
-
-@dataclass(frozen=True)
-class SkyTonightHubConfig:
     enabled: bool = False
 
 
@@ -259,11 +242,9 @@ class HubConfig:
     companion: CompanionHubConfig = CompanionHubConfig()
     commute: CommuteHubConfig = CommuteHubConfig()
     miku: MikuHubConfig = MikuHubConfig()
-    planes: PlanesHubConfig = PlanesHubConfig()
     quakes: QuakesHubConfig = QuakesHubConfig()
     game_mode: GameModeHubConfig = GameModeHubConfig()
     iss: IssHubConfig = IssHubConfig()
-    sky_tonight: SkyTonightHubConfig = SkyTonightHubConfig()
     countdown: CountdownHubConfig = CountdownHubConfig()
     maintenance: MaintenanceHubConfig = MaintenanceHubConfig()
     notifications: NotificationsHubConfig = NotificationsHubConfig()
@@ -560,24 +541,6 @@ def config_from_mapping(value: Mapping[str, Any]) -> HubConfig:
         ),
     )
 
-    planes_raw = _mapping(value.get("planes", {}), "planes")
-    planes_defaults = PlanesHubConfig()
-    planes = PlanesHubConfig(
-        enabled=bool(planes_raw.get("enabled", planes_defaults.enabled)),
-        radius_nm=_positive(planes_raw.get("radius_nm", planes_defaults.radius_nm), "planes.radius_nm"),
-        max_altitude_ft=int(_positive(
-            planes_raw.get("max_altitude_ft", planes_defaults.max_altitude_ft), "planes.max_altitude_ft")),
-        include_light_aircraft=bool(
-            planes_raw.get("include_light_aircraft", planes_defaults.include_light_aircraft)),
-        burst_poll_seconds=_positive(
-            planes_raw.get("burst_poll_seconds", planes_defaults.burst_poll_seconds),
-            "planes.burst_poll_seconds",
-        ),
-        relaxed_poll_seconds=_positive(
-            planes_raw.get("relaxed_poll_seconds", planes_defaults.relaxed_poll_seconds),
-            "planes.relaxed_poll_seconds",
-        ),
-    )
     quakes_raw = _mapping(value.get("quakes", {}), "quakes")
     quakes_defaults = QuakesHubConfig()
     if ("latitude" in quakes_raw) != ("longitude" in quakes_raw):
@@ -609,9 +572,6 @@ def config_from_mapping(value: Mapping[str, Any]) -> HubConfig:
 
     iss_raw = _mapping(value.get("iss", {}), "iss")
     iss = IssHubConfig(enabled=bool(iss_raw.get("enabled", False)))
-
-    sky_raw = _mapping(value.get("sky_tonight", {}), "sky_tonight")
-    sky = SkyTonightHubConfig(enabled=bool(sky_raw.get("enabled", False)))
 
     countdown_raw = _mapping(value.get("countdown", {}), "countdown")
     holidays = countdown_raw.get("holidays", True)
@@ -689,11 +649,9 @@ def config_from_mapping(value: Mapping[str, Any]) -> HubConfig:
         companion=companion,
         commute=commute,
         miku=miku,
-        planes=planes,
         quakes=quakes,
         game_mode=game,
         iss=iss,
-        sky_tonight=sky,
         countdown=countdown_cfg,
         maintenance=maintenance,
         notifications=notifications,
@@ -1459,17 +1417,6 @@ def run_hub(config: HubConfig, stop_event=None, *, timezone_name=None) -> None:
             )
             names.append("Miku Sentinel")
             intervals.append(config.miku.refresh_seconds)
-        if config.planes.enabled:
-            cfg = sky_watch.SkyWatchConfig(
-                radius_nm=config.planes.radius_nm,
-                max_altitude_ft=config.planes.max_altitude_ft,
-                include_light_aircraft=config.planes.include_light_aircraft,
-                burst_poll_seconds=config.planes.burst_poll_seconds,
-                relaxed_poll_seconds=config.planes.relaxed_poll_seconds,
-            )
-            services.append(sky_watch.SkyWatchController(panel, cfg, logger=logger.getChild("planes")))
-            names.append("Planes Overhead")
-            intervals.append(cfg.burst_poll_seconds)
         if config.iss.enabled:
             cfg = iss_watch.IssWatchConfig(
                 quiet_start_minute=config.quiet_start_minute, quiet_end_minute=config.quiet_end_minute,
@@ -1477,13 +1424,6 @@ def run_hub(config: HubConfig, stop_event=None, *, timezone_name=None) -> None:
             services.append(iss_watch.IssWatchController(panel, cfg, logger=logger.getChild("iss")))
             names.append("ISS Watch")
             intervals.append(cfg.burst_poll_seconds)
-        if config.sky_tonight.enabled:
-            cfg = sky_tonight.SkyTonightConfig(
-                quiet_start_minute=config.quiet_start_minute, quiet_end_minute=config.quiet_end_minute,
-            )
-            services.append(sky_tonight.SkyTonightController(panel, cfg, logger=logger.getChild("sky_tonight")))
-            names.append("Sky Tonight")
-            intervals.append(cfg.check_seconds)
         if config.countdown.enabled:
             cfg = countdown.CountdownConfig(
                 events=config.countdown.events, holidays=config.countdown.holidays,

@@ -131,14 +131,12 @@ def test_quiet_hours_hide_it():
     assert controller.tick() is None and panel.deletes == 1
 
 
-def test_hub_config_reads_both_sections():
+def test_hub_config_reads_the_section():
     import utility_hub
     config = utility_hub.config_from_mapping({
-        "sky_tonight": {"enabled": True},
         "countdown": {"enabled": True, "holidays": False,
                       "events": [{"name": "Trip", "date": "2027-02-06", "theme": "plane"}]},
     })
-    assert config.sky_tonight.enabled
     assert config.countdown.enabled and not config.countdown.holidays
     assert config.countdown.events[0].theme == "plane"
     with pytest.raises(ValueError):

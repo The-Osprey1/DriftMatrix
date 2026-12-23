@@ -31,7 +31,6 @@ def host_cases():
     import network_sentinel_preview as net
     import notify_mirror as notify
     import quake_watch as quake
-    import sky_watch as sky
     from weather import outfit_advice, outfit_cards, wx_pages as wx
 
     for key, title, group, payload in leds.examples():
@@ -46,12 +45,7 @@ def host_cases():
     yield "done", "Focus · complete", "Focus", focus.build_payload(
         "focus_done_cue", remaining=0, total=1500, cycle=1)
     yield "forecast", "Aftershock forecast", "Earthquakes", quake.build_forecast_payload(5.0, 0.18)
-    yield "iss", "ISS · visible pass", "Aircraft", iss_watch.build_payload(iss_watch.LookAngle(315, 42))
-    for key, title, model, category, heading in (
-        ("light", "Light plane", "C172", "A1", 90), ("jet", "Jet", "GLF6", "A2", 225)
-    ):
-        aircraft = sky.Aircraft("sample", "SAMPLE", model, category, 3500, heading, 1.5, 90)
-        yield key, title, "Aircraft", sky.build_payload(aircraft)
+    yield "iss", "ISS · visible pass", "Space", iss_watch.build_payload(iss_watch.LookAngle(315, 42))
 
     noon = datetime(2026, 12, 14, 12, tzinfo=timezone.utc)
     end = noon + timedelta(hours=12)

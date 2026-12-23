@@ -1,4 +1,5 @@
 """Original Ocean 5.0 sprite sheets. Run this after editing the art to repack the resident."""
+from functools import lru_cache
 from pathlib import Path
 import re
 
@@ -366,6 +367,116 @@ REEFS_53 = (
 )
 
 
+# Ocean 5.7 paints the wreck and the vents from the same stroke list as the
+# reef. Each is composed over its reef first, so nothing is drawn twice.
+SCENES_57 = (
+    (
+        "5A7A3A 7C6E5C 5A4E42 3E362F D9773A 241E19 8A5A9A C9AE80",
+        (
+            "........  ........  ........  ........",
+            "........  ........  ........  ......0.",
+            "........  ........  .1...2..  ......1.",
+            "........  ........  ..3..2..  3.....2.",
+            "........  ........  ..3..3..  3..21223",
+            "........  ........  42225222  62225223",
+            "........  ......77  53333333  3333377.",
+        ),
+    ),
+    (
+        "F0EEE2 9A8A78 62574D A8692C 3A332E E8263E F2F0E6 C4C2B2",
+        (
+            "........  ........  ........  ........",
+            "........  ........  ....0...  ........",
+            "........  ........  ...12...  ........",
+            "........  ........  ...123..  ........",
+            "........  .0......  ...1224.  ........",
+            "........  12.....5  6.123244  .65.....",
+            ".....771  4244...4  44122244  444.....",
+        ),
+    ),
+)
+
+
+def fewest_strokes(row):
+    """Strokes (x, width, ink), at most 8 wide, that paint ``row`` in order.
+
+    A later stroke may cover the middle of an earlier one, so A B A takes two.
+    None marks open water, which no stroke may touch.
+    """
+    @lru_cache(None)
+    def best(first, last):
+        while first <= last and row[first] is None:
+            first += 1
+        if first > last:
+            return ()
+        found = None
+        for end in range(first, min(last, first + 7) + 1):
+            if row[end] is None:
+                break
+            if row[end] != row[first]:
+                continue
+            inner, start = (), first
+            for x in range(first, end + 1):
+                if row[x] == row[first]:
+                    inner += best(start, x - 1)
+                    start = x + 1
+            plan = ((first, end - first + 1, row[first]),) + inner + best(end + 1, last)
+            if found is None or len(plan) < len(found):
+                found = plan
+        return found
+    return best(0, len(row) - 1)
+
+
+def scenery_bytes(reefs=REEFS_53, scenes=SCENES_57):
+    """Four stroke lists (reef, wreck, channel, vents) behind one palette.
+
+    Returns five list boundaries counted in strokes, 32 colours, and the
+    strokes as x:5, y:3, width minus one:3, colour:5.
+    """
+    palette, lists = [], []
+    for colors, _ in (*reefs, *scenes):
+        palette.append(bytes.fromhex(colors))
+    base = [sum(map(len, palette[:i])) // 3 for i in range(4)]
+    for i, (_, reef) in enumerate(reefs):
+        for scene in (None, scenes[i][1]):
+            data = bytearray()
+            for y, text in enumerate(reef, 1):
+                row = [None if c == "." else base[i] + int(c) for c in text.replace(" ", "")]
+                if scene:
+                    for x, c in enumerate(scene[y - 1].replace(" ", "")):
+                        if c != ".":
+                            row[x] = base[2 + i] + int(c)
+                assert len(row) == 32
+                for x, width, ink in fewest_strokes(tuple(row)):
+                    data.extend((x | y << 5, width - 1 | ink << 3))
+            lists.append(bytes(data))
+    colors = b"".join(palette)
+    assert len(colors) == 96
+    starts, at = [], 0
+    for data in lists:
+        starts.append(at)
+        at += len(data) // 2
+    return bytes((*starts, at)), colors, b"".join(lists)
+
+
+def art_bytes(reefs=REEFS_53, angler=True):
+    """Ocean 5.7's one art table: every separate table cost the panel ~100 B.
+
+    Stroke boundaries 0, scenery colours 5, sprite inks 101, pose index 245
+    (offsets count from the table's start), strokes 466, then sprite runs.
+    """
+    bounds, colors, strokes = scenery_bytes(reefs)
+    ink, table, runs_ = atlas(angler)
+    assert (len(bounds), len(colors), len(ink), len(table)) == (5, 96, 144, 221)
+    base = 466 + len(strokes)
+    index = bytearray(table)
+    for at in range(0, len(index), 17):
+        for slot in range(at + 1, at + 17, 2):
+            offset = int.from_bytes(index[slot:slot + 2], "little") + base
+            index[slot:slot + 2] = offset.to_bytes(2, "little")
+    return bounds + colors + ink + bytes(index) + strokes + runs_
+
+
 def reef_bytes(reefs=REEFS):
     """Encode horizontal strokes as x:5, y:3, width minus one:3, pigment:5."""
     data = bytearray()
@@ -390,7 +501,9 @@ def reef_bytes(reefs=REEFS):
     return bytes(colors + data), len(colors), len(colors)+split
 
 
-def packed(*, scenery=False, reefs=REEFS, angler=False):
+def packed(*, scenery=False, reefs=REEFS, angler=False, combined=False):
+    if combined:
+        return f'    self.art=bytes("{art_bytes(reefs, angler).hex().upper()}")'
     fields = dict(zip(("ink", "idx", "art"), atlas(angler), strict=True))
     if scenery:
         data, start, split = reef_bytes(reefs)
@@ -405,11 +518,13 @@ def build(source=SOURCE):
     reefs = REEFS_53 if re.search(r"\b\w+\.rc=", src) else REEFS
     version = re.search(r"# @version (\d+)\.(\d+)", src)
     angler = version is not None and tuple(map(int, version.groups())) >= (5, 6)
-    art = packed(scenery="var reef," in src, reefs=reefs, angler=angler)
+    art = packed(scenery="var reef," in src, reefs=reefs, angler=angler,
+                 combined="def scenery(" in src)
     return src.split(first)[0] + first + art + last + src.split(last)[1]
 
 
 if __name__ == "__main__":
-    for name in ("ocean-v5.2.ax", "ocean-v5.3.ax", "ocean-v5.4.ax", "ocean-v5.5.ax", "ocean-v5.6.ax"):
+    for name in ("ocean-v5.2.ax", "ocean-v5.3.ax", "ocean-v5.4.ax", "ocean-v5.5.ax", "ocean-v5.6.ax",
+                 "ocean-v5.7.ax"):
         current = SOURCE.with_name(name)
         current.write_text(build(current), encoding="utf-8", newline="\n")

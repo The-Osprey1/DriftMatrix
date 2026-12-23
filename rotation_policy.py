@@ -54,7 +54,7 @@ MIN_MUTATION_SPACING_SECONDS = 2.0
 # Time slots met: the same reading dimmed and came back, then the clock went
 # 41 s without the time.  Ocean is resident and always eligible, so the
 # anchors can never meet, and the quiet loop's longest gap drops to ~30 s.
-# Sky Tonight and Countdown are pushed and exist only when relevant.
+# Countdown is pushed and exists only when relevant.
 TARGET_ORDER = (
     "Time",
     "wxalert",
@@ -64,7 +64,6 @@ TARGET_ORDER = (
     "ocean",
     "Time",
     "moon",
-    "skytonight",
     "countdown",
     "aqibrief",
     "pcstats0",

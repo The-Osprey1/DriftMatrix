@@ -124,16 +124,16 @@ def test_hub_uses_live_context_before_optional_scenes(monkeypatch):
     monkeypatch.setattr(hub, "UtilityHubRunner", runner)
     config = hub.HubConfig(panel_url=URL, network=hub.NetworkConfig(enabled=False),
                            reminders_enabled=True, game_mode=hub.GameModeHubConfig(enabled=True),
-                           planes=hub.PlanesHubConfig(enabled=True))
+                           quakes=hub.QuakesHubConfig(enabled=True))
     hub.run_hub(config)
     services = runner.call_args.args[0]
     game = next(s for s in services if isinstance(s, hub.game_mode.GameModeController))
-    plane = next(s for s in services if isinstance(s, hub.sky_watch.SkyWatchController))
+    quake = next(s for s in services if isinstance(s, hub.quake_watch.QuakeWatchController))
     desk = next(s for s in services if isinstance(s, hub.desk_reminder.ReminderController))
     assert services.index(focus) < services.index(desk) < services.index(meeting)
-    assert services.index(meeting) < services.index(game) < services.index(plane)
+    assert services.index(meeting) < services.index(game) < services.index(quake)
     assert game.panel_url == URL
-    panel = plane.scene.panel
+    panel = quake.scene.panel
     assert isinstance(panel, policy.HubPanelClient)
     assert not panel.busy()
     focus.engine.state.phase = Phase.FOCUS_RUNNING

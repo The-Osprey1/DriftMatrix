@@ -180,10 +180,10 @@ class PanelSnapshotTests(unittest.TestCase):
         self.assertEqual(now_playing_push.SCRIPT_TEMPLATE_PATH.resolve(), mapped.resolve())
 
     def test_rebuilt_sources_match_the_installed_bytes(self) -> None:
-        """Sizes and hashes of the uploads recorded for Moon 3.2 and Ocean 5.6."""
+        """Sizes and hashes of the uploads recorded for Moon 3.2 and Ocean 5.7."""
         installed = {
             "moon": (10_926, "7392c226"),
-            "ocean": (14_361, "e3584f9a"),
+            "ocean": (14_467, "4275cfe8"),
             "nightkeeper": (2_685, None),
         }
         for name, (size, prefix) in installed.items():

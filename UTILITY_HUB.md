@@ -133,20 +133,6 @@ the keyless [wheretheiss.at](https://wheretheiss.at) feed once a minute,
 switching to every 10 s once the station is within 2,500 km. That is at least
 two minutes before it rises. Enable with `"iss": {"enabled": true}`.
 
-## Planes Overhead feeds
-
-Positions come from adsb.lol's keyless community ADS-B feed. When it fails
-or answers 429, Sky Watch switches to adsb.fi's open data feed for 60 s,
-doubling up to 300 s while adsb.lol keeps failing. adsb.fi serves the same
-readsb `ac` document from the same lat/lon/distance path. It replaced
-airplanes.live in the code on 2026-10-06. That feed had answered 403, with a
-request to email them for access, since at least its first logged use on
-2026-10-02. The running Hub started before the change and keeps falling
-back to airplanes.live until it is restarted. Sky Watch polls every 60 s
-while the sky is clear and every 20 s while a plane is overhead. adsb.lol
-still answers 429 now and then at that cadence, which is what the fallback
-is for. Only the circle centre (the weather senders' lat/lon) is sent.
-
 ## Notification Mirror
 
 Absent unless an allowlisted app has a notification in the Windows

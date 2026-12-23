@@ -575,29 +575,7 @@
         },
         "planes": {
           "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "enabled": {
-              "type": "boolean"
-            },
-            "radius_nm": {
-              "$ref": "#/definitions/positive"
-            },
-            "max_altitude_ft": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 86400
-            },
-            "include_light_aircraft": {
-              "type": "boolean"
-            },
-            "burst_poll_seconds": {
-              "$ref": "#/definitions/positive"
-            },
-            "relaxed_poll_seconds": {
-              "$ref": "#/definitions/positive"
-            }
-          }
+          "description": "Removed 2026-12-23. Accepted and ignored so older configuration files still load."
         },
         "quakes": {
           "type": "object",
@@ -663,12 +641,7 @@
         },
         "sky_tonight": {
           "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "enabled": {
-              "type": "boolean"
-            }
-          }
+          "description": "Removed 2026-12-23. Accepted and ignored so older configuration files still load."
         },
         "countdown": {
           "type": "object",

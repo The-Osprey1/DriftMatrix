@@ -26,7 +26,6 @@ import game_mode as gm
 import iss_watch as iw
 import notify_mirror as nm
 import quake_watch as qw
-import sky_watch as sw
 from panel_scene import composite
 from visual_system import HEIGHT, LANE_WIDTH, LANE_X0, WIDTH, Frame, draw_text, new_frame, put_pixel
 
@@ -109,24 +108,6 @@ def stack(rows: list[Image.Image]) -> Image.Image:
     return out
 
 
-def sky_rows() -> list[tuple[str, dict]]:
-    def plane(cs, t, cat, alt, track, dist):
-        return sw.Aircraft("x", cs, t, cat, alt, track, dist, 0.0)
-    rows = [
-        ("Sky: airliner heading W, close", sw.build_payload(plane("SWA1234", "B738", "A3", 4200, 265, 0.4))),
-        ("Sky: airliner heading NE, edge", sw.build_payload(plane("MXY1847", "BCS3", "A3", 5100, 45, 2.2))),
-        ("Sky: light plane heading S", sw.build_payload(plane("N52740", "C172", "A1", 1800, 180, 1.1))),
-        ("Sky: helicopter", sw.build_payload(plane("N341GW", "R44", "A7", 1100, 180, 0.8))),
-    ]
-    try:
-        live = sw.pick_overhead(sw.fetch_feed(sw.SkyWatchConfig(radius_nm=10)), 10, 15_000)
-        if live:
-            rows.append((f"Sky LIVE: nearest within 10 nm ({live.distance_nm:.1f} nm)", sw.build_payload(live)))
-    except Exception as err:  # noqa: BLE001
-        print("sky feed unavailable:", err)
-    return rows
-
-
 def quake_rows() -> list[tuple[str, dict]]:
     now = int(time.time() * 1000)
     def quake(mag, lat, lon, place, mins):
@@ -181,7 +162,7 @@ def main() -> None:
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    groups = {"sky_watch": sky_rows(), "quake_watch": quake_rows(),
+    groups = {"quake_watch": quake_rows(),
               "game_mode": game_rows(), "iss_watch": iss_rows(),
               "notify_mirror": notify_rows()}
     for name, rows in groups.items():

@@ -1,4 +1,4 @@
-"""Preview Ocean 5.6 through one real day at the clock's location, offline.
+"""Preview Ocean through one real day at the clock's location, offline.
 
 Runs the actual minified Berry source with float32 maths and a clock that
 reads the chosen date and time, so the sun table, golden hour, dusk and the
@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+import re
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -21,7 +22,7 @@ from weather.berry_lite import Program
 from weather.minify_ax import minify
 from weather.moon_panel_sim import R
 
-SOURCE = Path(__file__).with_name("ocean-v5.6.ax")
+SOURCE = Path(__file__).with_name("ocean-v5.7.ax")
 STANDARD = timezone(timedelta(minutes=STANDARD_OFFSET))
 SCALE = 12
 STEP_MS = 40
@@ -127,6 +128,7 @@ def font(size):
 
 
 def render(source, day, out_dir):
+    version = re.search(r"# @version (\S+)", source)[1]
     out_dir.mkdir(parents=True, exist_ok=True)
     text, small = font(15), font(12)
     frames, stills = [], []
@@ -140,17 +142,17 @@ def render(source, day, out_dir):
             draw = ImageDraw.Draw(card)
             now = minute + run.ms / 60000
             draw.text((8, 8 * SCALE + 5), f"{clock_label(day, now)}  {caption}", font=text, fill=(232, 236, 242))
-            draw.text((8, 8 * SCALE + 25), f"{day:%b %d}, clock's location, Ocean 5.6 preview",
+            draw.text((8, 8 * SCALE + 25), f"{day:%b %d}, clock's location, Ocean {version} preview",
                       font=small, fill=(140, 152, 168))
             frames.append(card)
             if i == count * 3 // 4:
                 stills.append(card)
-    gif = out_dir / "ocean-5.6-day.gif"
+    gif = out_dir / f"ocean-{version}-day.gif"
     frames[0].save(gif, save_all=True, append_images=frames[1:], duration=STEP_MS, loop=0)
     sheet = Image.new("RGB", (stills[0].width * 2 + 8, (stills[0].height + 8) * ((len(stills) + 1) // 2)), (0, 0, 0))
     for i, still in enumerate(stills):
         sheet.paste(still, ((i % 2) * (still.width + 8), (i // 2) * (still.height + 8)))
-    sheet.save(out_dir / "ocean-5.6-day.png")
+    sheet.save(out_dir / f"ocean-{version}-day.png")
     return gif
 
 

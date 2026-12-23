@@ -121,11 +121,11 @@ def test_preview_decodes_all_enabled_information_families_without_network(monkey
     monkeypatch.setattr(requests.Session, 'request', lambda *a, **k: pytest.fail('offline preview requested network'))
     entries = review.capture()
     assert {e['group'] for e in entries} == {'Focus', 'Reminders', 'Calendar', 'PC alerts',
-        'Aircraft', 'Earthquakes', 'Gaming', 'Miku'}
-    assert len(entries) == 30
+        'Earthquakes', 'Gaming', 'Miku'}
+    assert len(entries) == 28
     assert all(entry['bytes'] < 2048 for entry in entries)
     assert all(len(frame) == 256 for entry in entries for frame in entry['frames'])
-    assert all(entry['static'] is None for entry in entries if entry['group'] in {'Aircraft', 'Earthquakes', 'Gaming'})
+    assert all(entry['static'] is None for entry in entries if entry['group'] in {'Earthquakes', 'Gaming'})
 
 
 def test_review_sizes_and_hashes_match_prepared_http_bodies_without_sending():

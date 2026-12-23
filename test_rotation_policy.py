@@ -24,7 +24,6 @@ class RotationPolicyTests(unittest.TestCase):
                 "ocean",
                 "Time",
                 "moon",
-                "skytonight",
                 "countdown",
                 "aqibrief",
                 "pcstats0",

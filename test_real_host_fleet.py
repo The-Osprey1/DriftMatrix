@@ -10,6 +10,7 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+import random
 import shutil
 import socket
 import subprocess
@@ -44,6 +45,24 @@ def real_scope(monkeypatch):
     # The suite normally redirects ownership into another test directory.
     # Real child processes must share the actual selected temporary runtime.
     monkeypatch.setattr(service_runtime, 'ownership_root', lambda path: Path(path) / 'service_locks')
+
+
+def free_listening_port():
+    """A free port that no outgoing connection can be given.
+
+    Port 0 returns one from the ephemeral range. The workers start polling the
+    loopback panel before the bridge binds, so one of their connections could
+    be handed the same port and keep the bridge waiting. Linux hands out
+    32768 and up, Windows 49152 and up.
+    """
+    for port in random.sample(range(20_000, 32_000), 50):
+        with socket.socket() as candidate:
+            try:
+                candidate.bind(('0.0.0.0', port))
+            except OSError:
+                continue
+            return port
+    pytest.fail('No free port for the media bridge')
 
 
 def wait_for(predicate, process, diagnostics, timeout=35):
@@ -84,9 +103,7 @@ def test_actual_workers_publish_consume_commands_and_close_the_bridge(tmp_path, 
                DRIFTMATRIX_ACCEPTANCE_RUNTIME=str(runtime), LOCALAPPDATA=str(tmp_path / 'unused'),
                AWTRIX_PANEL_GATE='1', AWTRIX_PANEL_GATE_GAP='0.01', PYTHONUNBUFFERED='1')
     env.pop('AWTRIX_PANEL_GATE_DIR', None)
-    with socket.socket() as reserved:
-        reserved.bind(('127.0.0.1', 0))
-        media_port = reserved.getsockname()[1]
+    media_port = free_listening_port()
     output = tmp_path / 'process.log'
     process = None
     with LoopbackPanel(media_version=media_version,aqi_value=aqi_value) as panel:
