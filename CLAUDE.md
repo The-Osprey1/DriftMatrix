@@ -30,16 +30,16 @@ the panel rather than guessing. At boot, `GET /api/v1/logs` logs
 `vm heap +N (shared N)`, `max block N` and `install low-water N` for each
 script.
 
-- **What is installed** (`GET /apps` and the boot log, 2026-12-21). The repo is not the device:
+- **What is installed** (`GET /apps` and the boot log, 2026-12-22). The repo is not the device:
 
   | Script | Repo source | Minified bytes | `meta.version` | VM heap at boot |
   | --- | --- | --- | --- | --- |
   | `moon` | `weather/moon-panel-v3.2.ax` | 10,926 (sha256 `7392c226…`) | 3.2 | 18,353 |
   | `nightkeeper` | `nightkeeper.ax` | 2,685 | 3.0 | 4,081 |
   | `nowplaying` | `now_playing-v2.7.ax` + PC LAN URL | depends on the URL | 2.7 | 12,337 |
-  | `ocean` | `ocean-v5.6.ax` | 14,361 (sha256 `e3584f9a…`) | 5.6 | 23,478 |
+  | `ocean` | `ocean-v5.7.ax` | 14,467 (sha256 `4275cfe8…`) | 5.7 | 24,030 |
 
-  Rollback sources stay in the repo: Ocean 3.3–5.5, Moon 2.4–3.1, Now
+  Rollback sources stay in the repo: Ocean 3.3–5.6, Moon 2.4–3.1, Now
   Playing 2.4–2.6. At startup the media worker compares the installed script
   with its `script_path` template rendered with the PC's LAN URL, and refuses
   a different or missing one. When the panel cannot return the source (small
@@ -53,13 +53,13 @@ script.
   `weatherbrief`, `wxnext`, `wxalert` and `aqibrief`. Pushed apps live in
   RAM and vanish on reboot; their senders re-push within minutes. Always
   check `GET /apps`.
-- **Budget: 73,017 of 98,304 B (74.3%)** (boot log, 2026-12-21; block
-  26,612 after boot). That is the boot log's `shared` total: the scripts plus
+- **Budget: 73,569 of 98,304 B (74.8%)** (boot log, 2026-12-22; block
+  40,948 at boot). That is the boot log's `shared` total: the scripts plus
   ~14,800 B the VM holds before any script loads. Compare `shared` with the
   budget, not the per-script sum. 75% (73,728 B) is the ceiling
   `script_swap.py` enforces after every install — it rolls back an install
   that crosses it, and did so for a timing build 212 B over and for Now
-  Playing 2.5 112 B over. **711 B are left**, so anything added needs
+  Playing 2.5 112 B over. **159 B are left**, so anything added needs
   something trimmed. With Ocean deleted and the panel rebooted the block was
   51,188, so an Ocean upload over ~14,600 B cannot be installed (3.5×). The
   panel panicked on 2026-10-04 at 14:51 with five scripts at 85%; the root
@@ -106,7 +106,7 @@ script.
   `sunset.phase` (`day` / `sunset` / `night`). Ocean through 4.0 shows only by day.
   [Ocean 5.0 and later](OCEAN_DEPTHS.md) stay eligible at night, descending
   at sunset and rising at dawn: 5.0–5.5 on this key, with 07–17 as the day
-  without a fresh phase, and 5.6 on its own sunrise and sunset table.
+  without a fresh phase, and 5.6 and later on its own sunrise and sunset table.
   `moon` stays in the loop all day: night-only was
   tried, and the user wanted the phase visible at any hour.
   `test_scene_schedule.py` keeps the key and values in agreement.
@@ -148,11 +148,11 @@ themselves (Quakes 60 s, 20 s while a felt quake is under 1 h old; Game Mode
 HTTPS against the Windows store via `panel_scene.https_get` (certifi fails
 here).
 
-**Ocean 5.7 is built but not installed (2026-12-23).** Same art as 5.6 plus the
+**Ocean 5.7 (installed 2026-12-22, evening).** Same art as 5.6 plus the
 dolphin's spray, the bubble chain and the crab's claw, for 17–40% fewer draws
-and helper calls a frame. Offline it retains ~400 B more than 5.6, against 711 B
-spare. Its art is one table (`ocean_atlas.art_bytes`): each separate bytes
-member costs ~100 B. `REPOSITORY_SOURCES` stays on 5.6 until it is swapped in.
+and helper calls a frame. On the clock: 38–42 FPS, average 40.6 (24 samples
+soon after a reboot; one log reading of 32), against 34.8 for 5.6. Its art is
+one table (`ocean_atlas.art_bytes`): each separate bytes member costs ~100 B.
 
 **Planes and Sky Tonight were removed on 2026-12-23 at the user's request; do
 not bring them back.** Their `planes` and `sky_tonight` config sections are
@@ -390,7 +390,7 @@ panel_maintenance.py / hub_status.py       nightly reboot; 30 s health probe -> 
 nightkeeper.ax / nightkeeper_logic.py      bedtime fade, blackout, morning fade (v3.0: display.power())
 now_playing-v2.7.ax / now_playing_push.py     media -> panel (record + rail); installed
 now_playing_bridge.py                      device/script install + state-bridge helpers
-ocean-v5.6.ax, weather/moon-panel-v3.2.ax     installed scenes; ocean_atlas.py and ocean_sun.py pack Ocean's tables
+ocean-v5.7.ax, weather/moon-panel-v3.2.ax     installed scenes; ocean_atlas.py and ocean_sun.py pack Ocean's tables
 ocean.ax, weather/moon-panel.ax, now_playing.ax   older unversioned sources, not installed
 http_identity.py                           shared User-Agent (project link) for public feeds
 panel_snapshot.py / panel_soak.py          read-only rollback capture + day/night gate
@@ -460,7 +460,7 @@ Python via Windows Security → Ransomware protection → Allow an app.
 
 ## Current release state
 
-**Read from the clock on December 21, 2026:** Ocean 5.6, Moon 3.2, Now Playing 2.7, Nightkeeper 3.0, transition Dim at 360 ms. The table and budget above come from that boot. Verify the actual device again before any swap.
+**Read from the clock on December 22, 2026:** Ocean 5.7, Moon 3.2, Now Playing 2.7, Nightkeeper 3.0, transition Dim at 360 ms. The table and budget above come from that boot. Verify the actual device again before any swap.
 
 - **Firmware is 1.2.2.** It requires the `data:image/gif;base64,` prefix on
   pushed icons (`firmware_compat.prepare_payload`). The tests keep their own

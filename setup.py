@@ -9,7 +9,7 @@ RESOURCES = (
     "now_playing-v2.5.ax", "now_playing-v2.5.1.ax",
     "now_playing-v2.6.ax", "now_playing-v2.7.ax", "ocean-v3.5.ax", "ocean-v3.5.1.ax",
     "ocean-v4.0.ax", "ocean-v5.0.ax", "ocean-v5.1.ax", "ocean-v5.2.ax",
-    "ocean-v5.3.ax", "ocean-v5.4.ax", "ocean-v5.5.ax", "ocean-v5.6.ax", "nightkeeper.ax",
+    "ocean-v5.3.ax", "ocean-v5.4.ax", "ocean-v5.5.ax", "ocean-v5.6.ax", "ocean-v5.7.ax", "nightkeeper.ax",
     "sounds/evacuation-alarm-2.wav", "sounds/CREDITS.md",
     "drift_ecosystem.json", "drift_ecosystem.schema.json",
 )
