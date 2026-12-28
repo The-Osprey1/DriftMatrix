@@ -61,7 +61,7 @@ def test_no_answer_is_said_without_the_key(fake):
 def test_the_address_is_looked_up_again_when_a_stranger_answers(fake, monkeypatch, status):
     looked = []
 
-    def find(host, port, **_):
+    def find(host, port, *_, **__):
         if host == "driftmatrix.local":
             looked.append(host)
         return [(socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("::1", port, 0, 0)),
