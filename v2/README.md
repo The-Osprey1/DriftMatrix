@@ -4,6 +4,8 @@ A display for a desk that shows one living world instead of a slideshow of
 pages. The window is 128 by 32 lamps. The world behind it is 237 dots tall and
 runs from the Moon down to the sea floor.
 
+![The finished clock, drawn from the model of the case](hardware/case/front.jpg)
+
 It is complete by itself: time, weather, tides, warnings, earthquakes, the Sun
 and the Moon need no computer. A PC adds what only it knows, such as the song
 that is playing.
@@ -26,7 +28,7 @@ the browser, and the firmware runs in Espressif's emulator. See [What is not pro
 | `firmware/` | The device: panels, Wi-Fi, feeds, sensors, settings page, updates |
 | `bridge/` | The companion for a Windows PC: music, calendar, notifications, computer load |
 | `sim/` | The engine in a web page |
-| `hardware/` | Parts, wiring and the case |
+| `hardware/` | Parts, wiring, and the case with files to print it |
 | `docs/protocol.md` | How anything on the home network talks to the display |
 | `tests/` | The suite |
 
@@ -80,3 +82,4 @@ browser and in the tests.
 3. Colour, softness and night brightness through the dark front.
 4. Power use. The firmware limits the current from an estimate, not a
    measurement.
+5. The case. Its warmth, balance and fit are calculated, not tried.
