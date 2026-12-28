@@ -1,0 +1,58 @@
+menu "DriftMatrix"
+
+    choice DRIFT_BOARD
+        prompt "Controller board"
+        default DRIFT_BOARD_WAVESHARE
+        config DRIFT_BOARD_WAVESHARE
+            bool "Waveshare ESP32-S3-RGB-Matrix"
+        config DRIFT_BOARD_MATRIXPORTAL
+            bool "Adafruit Matrix Portal S3"
+    endchoice
+
+    choice DRIFT_PANEL_CHIP
+        prompt "Driver chip on the panels"
+        default DRIFT_PANEL_CHIP_PLAIN
+        help
+            Most panels work with the first choice. Try the others when a panel
+            stays dark or shows the wrong columns.
+        config DRIFT_PANEL_CHIP_PLAIN
+            bool "Plain shift registers (ICN2037, SM16208, DP5125D and most others)"
+        config DRIFT_PANEL_CHIP_FM6126A
+            bool "FM6126A or FM6124"
+        config DRIFT_PANEL_CHIP_ICN2038S
+            bool "ICN2038S"
+        config DRIFT_PANEL_CHIP_MBI5124
+            bool "MBI5124"
+        config DRIFT_PANEL_CHIP_DP3246
+            bool "DP3246"
+    endchoice
+
+    config DRIFT_PANEL_SWAP_GREEN_BLUE
+        bool "Green and blue are swapped on these panels"
+        default n
+
+    config DRIFT_PANEL_WHITE_MA
+        int "What both panels draw at full white, in mA at 5 V"
+        range 1000 20000
+        default 5000
+        help
+            From the data sheet of the panels, or measured. The current limit
+            is worked out from this number.
+
+    config DRIFT_PANEL_LIMIT_MA
+        int "The most both panels may draw, in mA at 5 V"
+        range 500 20000
+        default 3000
+        help
+            Pictures that would need more are dimmed. Leave room for the
+            controller, which can take 500 mA from the same supply.
+
+    config DRIFT_QEMU
+        bool "Build for the emulator"
+        default n
+        help
+            Draws without a panel, uses the emulated network cable instead of
+            Wi-Fi, runs the self test at start and fetches public facts from
+            qemu/services.py on the computer. Never for a real display.
+
+endmenu

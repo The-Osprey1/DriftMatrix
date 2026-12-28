@@ -1,0 +1,15 @@
+// The two LED panels: brightness, the current limit and the way out.
+#pragma once
+#include "drift/gfx.h"
+
+namespace panel {
+
+bool begin();
+// Prepares a picture. `brightness` is 0..1 as the eye sees it; 0 is dark.
+void paint(const drift::Rgb (&picture)[drift::kHeight][drift::kWidth], float brightness);
+// Shows what was painted and waits until the picture before it is off the panel.
+void flip();
+// What the last picture draws, an estimate in amperes.
+float amps();
+
+}  // namespace panel

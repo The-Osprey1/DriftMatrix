@@ -1,0 +1,24 @@
+// Rock for the canyon walls. Tiles without a seam in both directions.
+sprite stone
+ink a B9C4CC
+ink b 8E9CAB
+ink c 6C7A8E
+ink d 505D74
+ink e 3A455C
+frame
+bbbbbbcccdeaabbbbbbbccdeabbbccde
+bcccccccddebbcccccccccdebccccdde
+cccccccddeebccccccccddeebcccddee
+ccdddddddeecccccddddddeeccdddeee
+eeeeeeeeeeeccdddddddeeeeeeeeeeee
+abbbccdeaabeddddeeeeeeabbbbbccde
+bccccdeebbcceeeeeabbbcdebcccccde
+ccccddeebccccccdebccccdebcccccdd
+cddddeeeccccccddebccccdeccccddde
+eeeeeeabbcccdddeeccccddecdddddee
+bbbccdebccccddeeccccdddeeeeeeeee
+bccccdeccccddeeeccddddeeabbbbbcd
+cccccdecddddeeabeeeeeeeabbccccde
+cccddeeeeeeeeabbbcccdeabccccccde
+ddddeeabbccdebccccccdebccccccdde
+eeeeeebcccddeccccccddeccccccddee

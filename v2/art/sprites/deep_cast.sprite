@@ -1,0 +1,381 @@
+// The deep cast: octopus, moon jelly, anglerfish, lanternfish and bobbin.
+
+// Coral octopus. A heavy mantle leaning back, a sleepy golden eye with a level
+// pupil, and arms that curl up at the tips and show their pale undersides.
+sprite octopus
+anchor 9 6
+ink a FFC79E
+ink b FF8260
+ink c E04A40
+ink d A62C4C
+ink s FFDEC6
+ink t EBA396
+ink w FFF2BA
+ink y F2C060
+ink k 1C0E2C
+frame
+.....aaaab.........
+...aaaabbbbb.......
+..aaabbbbbbbbc.....
+..aabbbccbbbbcc....
+..abbbbbbcccccc....
+..bbccbbcwwwwwcc...
+..bbcbbbcwkkkwcc...
+..cbbbbbbcyyyccd...
+.b.ccbbbbbccccdd.b.
+bb.ddcccccccccd..bb
+bcc.cbccbccbccd.ccb
+.cccctccsccsccsccc.
+..tt.ccs.ccs..cct..
+b...ccs...cs...ccs.
+.bccc.....ccb...ccb
+frame
+.....aaaab.........
+...aaaabbbbb.......
+..aaabbbbbbbbc.....
+..aabbbccbbbbcc....
+..abbbbbbcccccc....
+..bbccbbcwwwwwcc...
+..bbcbbbcwkkkwcc...
+..cbbbbbbcyyyccd...
+...ccbbbbbccccdd.b.
+.b.ddcccccccccd..bb
+bb..cbccbccbccd.ccb
+bcccctccsccsccsccc.
+.ctt.ccs.ccs..cct..
+....ccs...cs..ccs..
+.bbcc.....cb...ccb.
+frame
+.....aaaab.........
+...aaaabbbbb.......
+..aaabbbbbbbbc.....
+..aabbbccbbbbcc....
+..abbbbbbcccccc....
+..bbccbbcwwwwwcc...
+..bbcbbbcwkkkwcc...
+..cbbbbbbcyyyccd...
+...ccbbbbbccccdd...
+...ddcccccccccd..b.
+.bb.cbccbccbccd..bb
+bbccctccsccsccscccb
+b.tt..ccsccs.ccttc.
+.....ccs.cs..ccs...
+...bbcc.bcc...ccb..
+frame
+.....aaaab.........
+...aaaabbbbb.......
+..aaabbbbbbbbc.....
+..aabbbccbbbbcc....
+..abbbbbbcccccc....
+..bbccbbcwwwwwcc...
+..bbcbbbcwkkkwcc...
+..cbbbbbbcyyyccd...
+...ccbbbbbccccdd...
+.b.ddcccccccccd.bb.
+bb..cbccbccbccd..bb
+bcccctccsccsccscccb
+.ctt.ccs.ccs.ccttc.
+....ccs..ccs..ccs..
+..bbcc....cb...ccb.
+
+// Moon jelly, one full pulse: 0 rest, 1 closing, 2 closed, 3 thrust, 4 opening,
+// 5 open. The tentacles follow a beat behind the bell.
+sprite moonjelly
+anchor 6 5
+ink h F6EAFF glow
+ink v CDB0FF glow
+ink u 9A78EA glow
+ink t 6A48C0 glow
+ink p FFA8DE glow
+ink q DC68B6 glow
+ink n 7D6CC4
+frame
+.............
+.............
+...uvvvvvu...
+.uvhhvvvvvvu.
+uvvvpppppvvvt
+uvvppqqqppvut
+uvvpqvvvqpuut
+tuutuutuutuut
+n..n.vqv.n..n
+n..n.vqv.n..n
+.n.n.vqq.n.n.
+.n.n..vq.n.n.
+n.n...vq..n.n
+n.n...qv..n.n
+p..n..q..n..p
+...p..p..p...
+.............
+frame
+.............
+....uvvvu....
+..uvhhvvvvu..
+.uvhhvvvvvvu.
+.uvvpppppvvt.
+.uvppqqqppvt.
+.uvpqvvvqput.
+.uvvvvvvvuut.
+..tutuuutut..
+.n..nvqvn..n.
+n..n.vqv.n..n
+.n.n.vqq.n.n.
+.n.n..vq.n.n.
+n..n..vq.n..n
+p..n..q..n..p
+...p..p..p...
+.............
+frame
+....uvvvu....
+...uhhvvvu...
+..uvhvvvvvu..
+..uvpppppvt..
+..uppqqqppt..
+..upqvvvqpt..
+..uvvvvvvut..
+..uvvvvvuut..
+...tututut...
+...n.vqv.n...
+..n.nvqvn.n..
+.n..nqqvn..n.
+.n.n..qv.n.n.
+.n.n..qv.n.n.
+n..n..vq.n..n
+p..p..q..p..p
+......p......
+frame
+....uvvvu....
+...uhhvvvu...
+..uvhvvvvvu..
+..uvpppppvt..
+..uppqqqppt..
+..upqvvvqpt..
+..uvvvvvuut..
+...uvvvvut...
+...tututut...
+....nvqvn....
+...n.vqv.n...
+..n.nqqvn.n..
+..n.n.qvn.n..
+..n.n.qvn.n..
+.n..n.vqn..n.
+.p..p.q.p..p.
+......p......
+frame
+.............
+....uvvvu....
+..uvhhvvvvu..
+.uvhvvvvvvvu.
+.uvvpppppvvt.
+.uvppqqqppvt.
+uuvpqvvvqpuut
+tuutuutuutuut
+n..n.vqv.n..n
+.n.n.vqv.n.n.
+..nn.qqv.nn..
+..n.n.qvn.n..
+..n.n.qvn.n..
+..n.n.vqn.n..
+..p.n.q.n.p..
+....p.p.p....
+.............
+frame
+.............
+....uvvvu....
+..uvhhvvvvu..
+.uvhvvvvvvvu.
+uvvvpppppvvvt
+uvvppqqqppvut
+uvvpqvvvqpuut
+tuutuutuutuut
+n..n.vqv.n..n
+n..n.vqv.n..n
+.n.n.vqq.n.n.
+.n..n.vqn..n.
+..n.n.vqn.n..
+..n.n.qvn.n..
+..n.p.q.p.n..
+..p...p...p..
+.............
+
+// Anglerfish. All jaw, one cross little eye. The lamp is 4 x 4; its middle, from
+// the anchor, is +10.5 -4.5, +10.5 -3.5, +9.5 -4.5, +9.5 -5.5 in frames 0 to 3.
+sprite anglerfish
+anchor 10 9
+ink a F9BC8C
+ink b D66C6C
+ink c 9A406E
+ink d 5E2A68
+ink k 260E2C
+ink t FBF6DC
+ink w FFE98A
+ink e 160A1E
+ink s A8607C
+ink l 7FF0BE glow
+ink m F6FFD8 glow
+frame
+..............sss......
+......c..c...s...ss....
+...c.cc.cc..s......s...
+...cccaaabbbbb......ll.
+....caaabbbccbba...lmml
+c..aaabbbbbbbbbba..lmml
+cc.aaabbbcccbbbbba..ll.
+.ccaabbbbbwwcbbbbba....
+.ccbbbbbbbwebbbbbbb....
+.ccbbbcbbccccccccccc...
+dd.bbccbctkktkktkktkt..
+d..bcccbckkktktkkktkt..
+...cddbbcktkkktkktkktb.
+....cbbbbcttkttkttktcb.
+.....dcbbbbbbbbbbbbbc..
+......dddccccccccdd....
+frame
+..............sss......
+......c..c...s...ss....
+...c.cc.cc..s......s...
+...cccaaabbbbb......s..
+....caaabbbccbba....ll.
+.c.aaabbbbbbbbbba..lmml
+cc.aaabbbcccbbbbba.lmml
+.ccaabbbbbwwcbbbbba.ll.
+.ccbbbbbbbwebbbbbbb....
+.ccbbbcbbccccccccccc...
+dd.bcccbctkktkktkktkt..
+.d.cccdbckkktktkkktkt..
+...cdbbbcktkkktkktkktb.
+....cbbbbcttkttkttktcb.
+.....dcbbbbbbbbbbbbbc..
+......dddccccccccdd....
+frame
+..............sss......
+......c..c...s...s.....
+...c.cc.cc..s.....s....
+...cccaaabbbbb.....ll..
+....caaabbbccbba..lmml.
+.c.aaabbbbbbbbbba.lmml.
+.ccaaabbbcccbbbbba.ll..
+..caabbbbbwwcbbbbba....
+..cbbbbbbbwebbbbbbb....
+..cbcccbbccccccccccc...
+.ddccccbctkktkktkktkt..
+.d.bddbbckkktktkkktkt..
+...cbbbbcktkkktkktkktb.
+....cbbbbcttkttkttktcb.
+.....dcbbbbbbbbbbbbbc..
+......dddccccccccdd....
+frame
+..............ssss.....
+......c..c...s....s....
+...c.cc.cc..s......ll..
+...cccaaabbbbb....lmml.
+....caaabbbccbba..lmml.
+...aaabbbbbbbbbba..ll..
+cc.aaabbbcccbbbbba.....
+.ccaabbbbbwwcbbbbba....
+.ccbbbbbbbwebbbbbbb....
+.ccbbccbbccccccccccc...
+dd.ccccbctkktkktkktkt..
+...ccddbckkktktkkktkt..
+...cbbbbcktkkktkktkktb.
+....cbbbbcttkttkttktcb.
+.....dcbbbbbbbbbbbbbc..
+......dddccccccccdd....
+
+// Lanternfish. Big eye, lights along the belly; the tail flicks.
+sprite lanternfish
+anchor 5 2
+ink a 8CC4FF
+ink b 4A82E4
+ink c 2F56B4
+ink d 22367C
+ink w F2FAFF
+ink k 081022
+ink g 9BFFE4 glow
+frame
+c...aaa..
+cc.bbbww.
+.cbbbbwkb
+cc.gcgcgc
+c...dd...
+frame
+....aaa..
+.c.bbbww.
+.cbbbbwkb
+.c.gcgcgc
+....dd...
+
+// Bobbin, who lives here and nowhere else. A soft hood with a flopping point is
+// also its eyelid; peach belly, one near and one far flipper, a coral-tipped tail.
+// 0 looking ahead, 1 half blink, 2 eye closed, 3 wide eyed with surprise.
+sprite bobbin
+anchor 7 6
+ink a D2FBFF
+ink b 74D8EE
+ink c 3C9CCB
+ink d 2B5C9E
+ink m FFD9AE
+ink n EFA988
+ink o B8607A
+ink r F0806A
+ink w FFFCF0
+ink x C6D2EE
+ink i FFB52E
+ink j D9701E
+ink k 1A1236
+frame
+.bb..........
+.cbb.aaab....
+..cbaaabbbb..
+...bbacccbbb.
+...bbcxxiiicc
+...bbwwiwkkic
+...bbwwikkkjc
+...cbwwikkkjn
+r..cbnxwjjjnn
+rb..cmmxxxmn.
+.bbccbbmmnnc.
+..ccbbbnnn.cc
+....cc.ooo...
+frame
+.bb..........
+.cbb.aaab....
+..cbaaabbbb..
+...bbacccbbb.
+...bbcaabbbcc
+...bbbdddddbc
+...bbdwikkkdc
+...cbwwikkkjn
+r..cbnxwjjjnn
+rb..cmmxxxmn.
+.bbccbbmmnnc.
+..ccbbbnnn.cc
+....cc.ooo...
+frame
+.bb..........
+.cbb.aaab....
+..cbaaabbbb..
+...bbacccbbb.
+...bbcaabbbcc
+...bbaaabbbbc
+...bbabbbbbcc
+...cbdbbbbcdn
+r..cbndddddnn
+rb..cmmnnnmn.
+.bbccbbmmnnc.
+..ccbbbnnn.cc
+....cc.ooo...
+frame
+..bb.........
+..cb.aaab....
+..cbaaabbbb..
+...bbcxxxcbb.
+...bcwwwwwwcc
+...bwwwwiiwwc
+...bwwwiwkjwc
+r..cwwwikkjwn
+r..cxwwwjjwwn
+bb..cxwwwwwnb
+.bbccmxxxxnnb
+..cbbbnnnnnc.
+..bbc..ooo...

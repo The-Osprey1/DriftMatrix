@@ -1,0 +1,181 @@
+{
+ "type": "FeatureCollection",
+ "metadata": {
+  "generated": 1798483200000,
+  "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_hour.geojson",
+  "title": "USGS Magnitude 2.5+ Earthquakes, Past Hour",
+  "status": 200,
+  "api": "2.8.2",
+  "count": 4
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 6.4,
+    "place": "142 km SSE of Hihifo, Tonga",
+    "time": 1798483080590,
+    "updated": 1798483175590,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc70000001",
+    "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/nc70000001.geojson",
+    "felt": null,
+    "cdi": null,
+    "mmi": null,
+    "alert": null,
+    "status": "automatic",
+    "tsunami": 0,
+    "sig": 630,
+    "net": "nc",
+    "code": "70000001",
+    "ids": ",nc70000001,",
+    "sources": ",nc,",
+    "types": ",nearby-cities,origin,phase-data,",
+    "nst": 31,
+    "dmin": 0.02345,
+    "rms": 0.11,
+    "gap": 76,
+    "magType": "md",
+    "type": "earthquake",
+    "title": "M 6.4 - 142 km SSE of Hihifo, Tonga"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -172.9,
+     -17.1,
+     31.0
+    ]
+   },
+   "id": "nc70000001"
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 3.21,
+    "place": "9 km NE of Pacific Grove, CA",
+    "time": 1798482960590,
+    "updated": 1798483055590,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc70000002",
+    "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/nc70000002.geojson",
+    "felt": null,
+    "cdi": null,
+    "mmi": null,
+    "alert": null,
+    "status": "automatic",
+    "tsunami": 0,
+    "sig": 158,
+    "net": "nc",
+    "code": "70000002",
+    "ids": ",nc70000002,",
+    "sources": ",nc,",
+    "types": ",nearby-cities,origin,phase-data,",
+    "nst": 31,
+    "dmin": 0.02345,
+    "rms": 0.11,
+    "gap": 76,
+    "magType": "md",
+    "type": "earthquake",
+    "title": "M 3.2 - 9 km NE of Pacific Grove, CA"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -121.85,
+     36.68,
+     6.4
+    ]
+   },
+   "id": "nc70000002"
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 2.62,
+    "place": "4 km W of Parkfield, CA",
+    "time": 1798482900590,
+    "updated": 1798482995590,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc70000003",
+    "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/nc70000003.geojson",
+    "felt": null,
+    "cdi": null,
+    "mmi": null,
+    "alert": null,
+    "status": "automatic",
+    "tsunami": 0,
+    "sig": 105,
+    "net": "nc",
+    "code": "70000003",
+    "ids": ",nc70000003,",
+    "sources": ",nc,",
+    "types": ",nearby-cities,origin,phase-data,",
+    "nst": 31,
+    "dmin": 0.02345,
+    "rms": 0.11,
+    "gap": 76,
+    "magType": "md",
+    "type": "earthquake",
+    "title": "M 2.6 - 4 km W of Parkfield, CA"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -120.47,
+     35.9,
+     8.1
+    ]
+   },
+   "id": "nc70000003"
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 5.0,
+    "place": "16 km ENE of Big Pine, CA",
+    "time": 1798480200590,
+    "updated": 1798480295590,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc70000004",
+    "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/nc70000004.geojson",
+    "felt": null,
+    "cdi": null,
+    "mmi": null,
+    "alert": null,
+    "status": "automatic",
+    "tsunami": 0,
+    "sig": 385,
+    "net": "nc",
+    "code": "70000004",
+    "ids": ",nc70000004,",
+    "sources": ",nc,",
+    "types": ",nearby-cities,origin,phase-data,",
+    "nst": 31,
+    "dmin": 0.02345,
+    "rms": 0.11,
+    "gap": 76,
+    "magType": "md",
+    "type": "earthquake",
+    "title": "M 5.0 - 16 km ENE of Big Pine, CA"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.12,
+     37.2,
+     5.5
+    ]
+   },
+   "id": "nc70000004"
+  }
+ ],
+ "bbox": [
+  -172.9,
+  -17.1,
+  5.5,
+  -118.12,
+  37.2,
+  31.0
+ ]
+}

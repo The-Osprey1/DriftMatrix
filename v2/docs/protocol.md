@@ -1,0 +1,99 @@
+# How to talk to the display
+
+The display looks after itself: time, weather, tides, warnings, quakes, the
+Moon and the Sun need no other computer. This is how anything else on the home
+network, such as the companion on a PC, a button or a home automation system,
+tells it more.
+
+Everything is plain web requests to `http://driftmatrix.local` (or the address
+the display shows when the knob is pressed during start-up).
+
+## The key
+
+Every request except `GET /` and `GET /hello` needs the display's key:
+
+```
+Authorization: Bearer 6FQ2-9KTM-XW4B
+```
+
+The key is made on the device at first start, shown once at the end of setup,
+and can be replaced in the settings. A wrong or missing key gets `401` and
+changes nothing. The display never sends headers that let other web sites read
+or drive it.
+
+## Requests
+
+| Request | What it does |
+| --- | --- |
+| `GET /` | The settings page |
+| `GET /hello` | `{"name":"driftmatrix","version":"2.0.0","api":1}`, no key needed |
+| `POST /signal` | One signal, or a list of up to 16. `204` when all were understood |
+| `POST /gesture` | `{"do":"turn","steps":1}`, `{"do":"press"}` or `{"do":"hold"}` |
+| `GET /state` | How the display is doing (below) |
+| `GET /screen` | The picture right now: 128 x 32 x 3 bytes, red green blue, row by row |
+| `GET /settings` | All settings. Secrets are never sent back, only whether they are set |
+| `PUT /settings` | Changes the settings you send and keeps the rest |
+| `POST /update` | A new firmware image. Kept only if it starts and reaches the network |
+| `POST /restart` | Starts again |
+
+Errors are `{"error":"a sentence a person can act on"}` with a `4xx` status. A
+request body over 4,096 bytes gets `413` (firmware images excepted). A list of
+signals is all or nothing: one bad entry gets `400` and none is applied.
+
+## Signals
+
+A signal is a fact with a type. It says what is true, never how to draw it.
+Facts go stale by themselves, so a sender that stops leaves nothing behind.
+
+| Type | Fields | Believed for |
+| --- | --- | --- |
+| `message` | `from`, `text`, `colour` `"#7CE0FF"` | shown once |
+| `media` | `playing`, `title`, `artist`, `position` and `length` in seconds, `colours` (two) | until the song would end |
+| `event` | `title`, and `starts` (Unix seconds) or `minutes` from now | until 5 minutes in |
+| `focus` | `minutes`, `rest`, or `stop: true` | its length |
+| `note` | `text` | until cleared |
+| `alert` | `level` `advice`, `warning`, `danger` or `none`, `text`, `until` or `minutes` | until then |
+| `quake` | `magnitude`, `away`, `place` | 10 minutes |
+| `computer` | `cpu`, `gpu`, `memory` in percent, `gpu_temp` | 90 seconds |
+| `weather` | `temp`, `sky`, `cloud`, `rain`, `wind`, `temps` and `rains` for 24 hours | 90 minutes |
+| `tide` | `level` -1 to 1, `rising`, `next`, `next_high` | 45 minutes |
+| `air` | `index` | 3 hours |
+| `countdown` | `name`, `on` `"2027-06-12"` | through the day |
+| `clear` | `what`: one of the types above | |
+
+```
+curl -H "Authorization: Bearer $KEY" http://driftmatrix.local/signal \
+     -d '{"type":"focus","minutes":25}'
+```
+
+Send a fact when it changes, and `media` and `computer` again at least every 60
+seconds while they last. Nothing needs sending faster than once a second.
+
+## State
+
+```json
+{"name":"driftmatrix","version":"2.0.0","board":"waveshare-s3-matrix",
+ "uptime":86400,"reset":"power","time":1798488000,"clock":"network",
+ "story":"idle","place":"shore","brightness":0.62,"quiet":false,
+ "frames":{"rate":40.1,"slowest_ms":19.2},
+ "wifi":{"signal":-61,"joins":1},
+ "memory":{"free":143000,"least":121000,"largest":65000},
+ "room":{"temp":71.2,"humidity":41,"light":180,"someone":true},
+ "senses":{"knob":true,"light":true,"presence":true,"climate":true,"clock":true},
+ "feeds":{"weather":{"age":412,"tries":0,"error":""}}}
+```
+
+Anything the device cannot know is left out rather than guessed.
+
+## Settings
+
+```json
+{"name":"driftmatrix","lat":36.62,"lon":-121.9,"zone":"PST8PDT,M3.2.0,M11.1.0",
+ "metric":false,"clock24":false,"still":false,"wander":1,"festive":true,
+ "quiet":{"on":true,"from":"21:30","to":"07:00","dark":true},
+ "brightness":1.0,"tide_station":"9413450","alerts":true,"quakes":true,
+ "wifi":{"ssid":"Home","password_set":true}}
+```
+
+`PUT` takes any part of this, plus `"wifi":{"ssid":"…","password":"…"}` and
+`"new_key":true`, which answers with the new key once.

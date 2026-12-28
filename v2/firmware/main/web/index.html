@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f5a5e">
+<title>DriftMatrix</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%230f5a5e' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23f3d9a4' d='M4 1h3v3H4z'/%3E%3Cpath fill='%23ff8266' d='M0 5h2V4h2v1h4v3H0z'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--foam:#eafff6;--soft:#b5dcd8;--sand:#f3d9a4;--coral:#ff8266;--ink:#2a1206;--edge:1px solid #ffffff59;--field:#04162473}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#071b2e;color:var(--foam);font:17px/1.5 system-ui,sans-serif;overflow-wrap:break-word}
+h1,h2,.key,.knob{font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;font-weight:700;line-height:1.2;margin:0}
+h1{font-size:23px;text-align:center}h2{font-size:25px}h2:focus{outline:0!important}
+p,dl,dd,fieldset{margin:0;padding:0;border:0}
+small{display:block;font-size:15px;line-height:1.4;color:var(--soft)}
+a{color:inherit;text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible,input:focus-visible+span{outline:3px solid var(--coral);outline-offset:3px}
+
+/* Down from the wall it stands against, through the reef, to the deep. */
+.band{position:relative;padding:36px max(20px,calc(50vw - 540px)) 48px}
+main{flex:1;display:flex;flex-direction:column}
+main>:last-child{flex:1}
+.wall{background:#0f5a5e;padding:18px 10px 40px}
+.sea{background:var(--top);--top:#0c4a5e}
+.reef{background:linear-gradient(var(--top),#0a3350);--top:#0a3f5c}
+.floor{background:linear-gradient(var(--top),#071b2e);--top:#0a2943}
+.band~*>.band:first-child::before,.band+.band::before{content:"";position:absolute;inset:-15px 0 auto;height:16px;background:var(--top);
+--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 3h4V2h4V1h4V0h7v1h3v1h4v1h14v1H0z'/%3E%3C/svg%3E") 0 0/160px 16px;-webkit-mask:var(--wave);mask:var(--wave)}
+
+.case{width:fit-content;margin:12px auto 16px;padding:12px;border-radius:10px;background:linear-gradient(#a8703f,#7a4a26 12%,#6a3f20 85%,#4a2a14);box-shadow:inset 0 1px #ffd9a64d,0 22px 26px -16px #00191bcc}
+#screen{display:block;border-radius:3px;transition:filter .4s}
+.lost #screen{filter:brightness(.3)}
+#now{text-align:center;margin:auto;min-height:1.5em}
+.knob{display:grid;grid-template-columns:1fr 1fr;gap:3px;max-width:640px;margin:14px auto 0;border:3px solid #3f2a0e;border-radius:9px;overflow:hidden;background:#3f2a0e}
+.knob button{border:0;min-height:62px;color:var(--ink);cursor:pointer;touch-action:manipulation;--ridges:repeating-linear-gradient(90deg,#0004 0 1px,#0000 1px 5px);
+background:var(--ridges) 0 0/100% 7px no-repeat,var(--ridges) 0 100%/100% 7px no-repeat,linear-gradient(#f7dc9c,#dcb264 45%,#b98a3e)}
+.knob button:active{filter:brightness(.86)}
+.knob :focus-visible{outline-color:var(--ink);outline-offset:-5px}
+.knob small{font:500 14px/1.2 system-ui,sans-serif;color:#452b0a}
+
+.grid{display:grid;gap:40px 64px;align-items:start}
+.fields,.list,.step{display:grid;gap:14px}.list{gap:8px}
+.list:empty{display:none}
+footer{grid-column:1/-1}
+.step{max-width:520px;margin:auto;gap:20px}
+input:not([type=checkbox],[type=radio],[type=range]),select{width:100%;min-height:48px;padding:9px 13px;border:var(--edge);border-radius:8px;background:var(--field)}
+::placeholder{color:#9cc3c4;opacity:1}
+option{background:#0a3350}
+[type=range]{width:100%;height:44px;margin:0;accent-color:var(--coral)}
+label>input:not([type=radio]),select{margin-top:5px}
+.row>input{margin:0!important}
+.pair,.with{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.with{grid-template-columns:1fr auto}
+.btn{justify-self:start;min-height:48px;padding:9px 20px;border:var(--edge);border-radius:8px;background:#ffffff14;font-weight:650;cursor:pointer}
+.btn:hover{background:#ffffff29}
+.btn.go{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+.btn.go:hover{background:#ff9b84}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.row{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;min-height:48px;cursor:pointer}
+[type=checkbox]{appearance:none;margin:0;width:56px;height:32px;padding:4px;border-radius:16px;border:2px solid #ffffff80;background:var(--field);cursor:pointer}
+[type=checkbox]::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:var(--foam);transition:transform .15s}
+[type=checkbox]:checked{background:var(--coral);border-color:var(--coral)}
+[type=checkbox]:checked::before{transform:translateX(24px);background:var(--ink)}
+legend{padding:0}
+.seg{display:grid;margin-top:5px;grid-auto-flow:column;grid-auto-columns:1fr;border:var(--edge);border-radius:8px;background:var(--field)}
+.seg span{display:grid;place-items:center;height:100%;min-height:48px;padding:6px 8px;border-radius:7px;text-align:center;line-height:1.2;cursor:pointer}
+label:has(>[type=radio]){position:relative}
+[type=radio]{position:absolute;opacity:0}
+.seg :checked+span{background:var(--sand);color:var(--ink);font-weight:650}
+.pick{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;min-height:54px;padding:8px 14px;border:var(--edge);border-radius:8px;background:var(--field);text-align:left;cursor:pointer}
+.pick:hover{border-color:var(--foam)}
+:checked+.pick{border-color:var(--sand);box-shadow:inset 0 0 0 1px var(--sand)}
+.pick i{float:left;width:4px;margin:0 1px;background:var(--foam);opacity:.25}
+.pick .on{opacity:1}
+details{border-top:1px solid #ffffff26}
+summary{padding:13px 0;cursor:pointer;font-weight:650}
+details>:last-child{padding:2px 0 24px}
+dl div{display:grid;grid-template-columns:minmax(108px,1fr) 3fr;gap:14px;padding:10px 0;border-top:1px solid #ffffff26}
+dt{color:var(--soft)}
+.key{display:block;padding:16px;border-radius:8px;background:var(--sand);color:var(--ink);font-size:clamp(23px,7vw,32px);letter-spacing:.04em;text-align:center;white-space:nowrap}
+#say{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:min(92vw,520px);padding:13px 20px;border-radius:10px;background:var(--foam);color:#06302f;font-weight:600;box-shadow:0 8px 24px #0008}
+#say:empty{display:none}
+#say.bad{background:var(--coral);color:var(--ink)}
+@media(min-width:760px){
+.case{padding:20px 24px;border-radius:14px}
+.knob{grid-template-columns:repeat(4,1fr)}
+.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1fr 1fr;gap:48px}
+}
+@media(prefers-reduced-motion:reduce){*,::before{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band wall">
+<h1>DriftMatrix</h1>
+<div class="case"><canvas id="screen" role="img" aria-label="The display"></canvas></div>
+<p id="now">Looking for the display</p>
+<div class="knob" id="knob" hidden>
+<button data-do='{"do":"turn","steps":-1}'>Rise<small>Turn up</small></button>
+<button data-do='{"do":"turn","steps":1}'>Sink<small>Turn down</small></button>
+<button data-do='{"do":"press"}'>Tell me more<small>Press</small></button>
+<button data-do='{"do":"hold"}'><span id="hold">Focus dive</span><small>Hold</small></button>
+</div>
+</header>
+
+<main id="door" hidden><form class="band sea" id="open"><div class="step">
+<h2 tabindex="-1">What is its key?</h2>
+<p>You saw a key at the end of setup. This browser will remember it, so you type it once.</p>
+<label>Key<input id="given" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required></label>
+<button class="btn go">Open the settings</button>
+</div></form></main>
+
+<main id="setup" hidden><div class="band sea">
+<form autocomplete="off" autocapitalize="none" class="step" id="step1">
+<h2 tabindex="-1">Choose your Wi-Fi</h2>
+<p>The display needs it for the weather, the tides and the right time.</p>
+<div class="list" id="networks" role="radiogroup" aria-label="Networks nearby"></div>
+<div id="net1"></div>
+<div class="btns"><button class="btn go">Next</button><button class="btn" type="button" id="again">Look again</button></div>
+<small>Missing yours? The display can only see 2.4 GHz networks.</small>
+</form>
+<form class="step" id="step2" hidden>
+<h2 tabindex="-1">Where does it live?</h2>
+<p>The Sun, the Moon and the weather on the display follow this place. A big city nearby is fine for now. You can search for your own town later.</p>
+<div id="place1"></div>
+<div id="units1"></div>
+<div class="btns"><button class="btn go">Finish</button><button class="btn" type="button" id="back">Back</button></div>
+</form>
+<div class="step" id="step3" hidden>
+<h2 tabindex="-1">Keep this key</h2>
+<p>It opens the settings from now on, and you only see it this once.</p>
+<div id="key1" class="fields"></div>
+<p id="outcome"></p>
+<p>When the shore appears on the display, it is ready. Its own Wi-Fi goes away then. Go back to your usual Wi-Fi, open <b>http://driftmatrix.local</b> and paste the key.</p>
+<small>If the display asks to be set up again, it could not join. Come back to its Wi-Fi and check the password.</small>
+</div>
+</div></main>
+
+<main id="home" hidden>
+<div class="band sea grid three">
+<form class="fields" id="focus">
+<h2>Focus dive</h2>
+<p>It sinks to the sea floor while you work, and comes up when the time is over.</p>
+<fieldset data-seg="minutes" data-of="15:15|25:25|45:45|90:90"><legend>Minutes</legend></fieldset>
+<button class="btn go" id="dive">Start the dive</button>
+</form>
+<form class="fields" id="note">
+<h2>Pin a note</h2>
+<p>Where did you leave off? It floats in the bay and greets you when you come back.</p>
+<label>Note<input id="pinned" maxlength="47" placeholder="Finish the tide table" required></label>
+<div class="btns"><button class="btn go">Pin it</button><button class="btn" type="button" id="unpin">Take it down</button></div>
+</form>
+<form class="fields" id="message">
+<h2>Send a message</h2>
+<p>An osprey carries it in and drops it on the water.</p>
+<label>Message<input id="text" maxlength="79" placeholder="Dinner at seven?" required></label>
+<div class="with"><label>From<input id="from" maxlength="23" placeholder="Your name"></label><button class="btn go">Send</button></div>
+</form>
+</div>
+
+<div class="band reef grid two">
+<section class="fields">
+<h2>Where it lives</h2>
+<p id="where"></p>
+<form class="with" id="search"><label>Find your town<input id="town" type="search" placeholder="Monterey" required></label><button class="btn">Search</button></form>
+<div class="list" id="towns"></div>
+<div id="place2"><div class="fields" id="place">
+<label>Big cities<select id="city"><option value="">Choose the nearest</option></select></label>
+<div class="pair"><label>Latitude<input type="number" step="any" min="-90" max="90" id="lat" data-set="lat"></label><label>Longitude<input type="number" step="any" min="-180" max="180" id="lon" data-set="lon"></label></div>
+<small>South and west are below zero. The clock follows the place.</small>
+</div></div>
+</section>
+<section class="fields">
+<h2>Light</h2>
+<label>Brightness<input type="range" min="10" max="100" step="5" data-set="brightness"><small>It already follows the light in the room. Turn it down if it is still too bright.</small></label>
+<label class="row"><span>Quiet hours<small>A dark panel at night. Turn the knob to see the time.</small></span><input type="checkbox" data-set="quiet.on"></label>
+<div class="fields" id="hours">
+<div class="pair"><label>From<input type="time" data-set="quiet.from"></label><label>Until<input type="time" data-set="quiet.to"></label></div>
+<label class="row"><span>Fully dark<small>Off keeps a faint picture on.</small></span><input type="checkbox" data-set="quiet.dark"></label>
+</div>
+</section>
+<section class="fields">
+<h2>Clock and units</h2>
+<div id="units2"><div class="fields" id="units">
+<fieldset data-seg="metric" data-of="false:Fahrenheit, miles|true:Celsius, kilometres"><legend>Temperature and distance</legend></fieldset>
+<fieldset data-seg="clock24" data-of="false:4.49 PM|true:16.49"><legend>Clock</legend></fieldset>
+</div></div>
+</section>
+<section class="fields">
+<h2>Movement</h2>
+<fieldset data-seg="wander" data-of="0:Stay at the shore|1:Now and then|2:Often"><legend>Wander through the world</legend></fieldset>
+<label class="row"><span>Keep still<small>No travelling, and calm water. Easier on the eyes.</small></span><input type="checkbox" data-set="still"></label>
+<label class="row"><span>December lights<small>Lights on the headland at the end of the year.</small></span><input type="checkbox" data-set="festive"></label>
+</section>
+<section class="fields">
+<h2>Tides</h2>
+<p>The water on the display stands as high as the real tide at this station. United States only.</p>
+<div class="with"><label>Station number<input data-set="tide_station" pattern="\d{7}" title="7 digits, or nothing for no tides" placeholder="None"></label><button class="btn" id="nearest">Find the nearest</button></div>
+<div class="list" id="stations"></div>
+<small><a href="https://tidesandcurrents.noaa.gov/tide_predictions.html" target="_blank" rel="noreferrer">See every station</a></small>
+</section>
+<section class="fields">
+<h2>Warnings</h2>
+<label class="row"><span>Weather warnings<small>The lighthouse changes colour. United States only.</small></span><input type="checkbox" data-set="alerts"></label>
+<label class="row"><span>Earthquakes<small>Only ones strong and close enough to feel.</small></span><input type="checkbox" data-set="quakes"></label>
+</section>
+</div>
+
+<div class="band floor grid two">
+<section class="fields">
+<h2>How it is doing</h2>
+<dl id="health"></dl>
+</section>
+<section>
+<h2 style="margin-bottom:14px">Looking after it</h2>
+<details><summary>Change the Wi-Fi</summary><form autocomplete="off" autocapitalize="none" class="fields" id="wifi">
+<p>It is on <b id="ssidnow"></b>. If the new network does not work, it comes back to this one.</p>
+<div id="net2"><div class="fields" id="net">
+<label id="named">Name of the network<input id="ssid" maxlength="32"></label>
+<label>Wi-Fi password<input id="password" type="password" maxlength="63"></label>
+<label class="row"><span>Show the password</span><input type="checkbox" id="peek"></label>
+</div></div>
+<button class="btn go">Change the Wi-Fi</button></form></details>
+<details><summary>Change its name</summary><form autocomplete="off" autocapitalize="none" class="fields" id="rename">
+<p>The name is also its address: <b id="address"></b></p>
+<label>Name<input id="name" maxlength="24" pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" title="Small letters, digits and hyphens" required></label>
+<button class="btn go">Change its name</button></form></details>
+<details><summary>Update it</summary><form class="fields" id="update">
+<p>Choose an update file that you downloaded. The display keeps the new version only if it starts and reaches your Wi-Fi.</p>
+<label>Update file<input type="file" id="image" accept=".bin" required></label>
+<button class="btn go">Update</button></form></details>
+<details><summary>Start it again</summary><div class="fields">
+<p>For when something looks stuck. Your settings stay as they are.</p>
+<button class="btn go" id="restart">Start it again</button></div></details>
+<details><summary>Make a new key</summary><div class="fields">
+<p>The old key stops working at once. Everything that uses it, such as the companion on a PC, needs the new one.</p>
+<button class="btn go" id="newkey">Make a new key</button>
+<div class="fields" id="key2"></div></div></details>
+</section>
+<footer>
+<small>Weather and place names by <a href="https://open-meteo.com/">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Tides by the US National Ocean Service, warnings by the US National Weather Service, earthquakes by the US Geological Survey.</small>
+</footer>
+</div>
+</main>
+<p id="say" role="status"></p>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(done => setTimeout(done, ms));
+// Names of networks, towns and stations are written by strangers, so words
+// only ever enter the page as text.
+const make = (tag, props, ...inside) => {
+ const e = Object.assign(document.createElement(tag), props);
+ e.append(...inside);
+ return e;
+};
+
+/* Talking to the display */
+
+let key = '', hello = {}, settings = {}, view = '', newsAt = 0, excuse = '', hush;
+try { key = localStorage.getItem('drift-key') || ''; } catch { /* some setup windows have no storage */ }
+
+function remember(k) {
+ key = k;
+ try { localStorage.setItem('drift-key', k); } catch { /* as above */ }
+}
+
+function say(words, bad) {
+ $('say').textContent = words;
+ $('say').className = bad ? 'bad' : '';
+ clearTimeout(hush);
+ hush = setTimeout(() => $('say').textContent = '', bad ? 9000 : 4000);
+}
+
+async function ask(path, method = 'GET', body, patience = 10000) {
+ const stop = new AbortController(), timer = setTimeout(() => stop.abort(), patience);
+ let answer, bytes, data = null;
+ try {
+  answer = await fetch(path, {method, signal: stop.signal, cache: 'no-store', headers: key ? {Authorization: 'Bearer ' + key} : {},
+   body: body && !(body instanceof Blob) ? JSON.stringify(body) : body});
+  bytes = await answer.arrayBuffer();
+ } catch {
+  throw Error('The display is not answering. Check that it has power and that you are on the same Wi-Fi.');
+ } finally {
+  clearTimeout(timer);
+ }
+ if (answer.ok && path == '/screen') return new Uint8Array(bytes);
+ try { data = JSON.parse(new TextDecoder().decode(bytes)); } catch { /* most answers are empty */ }
+ if (answer.ok) return data;
+ if (answer.status == 401 && !hello.setup) {
+  remember('');
+  begin();
+  data = {error: 'That key does not open this display.'};
+  say(data.error, true);
+ }
+ throw Error(data?.error || 'The display could not do that.');
+}
+
+// Does something and says how it went. True when it worked.
+async function run(work, done) {
+ try {
+  await work();
+  if (done) say(done);
+  return true;
+ } catch (e) {
+  say(e.message, true);
+ }
+}
+
+/* The picture */
+
+const small = make('canvas', {width: 128, height: 32}), dots = small.getContext('2d'), image = dots.createImageData(128, 32);
+const screen = $('screen'), glass = screen.getContext('2d');
+image.data.fill(255);
+let mask;
+
+// Every lamp gets a whole number of the screen's own dots, so none is blurred.
+function fit() {
+ const room = Math.min(1000, innerWidth - (innerWidth < 760 ? 48 : 88)), fits = Math.floor(room * devicePixelRatio / 128), k = Math.max(4, fits);
+ screen.style.width = (k > fits ? room : k * 128 / devicePixelRatio) + 'px';
+ screen.width = 128 * k;
+ screen.height = 32 * k;
+ const hole = make('canvas', {width: k, height: k}), h = hole.getContext('2d');
+ h.fillRect(0, 0, k, k);
+ h.globalCompositeOperation = 'destination-out';
+ h.arc(k / 2, k / 2, k * .47, 0, 7);
+ h.fill();
+ mask = glass.createPattern(hole, 'repeat');
+ paint();
+}
+
+function paint(rgb) {
+ if (rgb) for (let i = 0; i < 4096; i++) image.data.set(rgb.subarray(i * 3, i * 3 + 3), i * 4);
+ dots.putImageData(image, 0, 0);
+ const all = [0, 0, screen.width, screen.height];
+ glass.globalCompositeOperation = 'source-over';
+ glass.globalAlpha = 1;
+ glass.imageSmoothingEnabled = false;
+ glass.drawImage(small, ...all);
+ glass.fillStyle = mask;
+ glass.fillRect(...all);
+ // A little light spills into the gaps, as it does on the real thing.
+ glass.globalCompositeOperation = 'lighter';
+ glass.globalAlpha = .2;
+ glass.imageSmoothingEnabled = true;
+ glass.drawImage(small, ...all);
+}
+
+// A small sea to look at while there is no picture from the display.
+function sea(t) {
+ const rgb = new Uint8Array(12288), mix = (a, b, f) => a.map((v, i) => v + (b[i] - v) * Math.min(1, f));
+ for (let i = 0; i < 4096; i++) {
+  const x = i % 128, y = i >> 7, sun = Math.hypot(x - 92, y - 17), top = 24.5 + Math.sin(x * .11 + t) + Math.sin(x * .23 - t * 1.4) * .6;
+  let c = mix([14, 44, 88], [255, 138, 98], (y / 19) ** 2);
+  if (sun < 16) c = mix([255, 226, 150], c, Math.max(0, sun - 7) / 9);
+  if (y > 18) c = mix([232, 122, 96], [10, 78, 96], (y - 18) / 5);
+  if (y > top) c = y < top + 1 ? [150, 226, 208] : mix([22, 128, 128], [6, 40, 66], (y - top) / 8);
+  rgb.set(c, i * 3);
+ }
+ return rgb;
+}
+
+/* Every day */
+
+const PLACES = {moon: 'Close to the Moon', sky: 'Up in the sky', shore: 'At the shore', reef: 'Over the reef', deep: 'Down in the deep'};
+const STORIES = {welcome: 'Welcoming you back', media: 'Playing your music', event: 'Something is about to start', focus: 'On a focus dive',
+ message: 'Bringing a message', quake: 'The ground just shook', alert: 'Passing on a warning', notice: 'Saying something about itself'};
+const FEEDS = {weather: 'Weather', tides: 'Tides', alerts: 'Warnings', quakes: 'Earthquakes', air: 'Air quality'};
+const SENSES = {knob: 'its knob', light: 'light in the room', presence: 'someone at the desk', climate: 'warmth and humidity', clock: 'its own clock'};
+
+function span(s) {
+ const [n, unit] = s < 5400 ? [s / 60, 'minute'] : s < 129600 ? [s / 3600, 'hour'] : [s / 86400, 'day'], whole = Math.round(n);
+ return whole > 1 ? `${whole} ${unit}s` : `1 ${unit}`;
+}
+
+function show(state) {
+ const diving = state.story == 'focus', rows = [], signal = state.wifi?.signal, room = state.room || {};
+ $('now').textContent = state.brightness === 0 ? 'Dark for the night' : STORIES[state.story] || PLACES[state.place] || '';
+ document.querySelector('[data-seg=minutes]').hidden = diving;
+ $('dive').textContent = $('hold').textContent = diving ? 'Come up now' : 'Focus dive';
+ if (!diving) $('dive').textContent = 'Start the dive';
+ const add = (name, words) => words && rows.push(make('div', {}, make('dt', {textContent: name}), make('dd', {textContent: words})));
+ const senses = on => Object.keys(SENSES).filter(s => state.senses?.[s] === on).map(s => SENSES[s]).join(', ');
+ add('Wi-Fi', signal && (signal >= -60 ? 'Strong' : signal >= -70 ? 'Good' : signal >= -80 ? 'Weak, but working' : 'Very weak. Move the display or the router closer.'));
+ for (const [name, f] of Object.entries(state.feeds || {})) add(FEEDS[name] || name, f.error ? `Still trying: ${f.error}` : f.age == null ? 'Not yet' : `Checked ${span(f.age)} ago`);
+ add('Room', room.temp != null && `${Math.round(room.temp)}°` + (room.humidity != null ? `, ${Math.round(room.humidity)}% humidity` : ''));
+ add('It notices', senses(true));
+ add('Not found', senses(false));
+ add('Running for', span(state.uptime));
+ add('Version', state.version);
+ $('health').replaceChildren(...rows);
+}
+
+const news = async () => { newsAt = Date.now(); show(await ask('/state')); };
+
+// Keeps the picture and the news fresh while somebody is looking.
+async function watch() {
+ for (;; await wait(500)) {
+  if (view != 'home' || document.hidden) continue;
+  try {
+   if (Date.now() - newsAt > 4000) await news();
+   paint(await ask('/screen'));
+  } catch {
+   if (view != 'home') continue;
+   document.body.className = 'lost';
+   await run(begin);
+  }
+ }
+}
+
+/* Settings */
+
+for (const box of document.querySelectorAll('[data-seg]')) {
+ const {seg, of} = box.dataset;
+ box.append(make('div', {className: 'seg'}, ...of.split('|').map(o => {
+  const [value, words] = o.split(':'), i = make('input', {type: 'radio', name: seg, value, checked: value == 25});
+  if (seg != 'minutes') i.dataset.set = seg;
+  return make('label', {}, i, make('span', {textContent: words.replace('.', ':')}));
+ })));
+}
+for (const i of document.querySelectorAll('[type=checkbox]')) i.setAttribute('role', 'switch');
+
+function fill() {
+ for (const i of document.querySelectorAll('[data-set]')) {
+  const v = i.dataset.set.split('.').reduce((o, name) => o?.[name], settings);
+  if (v == null) continue;
+  if (i.type == 'checkbox') i.checked = v;
+  else if (i.type == 'radio') i.checked = i.value == String(v);
+  else i.value = i.type == 'range' ? v * 100 : v;
+ }
+ const {lat, lon, zone} = settings, city = CITIES.find(c => c.lat == lat && c.lon == lon), like = CITIES.find(c => c.zone == zone);
+ $('hours').hidden = !settings.quiet?.on;
+ $('city').value = city?.name || '';
+ $('where').textContent = lat == null ? 'It does not know yet.' : `${city ? city.name + '. ' : ''}${Math.abs(lat)}° ${lat < 0 ? 'south' : 'north'}, ${Math.abs(lon)}° ${lon < 0 ? 'west' : 'east'}. `
+  + (like ? `The clock shows ${like.name} time.` : zone ? `The clock follows ${zone}.` : 'The clock follows the weather service.');
+ $('ssidnow').textContent = settings.wifi?.ssid;
+ $('address').textContent = `http://${$('name').value = settings.name}.local`;
+}
+
+const lay = (over, part) => {
+ for (const [name, v] of Object.entries(part)) over[name] = v && typeof v == 'object' ? lay({...over[name]}, v) : v;
+ return over;
+};
+// During setup the choices wait here until the end. After that each one is
+// sent as it is made, and put back if the display does not take it.
+async function change(part, done = 'Saved') {
+ const ok = hello.setup || await run(() => ask('/settings', 'PUT', part), done);
+ if (ok) lay(settings, part);
+ fill();
+ return ok;
+}
+
+document.onchange = ({target: i}) => {
+ if (!i.dataset.set || !i.reportValidity()) return;
+ if (!i.value && i.type != 'text') return fill();
+ if (i.type == 'number') return change({lat: +$('lat').value, lon: +$('lon').value, zone: ''});
+ const value = i.type == 'checkbox' ? i.checked : i.type == 'radio' ? JSON.parse(i.value)
+  : i.type == 'range' ? i.value / 100 : i.value.trim();
+ change(i.dataset.set.split('.').reduceRight((inner, name) => ({[name]: inner}), value));
+};
+$('peek').onchange = e => $('password').type = e.target.checked ? 'text' : 'password';
+
+/* Places and clocks */
+
+// Name, latitude, longitude, clock rule, tide station. A name with a slash is
+// a time zone; "=" keeps the same clock as the line above.
+const CITIES = [];
+for (const line of `Pacific/Honolulu 21.3 -157.9 HST10 1612340
+America/Anchorage 61.2 -149.9 AKST9AKDT,M3.2.0,M11.1.0 9455920
+America/Los_Angeles 34.1 -118.2 PST8PDT,M3.2.0,M11.1.0 9410660
+San_Diego 32.7 -117.2 = 9410170
+San_Francisco 37.8 -122.4 = 9414290
+Portland 45.5 -122.7 =
+Seattle 47.6 -122.3 = 9447130
+America/Phoenix 33.4 -112.1 MST7
+America/Denver 39.7 -105 MST7MDT,M3.2.0,M11.1.0
+America/Chicago 41.9 -87.6 CST6CDT,M3.2.0,M11.1.0
+Dallas 32.8 -96.8 =
+Houston 29.8 -95.4 =
+America/New_York 40.7 -74 EST5EDT,M3.2.0,M11.1.0 8518750
+Atlanta 33.7 -84.4 =
+Boston 42.4 -71.1 = 8443970
+Miami 25.8 -80.2 = 8723214
+Toronto 43.7 -79.4 =
+Washington 38.9 -77 = 8594900
+America/Halifax 44.6 -63.6 AST4ADT,M3.2.0,M11.1.0
+America/St_Johns 47.6 -52.7 NST3:30NDT,M3.2.0,M11.1.0
+America/Puerto_Rico 18.5 -66.1 AST4 9755371
+America/Mexico_City 19.4 -99.1 CST6
+America/Bogota 4.7 -74.1 <-05>5
+Lima -12 -77 =
+America/Santiago -33.4 -70.7 <-04>4<-03>,M9.1.6/24,M4.1.6/24
+America/Sao_Paulo -23.5 -46.6 <-03>3
+Buenos_Aires -34.6 -58.4 =
+Atlantic/Reykjavik 64.1 -21.9 GMT0
+Europe/London 51.5 -0.1 GMT0BST,M3.5.0/1,M10.5.0
+Dublin 53.3 -6.3 =
+Lisbon 38.7 -9.1 =
+Europe/Paris 48.9 2.4 CET-1CEST,M3.5.0,M10.5.0/3
+Amsterdam 52.4 4.9 =
+Berlin 52.5 13.4 =
+Madrid 40.4 -3.7 =
+Rome 41.9 12.5 =
+Stockholm 59.3 18.1 =
+Warsaw 52.2 21 =
+Europe/Athens 38 23.7 EET-2EEST,M3.5.0/3,M10.5.0/4
+Helsinki 60.2 24.9 =
+Kyiv 50.5 30.5 =
+Africa/Lagos 6.5 3.4 WAT-1
+Africa/Cairo 30 31.2 EET-2EEST,M4.5.5/0,M10.5.4/24
+Africa/Johannesburg -26.2 28 SAST-2
+Europe/Istanbul 41 29 <+03>-3
+Nairobi -1.3 36.8 =
+Asia/Jerusalem 31.8 35.2 IST-2IDT,M3.4.4/26,M10.5.0
+Asia/Dubai 25.2 55.3 <+04>-4
+Asia/Karachi 24.9 67 PKT-5
+Asia/Kolkata 22.6 88.4 IST-5:30
+Delhi 28.6 77.2 =
+Asia/Dhaka 23.8 90.4 <+06>-6
+Asia/Bangkok 13.8 100.5 <+07>-7
+Jakarta -6.2 106.8 =
+Asia/Singapore 1.3 103.8 <+08>-8
+Hong_Kong 22.3 114.2 =
+Manila 14.6 121 =
+Perth -32 115.9 =
+Asia/Tokyo 35.7 139.7 JST-9
+Seoul 37.6 127 =
+Australia/Adelaide -34.9 138.6 ACST-9:30ACDT,M10.1.0,M4.1.0/3
+Australia/Brisbane -27.5 153 AEST-10
+Australia/Sydney -33.9 151.2 AEST-10AEDT,M10.1.0,M4.1.0/3
+Melbourne -37.8 145 =
+Pacific/Auckland -36.8 174.8 NZST-12NZDT,M9.5.0,M4.1.0/3`.split('\n')) {
+ const [id, lat, lon, zone, tide = ''] = line.split(' '), last = CITIES[CITIES.length - 1];
+ CITIES.push({id, name: id.replace(/.*\//, '').replace(/_/g, ' '), lat: +lat, lon: +lon, zone: zone == '=' ? last.zone : zone, tide});
+}
+
+// The world has hundreds of named time zones but few kinds of clock. Two are
+// the same kind when they agree on every day of the coming year.
+function clockLike(id) {
+ const days = Array.from({length: 366}, (_, d) => Date.now() + d * 864e5);
+ const clock = z => new Intl.DateTimeFormat('en', {timeZone: z, day: 'numeric', hour: 'numeric', minute: 'numeric'});
+ try {
+  const mine = clock(id);
+  return CITIES.find(c => c.id == id) || CITIES.find(c => {
+   if (!c.id.includes('/')) return;
+   const other = clock(c.id);
+   return days.every(t => mine.format(t) == other.format(t));
+  });
+ } catch { /* a zone this browser has never heard of */ }
+}
+
+async function outside(url, what) {
+ try {
+  const answer = await fetch(url);
+  if (answer.ok) return await answer.json();
+ } catch { /* said below */ }
+ throw Error(`${what} could not be reached. Is this device online?`);
+}
+
+let stations;
+async function nearby() {
+ stations ??= (await outside('https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions', 'The list of tide stations')).stations.filter(s => /^\d{7}$/.test(s.id));
+ const r = Math.PI / 180, {lat, lon} = settings;
+ const km = s => 6371 * Math.acos(Math.min(1, Math.sin(lat * r) * Math.sin(s.lat * r) + Math.cos(lat * r) * Math.cos(s.lat * r) * Math.cos((s.lng - lon) * r)));
+ return stations.map(s => ({id: s.id, name: s.name, km: km(s)})).sort((a, b) => a.km - b.km).slice(0, 5);
+}
+
+const pick = (title, more, onclick) => make('button', {type: 'button', className: 'pick', onclick}, make('span', {textContent: title}, make('small', {textContent: more})));
+
+async function moveTo({lat, lon, zone}, name) {
+ if (!await change({lat, lon, zone}, `It now lives in ${name}`) || hello.setup) return;
+ $('towns').replaceChildren();
+ $('stations').replaceChildren();
+ // The tide moves too: to the nearest station, or to none when far from one.
+ await run(async () => {
+  const [near] = await nearby(), found = near.km < 80;
+  await change({tide_station: found ? near.id : ''}, `It now lives in ${name}` + (found ? `, with tides from ${near.name}` : '. No tide station is near it.'));
+ });
+}
+
+$('city').append(...CITIES.map(c => c.name).sort().map(name => make('option', {textContent: name, value: name})));
+$('city').onchange = e => {
+ const c = CITIES.find(c => c.name == e.target.value);
+ if (c) moveTo(c, c.name);
+};
+$('search').onsubmit = () => run(async () => {
+ const {results = []} = await outside('https://geocoding-api.open-meteo.com/v1/search?count=5&name=' + encodeURIComponent($('town').value.trim()), 'The place search');
+ if (!results.length) throw Error('No town with that name was found. Try a larger one nearby.');
+ $('towns').replaceChildren(...results.map(t => pick(t.name, [t.admin1, t.country].filter(Boolean).join(', '), () => {
+  // Two decimals are close enough for the weather, and no closer than that.
+  // With no clock rule, the display takes the time from the weather service.
+  moveTo({lat: +t.latitude.toFixed(2), lon: +t.longitude.toFixed(2), zone: clockLike(t.timezone)?.zone || ''}, t.name);
+ })));
+});
+$('nearest').onclick = () => run(async () => {
+ $('stations').replaceChildren(...(await nearby()).map(s => pick(s.name, settings.metric ? `${Math.round(s.km)} km away` : `${Math.round(s.km * .6214)} mi away`, async () => {
+  if (await change({tide_station: s.id}, `Tides from ${s.name}`)) $('stations').replaceChildren();
+ })));
+});
+
+/* Things to do */
+
+document.addEventListener('submit', e => e.preventDefault(), true);
+const signal = s => ask('/signal', 'POST', s);
+
+$('knob').onclick = e => {
+ const b = e.target.closest('button');
+ if (b) run(async () => { await ask('/gesture', 'POST', JSON.parse(b.dataset.do)); newsAt = 0; });
+};
+$('focus').onsubmit = e => {
+ const minutes = +new FormData(e.target).get('minutes'), stop = $('dive').textContent == 'Come up now';
+ run(async () => {
+  await signal({type: 'focus', ...stop ? {stop} : {minutes}});
+  await wait(200);  // the next picture knows about it
+  await news();
+ }, stop ? 'Coming up for air' : `Diving for ${minutes} minutes`);
+};
+$('note').onsubmit = async e => { if (await run(() => signal({type: 'note', text: $('pinned').value.trim()}), 'Pinned')) e.target.reset(); };
+$('unpin').onclick = () => run(() => signal({type: 'clear', what: 'note'}), 'The note is down');
+$('message').onsubmit = async () => {
+ const from = $('from').value.trim();
+ if (await run(() => signal({type: 'message', text: $('text').value.trim(), ...from && {from}}), 'On its way')) $('text').value = '';
+};
+$('wifi').onsubmit = async e => {
+ const ssid = $('ssid').value, password = $('password').value;
+ await goodbye(() => ask('/settings', 'PUT', {wifi: {ssid, password}}), `It is trying ${ssid}`);
+ e.target.reset();
+ $('password').type = 'password';
+};
+$('rename').onsubmit = () => change({name: $('name').value}, `Its address is now http://${$('name').value}.local`);
+const goodbye = async (work, words) => { if (await run(work, words)) excuse = words; };
+$('restart').onclick = () => goodbye(() => ask('/restart', 'POST'), 'It is starting again');
+$('update').onsubmit = () => {
+ say('Sending the update. Keep this page open.');
+ goodbye(() => ask('/update', 'POST', $('image').files[0], 3e5), 'It is starting with the new version');
+};
+$('newkey').onclick = () => run(async () => {
+ const made = (await ask('/settings', 'PUT', {new_key: true})).key;
+ remember(made);
+ showKey('key2', made);
+}, 'This browser already knows the new key');
+
+function showKey(id, made) {
+ const words = make('output', {className: 'key', textContent: made}), copy = make('button', {type: 'button', className: 'btn go', textContent: 'Copy the key'});
+ copy.onclick = () => {
+  // The modern way only works on encrypted pages, and this one is not.
+  getSelection().selectAllChildren(words);
+  say(document.execCommand('copy') ? 'Copied' : 'Hold the key with your finger to copy it');
+ };
+ $(id).replaceChildren(words, copy);
+}
+
+/* The door and the first start */
+
+function go(to) {
+ view = to;
+ for (const id of ['door', 'setup', 'home']) $(id).hidden = id != to;
+ $('knob').hidden = to != 'home';
+ document.body.className = '';
+}
+function step(id) {
+ for (const s of ['step1', 'step2', 'step3']) $(s).hidden = s != id;
+ scrollTo(0, 0);
+ $(id).querySelector('h2').focus();
+}
+
+$('open').onsubmit = () => {
+ say('');
+ remember($('given').value.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-'));
+ run(begin);
+};
+
+let networks = [];
+async function lookAround() {
+ $('net').hidden = true;
+ $('networks').replaceChildren('Looking for networks');
+ await run(async () => { networks = await ask('/networks'); });
+ // One network can have many transmitters: keep the strongest of each.
+ networks = networks.filter(n => n.ssid).sort((a, b) => b.signal - a.signal).filter((n, i, all) => all.findIndex(m => m.ssid == n.ssid) == i);
+ const option = (name, more, value, bars = '') => make('label', {}, make('input', {type: 'radio', name: 'network', value, required: true}),
+  make('span', {className: 'pick'}, make('span', {textContent: name}, make('small', {textContent: more})), bars));
+ $('networks').replaceChildren(...networks.map((n, i) => option(n.ssid, n.locked ? '' : 'Open, no password', i,
+  make('span', {}, ...[-88, -76, -66, -56].map((s, h) => make('i', {className: n.signal >= s ? 'on' : '', style: `height:${h * 4 + 4}px;margin-top:${12 - h * 4}px`}))))),
+  option('Another network', 'For one that hides its name', 'other'));
+}
+$('networks').onchange = e => {
+ const known = networks[e.target.value], locked = !known || known.locked;
+ $('net').hidden = !locked;
+ $('named').hidden = !!known;
+ $('ssid').required = !known;
+ $('password').required = !!known && locked;
+};
+$('again').onclick = lookAround;
+$('step1').onsubmit = () => step('step2');
+$('back').onclick = () => step('step1');
+$('step2').onsubmit = () => run(async () => {
+ const {lat, lon} = settings, n = networks[new FormData($('step1')).get('network')];
+ if (lat == null || lon == null) throw Error('Choose the big city nearest to you.');
+ const wifi = {ssid: n ? n.ssid : $('ssid').value, password: n && !n.locked ? '' : $('password').value};
+ const tide_station = CITIES.find(c => c.lat == lat && c.lon == lon)?.tide || '';
+ const made = (await ask('/settings', 'PUT', {...settings, tide_station, wifi})).key;
+ remember(made);
+ showKey('key1', made);
+ $('now').textContent = 'Nearly there';
+ $('outcome').textContent = `The display is now joining ${wifi.ssid}.`;
+ step('step3');
+ // For as long as this phone can still hear the display, say how that goes.
+ for (let i = 0; i < 20; i++) {
+  await wait(2000);
+  const {setup, trouble} = await ask('/hello').catch(() => hello);
+  if (trouble) {
+   step('step1');
+   $('now').textContent = trouble;
+   throw Error(trouble + ' Try again.');
+  }
+  if (!setup) return $('outcome').textContent = `It worked. The display is on ${wifi.ssid}.`;
+ }
+});
+
+function setup() {
+ for (const part of ['net', 'place', 'units']) $(part + '1').append($(part));
+ $('now').textContent = 'Hello. Two small questions and it is ready.';
+ // Good guesses from this phone, so there is less to choose.
+ const like = clockLike(Intl.DateTimeFormat().resolvedOptions().timeZone);
+ settings = {metric: !/-(US|LR|MM)$/.test(navigator.language), clock24: /^h2/.test(new Intl.DateTimeFormat([], {hour: 'numeric'}).resolvedOptions().hourCycle)};
+ if (like) lay(settings, {lat: like.lat, lon: like.lon, zone: like.zone});
+ fill();
+ step('step1');
+ lookAround();
+}
+
+// Finds out what the display needs first: setting up, a key, or nothing.
+async function begin() {
+ const {version} = hello;
+ for (hello = {}; !hello.version;) {
+  try {
+   hello = await ask('/hello');
+  } catch {
+   $('now').textContent = excuse || 'The display is not answering. Still trying.';
+   await wait(2000);
+  }
+ }
+ if (version && version != hello.version) return location.reload();  // it was updated, and so was this page
+ excuse = '';
+ if (hello.setup) {
+  go('setup');
+  setup();
+ } else if (key) {
+  settings = await ask('/settings');
+  newsAt = 0;
+  go('home');
+  fill();
+ } else {
+  go('door');
+  $('now').textContent = '';
+ }
+}
+
+onresize = fit;
+fit();
+paint(sea(0));
+if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => view == 'home' || document.hidden || paint(sea(performance.now() / 900)), 120);
+run(begin);
+watch();
+</script>
+</body>
+</html>

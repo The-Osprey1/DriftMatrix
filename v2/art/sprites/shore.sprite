@@ -1,0 +1,38 @@
+// The headland on the right of home. Rock, turf, a cottage and the lighthouse.
+sprite headland
+anchor 0 18
+ink a 1E2638
+ink b 303A52
+ink c 47587A
+ink d 6A82A6
+ink e 9DB4CF
+ink g 2C5C3C
+ink h 4B8B4E
+ink i 86C266
+ink w F2F5F6
+ink x BECBDA
+ink y 8293B0
+ink r E2463C
+ink s 9F2836
+ink k 151A2A
+ink l FFE9A8
+frame
+...................kk...............
+..................kllk..............
+..................kllk..............
+.................kkkkkk.............
+..................wwxy..............
+..................rrss..............
+..................rrss..............
+..................wwxy......rr......
+..................wwxy.....rrrs.....
+.................rrrssy...rrrrss....
+.................wwwxyy...wwkxxy....
+.............iii.wkkxyy.iiwwkxxyiii.
+..........iiihhhihkkhhhihhhhkhhhhhii
+.......iihhhgghhhhhhgghhhhgghhhhgghh
+......eehggddcggghddcgggddcggghdcggg
+....eeddccddccbdddccbbcddccbbbddccbb
+...eddccbbccbbbbccbbbbbccbbbbbccbbbb
+.eeddcbbbbbbbaabbbbaabbbbbaabbbbbaab
+eddccbbaabbbaaaabbaaaaabbaaaabbbaaaa

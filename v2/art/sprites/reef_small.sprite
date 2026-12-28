@@ -1,0 +1,303 @@
+// The small animals of the reef: clownfish, blue tang, butterflyfish, the tiny
+// shoaling silverling, a seahorse, a crab and a starfish. Fish face right and
+// swim by folding the tail fan away from us and back again.
+
+// Orange with three white bands. The dark edges make the bands snap.
+sprite clownfish
+anchor 7 4
+ink a FFC060
+ink b FA7A1C
+ink c C4441E
+ink w FFF8E6
+ink v B4C6DE
+ink k 1C1428
+frame
+....kaabk....
+...kbwwkab...
+kb.abwwkbwaa.
+bbwkbwwkbwbkb
+bbwkbwwkcwbbb
+kc.cbvvkcvcc.
+...kcvvkcc...
+....cc..cc...
+frame
+....kaabk....
+...kbwwkab...
+.b.abwwkbwaa.
+kbwkbwwkbwbkb
+kbwkbwwkcwbbb
+.c.cbvvkbvcc.
+...kcvvkcc...
+....cc..c....
+frame
+....kaabk....
+...kbwwkab...
+.k.abwwkbwaa.
+.bwkbwwkcwbkb
+.cwkbwwkcwbbb
+.k.cbvvkbvcc.
+...kcvvkcc...
+...cc..cc....
+frame
+....kaabk....
+...kbwwkab...
+.b.abwwkbwaa.
+kcwkbwwkbwbkb
+kcwkbwwkcwbbb
+.c.cbvvkbvcc.
+...kcvvkcc...
+....cc..c....
+
+// Vivid blue with the black palette mark, a yellow tail and a yellow side fin.
+sprite bluetang
+anchor 7 4
+ink a 86C4FF
+ink b 2F74FF
+ink c 2147C4
+ink k 0C0E24
+ink y FFE04A
+ink o E89A1E
+ink w F4FAFF
+frame
+.....aaaa....
+y..aabbbbba..
+yy.bkkkkkbba.
+.yykkbbbkkwkb
+.yykkbbbbkbbb
+yo.ckkkyybbc.
+o...ccccccc..
+......cccc...
+frame
+.....aaaa....
+.y.aabbbbba..
+.y.bkkkkkbba.
+.yykkbbbkkwkb
+.yykkbbbbkbbb
+.o.ckkkoybbc.
+.o..ccccccc..
+......cccc...
+frame
+.....aaaa....
+...aabbbbba..
+.y.bkkkkkbba.
+.oykkbbbkkwkb
+.oykkbbbbkbbb
+.o.ckkkkybbc.
+....cccyccc..
+......cccc...
+frame
+.....aaaa....
+.y.aabbbbba..
+.o.bkkkkkbba.
+.oykkbbbkkwkb
+.oykkbbbbkbbb
+.o.ckkkoybbc.
+.o..ccccccc..
+......cccc...
+
+// A tall yellow disc with raked fins, a white band and a black bar through the eye.
+sprite butterflyfish
+anchor 5 5
+ink a FFF3A0
+ink b FFD12E
+ink d F2AC22
+ink c C8701E
+ink w FFFFFF
+ink v BFD2E4
+ink k 14101E
+frame
+.aaaa......
+..aaaaka...
+...abwkba..
+a..bbwkkbb.
+bbbbbwkwkbb
+bbbbdwkkbd.
+c..bdvkdd..
+...ddvkd...
+..dddcc....
+..ccc......
+frame
+.aaaa......
+..aaaaka...
+...abwkba..
+.a.bbwkkbb.
+abbbbwkwkbb
+cbbbdwkkbd.
+.c.bdvkdd..
+...ddvkd...
+..dddcc....
+.cccc......
+frame
+..aaa......
+..aaaaka...
+...abwkba..
+.a.bbwkkbb.
+.bbbbwkwkbb
+.dbbdwkkbd.
+.c.bdvkdd..
+...ddvkd...
+..dddcc....
+.cccc......
+frame
+..aaa......
+..aaaaka...
+...abwkba..
+.a.bbwkkbb.
+bbbbbwkwkbb
+dbbbdwkkbd.
+.c.bdvkdd..
+...ddvkd...
+..dddcc....
+..ccc......
+
+// Seen by the dozen. The bright flank glints as the tail closes.
+sprite silverling
+anchor 3 1
+ink a 9FE0EC
+ink b 4F9AC0
+ink w FFFFFF
+ink k 101828
+frame
+b.aaa.
+.bwwka
+b.bbb.
+frame
+..aaa.
+bbwaka
+..bbb.
+
+// Golden and ringed. A ripple runs down the back fin and the curl sways one dot.
+sprite seahorse
+anchor 4 7
+ink a FFE98A
+ink b F5BC3A
+ink d DE942C
+ink c AE6628
+ink k 14101E
+ink f FFF6CC
+frame
+..a.a....
+..aaab...
+..aabbb..
+.aabkbbbb
+..abbbcc.
+..abd....
+.aabbd...
+ffbbbbd..
+ffdddddc.
+.fbbbbbc.
+.fdddcc..
+..abbc...
+..add.cc.
+...bb..c.
+....bccc.
+frame
+..a.a....
+..aaab...
+..aabbb..
+.aabkbbbb
+..abbbcc.
+..abd....
+.aabbd...
+.fbbbbd..
+ffdddddc.
+ffbbbbbc.
+.fdddcc..
+..abbc...
+..add.cc.
+...bb..c.
+....bccc.
+frame
+..a.a....
+..aaab...
+..aabbb..
+.aabkbbbb
+..abbbcc.
+..abd....
+.aabbd...
+.fbbbbd..
+.fdddddc.
+ffbbbbbc.
+ffdddcc..
+..abbc...
+...add.cc
+....bb..c
+.....bccc
+frame
+..a.a....
+..aaab...
+..aabbb..
+.aabkbbbb
+..abbbcc.
+..abd....
+.aabbd...
+ffbbbbd..
+.fdddddc.
+.fbbbbbc.
+ffdddcc..
+..abbc...
+...add.cc
+....bb..c
+.....bccc
+
+// Scuttles sideways: two feet move at a time, all four stay on the sand.
+sprite crab
+anchor 6 7
+ink a FF9A6A
+ink b EE4A32
+ink c B02438
+ink w FFFFFF
+ink k 14101E
+frame
+.b..wk.wk..b.
+ab.bwk.wkb.ab
+abbb.c.c.bbbb
+.bb.aaaab.bb.
+..baabbbbbc..
+..bbbbbbbbc..
+.c.ccccccc.c.
+c..c.....c..c
+frame
+.b..wk.wk..b.
+ab.bwk.wkb.ab
+abbb.c.c.bbbb
+.bb.aaaab.bb.
+..baabbbbbc..
+..bbbbbbbbc..
+.c.ccccccc.c.
+.c.c....c...c
+frame
+.b..wk.wk..b.
+ab.bwk.wkb.ab
+abbb.c.c.bbbb
+.bb.aaaab.bb.
+..baabbbbbc..
+..bbbbbbbbc..
+.c.ccccccc.c.
+.c..c...c..c.
+frame
+.b..wk.wk..b.
+ab.bwk.wkb.ab
+abbb.c.c.bbbb
+.bb.aaaab.bb.
+..baabbbbbc..
+..bbbbbbbbc..
+.c.ccccccc.c.
+c...c....c.c.
+
+// A plump five-armed star, lit from the upper left.
+sprite starfish
+anchor 4 7
+ink a FFD488
+ink b FF8A2A
+ink d E46A24
+ink c C04A2A
+frame
+....a....
+...aab...
+...abb...
+aaabbbbbd
+.abbabbd.
+..bbbbd..
+.abbdbbd.
+.bd...dc.
