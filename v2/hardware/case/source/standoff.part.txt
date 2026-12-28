@@ -1,0 +1,15 @@
+partdown 3
+part "M2.5 standoff" {
+  bought
+  designation "M2.5 brass standoff, male to female, 7 mm + 4 mm thread"
+  material "360 brass"
+  color "#c49a4a"
+  // Drawn hanging: its thread goes up into the pad, and the board hangs under it
+  param length = 7 mm in 5..12 mm "Length"
+  sketch hex_plan on xy { hex = ngon(6, across: 4.5 mm) - circle(d: 2 mm) }
+  hex = extrude(hex_plan, length, down: true)
+  sketch stud_plan on xy(-1 mm) { stud = circle(d: 2.5 mm) }
+  stud = extrude(stud_plan, 4.8 mm)
+  frame top = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame foot = place(origin: [0, 0, -length], z: [0, 0, -1], x: [1, 0, 0])
+}

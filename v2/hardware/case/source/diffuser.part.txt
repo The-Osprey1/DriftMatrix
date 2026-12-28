@@ -1,0 +1,13 @@
+partdown 3
+part "Diffuser film" {
+  // Frosted film on the back of the window, inside the ledge, so the dots melt into soft squares
+  use body = part("body.part")
+  material "PET film" (density: 1390 kg/m3)
+  color "#e9e6df"
+  bought
+  designation "Self-adhesive frosted window film, matte white, A4 sheet or larger"
+
+  sketch film_plan on xz(-body.glass_thick) { film = rect(2 * body.open_x - 1 mm, 2 * body.open_z - 1 mm) }
+  film = extrude(film_plan, 0.2 mm, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -2,7 +2,8 @@
 
 Tells the display what only your computer knows: the song that is playing, your
 calendar, chosen notifications, and how busy the machine is. The display works
-without it. When the computer sleeps, those facts simply fade away.
+without it. When the computer sleeps, those facts simply fade away. Only a note
+stays, until you are back or take it down.
 
 ## Install it on Windows
 

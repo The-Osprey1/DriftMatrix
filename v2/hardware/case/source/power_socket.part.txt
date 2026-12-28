@@ -1,0 +1,20 @@
+partdown 3
+part "Power lead" {
+  // rough: the socket end of an ordinary USB-C extension lead. Its plug goes to the display board. Measure the end that you buy, it must be wider than 13 x 7.2 mm.
+  bought
+  designation "USB-C extension lead, socket to plug, 0.2 to 0.3 m, rated 3 A or more"
+  mass 15 g
+  color "#1c1c1f"
+  param w = 14.6 mm in 13.4..18 mm "Socket end, width"
+  param tall = 8.2 mm in 7.6..11 mm "Socket end, height"
+  param long = 24 mm in 16..32 mm "Socket end, length"
+  param cable_d = 4.5 mm in 3..6 mm "Cable"
+  // Drawn with the socket's mouth at y = 0 facing +y, and its middle on z = 0
+  sketch end_plan on xz { end = rect(w, tall, corner: 2.4 mm) }
+  end = extrude(end_plan, long)
+  sketch mouth_plan on end.start { mouth = slot(from: [-2.85 mm, 0], to: [2.85 mm, 0], width: 3.2 mm) - rect(6.6 mm, 0.7 mm) }
+  mouth = cut(mouth_plan, depth: 6 mm)
+  sketch cable_plan on end.end { cable = circle(d: cable_d) }
+  cable = extrude(cable_plan, 6 mm)
+  frame mouth_place = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

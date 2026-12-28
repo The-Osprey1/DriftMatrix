@@ -16,7 +16,7 @@ constexpr int kPlaces = 5;
 constexpr float kPlaceRow[kPlaces] = {-128, -74, -21, 14, 77};
 
 struct Settings {
-  float lat = 33.6f, lon = -117.9f;
+  float lat = 36.6f, lon = -121.9f;
   int utc_offset = -8 * 3600;  // seconds, daylight saving included
   bool metric = false;
   bool clock24 = false;
@@ -43,6 +43,7 @@ struct Conditions {
   float haze = 0;              // smoke or smog
   float tide = 0;              // rows the water stands above still level
   bool storm = false;
+  bool south = false;          // seen from below the equator, the Moon stands on its head
 };
 
 struct Lamp {                  // a light under water

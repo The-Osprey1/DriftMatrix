@@ -1,0 +1,16 @@
+partdown 3
+part "Walnut end" {
+  // A flat piece for each end, trimmed flush with the wrap
+  use body = part("body.part")
+  material "Walnut" (density: 640 kg/m3)
+  color "#7d4e2f"
+  made by cut as "Veneer, cut with a knife"
+
+  param side: count = 1 in 0..1 "Which end (0 left, 1 right)"
+  let h = body.height / 2
+  sketch end_plan on yz([-body.length / 2, body.length / 2 - body.veneer][side]) {
+    outline = polygon([[0, -h], [body.depth, -h], [body.depth, h], [0, h]], corner: [5 mm, 0, 0, 5 mm])
+  }
+  sheet = extrude(end_plan, body.veneer)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

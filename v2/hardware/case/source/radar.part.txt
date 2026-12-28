@@ -1,0 +1,14 @@
+partdown 3
+part "Presence sensor" {
+  // rough: DFRobot SEN0610 (30 x 22 mm). Which face looks out, and its connector's height, are to be checked on the real one.
+  bought
+  designation "DFRobot SEN0610 (C4001) 24 GHz presence sensor"
+  mass 5 g
+  color "#1b1b1f"
+  sketch board_plan on xy { board = rect(30 mm, 22 mm, corner: 1 mm) }
+  board = extrude(board_plan, 1.2 mm, down: true)
+  sketch antenna_plan on xy { antenna = rect(18 mm, 12 mm) }
+  antenna = extrude(antenna_plan, 0.6 mm)
+  color antenna "#c49a4a"
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,28 @@
+partdown 3
+part "Knob board" {
+  // rough: a stand-in for Adafruit 5880, a rotary encoder with a push switch on a small board. Its height and shaft are the usual ones. Measure the real one.
+  bought
+  designation "Adafruit 5880 rotary encoder board with encoder"
+  mass 12 g
+  color "#1d3a5f"
+  param body_h = 6.8 mm in 5..9 mm "Encoder's body, board to shoulder"
+  param shaft_l = 20 mm in 12..25 mm "Shaft, from the shoulder"
+  param hole_step = 20.32 mm in 17..23 mm "Between the board's holes"
+
+  // Drawn with the encoder's shoulder on xy and its shaft up
+  sketch board_plan on xy(-body_h - 1.6 mm) { board = rect(25.6 mm, 25.3 mm, corner: 2 mm) - repeat(circle(d: 2.6 mm), at: grid(center: [0, 0], count: [2, 2], step: [hole_step, hole_step])) }
+  board = extrude(board_plan, 1.6 mm)
+  sketch can_plan on xy(-body_h) { can = rect(12.4 mm, 13.4 mm) }
+  can = extrude(can_plan, body_h)
+  sketch bush_plan on can.top { bush = circle(d: 7 mm) }
+  bush = extrude(bush_plan, 7 mm)
+  sketch plug_plan on xy(-body_h - 1.6 mm) { plugs = rect(4 mm, 6 mm, center: [10 mm, 0]) + rect(4 mm, 6 mm, center: [-10 mm, 0]) }
+  plugs = extrude(plug_plan, 3 mm, down: true)
+  color can "#9aa0a6"
+  color bush "#9aa0a6"
+  color plugs "#1a1a1a"
+
+  frame shoulder = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pillar_feet = place(board.top, at: grid(center: [0, 0], count: [2, 2], step: [hole_step, hole_step]))
+  frame board_holes = place(board.bottom, at: grid(center: [0, 0], count: [2, 2], step: [hole_step, hole_step]))
+}

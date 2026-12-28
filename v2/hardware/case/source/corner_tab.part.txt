@@ -1,0 +1,30 @@
+partdown 3
+part "Corner tab" {
+  // Holds a module's outer corner. Its nut slides along the rail and its slot takes up the height, so it fits wherever the module's holes turn out to be.
+  // Four alike: a flat plate, so two are simply turned over.
+  use body = part("body.part")
+  use led = part("module.part")
+  material "PETG"
+  color "#c9c2b4"
+  made by print(walls: 4, infill: 60)
+
+  param thick = 3.5 mm in 2.5..5 mm "Thickness"
+  let hole_x = body.screen_w / 2 + 0.15 mm - led.hole_x
+  let hole_z = body.screen_h / 2 - led.hole_z
+  let edge_x = body.screen_w / 2 - 0.4 mm
+  sketch plate_plan on xz(-body.rail_back) {
+    plate = polygon([[hole_x - 4.9 mm, hole_z - 13 mm], [edge_x, hole_z - 13 mm], [edge_x, body.open_z - 2.5 mm], [edge_x + 2.6 mm, body.open_z], [edge_x + 2.6 mm, body.in_z - 0.5 mm], [edge_x - 7 mm, body.in_z - 0.5 mm], [edge_x - 7 mm, hole_z + 3.6 mm], [hole_x - 4.9 mm, hole_z + 3.6 mm]], corner: 0.8 mm)
+    height_slot = slot(from: [hole_x, hole_z - 8 mm], to: [hole_x, hole_z + 0.4 mm], width: 3.5 mm)
+    outline = plate - height_slot
+  }
+  plate = extrude(plate_plan, thick, down: true)
+  rail_bore = hole(plate.end, at: [[edge_x - 2.2 mm, 0, body.nut_z]], d: 3.4 mm)
+  frame print_bed = place(plate.end, at: [edge_x - 5 mm, 0, hole_z])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // why: two of the four are turned over, so their screws go in from the other face
+  param turned: count = 0 in 0..1 "Turned over (0 no, 1 yes)"
+  let out = 1 - 2 * turned
+  let face_y = body.rail_back + thick * (1 - turned)
+  frame rail_mouth = place(origin: [edge_x - 2.2 mm, face_y, body.nut_z], z: [0, out, 0], x: [1, 0, 0])
+  frame module_mouth = place(origin: [hole_x, face_y, hole_z], z: [0, out, 0], x: [1, 0, 0])
+}

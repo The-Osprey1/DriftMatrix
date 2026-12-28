@@ -83,6 +83,8 @@ class Display:
         except ValueError:
             found = {}
         found = found if isinstance(found, dict) else {}
+        if status >= 300:
+            self._number = ""  # perhaps something else lives there now
         if status == 401:
             raise WrongKey("The display does not accept the key. Copy it again from the display's settings page.")
         if status >= 500:

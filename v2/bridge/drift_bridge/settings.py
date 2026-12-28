@@ -64,12 +64,12 @@ def parse(text: str, name: str = "bridge.toml") -> Settings:
             raise Trouble(f"{name}: {key} must be " + ("true or false." if isinstance(known[key], bool) else "text in quotes."))
 
     settings = Settings(**found)
-    where = urlsplit(settings.address)
     try:
-        good = where.scheme == "http" and where.hostname and (where.port is None or where.port > 0)
-    except ValueError:
+        where = urlsplit(settings.address)
+        good = where.scheme == "http" and where.hostname and where.port != 0 and not where.path.strip("/") and not where.username
+    except ValueError:  # half an address, or a port that is a word
         good = False
-    if not good or where.path.strip("/") or where.username:
+    if not good:
         raise Trouble(f'{name}: address must look like "http://driftmatrix.local".')
     if not settings.key:
         raise Trouble(f"{name}: put the display's key in it. The key is on the display's settings page.")

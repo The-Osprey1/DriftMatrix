@@ -61,10 +61,11 @@ Conditions conditions_at(double unix_s, float t, const Settings& set, const Sign
   k.day = ramp(el, -6, 12);
   k.gold = ramp(el, -5, 0) * (1 - ramp(el, 6, 16));
   k.dusk = ramp(el, -14, -8) * (1 - ramp(el, -5, -1));
-  // South in the middle, east on the left: how the sky stands to someone
-  // facing the equator. The southern hemisphere looks north, so it mirrors.
+  // How the sky stands to someone facing the equator. Looking south, east is
+  // on the left. Looking north, from the southern hemisphere, it is on the right.
+  k.south = set.lat < 0;
   auto column = [&](float az) {
-    float off = set.lat >= 0 ? az - 180.f : (az > 180.f ? az - 360.f : az) * -1.f;
+    float off = !k.south ? az - 180.f : az > 180.f ? az - 360.f : az;
     return 64.f + off * (64.f / 122.f);
   };
   auto row = [](float elevation) { return kHorizon - 1 - elevation * 0.82f; };
@@ -75,7 +76,7 @@ Conditions conditions_at(double unix_s, float t, const Settings& set, const Sign
   if (sig.weather_ok(unix_s)) {
     const Weather& w = sig.weather;
     k.cloud = clampf(w.cloud);
-    k.wind = clampf(w.wind / 35.f, 0.08f, 1.f);
+    k.wind = clampf(w.wind / (set.metric ? 56.f : 35.f), 0.08f, 1.f);
     if (w.sky == Sky::Rain || w.sky == Sky::Storm) k.rain = clampf(w.rain, 0.25f, 1.f), k.cloud = clampf(k.cloud, 0.85f, 1.f);
     if (w.sky == Sky::Snow) k.snow = clampf(w.rain, 0.3f, 1.f), k.cloud = clampf(k.cloud, 0.85f, 1.f);
     if (w.sky == Sky::Fog) k.fog = 1;
@@ -184,9 +185,10 @@ void paint_sky(Scene& s) {
         }
         float half = kHalf[dy + 4] + 0.5f;
         float edge = half * cosf(2 * kPi * k.moon.phase);
-        bool lit = k.moon.phase < 0.5f ? dx > edge : dx < -edge;
+        int side = k.south ? -dx : dx;
+        bool lit = k.moon.phase < 0.5f ? side > edge : side < -edge;
         static const char* kFace = "..mm.....|.mmm.mm..|.mm..mmm.|mm....mm.|mm.......|mmm......|.mm.h....|..m......|.........";
-        char f = kFace[(dy + 4) * 10 + dx + 4];
+        char f = kFace[((k.south ? -dy : dy) + 4) * 10 + side + 4];
         Rgb face = f == 'm' ? hex(0xBCC4D6) : f == 'h' ? hex(0xFFFFFF) : hex(0xF3EFDF);
         Rgb c = lit ? face : mix(s.c.px[y][x], hex(0x2B3557), 0.75f * (1 - k.day));
         if (k.moon.eclipse > 0) c = mix(c, f == 'm' ? hex(0x7A2114) : hex(0xB43E22), k.moon.eclipse);

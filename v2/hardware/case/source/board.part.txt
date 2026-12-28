@@ -1,0 +1,27 @@
+partdown 3
+part "Display board" {
+  // rough: a stand-in for the Waveshare ESP32-S3-RGB-Matrix (50 x 42 mm). Where its socket sits on it is a guess. Measure it.
+  use body = part("body.part")
+  bought
+  designation "Waveshare ESP32-S3-RGB-Matrix, plugs onto the LED module"
+  mass 25 g
+  color "#123b2a"
+  param lift = 4 mm in 1..9 mm "Board, off the module's back"
+
+  // Drawn with its module side on xy, components toward +z, and its radio end toward -x
+  sketch board_plan on xy { board = rect(50 mm, 42 mm, corner: 2 mm) - circle(d: 2.7 mm, center: [21.27 mm, 0]) - circle(d: 2.7 mm, center: [-21.27 mm, 0]) }
+  board = extrude(board_plan, 1.6 mm)
+  sketch socket_plan on xy { socket = rect(5 mm, 20.3 mm) }
+  socket = extrude(socket_plan, 8.5 mm, down: true)
+  sketch radio_plan on board.top { radio = rect(25.5 mm, 18 mm, center: [-15 mm, 0]) }
+  radio = extrude(radio_plan, 3.1 mm)
+  sketch usb_plan on board.top { sockets = rect(7.4 mm, 9 mm, center: [21.8 mm, 9 mm]) + rect(7.4 mm, 9 mm, center: [21.8 mm, -9 mm]) }
+  sockets = extrude(usb_plan, 3.2 mm)
+  sketch tall_plan on board.top { tall_parts = rect(10 mm, 14 mm, center: [10 mm, -11 mm]) + rect(9 mm, 5 mm, center: [6 mm, 17 mm]) }
+  tall_parts = extrude(tall_plan, 5.6 mm)
+  color tall_parts "#1f5a44"
+  color socket "#1a1a1a"
+  color radio "#b9bcc0"
+  color sockets "#b9bcc0"
+  frame module_side = place(origin: [0, 0, -lift], z: [0, 0, 1], x: [1, 0, 0])
+}

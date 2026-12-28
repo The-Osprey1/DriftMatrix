@@ -196,8 +196,8 @@ esp_err_t get_state(httpd_req_t* req) {
   static const char* const kPlaces[] = {"moon", "sky", "shore", "reef", "deep"};
   drift::Story story = {};
   drift::Place place = {};
-  bool quiet = false, metric = false;
-  mail::ask([&](drift::Display& d) { story = d.story(), place = d.place(), quiet = d.quiet(), metric = d.set.metric; });
+  bool quiet = false, metric = false, diving = false;
+  mail::ask([&](drift::Display& d) { story = d.story(), place = d.place(), quiet = d.quiet(), metric = d.set.metric, diving = d.diving(); });
   stage::Health h = stage::health();
   senses::State s = senses::state();
 
@@ -206,8 +206,8 @@ esp_err_t get_state(httpd_req_t* req) {
         esp_app_get_description()->version, kBoard.name, int(esp_timer_get_time() / 1000000), device::why());
   if (device::plain()) w.put(",\"safe\":true");
   if (wall::known()) w.put(",\"time\":%.0f", wall::now());
-  w.put(",\"clock\":\"%s\",\"story\":\"%s\",\"place\":\"%s\",\"brightness\":%.2f,\"quiet\":%s", wall::source(), kStories[int(story)], kPlaces[int(place)],
-        h.brightness, w.truth(quiet));
+  w.put(",\"clock\":\"%s\",\"story\":\"%s\",\"place\":\"%s\",\"diving\":%s,\"brightness\":%.2f,\"quiet\":%s", wall::source(), kStories[int(story)], kPlaces[int(place)],
+        w.truth(diving), h.brightness, w.truth(quiet));
   w.put(",\"amps\":%.1f,\"frames\":{\"rate\":%.1f,\"slowest_ms\":%.1f}", h.amps, h.rate, h.slowest_ms);
   if (wifi::joined()) w.put(",\"wifi\":{\"signal\":%d,\"joins\":%d}", wifi::signal(), wifi::joins());
   constexpr uint32_t kInside = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
@@ -415,6 +415,7 @@ void begin() {
   set.task_priority = 5;
   set.max_open_sockets = 7;
   set.lru_purge_enable = true;  // a new visitor is worth more than an idle one
+  set.keep_alive_enable = true;  // notices the ones that left without a word
   set.uri_match_fn = httpd_uri_match_wildcard;
   httpd_handle_t server;
   ESP_ERROR_CHECK(httpd_start(&server, &set));

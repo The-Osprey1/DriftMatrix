@@ -20,8 +20,11 @@ The key is made on the device at first start, shown once at the end of setup,
 and can be replaced in the settings. A wrong or missing key gets `401` and
 changes nothing. Whoever is on the display's own setup network needs no key:
 its password is only on the screen. There, `/hello` adds `"setup":true` and, in
-`trouble`, why the last attempt to join failed. The display never sends headers that let other web sites read
-or drive it.
+`trouble`, why the last attempt to join failed.
+
+The display never sends headers that let other web sites read or drive it. It
+answers only to its own name and its own address, and gives anything else
+`403`.
 
 ## Requests
 
@@ -46,7 +49,8 @@ signals is all or nothing: one bad entry gets `400` and none is applied.
 ## Signals
 
 A signal is a fact with a type. It says what is true, never how to draw it.
-Facts go stale by themselves, so a sender that stops leaves nothing behind.
+Facts go stale by themselves, so a sender that stops leaves nothing behind. The
+one exception is a `note`, which stays until somebody takes it down.
 
 | Type | Fields | Believed for |
 | --- | --- | --- |
@@ -72,12 +76,16 @@ curl -H "Authorization: Bearer $KEY" http://driftmatrix.local/signal \
 Send a fact when it changes, and `media` and `computer` again at least every 60
 seconds while they last. Nothing needs sending faster than once a second.
 
+The display fetches its own `weather`, `tide` and `air`. Yours win for as long as
+they are believed, so a garden thermometer that reports every half hour is never
+overruled.
+
 ## State
 
 ```json
 {"name":"driftmatrix","version":"2.0.0","board":"waveshare-s3-matrix",
  "uptime":86400,"reset":"power","time":1798488000,"clock":"network",
- "story":"idle","place":"shore","brightness":0.62,"quiet":false,
+ "story":"idle","place":"shore","diving":false,"brightness":0.62,"quiet":false,
  "frames":{"rate":40.1,"slowest_ms":19.2},
  "wifi":{"signal":-61,"joins":1},
  "memory":{"free":143000,"least":121000,"largest":65000},
@@ -86,7 +94,9 @@ seconds while they last. Nothing needs sending faster than once a second.
  "feeds":{"weather":{"age":412,"tries":0,"error":""}}}
 ```
 
-Anything the device cannot know is left out rather than guessed.
+Anything the device cannot know is left out rather than guessed. `story` is what
+is on the display now, and `diving` says whether a focus dive is running, which
+can go on behind a message or a warning.
 
 ## Settings
 
@@ -98,5 +108,6 @@ Anything the device cannot know is left out rather than guessed.
  "wifi":{"ssid":"Home","password_set":true}}
 ```
 
-`PUT` takes any part of this, plus `"wifi":{"ssid":"…","password":"…"}` and
+`lat` and `lon` are missing until somebody has chosen a place. `PUT` takes any
+part of this, plus `"wifi":{"ssid":"…","password":"…"}` and
 `"new_key":true`, which adds the new `"key"` to the answer, once.

@@ -119,6 +119,7 @@ def load_engine() -> ctypes.CDLL:
         ("story", number, display),
         ("place", number, display),
         ("quiet", truth, display),
+        ("diving", truth, display),
         ("offset", None, display, number),
         ("place_and_units", None, display, real, real, truth, truth),
         ("manner", None, display, truth, number, truth),
@@ -229,8 +230,9 @@ class Simulator:
         self.password = "" if setup else "a made-up password"
         self.trouble = ""  # why the last network did not work
         self.key, self.setup, self.speed = key, setup, speed
+        self.placed = not setup  # until then it does not know where it lives
         if setup:
-            self.settings["wifi"] = {"ssid": "", "password_set": False}
+            self.settings.update(wifi={"ssid": "", "password_set": False}, tide_station="")
         self.began_at, self.clock_from = time.monotonic(), time.time() if now is None else now
         self.picture = bytes(WIDTH * HEIGHT * 3)
         self.display = None
@@ -347,6 +349,7 @@ class Simulator:
             if "wifi" in new:
                 self.password = new["wifi"].get("password", self.password)
             self.settings = {**merged, "wifi": {"ssid": wifi["ssid"], "password_set": bool(self.password)}}
+            self.placed = self.placed or "lat" in new
             self.use_settings()
             self.sampled = -math.inf  # units or place may have changed
             if fresh:
@@ -355,7 +358,11 @@ class Simulator:
                 self.trouble = ""
                 self.lib.drift_notice(self.display, b"wi-fi", b"trying to join")
                 self.join_at = time.monotonic() + AWAY
-            return {**self.settings, "key": self.key} if fresh or self.setup else self.settings
+            return {**self.known(), "key": self.key} if fresh or self.setup else self.known()
+
+    def known(self) -> dict:
+        """The settings, without a place before someone has chosen one."""
+        return {name: v for name, v in self.settings.items() if self.placed or name not in ("lat", "lon")}
 
     def gesture(self, do: str, steps: int) -> None:
         with self.lock:
@@ -379,7 +386,7 @@ class Simulator:
                 "uptime": int(now - self.started), "reset": self.reset, "time": int(now), "clock": "network",
                 "story": STORIES[self.lib.drift_story(self.display)], "place": PLACES[self.lib.drift_place(self.display)],
                 "brightness": round(self.lib.drift_brightness(self.display) * self.settings["brightness"], 3),
-                "quiet": self.lib.drift_quiet(self.display),
+                "diving": self.lib.drift_diving(self.display), "quiet": self.lib.drift_quiet(self.display),
                 "frames": {"rate": round(self.rate, 1), "slowest_ms": round(self.slowest, 1)},
                 "wifi": {"signal": -61, "joins": 1},
                 "room": {"temp": 21.8 if self.settings["metric"] else 71.2, "humidity": 41, "light": round(self.lux), "someone": True},
@@ -414,9 +421,10 @@ class Handler(BaseHTTPRequestHandler):
             path = self.path.split("?")[0]
             request = f"{self.command} {path}"
             self.read_body(MOST_IMAGE if request == "POST /update" else MOST_BODY)
+            if not self.called_by_name():
+                raise Problem(403, "Use the address that the display shows, or its name ending in .local.")
             name = self.ANSWERS.get(request)
-            open_now = request in self.OPEN or (self.sim.setup and request in ("GET /networks", "PUT /settings"))
-            if not open_now and not self.has_key():
+            if not self.sim.setup and request not in self.OPEN and not self.has_key():
                 raise Problem(401, "This needs the display's key.")
             if not name:
                 known = any(r.endswith(f" {path}") for r in self.ANSWERS)
@@ -442,6 +450,11 @@ class Handler(BaseHTTPRequestHandler):
             self.rfile.read(min(int(size), 1 << 20))  # so the sender is listening when the answer comes
             raise Problem(413, f"That is too long. The most is {most:,} bytes.")
         self.body = self.rfile.read(int(size))
+
+    def called_by_name(self) -> bool:
+        """Not under the name of some other site, whose page made a browser ask."""
+        host = self.headers.get("Host", "").rsplit(":", 1)[0].lower()
+        return host in (f"{self.sim.settings['name']}.local", "127.0.0.1", "localhost")
 
     def has_key(self) -> bool:
         given = self.headers.get("Authorization", "")
@@ -494,7 +507,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, self.sim.picture, "application/octet-stream")
 
     def settings(self) -> None:
-        self.reply(200, self.sim.settings)
+        self.reply(200, self.sim.known())
 
     def change(self) -> None:
         new = self.json()
@@ -515,7 +528,7 @@ class Handler(BaseHTTPRequestHandler):
     def gesture(self) -> None:
         g = self.json()
         do, steps = (g.get("do"), g.get("steps", 1)) if isinstance(g, dict) else (None, 0)
-        if do not in ("turn", "press", "hold") or not (_is(steps, int) and -100 <= steps <= 100):
+        if do not in ("turn", "press", "hold") or not (_is(steps, int) and steps and -20 <= steps <= 20):
             raise Problem(400, 'A gesture is {"do":"turn","steps":1}, {"do":"press"} or {"do":"hold"}.')
         self.sim.gesture(do, steps)
         self.reply(204)

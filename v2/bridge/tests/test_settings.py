@@ -41,6 +41,8 @@ def test_a_file_saved_by_notepad(tmp_path):
     (KEY + 'address = "https://driftmatrix.local"', "must look like"),
     (KEY + 'address = "http://driftmatrix.local/signal"', "must look like"),
     (KEY + 'address = "http://driftmatrix.local:port"', "must look like"),
+    (KEY + 'address = "http://[192.168.1.50]"', "must look like"),
+    (KEY + 'address = "http://192.168.1.50\uff0f"', "must look like"),
 ])
 def test_a_mistake_is_explained(text, words):
     with pytest.raises(Trouble, match=words):

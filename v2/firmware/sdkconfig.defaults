@@ -24,6 +24,10 @@ CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
 CONFIG_MBEDTLS_HAVE_TIME_DATE=y
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
 
+# The web server takes up to 10 connections, the name on the network 2, and the
+# public services 1. Without room for all, idle visitors would lock them out.
+CONFIG_LWIP_MAX_SOCKETS=16
+
 CONFIG_LWIP_SNTP_MAX_SERVERS=2
 CONFIG_LWIP_LOCAL_HOSTNAME="driftmatrix"
 CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048

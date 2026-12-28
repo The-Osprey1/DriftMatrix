@@ -24,9 +24,9 @@ def ask(gen, tmp_path_factory):
     server = simulator.serve(sim)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
-    def ask(method, path, body=None, key=simulator.KEY):
+    def ask(method, path, body=None, key=simulator.KEY, headers={}):
         data = body if body is None or isinstance(body, bytes) else json.dumps(body).encode()
-        request = urllib.request.Request(f"http://127.0.0.1:{server.server_port}{path}", data, method=method)
+        request = urllib.request.Request(f"http://127.0.0.1:{server.server_port}{path}", data, headers, method=method)
         if key:
             request.add_header("Authorization", f"Bearer {key}")
         try:
@@ -72,3 +72,17 @@ def test_settings_keep_the_rest_and_hide_the_password(ask):
     assert "a long secret" not in json.dumps(settings) and settings["wifi"]["password_set"]
     status, body = ask("PUT", "/settings", {"brightness": 7})
     assert status == 400 and "Brightness" in json.loads(body)["error"]
+
+
+def test_another_name_in_the_browser_gets_nothing(ask):
+    # A page elsewhere can point a name of its own at the display.
+    status, body = ask("GET", "/hello", headers={"Host": "example.com"})
+    assert status == 403 and "address" in json.loads(body)["error"]
+    assert ask("GET", "/hello", headers={"Host": "driftmatrix.local"})[0] == 200
+
+
+def test_state_says_a_dive_goes_on_behind_a_warning(ask):
+    ask("POST", "/signal", [{"type": "focus", "minutes": 25}, {"type": "alert", "level": "warning", "text": "Wind", "minutes": 60}])
+    time.sleep(0.3)
+    state = json.loads(ask("GET", "/state")[1])
+    assert state["story"] == "alert" and state["diving"]

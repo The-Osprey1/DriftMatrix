@@ -55,3 +55,18 @@ def test_no_answer_is_said_without_the_key(fake):
         Display(fake.address, KEY).state()
     assert KEY not in str(caught.value) and "does not answer" in str(caught.value)
 
+
+
+@pytest.mark.parametrize("status", [401, 404])
+def test_the_address_is_looked_up_again_when_a_stranger_answers(fake, monkeypatch, status):
+    looked = []
+    find = socket.getaddrinfo
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: looked.append(1) or find(*a, **k))
+    display = Display(fake.address.replace("127.0.0.1", "localhost"), KEY)
+    display.state(), display.state()
+    before = len(looked)
+    fake.answer_with = status
+    for _ in range(2):
+        with pytest.raises((WrongKey, Refused)):
+            display.state()
+    assert len(looked) > before

@@ -1,0 +1,168 @@
+partdown 3
+part "Body half" {
+  // One long hollow bar, drawn whole and split at the middle. Print it twice: half 0 is the left end, half 1 the right.
+  // Axes: x along the bar, y from the glass (0) to the back, z up from the middle.
+  material "PETG"
+  color "#7a4f33"
+  made by print(walls: 3, infill: 25) as "Filament print, then veneered"
+  or made by machine, material "Walnut" (density: 640 kg/m3)
+
+  param half: count = 0 in 0..1 "Which half (0 left, 1 right)"
+  param length = 344 mm in 340..380 mm "Length of the bar"
+  param height = 104 mm in 102..125 mm "Height of the bar"
+  param depth = 58 mm in 56..80 mm "Depth of the bar"
+  param lean = 6 deg in 0..12 deg "Backward lean"
+  param veneer = 0.6 mm in 0.3..1.2 mm "Veneer thickness"
+  param wall = 2.4 mm in 2..4 mm "Printed wall"
+
+  // rough: 160 x 80 mm comes from the shops. Measure both modules, a second source says 76.8 mm high.
+  param screen_w = 320 mm in 316..324 mm "Lit width (both modules)"
+  param screen_h = 80 mm in 76..81 mm "Lit height"
+  // rough: 14.5 mm is from Adafruit's drawing of its module (product 5036). Others list 12 mm. Measure the real modules.
+  param module_thick = 14.5 mm in 8..18 mm "Module thickness"
+  param pixel_gap = 1 mm in 0.5..5 mm "Gap from LEDs to diffuser"
+
+  param glass_thick = 3 mm in 2..5 mm "Window thickness"
+  param glass_w = 327 mm in 323..340 mm "Window width"
+  param glass_h = 87 mm in 83..100 mm "Window height"
+  param knob_x = 138 mm in 100..138 mm "Knob, from the middle"
+  param knob_y = 37 mm in 37..40 mm "Knob, from the glass"
+  param light_x = 128 mm in 110..128 mm "Light sensor, left of the middle"
+  param sensor_x = 74 mm in 74..74.4 mm "Presence sensor, left of the middle"
+  // why: shops cut acrylic to within 0.8 mm, so the window has 1 mm of play in all
+  param glass_play = 1 mm in 0.4..1.6 mm "Room round the window"
+
+  let out_x = length / 2 - veneer
+  let out_z = height / 2 - veneer
+  let in_x = out_x - wall
+  let in_z = out_z - wall
+  // tape behind the glass
+  let glass_seat = glass_thick + 0.25 mm
+  let lip_back = glass_seat + 2 mm
+  let module_front = glass_seat + pixel_gap
+  let rail_back = module_front + module_thick
+  let open_x = screen_w / 2 + 0.75 mm
+  let open_z = screen_h / 2 + 0.75 mm
+  let panel_seat = depth - 4.5 mm
+  let fl = in_z - open_z
+  // height of the nut channel's middle, over and under the modules
+  let nut_z = in_z - 3.6 mm
+  let nut_lip = 2.6 mm
+  let nut_floor = rail_back - nut_lip - 2.3 mm
+
+  // The outside, less the veneer. The front edges are round so that one sheet of veneer can wrap them.
+  sketch side_plan on yz {
+    outline = polygon([[veneer, -out_z], [depth, -out_z], [depth, out_z], [veneer, out_z]], corner: [4.4 mm, 0, 0, 4.4 mm])
+  }
+  block = extrude(side_plan, 2 * out_x, both: true)
+
+  // Hollow, open at the back
+  sketch hollow_plan on xz(-lip_back) { room = rect(2 * in_x, 2 * in_z) }
+  hollow = cut(hollow_plan, depth: depth)
+
+  // The window sits here, flush with the wood
+  sketch glass_plan on xz { seat = rect(glass_w + glass_play, glass_h + glass_play, corner: 1.3 mm) }
+  glass_recess = cut(glass_plan, depth: glass_seat)
+  sketch light_plan on xz { opening = rect(2 * open_x, 2 * open_z) }
+  light_opening = cut(light_plan, depth: lip_back + 1 mm)
+
+  // Two rails over and under the modules. M3 square nuts slide in a channel, so nothing depends on unmeasured hole places.
+  sketch rail_plan on yz {
+    bar = polygon([[lip_back - 0.5 mm, open_z], [rail_back, open_z], [rail_back, in_z + 1 mm], [lip_back - 0.5 mm, in_z + 1 mm]])
+    nut_way = rect(2.3 mm, 5.9 mm, center: [nut_floor + 1.15 mm, nut_z])
+    screw_way = rect(rail_back - nut_floor + 4 mm, 3.6 mm, center: [(rail_back + nut_floor - 4 mm) / 2 + 0.5 mm, nut_z])
+    top_rail = bar - nut_way - screw_way
+    rails = top_rail + mirror(top_rail, across: x)
+  }
+  rails = extrude(rail_plan, 2 * in_x + 1 mm, both: true)
+  // Wider openings where nuts drop into the channel
+  sketch drop_plan on xz(-nut_floor) { drops = repeat(rect(6.6 mm, 6.2 mm), at: mirrored([[70 mm, nut_z]], across: both)) }
+  nut_drops = cut(drop_plan, depth: rail_back - nut_floor)
+
+  // Metal and thick plastic would blind the presence sensor. So the rail stops in front of it, and the top is only 0.6 mm thick there, plus the veneer.
+  // The slope at one end lets the rail start again without support.
+  let sx = -sensor_x
+  sketch gap_plan on xz(-lip_back) { gap = polygon([[sx - 17 mm, open_z - 1 mm], [sx + 17 mm + fl + 1 mm, open_z - 1 mm], [sx + 17 mm, in_z], [sx - 17 mm, in_z]]) }
+  sensor_gap = cut(gap_plan, depth: rail_back)
+  // The lip that holds the nuts starts on a slope too
+  let lip_x = sx + 17 mm + in_z - nut_z + 2.95 mm
+  sketch lip_plan on xy(nut_z) { slope = polygon([[lip_x - 6 mm, nut_floor], [lip_x - 6 mm, rail_back + 1 mm], [lip_x + 3.4 mm, rail_back + 1 mm], [lip_x, nut_floor]]) }
+  lip_slope = cut(lip_plan, depth: nut_z - open_z + 1 mm)
+  sketch thin_plan on xz(-lip_back) { thin = polygon([[sx - 17 mm, in_z - 1 mm], [sx + 18 mm, in_z - 1 mm], [sx + 17 mm, in_z], [sx + 17 mm - wall + 0.6 mm, out_z - 0.6 mm], [sx - 17 mm, out_z - 0.6 mm]]) }
+  sensor_window = cut(thin_plan, depth: 36 mm)
+
+  // Flanges that pull the two halves together, with a 45 degree underside so that they print without support
+  sketch flange_plan on xz(-panel_seat) {
+    top_flange = polygon([[-6 mm - fl, in_z + 0.5 mm], [-6 mm - fl, in_z], [-6 mm, open_z], [6 mm, open_z], [6 mm + fl, in_z], [6 mm + fl, in_z + 0.5 mm]])
+    flanges = top_flange + mirror(top_flange, across: x)
+  }
+  flanges = extrude(flange_plan, panel_seat - rail_back - 5 mm)
+  let flange_screws = mirrored([[rail_back + 11 mm, nut_z], [rail_back + 25 mm, nut_z]], across: x)
+  sketch flange_clear on yz { bores = repeat(circle(d: 3.4 mm), at: flange_screws) }
+  flange_bores = cut(flange_clear, depth: 6 mm)
+  sketch flange_heads on yz(-3.5 mm) { heads = repeat(circle(d: 6.6 mm), at: flange_screws) }
+  flange_head_pockets = cut(flange_heads, depth: 16 mm)
+  sketch flange_nuts on yz(6.5 mm) { inserts = repeat(circle(d: 4 mm), at: flange_screws) }
+  flange_insert_bores = cut(flange_nuts, depth: 6.5 mm)
+
+  // Steel pins that line the halves up while the glue sets
+  sketch pin_plan on yz(12.3 mm) { pins = repeat(circle(d: 4.2 mm), at: mirrored([[7.2 mm, nut_z]], across: x)) }
+  pin_bores = cut(pin_plan, depth: 24.6 mm)
+
+  // Bosses for the back panel's screws
+  let boss_x = 32 mm
+  let boss_z = open_z + 3.7 mm
+  let boss_screws = [[boss_x, 0, boss_z], [boss_x, 0, -boss_z], [-boss_x, 0, boss_z], [-boss_x, 0, -boss_z], [in_x - 4.6 mm, 0, 30 mm], [in_x - 4.6 mm, 0, -30 mm], [4.6 mm - in_x, 0, 30 mm], [4.6 mm - in_x, 0, -30 mm]]
+  sketch boss_plan on xz(-panel_seat) {
+    top_boss = polygon([[boss_x - 5 mm, in_z + 0.5 mm], [boss_x - 5 mm, open_z], [boss_x + 5 mm, open_z], [boss_x + 5 mm + fl, in_z], [boss_x + 5 mm + fl, in_z + 0.5 mm]])
+    end_boss = rect(in_x - open_x + 0.5 mm, 12 mm, center: [(in_x + open_x + 0.5 mm) / 2, 30 mm])
+    one = top_boss + end_boss
+    side = one + mirror(one, across: x)
+    bosses = side + mirror(side, across: y)
+  }
+  panel_bosses = extrude(boss_plan, 11 mm)
+  panel_inserts = hole(panel_bosses.start, at: boss_screws, d: 4 mm, depth: 7 mm)
+
+  // A thick pad under the top, which carries the knob's board and takes the press
+  let pad_z = height / 2 - 7.4 mm
+  let pad_drop = in_z - pad_z
+  sketch pad_plan on xz(-knob_y - 14 mm) {
+    pad = polygon([[knob_x - 13.5 mm, in_z + 0.5 mm], [knob_x - 13.5 mm, pad_z], [knob_x + 13.4 mm, pad_z], [knob_x + 13.4 mm + pad_drop, in_z], [knob_x + 13.4 mm + pad_drop, in_z + 0.5 mm]])
+  }
+  knob_pad = extrude(pad_plan, 27.1 mm)
+  knob_bore = hole(block.top, at: [knob_x, knob_y], d: 7.4 mm, depth: height / 2 - veneer - pad_z + 1 mm)
+  // rough: the 20.3 mm square is the usual one for this maker's one-inch boards. Measure the real board.
+  let encoder_screws = [[knob_x - 10.16 mm, knob_y - 10.16 mm, pad_z], [knob_x + 10.16 mm, knob_y - 10.16 mm, pad_z], [knob_x - 10.16 mm, knob_y + 10.16 mm, pad_z], [knob_x + 10.16 mm, knob_y + 10.16 mm, pad_z]]
+  // why: no room to press inserts in from below, so the four pillars cut their own thread here
+  pillar_threads = hole(knob_pad.side(edge[1]), at: encoder_screws, thread: "M2.5", depth: 5.5 mm)
+
+  // The light sensor sees out through a clear rod in the top
+  light_port = hole(block.top, at: [-light_x, knob_y], d: 3.1 mm, depth: wall + 1 mm)
+
+  // Screws go down through the floor into the feet, before anything else goes in
+  foot_bores = hole(block.bottom, at: [[135 mm, 24 mm, 0], [135 mm, 42 mm, 0], [-135 mm, 24 mm, 0], [-135 mm, 42 mm, 0]], d: 3.4 mm, depth: wall + 1 mm)
+
+  seam = split(by: yz, half: half)
+
+  // Print each half standing on its closed end. No supports.
+  frame print_bed = place(origin: [(2 * half - 1) * out_x, 29 mm, 0], z: [2 * half - 1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Where the modules' faces stand, each with its own middle. The gap of 0.3 mm is the usual one between modules.
+  frame left_module = place(origin: [-screen_w / 4 - 0.15 mm, module_front, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame right_module = place(origin: [screen_w / 4 + 0.15 mm, module_front, 0], z: [0, 1, 0], x: [1, 0, 0])
+  // The feet's thickness, and the plane that the desk makes with the bar
+  // why: the heels reach 15 mm behind the bar, so that a firm push on the knob or the window should slide it before it tips
+  param foot_end = 73 mm in 56..85 mm "Heels, from the glass"
+  let foot_back = 3.9 mm
+  let pad_out = 1 mm
+  frame desk = place(origin: [0, foot_end, -height / 2 - foot_back - pad_out / cos(lean)], z: [0, -sin(lean), cos(lean)], x: [1, 0, 0])
+  frame foot_left = place(origin: [-135 mm, 0, -height / 2], z: [0, 0, 1], x: [1, 0, 0])
+  frame foot_right = place(origin: [135 mm, 0, -height / 2], z: [0, 0, 1], x: [1, 0, 0])
+  // Where screws, inserts and pins go
+  frame foot_mouths = place(block.bottom, at: [[135 mm, 24 mm, 0], [135 mm, 42 mm, 0], [-135 mm, 24 mm, 0], [-135 mm, 42 mm, 0]])
+  frame flange_mouths = place(seam.floor, at: [[0, rail_back + 11 mm, nut_z], [0, rail_back + 25 mm, nut_z], [0, rail_back + 11 mm, -nut_z], [0, rail_back + 25 mm, -nut_z]])
+  frame pin_middles = place(seam.floor, at: [[0, 7.2 mm, nut_z], [0, 7.2 mm, -nut_z]])
+  frame boss_mouths = place(panel_bosses.start, at: boss_screws)
+  // why: the board hangs on 7 mm pillars, 0.2 mm more than its encoder is high
+  frame knob_seat = place(origin: [knob_x, knob_y, pad_z - 0.2 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

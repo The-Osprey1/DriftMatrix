@@ -43,6 +43,7 @@ API float drift_brightness(const Display* d) { return d->brightness(); }
 API int drift_story(const Display* d) { return int(d->story()); }
 API int drift_place(const Display* d) { return int(d->place()); }
 API bool drift_quiet(const Display* d) { return d->quiet(); }
+API bool drift_diving(const Display* d) { return d->diving(); }
 
 API void drift_offset(Display* d, int seconds) { d->set.utc_offset = seconds; }
 API void drift_place_and_units(Display* d, float lat, float lon, bool metric, bool clock24) {

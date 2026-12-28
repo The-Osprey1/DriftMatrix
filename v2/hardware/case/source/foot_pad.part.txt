@@ -1,0 +1,10 @@
+partdown 3
+part "Rubber pad" {
+  bought
+  designation "Self-adhesive silicone rubber sheet, 1.5 mm, cut to 16 x 10 mm"
+  material "Silicone rubber" (density: 1150 kg/m3)
+  color "#151515"
+  sketch plan on xy { pad = rect(16 mm, 10 mm, corner: 1 mm) }
+  pad = extrude(plan, 1.5 mm)
+  frame back = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

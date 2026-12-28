@@ -1,0 +1,21 @@
+{
+ "v": 1,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T11:27:10Z"
+ },
+ "title": "DriftMatrix V2 case",
+ "units": "metric",
+ "couldInjure": true,
+ "risks": [],
+ "suggest": [
+  {
+   "title": "Try it",
+   "about": "Turn the knob, watch the world move"
+  },
+  {
+   "title": "Simulate heat",
+   "about": "Estimate how warm it runs inside"
+  }
+ ]
+}

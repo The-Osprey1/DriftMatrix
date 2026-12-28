@@ -53,7 +53,7 @@ option{background:#0a3350}
 label>input:not([type=radio]),select{margin-top:5px}
 .row>input{margin:0!important}
 .pair,.with{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.with{grid-template-columns:1fr auto}
-.btn{justify-self:start;min-height:48px;padding:9px 20px;border:var(--edge);border-radius:8px;background:#ffffff14;font-weight:650;cursor:pointer}
+.btn{justify-self:start;min-height:48px;padding:9px 20px;border:var(--edge);border-radius:8px;background:#ffffff14;font-weight:650;text-decoration:none;cursor:pointer}
 .btn:hover{background:#ffffff29}
 .btn.go{background:var(--coral);border-color:var(--coral);color:var(--ink)}
 .btn.go:hover{background:#ff9b84}
@@ -132,10 +132,18 @@ dt{color:var(--soft)}
 <p>It opens the settings from now on, and you only see it this once.</p>
 <div id="key1" class="fields"></div>
 <p id="outcome"></p>
-<p>When the shore appears on the display, it is ready. Its own Wi-Fi goes away then. Go back to your usual Wi-Fi, open <b>http://driftmatrix.local</b> and paste the key.</p>
+<p>When the shore appears on the display, it is ready. Its own Wi-Fi goes away then. Go back to your usual Wi-Fi, open <b id="its"></b> and paste the key.</p>
 <small>If the display asks to be set up again, it could not join. Come back to its Wi-Fi and check the password.</small>
 </div>
 </div></main>
+
+<main id="moved" hidden><div class="band sea"><div class="step">
+<h2 tabindex="-1">It has a new address</h2>
+<p>This page can no longer reach it here. The new address may need a minute before it works.</p>
+<a class="btn go" id="there"></a>
+<p>If it asks for the key there, this is it.</p>
+<div id="key3" class="fields"></div>
+</div></div></main>
 
 <main id="home" hidden>
 <div class="band sea grid three">
@@ -261,6 +269,12 @@ const make = (tag, props, ...inside) => {
 
 let key = '', hello = {}, settings = {}, view = '', newsAt = 0, excuse = '', hush;
 try { key = localStorage.getItem('drift-key') || ''; } catch { /* some setup windows have no storage */ }
+// A browser keeps what it remembers for one address only, so when the display
+// changes its name, the link to the new one brings the key along.
+if (/^#[A-Z0-9-]{14}$/.test(location.hash)) {
+ remember(location.hash.slice(1));
+ history.replaceState(null, '', '/');
+}
 
 function remember(k) {
  key = k;
@@ -376,7 +390,7 @@ function span(s) {
 }
 
 function show(state) {
- const diving = state.story == 'focus', rows = [], signal = state.wifi?.signal, room = state.room || {};
+ const {diving} = state, rows = [], signal = state.wifi?.signal, room = state.room || {};
  $('now').textContent = state.brightness === 0 ? 'Dark for the night' : STORIES[state.story] || PLACES[state.place] || '';
  document.querySelector('[data-seg=minutes]').hidden = diving;
  $('dive').textContent = $('hold').textContent = diving ? 'Come up now' : 'Focus dive';
@@ -455,7 +469,7 @@ async function change(part, done = 'Saved') {
 document.onchange = ({target: i}) => {
  if (!i.dataset.set || !i.reportValidity()) return;
  if (!i.value && i.type != 'text') return fill();
- if (i.type == 'number') return change({lat: +$('lat').value, lon: +$('lon').value, zone: ''});
+ if (i.type == 'number') return moveTo({lat: +$('lat').value, lon: +$('lon').value, zone: ''}, 'there');
  const value = i.type == 'checkbox' ? i.checked : i.type == 'radio' ? JSON.parse(i.value)
   : i.type == 'range' ? i.value / 100 : i.value.trim();
  change(i.dataset.set.split('.').reduceRight((inner, name) => ({[name]: inner}), value));
@@ -569,21 +583,22 @@ async function nearby() {
 
 const pick = (title, more, onclick) => make('button', {type: 'button', className: 'pick', onclick}, make('span', {textContent: title}, make('small', {textContent: more})));
 
-async function moveTo({lat, lon, zone}, name) {
- if (!await change({lat, lon, zone}, `It now lives in ${name}`) || hello.setup) return;
+async function moveTo({lat, lon, zone, tide = ''}, where) {
+ // The old tide goes along with the old place, whatever happens after this.
+ if (!await change({lat, lon, zone, tide_station: tide}, `It now lives ${where}`) || hello.setup) return;
  $('towns').replaceChildren();
  $('stations').replaceChildren();
- // The tide moves too: to the nearest station, or to none when far from one.
+ // Then to the nearest station, or to none when far from one.
  await run(async () => {
   const [near] = await nearby(), found = near.km < 80;
-  await change({tide_station: found ? near.id : ''}, `It now lives in ${name}` + (found ? `, with tides from ${near.name}` : '. No tide station is near it.'));
+  await change({tide_station: found ? near.id : ''}, `It now lives ${where}` + (found ? `, with tides from ${near.name}` : '. No tide station is near it.'));
  });
 }
 
 $('city').append(...CITIES.map(c => c.name).sort().map(name => make('option', {textContent: name, value: name})));
 $('city').onchange = e => {
  const c = CITIES.find(c => c.name == e.target.value);
- if (c) moveTo(c, c.name);
+ if (c) moveTo(c, `in ${c.name}`);
 };
 $('search').onsubmit = () => run(async () => {
  const {results = []} = await outside('https://geocoding-api.open-meteo.com/v1/search?count=5&name=' + encodeURIComponent($('town').value.trim()), 'The place search');
@@ -591,7 +606,7 @@ $('search').onsubmit = () => run(async () => {
  $('towns').replaceChildren(...results.map(t => pick(t.name, [t.admin1, t.country].filter(Boolean).join(', '), () => {
   // Two decimals are close enough for the weather, and no closer than that.
   // With no clock rule, the display takes the time from the weather service.
-  moveTo({lat: +t.latitude.toFixed(2), lon: +t.longitude.toFixed(2), zone: clockLike(t.timezone)?.zone || ''}, t.name);
+  moveTo({lat: +t.latitude.toFixed(2), lon: +t.longitude.toFixed(2), zone: clockLike(t.timezone)?.zone || ''}, `in ${t.name}`);
  })));
 });
 $('nearest').onclick = () => run(async () => {
@@ -629,7 +644,16 @@ $('wifi').onsubmit = async e => {
  e.target.reset();
  $('password').type = 'password';
 };
-$('rename').onsubmit = () => change({name: $('name').value}, `Its address is now http://${$('name').value}.local`);
+$('rename').onsubmit = async () => {
+ const old = settings.name, name = $('name').value, address = `http://${name}.local`;
+ if (name == old || !await change({name}, `Its address is now ${address}`) || location.hostname != `${old}.local`) return;
+ // The page is still at the old address, where nobody answers any more.
+ Object.assign($('there'), {textContent: `Open ${address}`, href: `${address}/#${key}`});
+ showKey('key3', key);
+ go('moved');
+ $('now').textContent = '';
+ $('moved').querySelector('h2').focus();
+};
 const goodbye = async (work, words) => { if (await run(work, words)) excuse = words; };
 $('restart').onclick = () => goodbye(() => ask('/restart', 'POST'), 'It is starting again');
 $('update').onsubmit = () => {
@@ -656,7 +680,7 @@ function showKey(id, made) {
 
 function go(to) {
  view = to;
- for (const id of ['door', 'setup', 'home']) $(id).hidden = id != to;
+ for (const id of ['door', 'setup', 'moved', 'home']) $(id).hidden = id != to;
  $('knob').hidden = to != 'home';
  document.body.className = '';
 }
@@ -699,17 +723,17 @@ $('step2').onsubmit = () => run(async () => {
  const {lat, lon} = settings, n = networks[new FormData($('step1')).get('network')];
  if (lat == null || lon == null) throw Error('Choose the big city nearest to you.');
  const wifi = {ssid: n ? n.ssid : $('ssid').value, password: n && !n.locked ? '' : $('password').value};
- const tide_station = CITIES.find(c => c.lat == lat && c.lon == lon)?.tide || '';
- const made = (await ask('/settings', 'PUT', {...settings, tide_station, wifi})).key;
+ const made = (await ask('/settings', 'PUT', {...settings, wifi})).key;
  remember(made);
  showKey('key1', made);
  $('now').textContent = 'Nearly there';
+ $('its').textContent = `http://${settings.name}.local`;
  $('outcome').textContent = `The display is now joining ${wifi.ssid}.`;
  step('step3');
  // For as long as this phone can still hear the display, say how that goes.
  for (let i = 0; i < 20; i++) {
   await wait(2000);
-  const {setup, trouble} = await ask('/hello').catch(() => hello);
+  const {setup, trouble} = await ask('/hello').catch(() => ({setup: true}));  // no answer is not good news yet
   if (trouble) {
    step('step1');
    $('now').textContent = trouble;
@@ -719,13 +743,16 @@ $('step2').onsubmit = () => run(async () => {
  }
 });
 
-function setup() {
+async function setup() {
  for (const part of ['net', 'place', 'units']) $(part + '1').append($(part));
  $('now').textContent = 'Hello. Two small questions and it is ready.';
- // Good guesses from this phone, so there is less to choose.
- const like = clockLike(Intl.DateTimeFormat().resolvedOptions().timeZone);
- settings = {metric: !/-(US|LR|MM)$/.test(navigator.language), clock24: /^h2/.test(new Intl.DateTimeFormat([], {hour: 'numeric'}).resolvedOptions().hourCycle)};
- if (like) lay(settings, {lat: like.lat, lon: like.lon, zone: like.zone});
+ while (!(settings = await ask('/settings').catch(() => null))) await wait(2000);
+ if (settings.lat == null) {
+  // A new display. Good guesses from this phone leave less to choose.
+  const like = clockLike(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  lay(settings, {metric: !/-(US|LR|MM)$/.test(navigator.language), clock24: /^h2/.test(new Intl.DateTimeFormat([], {hour: 'numeric'}).resolvedOptions().hourCycle)});
+  if (like) lay(settings, {lat: like.lat, lon: like.lon, zone: like.zone, tide_station: like.tide});
+ }
  fill();
  step('step1');
  lookAround();
@@ -746,7 +773,7 @@ async function begin() {
  excuse = '';
  if (hello.setup) {
   go('setup');
-  setup();
+  await setup();
  } else if (key) {
   settings = await ask('/settings');
   newsAt = 0;

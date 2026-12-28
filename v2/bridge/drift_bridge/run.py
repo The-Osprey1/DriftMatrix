@@ -22,6 +22,7 @@ from drift_bridge.settings import Settings, load
 log = logging.getLogger("drift_bridge")
 
 GIVE_UP = 3  # failures in a row before what a source last said is taken back
+KINDS = {"song": "media", "computer": "computer", "calendar": "event", "work": "note"}  # what each source tells
 
 
 def sources(settings: Settings, pin: Path) -> dict[str, Callable[[], object]]:
@@ -67,6 +68,7 @@ def follow(name: str, make: Callable[[], object], sender: Sender, stop: threadin
 
 def run(path: Path, stop: threading.Event) -> None:
     """Runs until told to stop, and starts afresh when the settings change."""
+    told: set[str] = set()
     while not stop.is_set():
         changed = _changed(path)
         try:
@@ -77,7 +79,11 @@ def run(path: Path, stop: threading.Event) -> None:
                 pass
             continue
         sender, enough = Sender(Display(settings.address, settings.key)), threading.Event()
-        wanted = sources(settings, notes.pinned_path(path))
+        pin = notes.pinned_path(path)
+        wanted = sources(settings, pin)
+        # What was told by a source that is now switched off is taken back.
+        keep = {KINDS.get(name) for name in wanted} | ({"note"} if pin.exists() else set())
+        sender.state(dict.fromkeys(told - keep))
         threads = [threading.Thread(target=follow, args=(name, make, sender, enough), name=name, daemon=True)
                    for name, make in wanted.items()]
         log.info(f"Telling the display at {settings.address} about: {', '.join(wanted)}.")
@@ -87,6 +93,7 @@ def run(path: Path, stop: threading.Event) -> None:
             while not stop.wait(0.2) and _changed(path) == changed:
                 sender.step()
         finally:
+            told = sender.told()
             enough.set()
             for thread in threads:
                 thread.join(2)

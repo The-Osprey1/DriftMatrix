@@ -1,0 +1,35 @@
+partdown 3
+part "Presence bracket" {
+  // Holds the presence sensor under the thin part of the top, tilted 45 degrees, so that it looks over the modules at whoever sits in front.
+  // Slides along the top rail. Print it on its front.
+  use body = part("body.part")
+  material "PETG"
+  color "#c9c2b4"
+  made by print(walls: 3, infill: 40)
+
+  param thick = 2.4 mm in 2..4 mm "Thickness"
+  param centre_y = 36 mm in 32..42 mm "Sensor's middle, from the glass"
+  // why: about one radar wavelength (12.4 mm) from the sensor to the wood, as makers of these sensors advise
+  param centre_z = 40 mm in 36..42 mm "Sensor's middle, up"
+  let y0 = body.rail_back
+  let s = 0.7071
+  let plate_y = centre_y + 3.2 mm * s
+  let plate_z = centre_z - 3.2 mm * s
+
+  sketch side_plan on yz {
+    flange = rect(thick, body.in_z - 0.4 mm - 38 mm, center: [y0 + thick / 2, (body.in_z - 0.4 mm + 38 mm) / 2])
+    arm = stroke([[y0 + thick / 2, 39 mm], [plate_y - 13.5 mm * s, plate_z - 13.5 mm * s], [plate_y + 12 mm * s, plate_z + 12 mm * s]], width: thick)
+    outline = flange + arm
+  }
+  profile = extrude(side_plan, 63 mm, both: true)
+  // The sensor looks out between the two ears
+  sketch view_plan on xz(-y0) { view = rect(36 mm, 20 mm, center: [0, body.open_z + 9 mm]) }
+  view = cut(view_plan, depth: thick + 0.5 mm)
+  sketch trim_plan on xy(60 mm) { trims = rect(20 mm, 40 mm, center: [28 mm, y0 + thick + 20.6 mm]) + rect(20 mm, 40 mm, center: [-28 mm, y0 + thick + 20.6 mm]) }
+  trims = cut(trim_plan)
+  rail_bores = hole(profile.back, at: [[28 mm, 0, body.nut_z], [-23 mm, 0, body.nut_z]], d: 3.4 mm)
+  frame print_bed = place(profile.front, at: [0, 0, 45 mm])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame sensor_seat = place(origin: [0, centre_y, centre_z], z: [0, -s, s], x: [1, 0, 0])
+  frame rail_mouths = axis(rail_bores, at: profile.back)
+}

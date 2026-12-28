@@ -51,7 +51,8 @@ void on_event(void*, esp_event_base_t base, int32_t id, void* data) {
   else if (base == WIFI_EVENT && id == WIFI_EVENT_AP_STACONNECTED) guest = true;
 }
 
-void aim_at(const char* ssid, const char* password) {
+// The radio refuses while it is busy joining.
+bool aim_at(const char* ssid, const char* password) {
   wifi_config_t set = {};
   memcpy(set.sta.ssid, ssid, strnlen(ssid, sizeof set.sta.ssid));
   memcpy(set.sta.password, password, strnlen(password, sizeof set.sta.password));
@@ -59,7 +60,7 @@ void aim_at(const char* ssid, const char* password) {
   set.sta.sae_pwe_h2e = WPA3_SAE_PWE_BOTH;
   set.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;  // the strongest, where one name has several stations
   set.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL;
-  esp_wifi_set_config(WIFI_IF_STA, &set);
+  return esp_wifi_set_config(WIFI_IF_STA, &set) == ESP_OK;
 }
 
 void aim_at_home() {
@@ -134,13 +135,15 @@ void end_trial(const char* why) {
 }
 
 void on_dropped(int reason) {
-  if (reason == WIFI_REASON_ASSOC_LEAVE) return;  // our own doing
+  // Our own doing. A router may give the same reason, but only to a display
+  // that is in.
+  if (reason == WIFI_REASON_ASSOC_LEAVE && !is_joined) return;
   if (is_joined.exchange(false)) ESP_LOGW(kTag, "the network is gone, reason %d", reason);
   misses++;
   if (on_trial) {
     if (misses >= 3) end_trial(sentence_for(reason));
     else connect_in(1);
-  } else if (!is_own) {
+  } else if (!is_own || close_at > 0) {
     // Never back to setup: the world stays on show and we knock for ever,
     // less and less often, up to about once a minute.
     int pause = misses > 5 ? 60 : 1 << misses;
@@ -213,16 +216,25 @@ void step() {
   double t = now();
   if (want_setup.exchange(false)) start_setup();
   if (want_trial.exchange(false)) {
+    // Whatever it was joining before, or even had joined, is let go first.
     misses = 0;
     on_trial = true;
     problem = "";
-    if (is_joined.exchange(false)) esp_wifi_disconnect();
+    is_joined = got_address = false;
+    dropped = 0;
+    connect_at = give_up_at = close_at = key_at = 0;
+    esp_wifi_disconnect();
+    bool aimed;
     {
       std::lock_guard<std::mutex> hold(lock);
-      aim_at(trial_ssid, trial_password);
+      aimed = aim_at(trial_ssid, trial_password);
     }
-    stage::notice("wi-fi", "trying to join", kAttempt);
-    connect_in(1);  // long enough for the web page to hear that we are trying
+    if (aimed) {
+      stage::notice("wi-fi", "trying to join", kAttempt);
+      connect_in(1);  // long enough for the web page to hear that we are trying
+    } else {
+      want_trial = true;
+    }
   }
   if (int reason = dropped.exchange(0)) on_dropped(reason);
   if (got_address.exchange(false)) on_joined();

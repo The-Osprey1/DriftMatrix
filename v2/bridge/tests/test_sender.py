@@ -192,3 +192,15 @@ def test_a_newer_message_takes_the_place_of_one_that_waits(desk):
     sender.state({"message": signals.message("second")})
     wait(5)
     assert [s["text"] for _, b in ear.heard for s in b if s["type"] == "message"] == ["second"]
+
+
+def test_a_song_from_before_the_computer_slept_is_not_told_again(desk):
+    clock, ear, sender, wait = desk
+    sender.state({"media": song(), "event": signals.event("Dentist", 2e9)})
+    wait(2)
+    clock.now += 8 * 3600
+    wait(3)
+    assert ear.types() == [["media", "event"], ["event"]]
+    sender.state({"media": None})
+    wait(3)
+    assert ear.heard[-1][1] == [signals.clear("media")]

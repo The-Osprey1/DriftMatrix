@@ -32,7 +32,7 @@ struct Weather {
   Sky sky = Sky::Clear;
   float cloud = 0;        // 0..1 of the sky
   float rain = 0;         // 0..1, drizzle to downpour
-  float wind = 0;         // miles an hour
+  float wind = 0;         // miles or kilometres an hour, as the owner chose
   float temp = 0;         // in the units the owner chose
   int high = 0, low = 0;
   // The next 24 hours, one per hour from `hours_from`.

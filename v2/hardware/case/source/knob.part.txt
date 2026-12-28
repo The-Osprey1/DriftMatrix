@@ -1,0 +1,23 @@
+partdown 3
+part "Brass knob" {
+  // A solid brass knob, bought. Turn it to travel, press it, or hold it.
+  bought
+  designation "Solid brass knob, {d:mm} mm wide, {h:mm} mm high, 6 mm bore with a set screw"
+  or made by turn, material "360 brass"
+  material "360 brass"
+  color "#c79a45"
+  param d = 32 mm in 24..38 mm "Knob width"
+  param h = 17 mm in 12..24 mm "Knob height"
+  param ribs: count = 60 in 0..90 "Grip grooves"
+
+  // Drawn with its underside on xy
+  sketch plan on xy { disc = circle(d: d) }
+  disc = extrude(plan, h)
+  soft_top = fillet(edges(disc.top, disc.sides), 1.2 mm)
+  soft_foot = chamfer(edges(disc.bottom, disc.sides), 0.5 mm)
+  // Fine straight grooves between a plain foot and a plain collar
+  sketch groove_plan on xy(h - 3 mm) { grooves = spin(circle(d: 1.1 mm, center: [d / 2 + 0.12 mm, 0]), count: ribs) }
+  grooves = cut(groove_plan, depth: h - 5.2 mm)
+  shaft_bore = hole(disc.bottom, at: [0, 0], d: 6.05 mm, depth: h - 3 mm)
+  frame underside = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

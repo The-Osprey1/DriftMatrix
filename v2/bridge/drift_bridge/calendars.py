@@ -20,6 +20,8 @@ from typing import Iterable
 from drift_bridge import Missing, Trouble, say_error, signals
 
 ASK_AGAIN = 300           # seconds between looks at a link
+ASK_SOON = 15             # after a failed one, twice as long each time
+STILL_TRYING = 3          # failures in a row that may just be a computer waking up
 BELIEVED = 6 * 3600       # how long a calendar that cannot be reached is trusted
 AHEAD = 36 * 3600         # the display speaks of an event 12 hours before it
 UNFOLD_AGAIN = 12 * 3600  # so repeating events never run out
@@ -89,20 +91,22 @@ class Calendar:
         self._events: list[Event] = []
         self._marks: dict[str, str] = {}  # lets the server answer "nothing new"
         self._asked = self._answered = self._unfolded = float("-inf")
+        self._failures = 0
         self.trouble = ""
 
-    def events(self, now: float) -> list[Event]:
-        if now - self._asked >= ASK_AGAIN:
+    def events(self, now: float) -> list[Event] | None:
+        """What is coming, or None while that is not known yet."""
+        if now - self._asked >= (min(ASK_AGAIN, ASK_SOON * 2 ** (self._failures - 1)) if self._failures else ASK_AGAIN):
             self._asked = now
             try:
                 body, marks = self._fetch()
                 if body != self._body or now - self._unfolded >= UNFOLD_AGAIN:
                     self._events, self._body, self._unfolded = unfold(body, now), body, now
-                self._marks, self._answered, self.trouble = marks, now, ""
+                self._marks, self._answered, self._failures, self.trouble = marks, now, 0, ""
             except (Trouble, OSError, http.client.HTTPException, ValueError) as error:
-                self.trouble = _why(error)
+                self._failures, self.trouble = self._failures + 1, _why(error)
         if now - self._answered > BELIEVED:
-            return []
+            return None if self._failures <= STILL_TRYING else []
         return self._events
 
     def _fetch(self) -> tuple[bytes, dict[str, str]]:
@@ -149,6 +153,9 @@ class Calendars:
 
     def read(self) -> dict[str, dict | None]:
         now = time.time()
-        found = next_up(sorted(e for c in self._calendars for e in c.events(now)), now)
+        known = [c.events(now) for c in self._calendars]
         self.trouble = next((c.trouble for c in self._calendars if c.trouble), "")
+        if None in known:
+            return {}  # better to say nothing yet than that nothing is coming
+        found = next_up(sorted(e for events in known for e in events), now)
         return {"event": signals.event(found.title, found.starts) if found else None}

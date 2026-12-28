@@ -1,11 +1,16 @@
 # The object
 
-A walnut bar with a dark front, about 344 mm wide. It has one USB-C cable and
-one knob. The case is in [`case/`](case/).
+A walnut bar with a dark front, 344 mm wide and 132 mm high. It has one USB-C
+socket and one knob.
+
+![The finished clock, drawn from the model](case/front.jpg)
+
+The case, with files to print it, is in [`case/`](case/).
 
 **Nobody has built this yet.** The parts were chosen from makers' pages,
 drawings and circuit diagrams read on 28 December 2026. What still has to be
-measured is marked with ⚠.
+measured is marked with ⚠. Have someone qualified check the case and the wiring
+before you make them.
 
 ## Parts
 
@@ -21,7 +26,19 @@ measured is marked with ⚠.
 | Wire, a 3 A fuse with holder, screws, inserts | | about $10 |
 
 That is about $130 before the case and shipping. Ready-cut black LED sheets are
-at most 305 mm long, too short for this front, so it has to be cut to order.
+at most 305 mm long, too short for this front, so it has to be cut to order: ask
+for 327 × 87 mm.
+
+For the case:
+
+- about 370 g of PETG, on a printer that can print 172 mm high
+- peel-and-stick walnut veneer, 0.6 mm, at least 520 × 250 mm with the grain
+  along the long side
+- a sheet of frosted film for the back of the front, which softens the lamps
+- a short USB-C extension lead rated for 3 A. Its socket end is the socket of the
+  clock. A bare socket board would work too, but only with the right resistors on
+  it, or the supply stays off
+- two steel pins and epoxy, which hold the two halves together
 
 **Panels.** Waveshare shows this panel running from this board in
 [its own guide](https://docs.waveshare.com/ESP32-S3-RGB-Matrix/WLED), which is

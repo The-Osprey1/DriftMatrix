@@ -1,0 +1,13 @@
+partdown 3
+part "Threaded insert" {
+  bought
+  designation "Brass heat-set insert, M3, {d:mm} mm across, {length:mm} mm long"
+  material "360 brass"
+  color "#c49a4a"
+  param d = 4.2 mm in 3..6 mm "Outside"
+  param length = 4 mm in 3..8 mm "Length"
+  param bore = 2.6 mm in 1.8..3.4 mm "Thread's inside"
+  sketch plan on xy { outline = circle(d: d) - circle(d: bore) }
+  sleeve = extrude(plan, length, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

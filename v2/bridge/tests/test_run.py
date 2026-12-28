@@ -10,6 +10,7 @@ from fake_windows import Session, Windows
 
 from drift_bridge import run as running
 from drift_bridge import sender
+from drift_bridge.notes import Glance
 
 
 def until(true, seconds=8.0):
@@ -116,3 +117,18 @@ def test_the_log_holds_nothing_private(bridge, fake, caplog):
     time.sleep(0.3)
     for private in (KEY, "Secret", "5ecret"):
         assert private not in caplog.text
+
+
+def test_what_a_source_said_is_taken_back_when_it_is_switched_off(bridge, fake, monkeypatch):
+    pytest.importorskip("PIL")
+    monkeypatch.setattr("drift_bridge.notes.window", lambda: lambda: Glance("winword", "Private.docx - Word", idle[0]))
+    monkeypatch.setattr("drift_bridge.notes.Notes.every", 0.05)
+    idle = [0]
+    bridge.current = Session("One More Time", "Daft Punk", position=5, end=320)
+    bridge.write('work = ["Word"]')
+    bridge.start()
+    until(lambda: "media" in kinds(fake))
+    idle[0] = 900
+    until(lambda: "note" in kinds(fake))
+    bridge.write("media = false\nwork = []  # changed")
+    until(lambda: {"no media", "no note"} <= set(kinds(fake)))

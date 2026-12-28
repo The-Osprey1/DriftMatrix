@@ -24,6 +24,8 @@ def ask(fake, tmp_path):
     (["send", "quake", "magnitude=4.2", "away=12", "place=Big Sur"],
      {"type": "quake", "magnitude": 4.2, "away": 12, "place": "Big Sur"}),
     (["send", '{"type":"focus","minutes":25}'], {"type": "focus", "minutes": 25}),
+    (["send", "event", "title=1984", "minutes=30"], {"type": "event", "title": "1984", "minutes": 30}),
+    (["note", " "], {"type": "clear", "what": "note"}),
 ])
 def test_one_command_is_one_signal(ask, fake, words, signal):
     assert ask(*words) == 0
@@ -88,3 +90,9 @@ def test_json_goes_out_as_it_came_in(ask, fake):
     both = [{"type": "note", "text": "a"}, {"type": "clear", "what": "note"}]
     assert ask("send", json.dumps(both)) == 0
     assert fake.signals() == both
+
+
+def test_a_note_that_cannot_be_drawn_leaves_the_old_one(ask, fake, tmp_path, capsys):
+    ask("note", "chapter four")
+    assert ask("note", "買い物") == 1 and "none of those letters" in capsys.readouterr().err
+    assert len(fake.signals()) == 1 and (tmp_path / "note.txt").read_text("utf-8") == "chapter four"

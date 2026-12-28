@@ -14,6 +14,22 @@ constexpr uint32_t kPearl = 0xFFF7E8, kGold = 0xFFCF6B, kSky = 0x9FD3FF, kSea = 
 
 float place_row(Place p) { return kPlaceRow[int(p)]; }
 
+Place nearest_place(float cam) {
+  int best = 0;
+  for (int i = 1; i < kPlaces; i++)
+    if (fabsf(cam - kPlaceRow[i]) < fabsf(cam - kPlaceRow[best])) best = i;
+  return Place(best);
+}
+
+// "5:40 PM" today, "Thursday" this week, "31 Dec" after that.
+void write_until(char* out, int size, double now, double then, const Settings& set) {
+  static const char* const kFull[] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
+  Civil a = civil(now, set.utc_offset), b = civil(then, set.utc_offset);
+  if (a.day == b.day && then - now < 86400) write_clock(out, size, then, set);
+  else if (then - now < 6 * 86400) snprintf(out, size, "%s", kFull[b.weekday]);
+  else snprintf(out, size, "%d %s", b.day, kMonths[b.month - 1]);
+}
+
 void upper(Text<40>& t) {
   for (char* c = t.s; *c; c++)
     if (*c >= 'a' && *c <= 'z') *c = char(*c - 32);
@@ -28,6 +44,30 @@ const char* sky_word(const Weather& w, bool day) {
     case Sky::Cloudy: return w.cloud > 0.8f ? "overcast" : "cloudy";
     default: return w.cloud > 0.45f ? "part cloudy" : day ? "sunny" : "clear";
   }
+}
+
+// The part of a long text that fits in `room` dots, broken between words.
+Text<128> page_of(const art::Font& font, const char* words, int room, int page) {
+  Text<128> parts[8];
+  int n = 0;
+  while (*words && n < 8) {
+    Text<128> fits;
+    const char* rest = words;
+    for (const char* p = words;; p++) {
+      if (*p && *p != ' ') continue;
+      Text<128> longer;
+      longer.set(words);
+      longer.s[p - words] = 0;
+      if (text_width(font, longer.s) > room && !fits.empty()) break;
+      fits = longer;
+      rest = p;
+      if (!*p) break;
+    }
+    parts[n++] = fits;
+    words = rest;
+    while (*words == ' ') words++;
+  }
+  return n ? parts[page % n] : Text<128>{};
 }
 
 }  // namespace
@@ -47,7 +87,8 @@ void Display::begin(double now) {
 void Display::turn(int steps) {
   touched_at_ = now_;
   if (quiet_ && level_ < 0.02f) return;  // the first touch at night only wakes it
-  int p = int(heading_) + steps;
+  // During a dive the camera is wherever the minutes have taken it.
+  int p = int(story_ == Story::Focus && held_until_ <= 0 ? nearest_place(scene_.cam) : heading_) + steps;
   p = p < 0 ? 0 : p >= kPlaces ? kPlaces - 1 : p;
   if (Place(p) != heading_) page_ = 0, page_at_ = now_;
   heading_ = Place(p);
@@ -61,7 +102,7 @@ void Display::press() {
   switch (story_) {
     case Story::Alert: seen_alert_ = sig.alert.at; return;
     case Story::Quake: seen_quake_ = sig.quake.at; return;
-    case Story::Message: seen_message_ = sig.message.at; return;
+    case Story::Message: put_away(); return;
     case Story::Welcome: welcome_until_ = 0; return;
     default: break;
   }
@@ -72,7 +113,7 @@ void Display::press() {
 
 void Display::hold() {
   touched_at_ = now_;
-  if (sig.focus_ok(now_)) {
+  if (running(now_)) {
     sig.focus = Focus{};
   } else {
     sig.focus.started = now_;
@@ -95,11 +136,43 @@ void Display::someone(bool near) {
   }
 }
 
+// The clock was wound: from counting since the start to the real time, or by
+// hand. What was going on goes on.
+void Display::rebase(double jump) {
+  if (sig.focus_ok(now_) && sig.focus.started <= now_ + 1) sig.focus.started += jump;
+  for (int i = 0; i < waiting_; i++)
+    if (letters_[i].at <= now_ + 1) letters_[i].at += jump;
+  if (story_ == Story::Message) told_ += jump;
+  story_at_ += jump, page_at_ += jump;
+  near_at_ += jump, away_at_ += jump, touched_at_ += jump;
+  if (held_until_ > 0) held_until_ += jump;
+  if (welcome_until_ > 0) welcome_until_ += jump;
+}
+
 void Display::ambient(float lux) { lux_ += (lux - lux_) * 0.15f; }
 
 void Display::notice(const char* small, const char* words) {
   notice_.small.set(small);
   notice_.words.set(words);
+}
+
+// Letters wait their turn, so two that come together are both read.
+void Display::take_letters(double now) {
+  const Message& m = sig.message;
+  if (m.at != taken_.at || strcmp(m.text.s, taken_.text.s) || strcmp(m.from.s, taken_.from.s)) {
+    taken_ = m;
+    if (m.at <= 0) waiting_ = 0;
+    else if (now - m.at < 10 * kMinute) {
+      if (waiting_ == 4) put_away();
+      letters_[waiting_++] = m;
+    }
+  }
+  while (waiting_ > 0 && now - letters_[0].at > 12 * kHour) put_away();
+}
+
+void Display::put_away() {
+  for (int i = 1; i < waiting_; i++) letters_[i - 1] = letters_[i];
+  if (waiting_ > 0) waiting_--;
 }
 
 Place Display::wander(double now) const {
@@ -116,7 +189,8 @@ Place Display::wander(double now) const {
   return scene_.k.moon.at.elevation > 4 && scene_.k.sun.elevation < -4 ? Place::Moon : Place::Shore;
 }
 
-void Display::choose(double now, float) {
+void Display::choose(double now, float dt) {
+  take_letters(now);
   // Focus sessions that ran to the end are kept as treasure for the day.
   Civil c = civil(now, set.utc_offset);
   if (c.day != dives_day_) dives_day_ = c.day, dives_ = 0;
@@ -127,30 +201,40 @@ void Display::choose(double now, float) {
   }
 
   int minute = c.hour * 60 + c.minute;
-  quiet_ = set.quiet_from == set.quiet_to ? false
+  quiet_ = set.quiet_from == set.quiet_to || now < kClockSet ? false
            : set.quiet_from < set.quiet_to ? minute >= set.quiet_from && minute < set.quiet_to
                                            : minute >= set.quiet_from || minute < set.quiet_to;
 
   Story want = Story::Idle;
+  double about = 0;
   if (!notice_.words.empty()) want = Story::Notice;
-  else if (sig.alert_ok(now) && sig.alert.at != seen_alert_ && (sig.alert.level >= Level::Warning || now - sig.alert.at < 45)) want = Story::Alert;
-  else if (sig.quake_ok(now) && sig.quake.at != seen_quake_) want = Story::Quake;
-  else if (sig.message.at > 0 && sig.message.at != seen_message_ && now - sig.message.at < 10 * kMinute) want = Story::Message;
+  else if (sig.alert_ok(now) && sig.alert.at != seen_alert_ && (sig.alert.level >= Level::Warning || now - sig.alert.at < 45)) want = Story::Alert, about = sig.alert.at;
+  // The time of a quake is refined by a second or two after the first report.
+  else if (sig.quake_ok(now) && fabs(sig.quake.at - seen_quake_) > 30) want = Story::Quake, about = sig.quake.at;
+  else if (waiting_ > 0) want = Story::Message, about = letters_[0].at;
   else if (sig.focus_ok(now)) want = Story::Focus;
   else if (sig.event_ok(now) && sig.event.starts - now < 10 * kMinute) want = Story::Event;
   else if (now < welcome_until_) want = Story::Welcome;
   else if (sig.media_ok(now)) want = Story::Media;
-  if (want != story_) {
+  bool another = fabs(about - told_) > (want == Story::Quake ? 30 : 0) || (want == Story::Media && strcmp(song_.s, sig.media.title.s));
+  if (want != story_ || another) {
     story_ = want;
-    story_at_ = now;
+    told_ = about;
+    if (want == Story::Media) song_ = sig.media.title;
+    story_at_ = page_at_ = now;
+    shown_for_ = 0;
     page_ = 0;
-    page_at_ = now;
   }
-  // A message is delivered once and then put away.
-  if (story_ == Story::Message && now - story_at_ > 26) seen_message_ = sig.message.at;
-  if (story_ == Story::Quake && now - story_at_ > 90) seen_quake_ = sig.quake.at;
+  // Nothing is told to a dark room. It waits for a touch, or for the morning.
+  if (quiet_ && level_ < 0.02f) story_at_ = now;
+  else shown_for_ += dt;
+  if (story_ == Story::Message && shown_for_ > 26) put_away();
+  if (story_ == Story::Quake && shown_for_ > 90) seen_quake_ = sig.quake.at;
+  // A warning says its piece and steps back. The lighthouse goes on turning
+  // for as long as it lasts, and danger stays until someone has seen it.
+  if (story_ == Story::Alert && sig.alert.level < Level::Danger && shown_for_ > 180) seen_alert_ = sig.alert.at;
 
-  if (held_until_ > 0 && now > held_until_) held_until_ = 0;
+  if (held_until_ > 0 && now > held_until_) held_until_ = 0, page_ = 0, page_at_ = now;
   bool urgent = story_ >= Story::Message;
   if (urgent) heading_ = Place::Shore;
   else if (held_until_ > 0) return;
@@ -202,6 +286,11 @@ int Display::facts(Place place, double now, Caption* out, int most) const {
     out[n].where = where;
     n++;
   };
+  if (now < kClockSet) {  // no time, so no date, no sunset and no tides either
+    add("hello", "finding the time", kSea);
+    upper(out[0].small);
+    return n;
+  }
   const Conditions& k = scene_.k;
   Civil c = civil(now, set.utc_offset);
   bool wx = sig.weather_ok(now);
@@ -344,19 +433,14 @@ void Display::say(double now, float dt) {
     upper(want.small);
   };
   // Where the camera actually is decides which place is being described.
-  Place here = Place::Shore;
-  float best = 1e9f;
-  for (int i = 0; i < kPlaces; i++) {
-    float d = fabsf(scene_.cam - kPlaceRow[i]);
-    if (d < best) best = d, here = Place(i);
-  }
+  Place here = nearest_place(scene_.cam);
   bool travelling = fabsf(speed_) > 6.f;
 
   switch (story_) {
     case Story::Notice: put(notice_.small.s, notice_.words.s, kSea, Caption::Water); break;
     case Story::Alert: {
       char t[16];
-      write_clock(t, sizeof t, sig.alert.until, set);
+      write_until(t, sizeof t, now, sig.alert.until, set);
       snprintf(a, sizeof a, "until %s", t);
       put(a, sig.alert.text.s, sig.alert.level == Level::Danger ? 0xFF6A5A : kGold, Caption::Water);
       break;
@@ -368,7 +452,7 @@ void Display::say(double now, float dt) {
       break;
     case Story::Message:
       // The words arrive with the letter.
-      if (now - story_at_ > kCourierTime * 0.55f) put(sig.message.from.s, sig.message.text.s, sig.message.colour, Caption::Water);
+      if (now - story_at_ > kCourierTime * 0.55f) put(letters_[0].from.s, letters_[0].text.s, letters_[0].colour, Caption::Water);
       break;
     case Story::Focus: {
       double left = sig.focus.started + sig.focus.length - now;
@@ -405,7 +489,8 @@ void Display::say(double now, float dt) {
     int n = facts(here, now, list, 9);
     if (n > 0) {
       // Pages turn by themselves, slowly, and a press turns them at once.
-      if (now - page_at_ > (held_until_ > 0 ? 7 : 11)) page_++, page_at_ = now;
+      // While a song plays the first page is its title, and they lead back there.
+      if (now - page_at_ > (held_until_ > 0 ? 7 : 11)) page_ = story_ == Story::Media && held_until_ <= 0 ? 0 : page_ + 1, page_at_ = now;
       want = list[page_ % n];
     }
   }
@@ -512,7 +597,12 @@ void Display::overlay(double now) {
     c.clip0 = lx;
     c.clip1 = right;
     int at = lx;
-    if (wide > room && !set.still) {
+    Text<128> piece;
+    if (wide > room && set.still) {
+      // Nothing slides, so long words are turned like pages, whole words at a time.
+      piece = page_of(font, words, room, int(words_for_ / 4));
+      words = piece.s;
+    } else if (wide > room) {
       // Long words wait, then slide past and come round again.
       float run = wide + 18.f, go = words_for_ - 1.6f;
       float off = go > 0 ? fmodf(go * 19.f, run) : 0;
@@ -577,6 +667,9 @@ const Scene& Display::view(double now, int top) {
 
 const Scene& Display::frame(double now, float dt) {
   if (now_ == 0) begin(now);
+  double jump = now - now_ - dt;
+  if (fabs(jump) > 10 * kMinute) rebase(jump);
+  float passed = clampf(dt, 0.f, 600.f);
   dt = clampf(dt, 0.f, 0.25f);
   now_ = now;
   t_ += set.still ? dt * 0.25f : dt;
@@ -587,7 +680,7 @@ const Scene& Display::frame(double now, float dt) {
   almanac_.refresh(now, set);
   scene_.k = conditions_at(now, t_, set, sig);
   scene_.k.life = life_;
-  choose(now, dt);
+  choose(now, passed);
   sail(dt);
   say(now, dt);
 
@@ -601,17 +694,18 @@ const Scene& Display::frame(double now, float dt) {
   overlay(now);
 
   // Light. The room sets it; the night turns it down; a person brings it back.
-  bool touched = now - touched_at_ < 20;
+  float awake = story_ == Story::Message ? 32 : 20;  // long enough to read it
+  bool touched = now - touched_at_ < awake;
   bool danger = story_ == Story::Alert && sig.alert.level == Level::Danger;
   float goal = clampf(0.10f + 0.30f * log10f(1.f + lux_) / 1.0f, 0.10f, 1.f);
   if (danger) goal = goal < 0.7f ? 0.7f : goal;
   else if (quiet_ && story_ == Story::Notice) goal = 0.12f;
-  else if (quiet_) goal = touched || (near_ && now - near_at_ < 20) ? 0.07f : set.quiet_dark ? 0.f : 0.04f;
+  else if (quiet_) goal = touched || (near_ && now - near_at_ < awake) ? 0.07f : set.quiet_dark ? 0.f : 0.04f;
   level_ += (goal - level_) * clampf(dt * (goal < level_ ? 0.8f : 3.f));
   if (goal == 0 && level_ < 0.004f) level_ = 0;
   // Woken at night it shows only the time, in a colour that lets you sleep.
   follow(night_, quiet_ && !danger && story_ != Story::Notice, 1.5f);
-  if (night_ > 0) {
+  if (night_ > 0 && now >= kClockSet) {
     float keep = story_ >= Story::Message ? 0.5f : 0.10f;
     for (int y = 0; y < kHeight; y++)
       for (int x = 0; x < kWidth; x++) scene_.c.px[y][x] = scale(scene_.c.px[y][x], lerpf(1.f, keep, night_));

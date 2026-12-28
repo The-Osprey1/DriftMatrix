@@ -41,6 +41,10 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+# Fields that are words even when they look like a number: a book called 1984.
+WORDS = {"title", "artist", "text", "from", "place", "name", "on", "what", "level", "sky", "colour"}
+
+
 def as_signal(kind: str, fields: list[str]) -> dict | list:
     """name=value pairs, because quotes inside quotes are misery in a shortcut."""
     if kind.lstrip()[:1] in ("{", "["):
@@ -54,7 +58,7 @@ def as_signal(kind: str, fields: list[str]) -> dict | list:
         if not equals:
             raise Trouble(f"{pair!r} should look like name=value.")
         try:
-            signal[name] = json.loads(value)
+            signal[name] = value if name in WORDS else json.loads(value)
         except ValueError:  # a plain word
             signal[name] = value
     return signal
@@ -63,12 +67,15 @@ def as_signal(kind: str, fields: list[str]) -> dict | list:
 def pin(path: Path, text: str) -> dict:
     """Keeps the note in a file too, for `run` to put back after the display
     has been switched off, and to leave alone when it pins one of its own."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if not text:
+    if not text.strip():
         path.unlink(missing_ok=True)
         return signals.clear("note")
+    note = signals.note(text)
+    if not note["text"]:
+        raise Trouble("The display has none of those letters. It can draw the ones of western Europe.")
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, "utf-8")
-    return signals.note(text)
+    return note
 
 
 def do(args: argparse.Namespace, settings: Settings) -> None:

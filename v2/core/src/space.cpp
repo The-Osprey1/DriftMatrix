@@ -50,7 +50,7 @@ void paint_moon_close(Scene& s) {
       uint8_t dot = face.dots[r * face.width + q];
       if (!dot) continue;
       int dx = q - face.ax, dy = r - face.ay;
-      int x = cx + dx, y = cy + dy;
+      int x = k.south ? cx - dx : cx + dx, y = k.south ? cy - dy : cy + dy;
       if (!s.c.inside(x, y)) continue;
       Rgb c = hex(face.ink[(dot & 63) - 1]);
       // The terminator is an ellipse, two dots soft, with ragged high ground.

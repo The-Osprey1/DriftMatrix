@@ -50,9 +50,14 @@ class Display {
   const Caption& caption() const { return shown_; }
   bool quiet() const { return quiet_; }
   int dives() const { return dives_; }
+  bool diving() const { return running(now_); }  // a focus session or a rest is under way
   const Almanac& almanac() const { return almanac_; }
 
  private:
+  bool running(double now) const { return sig.focus.started > 0 && now < sig.focus.started + sig.focus.length; }
+  void rebase(double jump);
+  void take_letters(double now);
+  void put_away();                // the letter that was just read
   void choose(double now, float dt);
   void sail(float dt);
   void say(double now, float dt);
@@ -74,7 +79,12 @@ class Display {
   // Story
   Story story_ = Story::Idle;
   double story_at_ = 0;
-  double seen_message_ = 0, seen_alert_ = 0, seen_quake_ = 0;
+  double told_ = 0;               // which warning, quake or letter the story is about
+  float shown_for_ = 0;           // seconds this story has been up with the lamps on
+  double seen_alert_ = 0, seen_quake_ = 0;
+  Message letters_[4], taken_;    // waiting to be read, the first one first
+  int waiting_ = 0;
+  Text<96> song_;
   double welcome_until_ = 0, near_at_ = 0, away_at_ = 0, touched_at_ = -1e9;
   bool near_ = false, ever_near_ = false;
   double focus_done_ = 0;

@@ -230,7 +230,7 @@ const step=ms=>{const dt=Math.min(.1,(ms-last)/1000||0);last=ms;
  now=live?Date.now()/1000:now+(lapse?dt*1440:dt);
  if(Math.abs(now-fed)>600){fed=now;weather();tide()}
  // The sensor test: forty minutes go by in a blink.
- if(engine.away){now+=2400;engine.away=0;engine.x.drift_frame(now,0);engine.x.drift_near(1);fed=now;weather();tide()}
+ if(engine.away){now+=2400;engine.away=0;engine.x.drift_frame(now,2400);engine.x.drift_near(1);fed=now;weather();tide()}
  show(engine.x.drift_frame(now,dt));
  const l=now+OFFSET,m=((l%86400)/60|0);if(document.activeElement!==$('hour')||lapse||live)$('hour').value=m;
  $('clock').textContent=((m/60|0)%12||12)+':'+String(m%60).padStart(2,'0')+(m<720?' AM':' PM');

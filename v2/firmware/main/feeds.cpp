@@ -1,5 +1,6 @@
 #include "feeds.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <mutex>
@@ -62,7 +63,13 @@ bool weather_read(const Config& c, const char* json, size_t size) {
   drift::Weather w;
   int offset = c.offset;
   if (!drift::read_open_meteo(json, size, wall::now(), w, &offset)) return false;
-  mail::tell([w](Display& d) { d.sig.weather = w; });
+  // Someone may have a thermometer in the garden. Theirs goes before ours for
+  // as long as they keep sending. The same for the air and the tide.
+  static double ours = 0;
+  mail::tell([w, before = ours](Display& d) {
+    if (!d.sig.weather_ok(wall::now()) || d.sig.weather.at == before) d.sig.weather = w;
+  });
+  ours = w.at;
   if (offset != c.offset) config::edit([offset](Config& now) { return now.offset = offset, true; });
   return true;
 }
@@ -73,7 +80,11 @@ void air_address(const Config& c, char* to, size_t size) {
 bool air_read(const Config&, const char* json, size_t size) {
   drift::AirQuality a;
   if (!drift::read_open_meteo_air(json, size, wall::now(), a)) return false;
-  mail::tell([a](Display& d) { d.sig.air = a; });
+  static double ours = 0;
+  mail::tell([a, before = ours](Display& d) {
+    if (!d.sig.air_ok(wall::now()) || d.sig.air.at == before) d.sig.air = a;
+  });
+  ours = a.at;
   return true;
 }
 
@@ -89,7 +100,12 @@ void tides_address(const Config& c, char* to, size_t size) {
 }
 void tell_tide() {
   drift::Tide t;
-  if (tides.now(wall::now(), t)) mail::tell([t](Display& d) { d.sig.tide = t; });
+  static double ours = 0;
+  if (!tides.now(wall::now(), t)) return;
+  mail::tell([t, before = ours](Display& d) {
+    if (!d.sig.tide_ok(wall::now()) || d.sig.tide.at == before) d.sig.tide = t;
+  });
+  ours = t.at;
 }
 bool tides_read(const Config&, const char* json, size_t size) {
   if (!drift::read_noaa_tides(json, size, tides)) return false;
@@ -132,7 +148,7 @@ bool quakes_read(const Config& c, const char* json, size_t size) {
   static double last = 0;
   drift::Quake q;
   if (!drift::read_quakes(json, size, wall::now(), c.lat, c.lon, c.metric, q)) return false;
-  if (q.at > last) {
+  if (q.at > last + 30) {  // a later report of the same quake moves its time a little
     last = q.at;
     mail::tell([q](Display& d) { d.sig.quake = q; });
   }
@@ -166,6 +182,8 @@ int fetch(const char* address, char* body, char (&error)[40]) {
   set.buffer_size = 2048;
   set.buffer_size_tx = 1024;
   set.crt_bundle_attach = esp_crt_bundle_attach;
+  // Slow is not stuck: every piece that comes in counts as a sign of life.
+  set.event_handler = [](esp_http_client_event_t*) { return esp_task_wdt_reset(), ESP_OK; };
   esp_http_client_handle_t client = esp_http_client_init(&set);
   int size = -1;
   strlcpy(error, "no answer", sizeof error);
@@ -174,12 +192,10 @@ int fetch(const char* address, char* body, char (&error)[40]) {
     esp_task_wdt_reset();
     int status = esp_http_client_get_status_code(client);
     if (status == 200) {
-      double end = uptime() + 20;  // a trickle is not an answer either
+      // In small pieces, because each read waits until it has all it asked for.
+      double end = uptime() + 60;
       int got = 0, n = 0;
-      while (got < int(kLongest) && (n = esp_http_client_read(client, body + got, kLongest - got)) > 0 && uptime() < end) {
-        got += n;
-        esp_task_wdt_reset();
-      }
+      while (got < int(kLongest) && uptime() < end && (n = esp_http_client_read(client, body + got, std::min(1024, int(kLongest) - got))) > 0) got += n;
       if (got == int(kLongest)) strlcpy(error, "the answer is too long", sizeof error);
       else if (n < 0 || !esp_http_client_is_complete_data_received(client)) strlcpy(error, "the answer broke off", sizeof error);
       else size = got;

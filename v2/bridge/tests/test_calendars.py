@@ -171,6 +171,8 @@ def test_the_last_answer_is_trusted_for_six_hours(office):
     calendar.events(NOW)
     office.status = 500
     assert calendar.events(NOW + HOUR) and "500" in calendar.trouble
+    for minute in range(10):
+        calendar.events(NOW + 6 * HOUR + minute * 60)
     assert calendar.events(NOW + 7 * HOUR) == []
     office.status = 200
     assert calendar.events(NOW + 8 * HOUR) and not calendar.trouble
@@ -190,7 +192,7 @@ def test_a_private_link_never_shows_up_in_words(office):
                          ("/tmp/nowhere/private-5ecret.ics", 200)):
         office.status = status
         source = Calendars([link])
-        assert source.read() == {"event": None}
+        assert source.read() == {}, "it may only be waking up"
         assert source.trouble and "5ecret" not in source.trouble
 
 
@@ -203,3 +205,21 @@ def test_the_next_event_of_all_calendars(office, tmp_path, monkeypatch):
     os.remove(home)
     monkeypatch.setattr(calendars.time, "time", lambda: NOW + 1300)
     assert source.read()["event"]["title"] == "Standup" and "file" in source.trouble
+
+
+def test_a_computer_that_wakes_before_its_network(office):
+    calendar = Calendar(office.link)
+    assert calendar.events(NOW)
+    office.status = 503
+    morning = NOW + 9 * HOUR
+    assert calendar.events(morning) is None, "not known yet, which is not the same as nothing"
+    office.status = 200
+    assert calendar.events(morning + 15), "and it does not wait five minutes to ask again"
+
+
+def test_a_calendar_that_is_gone_is_asked_less_and_less(office):
+    office.status = 404
+    calendar = Calendar(office.link)
+    for second in range(0, HOUR, 5):
+        found = calendar.events(NOW + second)
+    assert found == [] and len(office.asked) < 18

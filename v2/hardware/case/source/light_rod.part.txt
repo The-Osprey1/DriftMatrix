@@ -1,0 +1,12 @@
+partdown 3
+part "Clear rod" {
+  // A 3 mm acrylic rod, sanded flush with the wood
+  use body = part("body.part")
+  bought
+  designation "Clear acrylic rod, 3 mm, a short piece"
+  material "Acrylic" (density: 1190 kg/m3)
+  color "#dfe6e6"
+  sketch plan on xy(body.height / 2) { rod = circle(d: 3 mm, center: [-body.light_x, body.knob_y]) }
+  rod = extrude(plan, 4.4 mm, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

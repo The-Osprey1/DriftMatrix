@@ -24,6 +24,7 @@ MESSAGE_LIFE = 60   # a message that could not be delivered by then is old news
 LONGEST_PAUSE = 60
 WRONG_KEY_PAUSE = 300
 SEEK = 3            # seconds a song may drift before it counts as a jump
+SLEPT = 30          # seconds without a step: the computer was asleep
 
 _NEVER = object()
 
@@ -46,6 +47,7 @@ class Sender:
         self._told: dict[str, tuple[float, dict | None]] = {}
         self._refused: dict[str, tuple[float, dict | None]] = {}
         self._next = 0.0
+        self._stepped = clock()
         self._pause = 0.0
         self._one_by_one = False
         self._said = ""
@@ -60,9 +62,16 @@ class Sender:
                 elif fact:  # shown once, and the display shows one at a time
                     self._message = (now, fact)
 
+    def told(self) -> set[str]:
+        """The kinds of fact that the display now has from here."""
+        return {kind for kind, (_, fact) in self._told.items() if fact}
+
     def step(self) -> None:
         """Sends at most one request. Call it a few times a second."""
         now = self._clock()
+        if now - self._stepped > SLEPT:
+            self._forget(now - SLEPT)
+        self._stepped = now
         if now < self._next:
             return
         batch = self._due(now)
@@ -122,6 +131,14 @@ class Sender:
         else:
             self._one_by_one = False
         return due
+
+    def _forget(self, before: float) -> None:
+        """What changes by the second is not true any more after a sleep. Its
+        source will say how things are now."""
+        with self._lock:
+            for kind in ("media", "computer"):
+                if self._facts.get(kind, (before,))[0] < before:
+                    del self._facts[kind]
 
     def _deliver(self, batch: dict[str, dict | None]) -> None:
         """A message is dealt with once, unless a newer one has taken its place."""

@@ -32,7 +32,7 @@ void look_after_network(void*) {
     wifi::step();
     if (!device::plain()) feeds::step();
     device::step();
-    if (wall::fresh()) senses::write_clock();
+    if (wall::fresh()) senses::write_clock(), config::remind();  // summer time depends on the date
 
     config::Config c = config::get();
     if (wifi::joined() && memcmp(servers, c.time_servers, sizeof servers)) {
@@ -58,6 +58,7 @@ extern "C" void app_main() {
   wifi::choose_password();
   bootloader_random_disable();
   if (!device::plain()) senses::begin();
+  config::remind();  // the clock chip may have told the date
   stage::begin(device::plain());
   wifi::begin();
   names::begin();

@@ -1,0 +1,27 @@
+partdown 3
+part "Walnut wrap" {
+  // One sheet of real walnut, grain along the bar: over the top, down the front and under. Its window is cut out once the glue has set.
+  use body = part("body.part")
+  material "Walnut" (density: 640 kg/m3)
+  color "#8a5836"
+  made by cut as "Veneer, cut with a knife"
+
+  let h = body.height / 2
+  let t = body.veneer
+  sketch wrap_plan on yz(t - body.length / 2) {
+    outer = polygon([[0, -h], [body.depth, -h], [body.depth, h], [0, h]], corner: [5 mm, 0, 0, 5 mm])
+    inner = polygon([[t, t - h], [body.depth + 1 mm, t - h], [body.depth + 1 mm, h - t], [t, h - t]], corner: [5 mm - t, 0, 0, 5 mm - t])
+    sheet = outer - inner
+  }
+  sheet = extrude(wrap_plan, body.length - 2 * t)
+  sketch window_plan on xz { window = rect(body.glass_w + body.glass_play, body.glass_h + body.glass_play, corner: 1.3 mm) }
+  window = cut(window_plan, depth: 2 mm)
+  sketch top_plan on xy(h) {
+    knob_hole = circle(d: 8 mm, center: [body.knob_x, body.knob_y])
+    light_hole = circle(d: 3.1 mm, center: [-body.light_x, body.knob_y])
+  }
+  top_holes = cut(top_plan, depth: 2 mm)
+  sketch foot_plan on xy(2 * t - h) { foot_holes = repeat(circle(d: 3.4 mm), at: mirrored([[135 mm, 24 mm], [135 mm, 42 mm]], across: y)) }
+  foot_holes = cut(foot_plan, depth: 3 * t)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
