@@ -38,6 +38,10 @@ button,input{font:inherit;color:inherit}
 .desk{background:linear-gradient(#3a2415,#23150b);margin:0 calc(-1*max(5vw,16px));margin-inline:calc(50% - 50vw);height:clamp(54px,8vw,104px);margin-top:-1px;position:relative;overflow:hidden}
 #mirror{position:absolute;left:50%;transform:translateX(-50%) scaleY(-1);top:0;width:min(1180px,90vw);height:100%;opacity:.42;-webkit-mask:linear-gradient(#0000,#000);mask:linear-gradient(#0000,#000)}
 
+/* the display again, small, while its controls are in sight and it is not */
+#mini{position:fixed;z-index:5;top:10px;left:50%;width:min(92vw,560px);transform:translate(-50%,-130%);transition:transform .25s;border:7px solid #6a3f20;border-radius:9px;background:#050608;box-shadow:0 12px 26px -8px #000a;pointer-events:none;box-sizing:content-box}
+#mini.on{transform:translate(-50%,0)}
+
 /* controls */
 #controls{background:var(--wall2);padding-block:clamp(22px,3vw,36px)}
 .grid{display:grid;gap:28px 56px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
@@ -69,6 +73,7 @@ dl div{border-top:1px solid var(--line);padding:14px 0 18px}dt{font-weight:700;c
 .big b{display:block;font-size:clamp(28px,3.4vw,38px);line-height:1.1;color:#a4361d}
 table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:start}th,td{padding:11px 14px 11px 0;border-bottom:1px solid #2b1a1033;vertical-align:top}td:last-child,th:last-child{text-align:end;padding-right:0;white-space:nowrap}
 .scroll{overflow-x:auto}
+.photo{display:block;width:100%;height:auto;margin-top:28px;border-radius:clamp(6px,1vw,12px)}
 #then{background:var(--deep)}
 .bars{margin-top:28px;display:grid;gap:22px}.bars h3{font:700 17px/1.3 "Atkinson Hyperlegible",sans-serif;margin-bottom:6px}
 .bar{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:center;font-size:15px}
@@ -91,13 +96,14 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:start}th,
 </div>
 <div class="desk"><canvas id="mirror" width="64" height="16" aria-hidden="true"></canvas></div>
 </section>
+<canvas id="mini" width="512" height="128" aria-hidden="true"></canvas>
 
 <section id="controls"><div class="in"><div class="grid">
   <fieldset><legend>The knob</legend><div class="row" id="turns">
     <button id="rise">Rise</button><button id="dive">Dive</button><button id="press">Press: tell me more</button><button id="hold">Hold: focus dive</button></div></fieldset>
+  <fieldset><legend>Send it something</legend><div class="row" id="signals"></div></fieldset>
   <div><label class="lab" for="hour">Time of day <b id="clock"></b></label><input type="range" id="hour" min="0" max="1439" step="1"><div class="row"><button id="live" aria-pressed="false">Now</button><button id="lapse" aria-pressed="false">Run a day in a minute</button><button id="look" aria-pressed="true">Diffuser</button><button id="dark" aria-pressed="false">Quiet hours</button></div></div>
   <fieldset><legend>Weather</legend><div class="row" id="skies"></div></fieldset>
-  <fieldset><legend>Send it something</legend><div class="row" id="signals"></div></fieldset>
 </div><p id="sent" aria-live="polite"></p></div></section>
 
 <section id="world"><div class="in">
@@ -110,6 +116,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:start}th,
 
 <section id="object"><div class="in"><h2>The object</h2>
   <p style="margin-top:12px" id="objecttext"></p>
+  <img class="photo" src="data:image/jpeg;base64,PICTURE_GOES_HERE" width="1920" height="1200" alt="A drawing of the finished clock on a desk: a walnut bar with a dark front, a brass knob on top, and the shore at sunset on the display">
   <div class="big" id="numbers"></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Why this one</th><th>About</th></tr></thead><tbody id="parts"></tbody></table></div>
   <p class="small" id="partsnote"></p>
@@ -142,8 +149,8 @@ const THINGS=[
  ['Night','Dark by default. A touch shows only the time, in deep orange.']];
 /*OBJECT*/
 const OBJECT={
-text:'A long, low wooden bar with a dark glass front and one brass knob on top. The glass should go black when the display is off. A press pushes the box down into the desk, so it should not slide.',
-numbers:[['320 × 80 mm','lit area, the same outline as the big 32 by 8 panels'],['4,096','dots, sixteen times as many'],['27 mm','tall clock digits, meant to be read from across the room'],['About $130','in parts, before the wood and shipping']],
+text:'A low bar of walnut with a dark front and one brass knob on top. The body is printed in two halves and wrapped in one sheet of real veneer. The files to print it are ready. This picture is drawn from the 3D model.',
+numbers:[['344 × 132 mm','wide and high, and 72 mm deep'],['4,096','dots, sixteen times as many as the clock you have'],['27 mm','tall clock digits, meant to be read from across the room'],['About $130','in parts, before the case and shipping']],
 parts:[
 ['Two 64 × 32 LED panels, 2.5 mm pitch','Side by side they make one 128 by 32 window.','$36 to $44','https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm'],
 ['Waveshare ESP32-S3-RGB-Matrix','Drives the panels and has a clock chip, a temperature sensor and a speaker amplifier on board.','$25','https://www.waveshare.com/esp32-s3-rgb-matrix.htm'],
@@ -153,11 +160,11 @@ parts:[
 ['5 volt, 3 amp USB-C supply','One cable. The display is meant to keep its lamps within what this can give.','$9','https://www.adafruit.com/products/4298'],
 ['Wire, fuse, screws','','about $10'],
 ['Black LED acrylic, cut to size','Turns dots into soft light and looks black when they are off.','from $15','https://tapplastics.com/black_led_sheet'],
-['Case','Milled walnut, or printed in two halves with a wood skin.','your choice']],
+['Case','About 370 g of printed plastic, one sheet of walnut veneer, and small hardware.','your choice']],
 note:'Prices from the sellers\u2019 pages, some as saved between October and December 2026. Check stock and shipping before you order.',
 bars:[['Dots to draw with',6.25,'256',100,'4,096'],['Time on the screen during a quiet minute',28,'28%',100,'always']],
-checked:['This page runs the same code that the device will run.','Weather, tides, warnings, earthquakes, Sun and Moon need no computer. Music, calendar and notifications come from your PC when it is on.'],
-unchecked:['Nothing has been built yet.','Wi-Fi reception with the antenna behind two LED panels. This is the biggest open question and the first thing to test.','Colour and softness through the dark front.','Speed and power use on the real chip.']};
+checked:['This page runs the same code that the device will run.','The device\u2019s own software starts in an emulator of its chip, fetches its weather, tides and warnings, takes commands, and keeps its settings through a restart.','Weather, tides, warnings, earthquakes, Sun and Moon need no computer. Music, calendar and notifications come from your PC when it is on.'],
+unchecked:['Nothing has been built yet, neither the electronics nor the case. Have someone qualified check the case and the wiring first.','Wi-Fi with the antenna behind two LED panels. This is the biggest open question and the first thing to test.','Colour and softness through the dark front.','Speed, power use and warmth on the real parts.']};
 /*END*/
 $('places').innerHTML=PLACES.map((p,i)=>`<li><button data-p="${i}">${p[0]}</button><p>${p[1]}</p></li>`).join('');
 $('things').innerHTML=THINGS.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('');
@@ -178,14 +185,15 @@ const make=async()=>{const {instance}=await WebAssembly.instantiate(bytes,none),
  pixels(p){return new Uint8Array(x.memory.buffer,p,128*32*3)}}};
 const midnight=()=>{const l=Date.now()/1000+OFFSET;return l-l%86400-OFFSET};
 const dots=document.createElement('canvas');dots.width=128;dots.height=32;const dctx=dots.getContext('2d',{willReadFrequently:true}),img=dctx.createImageData(128,32);img.data.fill(255);
-const ctx=$('lamps').getContext('2d'),glow=$('glow').getContext('2d'),mirror=$('mirror').getContext('2d');
+const ctx=$('lamps').getContext('2d'),glow=$('glow').getContext('2d'),mirror=$('mirror').getContext('2d'),mini=$('mini').getContext('2d');
 const tile=document.createElement('canvas');tile.width=tile.height=8;{const t=tile.getContext('2d');t.fillStyle='#000';t.globalAlpha=.42;t.fillRect(7,0,1,8);t.fillRect(0,7,7,1);t.globalAlpha=.3;t.fillRect(0,0,1,1);t.fillRect(6,0,1,1);t.fillRect(0,6,1,1);t.fillRect(6,6,1,1)}
 const mesh=ctx.createPattern(tile,'repeat');
 let now,shift=0,lapse=false,live=false,sky='Broken',soft=true,last=0,turn=0,engine,atlas,mapAt=0;
 const show=p=>{const s=engine.pixels(p),d=img.data,b=Math.min(1,.12+engine.x.drift_brightness()*1.5);for(let i=0,j=0;i<s.length;i+=3,j+=4){d[j]=s[i]*b;d[j+1]=s[i+1]*b;d[j+2]=s[i+2]*b}
  dctx.putImageData(img,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;ctx.drawImage(dots,0,0,1024,256);ctx.fillStyle=mesh;ctx.fillRect(0,0,1024,256);
  if(soft){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22;ctx.imageSmoothingEnabled=true;ctx.drawImage(dots,0,0,1024,256)}
- glow.drawImage(dots,0,0,16,4);mirror.drawImage(dots,0,0,64,16)};
+ glow.drawImage(dots,0,0,16,4);mirror.drawImage(dots,0,0,64,16);
+ const on=$('lamps').getBoundingClientRect().bottom<60&&$('controls').getBoundingClientRect().bottom>220;$('mini').classList.toggle('on',on);if(on)mini.drawImage($('lamps'),0,0,512,128)};
 const weather=()=>{const l=((now+OFFSET)%86400)/3600|0,o={type:'weather',temp:TEMPS[l],temps:TEMPS.map((_,i)=>TEMPS[(l+i)%24]),rains:TEMPS.map((_,i)=>sky=='Rain'||sky=='Storm'?[80,75,60,45,30,20][i]??8:i==9?55:i==10?70:i==11?50:4),...SKIES[sky]};for(const e of[engine,atlas])e?.send(o,now)};
 const tide=()=>{const p=now/22350*Math.PI,l=Math.sin(p);const quarter=Math.PI/2,next=(Math.ceil((p-quarter)/Math.PI)*Math.PI+quarter)/Math.PI*22350,o={type:'tide',level:l,rising:Math.cos(p)>0,next,next_high:Math.sin(next/22350*Math.PI)>0};for(const e of[engine,atlas])e?.send(o,now)};
 const send=o=>{const ok=engine.send(o,now);$('sent').textContent=(ok?'Sent: ':'Refused: ')+JSON.stringify(o)};
