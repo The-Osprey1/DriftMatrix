@@ -52,7 +52,8 @@ class Display:
         """The display's number. A name that leads out of the house is refused:
         some internet providers answer every unknown name with their own."""
         if not self._number:
-            for *_, found in socket.getaddrinfo(self._host, self._port, type=socket.SOCK_STREAM):
+            places = socket.getaddrinfo(self._host, self._port, type=socket.SOCK_STREAM)
+            for *_, found in sorted(places, key=lambda place: place[0] != socket.AF_INET):  # it lives at an IPv4 one
                 if not ipaddress.ip_address(found[0].partition("%")[0]).is_global:
                     self._number = found[0]
                     break

@@ -60,13 +60,19 @@ def test_no_answer_is_said_without_the_key(fake):
 @pytest.mark.parametrize("status", [401, 404])
 def test_the_address_is_looked_up_again_when_a_stranger_answers(fake, monkeypatch, status):
     looked = []
-    find = socket.getaddrinfo
-    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: looked.append(1) or find(*a, **k))
-    display = Display(fake.address.replace("127.0.0.1", "localhost"), KEY)
+
+    def find(host, port, **_):
+        if host == "driftmatrix.local":
+            looked.append(host)
+        return [(socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("::1", port, 0, 0)),
+                (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", port))][host != "driftmatrix.local":]
+
+    monkeypatch.setattr(socket, "getaddrinfo", find)
+    display = Display(f"http://driftmatrix.local:{fake.port}", KEY)
     display.state(), display.state()
-    before = len(looked)
+    assert len(looked) == 1
     fake.answer_with = status
     for _ in range(2):
         with pytest.raises((WrongKey, Refused)):
             display.state()
-    assert len(looked) > before
+    assert len(looked) == 2
