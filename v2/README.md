@@ -9,7 +9,7 @@ and the Moon need no computer. A PC adds what only it knows, such as the song
 that is playing.
 
 **Nothing here has run on real hardware yet.** The engine runs on a PC and in
-the browser, and the firmware compiles. See [What is not proven](#what-is-not-proven).
+the browser, and the firmware runs in Espressif's emulator. See [What is not proven](#what-is-not-proven).
 
 ## Three gestures
 
@@ -34,7 +34,7 @@ the browser, and the firmware compiles. See [What is not proven](#what-is-not-pr
 
 ```
 python v2/tools/build_art.py          # turns art/ into core/gen/
-python v2/tools/simulator.py          # the display on http://127.0.0.1:8128/view
+python v2/tools/simulator.py          # the display on http://127.0.0.1:8032/view
 ```
 
 `simulator.py` needs Python 3.11 and a C++ compiler. To rebuild the web page:

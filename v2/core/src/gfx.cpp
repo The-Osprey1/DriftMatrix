@@ -17,12 +17,13 @@ float noise1(int32_t n) {
   return float(h >> 8) / 16777216.f;
 }
 
-float noise2(int32_t x, int32_t y) { return noise1(x * 7919 + y * 104729 + 17); }
+// Unsigned, because these are meant to wrap around: the time is one of the inputs.
+float noise2(int32_t x, int32_t y) { return noise1(int32_t(uint32_t(x) * 7919u + uint32_t(y) * 104729u + 17u)); }
 
 float drift1(float t, int32_t lane) {
   float f = floorf(t);
-  int32_t i = int32_t(f);
-  return lerpf(noise1(i + lane * 4096), noise1(i + 1 + lane * 4096), ease(t - f));
+  uint32_t i = uint32_t(int32_t(f)) + uint32_t(lane) * 4096u;
+  return lerpf(noise1(int32_t(i)), noise1(int32_t(i + 1)), ease(t - f));
 }
 
 void Canvas::clear(Rgb c) {

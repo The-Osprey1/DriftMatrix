@@ -8,7 +8,7 @@ Visit visit(double life, int kind, float every, float lasts, float chance) {
   Visit v;
   double shifted = life + noise1(kind * 131) * every;
   int32_t slot = int32_t(floor(shifted / every));
-  v.seed = slot * 64 + kind;
+  v.seed = int32_t(uint32_t(slot) * 64u + uint32_t(kind));  // may wrap around
   if (noise2(slot, kind) >= chance) return v;
   float room = every - lasts;
   float into = float(shifted - double(slot) * every) - noise2(slot, kind + 500) * (room > 0 ? room : 0);
@@ -197,7 +197,7 @@ void cast_far(Scene& s, const Mood&) {
   }
   Visit m = visit(k.life, 31, 110, 26, 0.6f);
   if (m.on) {
-    float x = across(m, 20), y = 24.f + 4.f * sinf(m.p * 7.f + m.seed);
+    float x = across(m, 20), y = 24.f + 4.f * sinf(m.p * 7.f + 6.28f * noise1(m.seed));
     swim(s, art::manta, beat(k, 4.5f, m.seed), x, y, m.left);
   }
 }
@@ -247,7 +247,7 @@ void cast_reef(Scene& s, const Mood& mood) {
   }
   Visit turtle = visit(k.life, 41, 88, 40, 0.75f);
   if (turtle.on) {
-    float x = across(turtle, 14), y = 25.f + 4.f * sinf(turtle.p * 6.f + turtle.seed);
+    float x = across(turtle, 14), y = 25.f + 4.f * sinf(turtle.p * 6.f + 6.28f * noise1(turtle.seed));
     // Four strokes, then a glide.
     int f = beat(k, 4.f, 6) % 26;
     swim(s, art::turtle, f < 16 ? f % 4 : 0, x, y, turtle.left);

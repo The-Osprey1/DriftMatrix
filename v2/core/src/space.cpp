@@ -71,14 +71,14 @@ void paint_day_ribbon(Scene& s, const Signals& sig, const Settings& set, float s
   const Conditions& k = s.k;
   if (show <= 0.02f || !sig.weather_ok(k.now) || !sig.weather.has_hours) return;
   const Weather& w = sig.weather;
-  int lo = 127, hi = -127;
-  for (int i = 0; i < 24; i++) {
-    if (w.hour_temp[i] < lo) lo = w.hour_temp[i];
-    if (w.hour_temp[i] > hi) hi = w.hour_temp[i];
+  const int x0 = 5, x1 = 122, base = 30;
+  int lo = w.hour_temp[0], hi = lo, lo_x = x0, hi_x = x0;
+  for (int i = 1; i < 24; i++) {
+    int x = x0 + (i * (x1 - x0) + 11) / 23;
+    if (w.hour_temp[i] < lo) lo = w.hour_temp[i], lo_x = x;
+    if (w.hour_temp[i] > hi) hi = w.hour_temp[i], hi_x = x;
   }
   int spread = hi - lo < 8 ? 8 : hi - lo;
-  const int x0 = 5, x1 = 122, base = 30;
-  int hi_x = -1, lo_x = -1;
   int tops[kWidth];
   for (int x = x0; x <= x1; x++) {
     float h = (x - x0) / float(x1 - x0) * 23.f;
@@ -86,8 +86,6 @@ void paint_day_ribbon(Scene& s, const Signals& sig, const Settings& set, float s
     float temp = lerpf(w.hour_temp[i], w.hour_temp[i + 1], h - i);
     float rain = lerpf(w.hour_rain[i], w.hour_rain[i + 1], h - i) / 100.f;
     tops[x] = base - 1 - int((temp - lo) / spread * 7.f + 0.5f);
-    if (hi_x < 0 && temp >= hi - 0.05f) hi_x = x;
-    if (lo_x < 0 && temp <= lo + 0.05f) lo_x = x;
     // The colour of each column is the colour of the sky at that hour.
     Conditions then = k;
     then.cloud = then.haze = 0;

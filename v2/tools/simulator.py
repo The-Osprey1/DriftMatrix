@@ -51,7 +51,7 @@ STORIES = "idle welcome media event focus message quake alert notice".split()
 PLACES = "moon sky shore reef deep".split()
 NETWORKS = [
     {"ssid": "Home", "signal": -55, "locked": True},
-    {"ssid": "The Osprey Nest", "signal": -63, "locked": True},
+    {"ssid": "Lighthouse", "signal": -63, "locked": True},
     {"ssid": "Cafe downstairs", "signal": -79, "locked": False},
     {"ssid": "<b>Harbour & Sons</b>", "signal": -88, "locked": True},
 ]
@@ -331,8 +331,8 @@ class Simulator:
             texts = (ctypes.c_char_p * len(facts))(*(json.dumps(f).encode() for f in facts))
             return self.lib.drift_signals(self.display, texts, len(facts), self.now())
 
-    def change(self, new: dict) -> dict | None:
-        """Apply a PUT /settings; returns the new key when one was made."""
+    def change(self, new: dict) -> dict:
+        """Apply a PUT /settings; returns them, and the key when it is new."""
         with self.lock:
             new = dict(new)
             fresh = new.pop("new_key", False)
@@ -355,7 +355,7 @@ class Simulator:
                 self.trouble = ""
                 self.lib.drift_notice(self.display, b"wi-fi", b"trying to join")
                 self.join_at = time.monotonic() + AWAY
-            return {"key": self.key} if fresh or self.setup else None
+            return {**self.settings, "key": self.key} if fresh or self.setup else self.settings
 
     def gesture(self, do: str, steps: int) -> None:
         with self.lock:
@@ -485,8 +485,6 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, about)
 
     def networks(self) -> None:
-        if not self.sim.setup:
-            raise Problem(404, "The list of networks is only there during setup.")
         self.reply(200, NETWORKS)
 
     def state(self) -> None:
@@ -502,11 +500,7 @@ class Handler(BaseHTTPRequestHandler):
         new = self.json()
         if not isinstance(new, dict):
             raise Problem(400, "Settings are a JSON object.")
-        key = self.sim.change(new)
-        if key:
-            self.reply(200, key)
-        else:
-            self.reply(204)
+        self.reply(200, self.sim.change(new))
 
     def signal(self) -> None:
         facts = self.json()

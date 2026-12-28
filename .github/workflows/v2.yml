@@ -16,7 +16,7 @@ jobs:
     - uses: actions/setup-python@v6
       with:
         python-version: '3.12'
-    - run: python -m pip install pytest pillow psutil icalendar
+    - run: python -m pip install pytest pillow psutil icalendar recurring-ical-events
     - name: Compile the art
       run: python v2/tools/build_art.py
     - name: Test

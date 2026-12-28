@@ -395,7 +395,7 @@ void paint_headland(Scene& s, Level level, bool festive) {
         if (v <= 0) continue;
         s.c.light(x, yy, lamp, v);
         // By day added light would vanish, so a call colours the air instead.
-        if (calls) s.c.px[yy][x] = mix(s.c.px[yy][x], lamp, clampf(v * 1.5f * k.day));
+        if (calls && s.c.inside(x, yy)) s.c.px[yy][x] = mix(s.c.px[yy][x], lamp, clampf(v * 1.5f * k.day));
       }
     }
   }
@@ -406,7 +406,7 @@ void paint_headland(Scene& s, Level level, bool festive) {
       float v = need * face * clampf(1 - d / 5.5f);
       int x = int(lx) + dx, yy = int(ly) + dy;
       s.c.light(x, yy, lamp, v * 0.5f);
-      if (calls && x < kWidth && yy >= 0 && yy < kHeight) s.c.px[yy][x] = mix(s.c.px[yy][x], lamp, v * 0.85f * k.day);
+      if (calls && s.c.inside(x, yy)) s.c.px[yy][x] = mix(s.c.px[yy][x], lamp, v * 0.85f * k.day);
     }
   for (int dy = 0; dy < 2; dy++)
     for (int dx = 0; dx < 2; dx++) s.c.glow(int(lx) + dx, int(ly) - 1 + dy, mix(lamp, hex(0xFFFFFF), 0.45f * face));

@@ -34,18 +34,19 @@ menu "DriftMatrix"
     config DRIFT_PANEL_WHITE_MA
         int "What both panels draw at full white, in mA at 5 V"
         range 1000 20000
-        default 5000
+        default 8000
         help
-            From the data sheet of the panels, or measured. The current limit
-            is worked out from this number.
+            Measure it, or take the highest figure a maker gives. The current
+            limit is worked out from this number, so too high is only a little
+            dim and too low is dangerous. Makers say 2,500 to 4,000 a panel.
 
     config DRIFT_PANEL_LIMIT_MA
         int "The most both panels may draw, in mA at 5 V"
         range 500 20000
-        default 3000
+        default 2000
         help
-            Pictures that would need more are dimmed. Leave room for the
-            controller, which can take 500 mA from the same supply.
+            Pictures that would need more are dimmed. A 3 amp supply also has
+            to feed the controller, the sensors and the speaker.
 
     config DRIFT_QEMU
         bool "Build for the emulator"

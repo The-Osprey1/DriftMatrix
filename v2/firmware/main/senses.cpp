@@ -9,7 +9,6 @@
 #include "drift/almanac.h"
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
-#include "driver/uart.h"
 #include "esp_adc/adc_cali_scheme.h"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_log.h"
@@ -206,66 +205,45 @@ bool chip_read(Part& p) {
   return p.send({0x04, to_bcd(c.second), to_bcd(c.minute), to_bcd(c.hour), to_bcd(c.day), uint8_t(c.weekday), to_bcd(c.month), to_bcd(c.year % 100)});
 }
 
-// ---- presence: LD2410C, a small radar that talks all the time ---------------
+// ---- presence: DFRobot C4001, a small radar ---------------------------------
 
-constexpr uart_port_t kRadar = UART_NUM_1;
 constexpr int kNear = 200;     // centimetres: at the desk, not across the room
 constexpr double kStill = 30;  // seconds; a person reading may vanish for a while
 
-void radar_begin() {
-  uart_config_t set = {};
-  set.baud_rate = 256000;
-  set.data_bits = UART_DATA_8_BITS;
-  set.parity = UART_PARITY_DISABLE;
-  set.stop_bits = UART_STOP_BITS_1;
-  uart_driver_install(kRadar, 512, 0, 0, nullptr, 0);
-  uart_param_config(kRadar, &set);
-  uart_set_pin(kRadar, UART_PIN_NO_CHANGE, kBoard.radar, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
-}
-
-// One report: F4 F3 F2 F1, length, 02 AA, who (1 moving, 2 still), distance
-// moving, energy, distance still, energy, ..., 55 00, F8 F7 F6 F5.
-bool radar_report(const uint8_t* b, int n) {
-  static double heard = -kStill;
-  if (n < 23 || (b[6] != 1 && b[6] != 2) || b[7] != 0xAA) return false;
-  int moving = b[9] | b[10] << 8, still = b[12] | b[13] << 8;
-  if (((b[8] & 1) && moving <= kNear) || ((b[8] & 2) && still <= kNear)) heard = uptime();
-  bool someone = uptime() - heard < kStill;
+void on_presence(bool working, bool someone) {
   bool changed;
   {
     std::lock_guard<std::mutex> hold(lock);
-    changed = someone != felt.someone || !felt.presence;
+    changed = someone != felt.someone || working != felt.presence;
     felt.someone = someone;
-    felt.presence = true;
+    felt.presence = working;
   }
   if (changed) mail::tell([someone](drift::Display& d) { d.someone(someone); });
-  return true;
 }
 
-void radar_step() {
-  static uint8_t b[64];
-  static int n = 0;
-  static double last = 0;
-  static const uint8_t kStart[4] = {0xF4, 0xF3, 0xF2, 0xF1};
-  uint8_t next;
-  while (uart_read_bytes(kRadar, &next, 1, 0) == 1) {
-    if (n < 4 && next != kStart[n]) n = 0;
-    if (n >= 4 || next == kStart[n]) b[n++] = next;
-    int whole = n >= 6 ? 10 + (b[4] | b[5] << 8) : 0;
-    if (n >= 6 && whole > int(sizeof b)) n = 0;
-    else if (n >= 6 && n == whole) {
-      if (b[n - 4] == 0xF8 && b[n - 1] == 0xF5 && radar_report(b, n)) last = uptime();
-      n = 0;
-    }
+bool radar_start(Part& p) {
+  uint8_t status, now[6];
+  if (!p.registers(0x00, &status, 1) || !p.registers(0x25, now, 6)) return false;
+  if (status & 0x02) {  // it measures speed; ask for presence and look again later
+    p.send({0x02, 0x3B});
+    return false;
   }
-  if (last > 0 && uptime() - last > 5) {
-    last = 0;
-    {
-      std::lock_guard<std::mutex> hold(lock);
-      felt.presence = false;
-    }
-    mail::tell([](drift::Display& d) { d.someone(false); });
+  // From 30 cm to 240 cm, the shortest reach it takes, and woken within `kNear`.
+  // It remembers, so this is written only once.
+  const uint8_t want[6] = {30, 0, 240, 0, kNear & 255, kNear >> 8};
+  if (memcmp(now, want, 6)) {
+    if (!p.send({0x25, want[0], want[1], want[2], want[3], want[4], want[5]}) || !p.send({0x02, 0x5C})) return false;
+    vTaskDelay(pdMS_TO_TICKS(500));
   }
+  return true;
+}
+bool radar_read(Part& p) {
+  static double heard = -kStill;
+  uint8_t result;
+  if (!p.registers(0x10, &result, 1)) return false;
+  if (result & 1) heard = uptime();
+  on_presence(true, uptime() - heard < kStill);
+  return true;
 }
 
 // --------------------------------------------------------------------------
@@ -275,8 +253,9 @@ Part parts[] = {
     {"knob", 0x36, knob_start, knob_read, 0.015},
     {"light sensor", 0x10, light_start, light_read, 0.5},
     {"climate sensor", 0x70, climate_start, climate_read, 60},
+    {"presence sensor", 0x2A, radar_start, radar_read, 0.25},
 };
-Part &clock_chip = parts[0], &knob = parts[1], &light = parts[2], &climate = parts[3];
+Part &clock_chip = parts[0], &knob = parts[1], &light = parts[2], &climate = parts[3], &radar = parts[4];
 
 void look_for(Part& p) {
   p.here = p.start(p);
@@ -295,6 +274,7 @@ void step_part(Part& p) {
     ESP_LOGW(kTag, "lost the %s", p.name);
     p.here = false;
     if (&p == &knob) knob_down = false;
+    if (&p == &radar) on_presence(false, false);
     p.due = uptime() + 20;
     i2c_master_bus_reset(bus);  // in case it stopped in the middle of a word
   }
@@ -308,7 +288,6 @@ void feel(void*) {
   for (;;) {
     vTaskDelay(pdMS_TO_TICKS(10));
     for (Part& p : parts) step_part(p);
-    radar_step();
     on_button(knob_down || pressed(kBoard.press));
     if (pressed(kBoard.up) != up) up = !up, on_turn(up ? -1 : 0);
     if (pressed(kBoard.down) != down) down = !down, on_turn(down ? 1 : 0);
@@ -341,7 +320,6 @@ void begin() {
       gpio_pullup_en(gpio_num_t(pin));
     }
   analog_begin();
-  radar_begin();
   look_for(clock_chip);  // the time, before the first picture
   xTaskCreatePinnedToCore(feel, "senses", 4096, nullptr, 4, nullptr, 0);
 }

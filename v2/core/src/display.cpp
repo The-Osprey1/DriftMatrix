@@ -165,7 +165,7 @@ void Display::sail(float dt) {
     // Down through the whole sea as the session runs, back up at the end.
     float f = clampf(float((now_ - sig.focus.started) / sig.focus.length));
     goal = lerpf(place_row(Place::Shore), place_row(Place::Deep), sig.focus.rest ? 1 - ease(f) : ease(f));
-    if (now_ > sig.focus.started + sig.focus.length) goal = place_row(sig.focus.rest ? Place::Shore : Place::Shore);
+    if (now_ > sig.focus.started + sig.focus.length) goal = place_row(Place::Shore);
   }
   if (set.still) {
     scene_.cam = goal;

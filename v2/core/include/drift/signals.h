@@ -3,6 +3,7 @@
 // is too old to believe. The display decides how a fact looks.
 #pragma once
 #include <cstdint>
+#include <cstring>
 
 namespace drift {
 
@@ -15,11 +16,9 @@ struct Text {
   void set(const char* from) {
     int n = 0;
     if (from) {
-      while (from[n] && n < N - 1) s[n] = from[n], n++;
-      if (from[n]) {
-        while (n > 0 && (uint8_t(s[n]) & 0xC0) == 0x80) n--;
-        if (n > 0 && uint8_t(from[n]) >= 0x80 && (uint8_t(from[n]) & 0xC0) == 0x80) n--;
-      }
+      while (from[n] && n < N - 1) n++;
+      while (n > 0 && (uint8_t(from[n]) & 0xC0) == 0x80) n--;
+      memmove(s, from, n);
     }
     s[n] = 0;
   }

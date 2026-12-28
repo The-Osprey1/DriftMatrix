@@ -152,8 +152,8 @@ std::mutex lock;  // for the results in `list`, which the web server reports
 
 // Gets one answer into `body`. Returns its length, or -1 with the reason.
 int fetch(const char* address, char* body, char (&error)[40]) {
-  char agent[80];
-  snprintf(agent, sizeof agent, "driftmatrix/%s (https://github.com/the-osprey1/driftmatrix)", esp_app_get_description()->version);
+  char agent[64];
+  snprintf(agent, sizeof agent, "driftmatrix/%s (desk display)", esp_app_get_description()->version);
   esp_http_client_config_t set = {};
 #if CONFIG_DRIFT_QEMU
   char local[600];

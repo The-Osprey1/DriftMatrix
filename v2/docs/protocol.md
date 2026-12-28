@@ -18,7 +18,9 @@ Authorization: Bearer 6FQ2-9KTM-XW4B
 
 The key is made on the device at first start, shown once at the end of setup,
 and can be replaced in the settings. A wrong or missing key gets `401` and
-changes nothing. The display never sends headers that let other web sites read
+changes nothing. Whoever is on the display's own setup network needs no key:
+its password is only on the screen. There, `/hello` adds `"setup":true` and, in
+`trouble`, why the last attempt to join failed. The display never sends headers that let other web sites read
 or drive it.
 
 ## Requests
@@ -27,12 +29,13 @@ or drive it.
 | --- | --- |
 | `GET /` | The settings page |
 | `GET /hello` | `{"name":"driftmatrix","version":"2.0.0","api":1}`, no key needed |
+| `GET /networks` | The Wi-Fi networks in reach: `[{"ssid":"Home","signal":-55,"locked":true}]` |
 | `POST /signal` | One signal, or a list of up to 16. `204` when all were understood |
 | `POST /gesture` | `{"do":"turn","steps":1}`, `{"do":"press"}` or `{"do":"hold"}` |
 | `GET /state` | How the display is doing (below) |
 | `GET /screen` | The picture right now: 128 x 32 x 3 bytes, red green blue, row by row |
 | `GET /settings` | All settings. Secrets are never sent back, only whether they are set |
-| `PUT /settings` | Changes the settings you send and keeps the rest |
+| `PUT /settings` | Changes the settings you send, keeps the rest, and answers with all of them |
 | `POST /update` | A new firmware image. Kept only if it starts and reaches the network |
 | `POST /restart` | Starts again |
 
@@ -96,4 +99,4 @@ Anything the device cannot know is left out rather than guessed.
 ```
 
 `PUT` takes any part of this, plus `"wifi":{"ssid":"…","password":"…"}` and
-`"new_key":true`, which answers with the new key once.
+`"new_key":true`, which adds the new `"key"` to the answer, once.

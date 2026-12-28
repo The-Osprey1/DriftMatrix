@@ -418,7 +418,7 @@ void begin() {
   set.uri_match_fn = httpd_uri_match_wildcard;
   httpd_handle_t server;
   ESP_ERROR_CHECK(httpd_start(&server, &set));
-  static const httpd_uri_t everything = {.uri = "/*", .method = HTTP_ANY, .handler = answer_and_tidy, .user_ctx = nullptr};
+  static const httpd_uri_t everything = {.uri = "/*", .method = httpd_method_t(HTTP_ANY), .handler = answer_and_tidy, .user_ctx = nullptr};
   ESP_ERROR_CHECK(httpd_register_uri_handler(server, &everything));
 }
 
