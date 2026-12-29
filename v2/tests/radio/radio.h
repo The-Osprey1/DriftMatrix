@@ -10,7 +10,9 @@
 typedef int esp_err_t;
 enum { ESP_OK = 0, ESP_ERR_WIFI_STATE = 0x3006, ESP_ERR_WIFI_CONN = 0x3007 };
 #define ESP_ERROR_CHECK(x) (void)(x)
-#define ESP_LOGI(tag, ...) (void)(tag)
+inline bool on_cable = false;  // print what goes to the USB cable
+#define ESP_LOGI(tag, ...) \
+  do { if (on_cable) printf("{\"%s\":\"", tag), printf(__VA_ARGS__), puts("\"}"); } while (0)
 #define ESP_LOGW(tag, ...) (void)(tag)
 int64_t esp_timer_get_time();
 inline uint32_t esp_random() { return 256; }

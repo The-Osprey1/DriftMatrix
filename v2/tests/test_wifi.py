@@ -49,6 +49,14 @@ def test_a_drop_while_it_says_goodbye(live):
     assert later["in"] and not later["own"]
 
 
+def test_the_cable_repeats_what_a_late_listener_needs(live):
+    heard = [line["wifi"] for line in live("new", "wait", 60, "cable", "wait", 30, "cable", "try", "Home", "rightpass", "wait", 120, "cable", "wait", 30)]
+    assert sum("password " in words for words in heard) == 3
+    assert sum("the key is KEY-1" in words for words in heard) == 3 and sum("joined, address " in words for words in heard) == 3
+    heard = [line["wifi"] for line in live("known", "wait", 60, "cable", "wait", 30, "cable", "wait", 600, "cable", "wait", HOURS)]
+    assert sum("the key is KEY-1" in words for words in heard) == 3, "after a start too, but not for ever"
+
+
 def test_a_corrected_password(live):
     (end,) = live("new", "wait", 2, "try", "Home", "wrongpass", "wait", 3, "try", "Home", "rightpass", "wait", 30, "say")
     assert end["in"] and end["password"] == "rightpass" and not end["trouble"]

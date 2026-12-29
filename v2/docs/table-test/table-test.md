@@ -52,7 +52,8 @@ Leave the cable in. The window on the PC now shows a password.
    remembers it too.
 5. Unplug the board from the PC.
 
-If the window stays silent, press **RESET** on the board once.
+If the window stays silent, press **RESET** on the board once. If you missed the key,
+type `1` again: loading keeps your settings, and the window shows the key once more.
 
 ## Step 3: find plus with the meter
 

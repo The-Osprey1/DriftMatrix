@@ -7,6 +7,7 @@
 // drop <reason>      the router ends the connection
 // off, on            the router goes away and comes back
 // try <name> <password>
+// cable                  print from now on what goes to the USB cable, or stop
 // say                one line of JSON about how things stand
 #include <cstdlib>
 #include <map>
@@ -91,13 +92,15 @@ void notice(const char*, const char*, float) {}
 }  // namespace stage
 
 int main(int count, char** words) {
+  strcpy(kept.key, "KEY-1");
   for (int i = 1; i < count; i++) {
     std::string w = words[i];
     if (w == "known" || w == "new") {
       if (w == "known") strcpy(kept.ssid, "Home"), strcpy(kept.password, "rightpass");
       wifi::choose_password();
       wifi::begin();
-    } else if (w == "wait") wait(atof(words[++i]));
+    } else if (w == "cable") on_cable = !on_cable;
+    else if (w == "wait") wait(atof(words[++i]));
     else if (w == "drop") drop(atoi(words[++i]));
     else if (w == "off") powered = false, drop(WIFI_REASON_BEACON_TIMEOUT);
     else if (w == "on") powered = true;

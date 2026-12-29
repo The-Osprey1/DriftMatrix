@@ -123,6 +123,7 @@ def test_it_hears_the_password_and_keeps_the_key(tmp_path, monkeypatch, capsys):
 
     def talk():
         line = board.accept()[0]
+        time.sleep(1)  # what comes while it is still connecting is lost, as with a real cable
         for words in ("\x1b[0;32mI (512) wifi: opening the setup network\x1b[0m", "I (520) wifi: setup network DriftMatrix, password 40718236",
                       "I (90000) wifi: joined, address 192.168.1.77", "I (110000) wifi: setup is done, the key is 7XCA-8Y3W-GJ9K"):
             line.sendall(words.encode() + b"\r\n")

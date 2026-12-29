@@ -21,7 +21,8 @@ namespace {
 const char* kTag = "wifi";
 constexpr double kAttempt = 30;       // seconds to join and get an address
 constexpr double kGoodbye = 20;       // the setup page stays up to say it worked
-constexpr double kReminder = 10;     // the password on the USB cable, for a panel that stays dark
+constexpr double kReminder = 10;      // the password or the key on the USB cable, for a panel that stays dark
+constexpr double kTalkative = 10 * 60;  // the key only that long after a start or a new network
 constexpr double kLonely = 10 * 60;   // an unused setup network closes again
 
 esp_netif_t *station, *point;
@@ -42,7 +43,7 @@ std::atomic<const char*> problem{""};
 
 // Only step() uses these. Times are in seconds since start, 0 for never.
 int misses = 0;                       // in a row
-double connect_at = 0, give_up_at = 0, close_at = 0, key_at = 0, lonely_since = 0, remind_at = 0;
+double connect_at = 0, give_up_at = 0, close_at = 0, key_at = 0, lonely_since = 0, remind_at = 0, talk_until = kTalkative;
 
 double now() { return esp_timer_get_time() / 1e6; }
 
@@ -167,6 +168,7 @@ void on_joined() {
     });
     if (is_own) {
       close_at = key_at = now() + kGoodbye;
+      talk_until = key_at + kTalkative;
       stage::notice("", "");
     }
     say_address();
@@ -213,6 +215,22 @@ void begin() {
   }
 }
 
+// The same words again and again, so that a PC on the USB cable cannot miss them.
+static void remind(double t) {
+  if (t < remind_at) return;
+  if (is_own && !is_joined) {
+    ESP_LOGI(kTag, "setup network DriftMatrix, password %s", own_password);
+  } else if (is_joined && key_at == 0 && t < talk_until) {
+    char ip[16] = "";
+    address(ip);
+    ESP_LOGI(kTag, "joined, address %s", ip);
+    ESP_LOGI(kTag, "setup is done, the key is %s", config::get().key);
+  } else {
+    return;
+  }
+  remind_at = t + kReminder;
+}
+
 void step() {
   double t = now();
   if (want_setup.exchange(false)) start_setup();
@@ -254,14 +272,10 @@ void step() {
   if (key_at > 0 && t >= key_at) {  // the one time it is shown
     key_at = 0;
     stage::notice("your key, write it down", config::get().key, 60);
-    ESP_LOGI(kTag, "setup is done, the key is %s", config::get().key);
   }
+  remind(t);
 
   if (!is_own) return;
-  if (!is_joined && t >= remind_at) {
-    remind_at = t + kReminder;
-    ESP_LOGI(kTag, "setup network DriftMatrix, password %s", own_password);
-  }
   if (guest.exchange(false) && !on_trial && !is_joined) stage::notice("open on your phone", "192.168.4.1");
   if (close_at > 0 && t >= close_at) close_setup();
   if (is_joined || on_trial) return;

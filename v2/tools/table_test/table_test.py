@@ -152,7 +152,7 @@ def listen(port: str) -> None:
 
     say("Now it needs your Wi-Fi. Leave the cable in, and wait for the password to appear here.")
     known, since, told = remembered(), time.monotonic(), False
-    link, shown = None, ""
+    link, shown, joined = None, "", ""
     while True:
         try:
             if link is None:
@@ -173,18 +173,17 @@ def listen(port: str) -> None:
                     "  3. Choose your home Wi-Fi and the big city nearest to you.\n"
                     "\nThis window goes on by itself when that is done.")
         if found := re.search(r"joined, address ([\d.]+)", line):
-            known["address"] = found[1]
+            if found[1] != joined:
+                joined = found[1]
+                say(f"\nThe board is on your Wi-Fi, at {joined}. One more moment for its key.")
+            known["address"] = joined
             remember(known)
-            if known.get("key"):
-                say(f"\nThe board is on your Wi-Fi, at {found[1]}, and this program knows its key.")
-                break
-            say(f"\nThe board is on your Wi-Fi, at {found[1]}. One more moment for its key.")
         if found := re.search(r"setup is done, the key is (\S+)", line):
             known["key"] = found[1]
             remember(known)
             say(f"\nIts key is   {found[1]}\nWrite it down. This program has already remembered it.")
             break
-        if not told and not shown and time.monotonic() - since > 30:
+        if not told and not shown and not joined and time.monotonic() - since > 30:
             told = True
             say("Nothing heard yet. Press the button marked RESET on the board once.")
     if link:
