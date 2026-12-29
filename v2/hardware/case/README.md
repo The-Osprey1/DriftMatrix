@@ -66,9 +66,9 @@ Each of these is a size at the top of its file in `source/`.
 4. Lay in the two panels, both arrows the same way. Screw them and the two
    joining bars on from behind. The screws must not reach the bottom of the holes
    in the panels.
-5. Plug in the board and the ribbon. Wire the power with the fuse in the plus
-   wire, and check plus and minus with a meter. Join the four wires of the knob
-   and the sensors through a plug, and test everything again.
+5. Plug in the board and the ribbon. Wire the power to both panels, and check
+   plus and minus with a meter. Join the four wires of the knob and the sensors
+   through a plug, and test everything again.
 6. Bring the supply's cable in through the hole in the back and tie it to the
    nearest brass post, so that a tug cannot reach the board.
 7. Slide the two back pieces on, and close them with eight screws.

@@ -54,11 +54,6 @@
    "count": 1
   },
   {
-   "name": "Fuse, 3 A, with an in-line holder",
-   "note": "Goes in the plus wire between the display board and the panels",
-   "count": 1
-  },
-  {
    "name": "Stranded wire, 0.75 mm2, red and black",
    "note": "1 m of each, for the panels' power"
   },
@@ -549,8 +544,8 @@
    ]
   },
   {
-   "title": "Wire the power, with the fuse",
-   "note": "Board terminals, plus, to the 3 A fuse, then to both panels' red wires.\nBoard terminals, minus, to both black wires.\nCheck plus and minus with a meter before the first start.",
+   "title": "Wire the power",
+   "note": "Board terminals, plus, to both panels' red wires.\nBoard terminals, minus, to both black wires.\nCheck plus and minus with a meter before the first start.\nIf your supply can give much more than 3 A, put a 3 A fuse in the plus wire.",
    "show": [
     "display_board",
     "led_left",

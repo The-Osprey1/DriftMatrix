@@ -23,7 +23,7 @@ before you make them.
 | [DFRobot SEN0610](https://www.dfrobot.com/product-2795.html) | Presence sensor (C4001): a small radar, no camera | $13 |
 | [Adafruit 4298](https://www.adafruit.com/products/4298) | 5.1 V, 3 A USB-C supply | $9 |
 | [Black LED acrylic](https://tapplastics.com/black_led_sheet), 3 mm, one piece cut to size | The front. Lets about 29% of the light through and looks black when the lamps are off | from $15 |
-| Wire, a 3 A fuse with holder, screws, brass posts | | about $10 |
+| Wire, screws, brass posts | | about $10 |
 
 That is about $130 before the case and shipping. Ready-cut black LED sheets are
 at most 305 mm long, too short for this front, so it has to be cut to order: ask
@@ -86,8 +86,10 @@ Addresses, none of which clash: light 0x10, sound 0x18, presence 0x2A, knob
 ## Power
 
 One USB-C cable feeds the board, and the board's screw terminals feed both
-panels, each through its own power lead with the fuse in the common wire.
+panels, each through its own power lead.
 
+- **No fuse with a good supply of about 3 A,** like the one in the list. If yours can
+  deliver much more, put a 3 A fuse in the plus wire between the board and the panels.
 - **Use one supply at a time.** The board's power-only USB-C port and its screw
   terminals are the same wire, with nothing in between. In the closed case the
   supply's cable is tied to one port, and the other is out of reach.
