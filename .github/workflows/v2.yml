@@ -25,6 +25,7 @@ jobs:
   windows:
     name: Table test (Windows)
     runs-on: windows-latest
+    timeout-minutes: 10
     steps:
     - uses: actions/checkout@v5
     - uses: actions/setup-python@v6
@@ -41,7 +42,7 @@ jobs:
         echo.| call "Table test.bat"
         python -c "import subprocess, table_test as t; subprocess.run([t.prepare_tools(), '-m', 'esptool', 'version'], check=True)"
     - name: Test
-      run: python -m pytest -q v2/tests/test_table_test.py
+      run: python -m pytest -v -o faulthandler_timeout=90 -o faulthandler_exit_on_timeout=true v2/tests/test_table_test.py
 
   firmware:
     name: Firmware (${{ matrix.board }})
