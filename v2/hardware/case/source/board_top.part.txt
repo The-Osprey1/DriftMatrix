@@ -1,0 +1,26 @@
+partdown 3
+part "Top board" {
+  // A straight piece of walnut board with two holes: one for the knob, one that lets the light sensor see out
+  use f = part("frame_half.part")
+  material "Walnut" (density: 640 kg/m3)
+  color "#7d4e2f"
+  made by saw then drill
+  or made by laser, material "Walnut plywood" (density: 640 kg/m3)
+  or made by cnc_router, material "Walnut" (density: 640 kg/m3)
+
+  param inset = 40.5 mm in 40..41 mm "Holes, from the front edge"
+  // why: far enough in for a hex key to reach the panel's corner screw, past the knob's board
+  param from_end = 46 mm in 46..48 mm "Holes, from each end"
+  let hole_x = f.long_cut / 2 - from_end
+  let hole_y = inset
+  // why: wide enough for the nut on the knob's collar, with room for a hole that lands 2 mm off. The knob hides it.
+  param knob_hole = 0.625 inch in 0.5..0.8 inch "Hole under the knob"
+  param light_hole = 0.125 inch in 0.12..0.2 inch "Hole for the light sensor"
+  sketch plan on xy(f.wood_z - f.board_thick) { board = rect(f.long_cut, f.board_deep, center: [0, f.board_deep / 2]) }
+  board = extrude(plan, f.board_thick)
+  soft_edges = fillet(edges(board.top, board.sides), 0.6 mm)
+  knob_bore = hole(board.top, at: [hole_x, hole_y], d: knob_hole)
+  light_bore = hole(board.top, at: [-hole_x, hole_y], d: light_hole)
+  frame light_seat = place(origin: [-hole_x, hole_y, f.wood_z - f.board_thick - 3.9 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

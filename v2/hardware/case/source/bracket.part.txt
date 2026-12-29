@@ -1,0 +1,58 @@
+partdown 3
+part "Bracket" {
+  // One of two identical brackets under the case. On a desk its front lip and its heel are the feet, and lean the case back.
+  // On a monitor the lip hooks over the front edge and the leg presses against the back. Nothing has to be swapped.
+  // Print it lying on its side, so that its layers run along the lip and can't peel off.
+  use f = part("frame_half.part")
+  material "PETG"
+  color "#1b1816"
+  made by print(walls: 4, infill: 60)
+  or made by machine, material "6061-T6"
+  or made by print(process: "SLS"), material "PA12"
+
+  param width = 28 mm in 24..36 mm "Width"
+  param thick = 5 mm in 4..7 mm "Plate thickness"
+  param lip = 3 mm in 2.4..5 mm "Lip thickness"
+  let screw_y = [33 mm, 47 mm]
+  let pad = 1 mm
+  let zt = -f.wood_z
+  let zb = zt - thick
+  // The desk, as a line through the heel, and the plastic 1 mm above it
+  let slope = tan(f.lean)
+  let desk_a = f.heel_z - f.heel_y * slope
+  let y_in = 4.5 mm
+  let y_out = y_in - lip
+  let hub_y = 74 mm
+  let hub_z = -44 mm
+  let hub_r = 8 mm
+  let heel_a = 64 mm
+  let heel_b = 82 mm
+
+  sketch plate_plan on yz {
+    plate = polygon([[y_out, zt], [56 mm, zt], [56 mm, zb], [y_in, zb], [y_in, desk_a + y_in * slope + pad], [y_out, desk_a + y_out * slope + pad]])
+  }
+  plate = extrude(plate_plan, width, both: true)
+  // The ear that carries the leg takes half of the width. The leg takes the other half.
+  sketch ear_plan on yz(-width / 2) {
+    heel = polygon([[50 mm, zt], [hub_y - hub_r, zt], [hub_y - hub_r, hub_z], [hub_y + hub_r, hub_z], [heel_b, desk_a + heel_b * slope + pad], [heel_a, desk_a + heel_a * slope + pad], [heel_a - 2 mm, zb], [50 mm, zb]])
+    hub = circle(d: 2 * hub_r, center: [hub_y, hub_z])
+    ear = heel + hub
+  }
+  ear = extrude(ear_plan, width / 2 - 0.2 mm)
+  // The bolt's six-sided head sits in a pocket, so one hand can turn the wing nut
+  sketch bolt_plan on yz { bore = circle(d: 4.3 mm, center: [hub_y, hub_z]) }
+  bolt_bore = cut(bolt_plan)
+  sketch head_plan on yz(-width / 2 + 3.2 mm) { head = ngon(6, across: 7.2 mm, center: [hub_y, hub_z]) }
+  head_pocket = cut(head_plan, depth: 4 mm)
+  // For the safety cord
+  sketch cord_plan on yz { cord = circle(d: 2.6 mm, center: [59.5 mm, zt - 2.4 mm]) }
+  cord_hole = cut(cord_plan)
+  screw_bores = hole(plate.side(edge[2]), at: [[0, screw_y[0], zb], [0, screw_y[1], zb]], d: 3.4 mm, counterbore_d: 6.4 mm, counterbore_depth: 2 mm)
+  soft_lip = fillet(edges(plate.side(edge[5]), plate.start + plate.end), 1 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [-width / 2, 40 mm, zb], z: [-1, 0, 0])
+  frame pivot = place(origin: [0, hub_y, hub_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame bolt_seat = place(origin: [-width / 2 + 3.2 mm, hub_y, hub_z], z: [-1, 0, 0])
+  frame screw_mouths = place(screw_bores[0].counterbore_floor, at: [[0, screw_y[0], zb], [0, screw_y[1], zb]])
+}

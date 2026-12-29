@@ -1,0 +1,29 @@
+partdown 3
+part "Leg" {
+  // Swings on the bracket. On a monitor its round foot presses against the back. On a desk it reaches back as a tail, so the case is harder to knock over.
+  // It's bent, so that it clears the case and still reaches the back of a thin monitor. Print it lying on its flat side.
+  use b = part("bracket.part")
+  material "PETG"
+  color "#1b1816"
+  made by print(walls: 4, infill: 60)
+  or made by machine, material "6061-T6"
+  or made by print(process: "SLS"), material "PA12"
+  param thick = 8 mm in 7..10 mm "Thickness"
+  param reach = 35 mm in 25..45 mm "Foot, forward of the bolt"
+  param drop = 55 mm in 45..75 mm "Foot, below the bolt"
+  let foot_r = 8 mm
+  // Drawn with the bolt at 0,0, the case in front (toward -x) and down toward -y
+  sketch side on xy(0.2 mm) {
+    hub = circle(d: 2 * b.hub_r)
+    stem = stroke([0, 0], line([0, -24 mm]), spline([[-9 mm, -43 mm], [-reach, -drop]], smooth: start), width: thick)
+    foot = circle(d: 2 * foot_r, center: [-reach, -drop])
+    outline = hub + stem + foot - circle(d: 4.3 mm)
+  }
+  leg = extrude(side, b.width / 2 - 0.2 mm)
+  sketch foot_plan on xy(-b.width / 2) { foot = circle(d: 2 * foot_r, center: [-reach, -drop]) }
+  foot = extrude(foot_plan, b.width - 1 mm)
+  frame pivot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(leg.end, at: [-15 mm, -28 mm])
+  frame nut_side = place(origin: [0, 0, b.width / 2], z: [0, 0, 1], x: [1, 0, 0])
+  frame foot_middle = place(origin: [-reach, -drop, -b.width / 2], z: [0, 0, 1], x: [1, 0, 0])
+}

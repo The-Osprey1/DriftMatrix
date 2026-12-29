@@ -1,0 +1,13 @@
+partdown 3
+part "Rubber strip, front" {
+  // One strip that runs under the plate, down inside the lip and round under it. It grips the desk, and keeps the plastic off the monitor.
+  use b = part("bracket.part")
+  bought
+  designation "Self-adhesive silicone rubber sheet, 1 mm, cut to 28 x 32 mm"
+  material "Silicone rubber" (density: 1150 kg/m3)
+  color "#2c2c2e"
+  let y1 = b.y_in + b.pad
+  sketch side on yz { strip = polygon([[27 mm, b.zb], [27 mm, b.zb - b.pad], [y1, b.zb - b.pad], [y1, b.desk_a + y1 * b.slope], [b.y_out, b.desk_a + b.y_out * b.slope], [b.y_out, b.desk_a + b.y_out * b.slope + b.pad], [b.y_in, b.desk_a + b.y_in * b.slope + b.pad], [b.y_in, b.zb]]) }
+  strip = extrude(side, b.width - 1 mm, both: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

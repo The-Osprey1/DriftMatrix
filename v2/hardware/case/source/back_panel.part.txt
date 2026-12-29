@@ -1,68 +1,45 @@
 partdown 3
-part "Back panel half" {
-  // A fluted back. The air slots hide in its grooves, and it holds the power socket. Drawn whole and split at a groove in the middle. Print it with its fluted side on the bed.
-  use body = part("body.part")
-  use lead = part("power_socket.part")
+part "Back panel piece" {
+  // A flat, fluted back with air slots hidden in its grooves. Drawn whole and split away from the frame's own seam, so that the longer piece ties both halves of the frame together.
+  // Print it with its inside on the bed.
+  use f = part("frame_half.part")
   material "PETG"
-  color "#4a3224"
+  color "#3b2a20"
   made by print(walls: 3, infill: 40)
-  or made by machine, material "Walnut" (density: 640 kg/m3)
-
-  param half: count = 0 in 0..1 "Which half (0 left, 1 right)"
-  param thick = 4 mm in 3.5..4 mm "Thickness"
+  or made by laser, material "Walnut plywood" (density: 640 kg/m3)
+  param piece: count = 0 in 0..1 "Which piece (0 left, 1 right)"
+  param thick = 4 mm in 3.5..5 mm "Thickness"
   param pitch = 8 mm in 7.8..8.2 mm "Between grooves"
   param slot_w = 2.6 mm in 2..3 mm "Air slots"
-  let socket_x = -76 mm
-  let socket_z = -30 mm
-
-  let w = body.in_x - 0.4 mm
-  let h = body.in_z - 0.4 mm
-  let y0 = body.panel_seat
+  let split_x = -46 mm
+  let y0 = f.panel_seat
   let y1 = y0 + thick
-  sketch panel_plan on xz(-y1) { panel = rect(2 * w, 2 * h, corner: 0.6 mm) }
-  panel = extrude(panel_plan, thick)
-  // Shallow round grooves from top to bottom
-  sketch groove_plan on xy { grooves = repeat(circle(d: 4.4 mm), at: row(from: [-19 * pitch, y1 + 1.2 mm], to: [19 * pitch, y1 + 1.2 mm], count: 39)) }
+  let w = f.open_w / 2 - 0.8 mm
+  let h = f.open_h / 2 - 0.8 mm
+  sketch plan on xz(-y1) { panel = rect(2 * w, 2 * h, corner: 1 mm) }
+  panel = extrude(plan, thick)
+  sketch groove_plan on xy { grooves = repeat(circle(d: 4.4 mm), at: row(from: [-20 * pitch, y1 + 1.2 mm], to: [20 * pitch, y1 + 1.2 mm], count: 41)) }
   grooves = cut(groove_plan)
-  soft_edge = chamfer(edges(panel.start, panel.sides), 0.3 mm)
-
-  // Warm air leaves through the slots at the top, and cool air comes in at the bottom
+  // Warm air leaves at the top, and cool air comes in at the bottom
   sketch slot_plan on xz(-y1) {
-    up = slot(from: [0, 18 mm], to: [0, 42.5 mm], width: slot_w)
-    down = slot(from: [0, -42.5 mm], to: [0, -18 mm], width: slot_w)
-    top_slots = repeat(up, at: row(from: [pitch, 0], to: [3 * pitch, 0], count: 3)) + repeat(up, at: row(from: [5 * pitch, 0], to: [19 * pitch, 0], count: 15))
-    top_left = repeat(up, at: row(from: [-pitch, 0], to: [-3 * pitch, 0], count: 3)) + repeat(up, at: row(from: [-5 * pitch, 0], to: [-19 * pitch, 0], count: 15))
-    low_right = repeat(down, at: row(from: [pitch, 0], to: [3 * pitch, 0], count: 3)) + repeat(down, at: row(from: [5 * pitch, 0], to: [19 * pitch, 0], count: 15))
-    low_left = repeat(down, at: row(from: [-pitch, 0], to: [-3 * pitch, 0], count: 3)) + repeat(down, at: row(from: [-5 * pitch, 0], to: [-7 * pitch, 0], count: 3)) + repeat(down, at: row(from: [-12 * pitch, 0], to: [-19 * pitch, 0], count: 8))
+    up = slot(from: [0, 18 mm], to: [0, 41 mm], width: slot_w)
+    down = slot(from: [0, -30 mm], to: [0, -16 mm], width: slot_w)
+    one = up + down
+    left = repeat(one, at: row(from: [-18 * pitch, 0], to: [-8 * pitch, 0], count: 11))
+    right = repeat(one, at: row(from: [-3 * pitch, 0], to: [18 * pitch, 0], count: 22))
   }
   air_slots = cut(slot_plan)
-
-  // A plain oval island round the power socket
-  sketch island_plan on xz(-y1) { island = slot(from: [socket_x - 8 mm, socket_z], to: [socket_x + 8 mm, socket_z], width: 15 mm) }
-  island = extrude(island_plan, 2 mm)
-  // Inside, a cradle for the socket: a floor, two cheeks and a stop behind
-  let cw = lead.w / 2 + 0.25 mm
-  let cl = lead.long + 0.3 mm
-  let floor_z = socket_z - lead.tall / 2 - 0.1 mm
-  let brim_z = socket_z + lead.tall / 2 - 0.1 mm
-  sketch cradle_plan on xz(-y0 - 0.5 mm) { cradle = rect(2 * cw + 14.4 mm, brim_z - floor_z + 2.4 mm, center: [socket_x, (brim_z + floor_z - 2.4 mm) / 2]) }
-  cradle = extrude(cradle_plan, cl + 2.9 mm)
-  sketch room_plan on xz(cl - y0) { room = rect(2 * cw, 20 mm, center: [socket_x, floor_z + 10 mm]) }
-  room = cut(room_plan, depth: cl)
-  sketch cable_plan on xz(cl + 4 mm - y0) { cable_way = slot(from: [socket_x, socket_z], to: [socket_x, socket_z + 20 mm], width: lead.cable_d + 1 mm) }
-  cable_way = cut(cable_plan, depth: 5 mm)
-  strap_inserts = hole(cradle.side(top), at: [[socket_x - cw - 3.6 mm, y0 - 12 mm, 0], [socket_x + cw + 3.6 mm, y0 - 12 mm, 0]], d: 4 mm, depth: 6 mm)
-  // The plug's own body passes, but the socket's wider one can't come out
-  sketch mouth_plan on xz(-y0 + 1 mm) { mouth = rect(12.9 mm, 7.1 mm, center: [socket_x, socket_z], corner: 3 mm) }
-  mouth = cut(mouth_plan, depth: thick + 2 mm)
-
-  panel_screws = hole(panel.start, at: body.boss_screws, d: 3.4 mm, countersink_d: 6.2 mm)
-  seam = split(by: yz, half: half)
-
+  // Room for the brackets behind, and a notch for the cable
+  sketch notch_plan on xz(-y1) {
+    notches = repeat(rect(32 mm, 20 mm, corner: 2 mm), at: [[100 mm, -45 mm], [-100 mm, -45 mm]])
+    cable = slot(from: [-70 mm, -39.5 mm], to: [-70 mm, -55 mm], width: 7 mm)
+  }
+  notches = cut(notch_plan)
+  screw_bores = hole(panel.start, at: f.panel_screws, d: 3.4 mm)
+  seam = split(by: yz(split_x), half: piece)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  frame print_bed = place(panel.start, at: [[-80 mm, 80 mm][half], 0, 0])
-  frame socket_place = place(origin: [socket_x, y0, socket_z], z: [0, 0, 1], x: [1, 0, 0])
-  frame speaker_place = place(origin: [108 mm, y0, -30 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame strap_place = place(origin: [socket_x, y0 - 12 mm, brim_z], z: [0, 0, 1], x: [1, 0, 0])
-  frame screw_mouths = place(panel.start, at: body.boss_screws)
+  frame print_bed = place(panel.end, at: [[-105 mm, 0, 0], [58 mm, 0, 0]][piece])
+  frame screw_mouths = place(panel.start, at: f.panel_screws)
+  frame post_heads = place(panel.end, at: f.panel_screws)
+  frame speaker_place = place(origin: [108 mm, y0, -20 mm], z: [0, 0, 1], x: [1, 0, 0])
 }

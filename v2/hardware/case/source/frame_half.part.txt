@@ -1,0 +1,87 @@
+partdown 3
+part "Inner frame half" {
+  // A shallow printed tray that everything is fixed to. The two LED modules sit in it from the front, and the walnut boards are taped around it.
+  // Drawn whole and split at the middle. Print it twice: half 0 is the left end, half 1 the right.
+  // Axes: x along the bar, y from the front edge of the wood (0) to the back, z up from the middle.
+  material "PETG"
+  color "#211d1a"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  param half: count = 0 in 0..1 "Which half (0 left, 1 right)"
+  // why: these are the shop sizes of a 1/4 x 2-1/2 inch walnut board, and both cuts fall on whole sixteenths of an inch
+  param board_thick = 0.25 inch in 0.2..0.3 inch "Walnut thickness"
+  param board_deep = 2.5 inch in 2.4..3 inch "Walnut width (depth of the case)"
+  param long_cut = 13.4375 inch in 13.4..14 inch "Top and bottom boards, length"
+  param short_cut = 3.5 inch in 3.45..4 inch "End boards, length"
+  param tape = 1 mm in 0.5..1.5 mm "Foam tape under the wood"
+  param lean = 5 deg in 2..9 deg "Backward lean on a desk"
+
+  // rough: 160 x 80 mm comes from the shops. Measure both modules, a second source says 76.8 mm high.
+  param screen_w = 320 mm in 316..321 mm "Lit width (both modules)"
+  param screen_h = 80 mm in 76..80.4 mm "Lit height"
+  // rough: 14.5 mm is from Adafruit's drawing of its module (product 5036). Others list 12 mm. Measure the real modules.
+  param module_thick = 14.5 mm in 8..18 mm "Module thickness"
+  param glass_thick = 3 mm in 2..5 mm "Window thickness"
+  param glass_w = 327 mm in 326..328 mm "Window width"
+  param glass_h = 87 mm in 86.5..88 mm "Window height"
+  // why: the window sits a little behind the edge of the wood, so a board that is cut slightly long or short doesn't show
+  param glass_inset = 1.5 mm in 0..3 mm "Window, behind the edge of the wood"
+  param plate = 4 mm in 3..5 mm "Thickness of the back plate"
+  param post = 30 mm in 25..35 mm "Brass posts to the back panel"
+
+  let open_w = long_cut - 2 * board_thick
+  let open_h = short_cut
+  let out_x = open_w / 2 - tape
+  let out_z = open_h / 2 - tape
+  let front = glass_inset + glass_thick + 0.25 mm
+  let module_front = front + 1 mm
+  let module_back = module_front + module_thick
+  let back = module_back + plate
+  let panel_seat = back + post
+  let room_x = screen_w / 2 + 0.75 mm
+  let room_z = screen_h / 2 + 0.75 mm
+  let wood_z = open_h / 2 + board_thick
+  // Where the brackets' heels touch the desk, seen from the case
+  let heel_y = 80 mm
+  let heel_z = -wood_z - 6 mm
+  // rough: where the modules' M3 threads are, on Adafruit's module. The slots leave 3 to 5 mm each way for others.
+  let hole_x = [screen_w / 2 + 0.15 mm - 16.7 mm, 16.85 mm]
+  let hole_z = screen_h / 2 - 7.7 mm
+
+  sketch outline_plan on xz(-front) { outline = rect(2 * out_x, 2 * out_z, corner: 1 mm) }
+  tray = extrude(outline_plan, back - front, down: true)
+  // The modules drop in from the front
+  sketch room_plan on xz(-front) { room = rect(2 * room_x, 2 * room_z) }
+  module_room = cut(room_plan, depth: module_back - front)
+  // One wide opening for plugs, cables and air. It leaves a strip above and below.
+  sketch window_plan on xz { opening = rect(310 mm, 50 mm, corner: 3 mm) }
+  opening = cut(window_plan)
+  // Long slots, so that modules with their screw holes in other places fit too. The maker's drawing of the module shows its own.
+  sketch slot_plan on xz { slots = repeat(rect(14 mm, 8 mm, corner: 2 mm), at: mirrored([[hole_x[0], hole_z], [hole_x[1], hole_z]], across: both)) }
+  module_slots = cut(slot_plan)
+  // Flat screws from the front hold the brass posts, the knob's shelf and the two foot anchors. The modules then cover their heads.
+  let post_x = [out_x - 6.3 mm, 34 mm, 58 mm]
+  let post_z = 34 mm
+  let posts = [[post_x[0], post_z], [post_x[0], -post_z], [-post_x[0], post_z], [-post_x[0], -post_z], [-post_x[1], post_z], [-post_x[1], -post_z], [-post_x[2], post_z], [-post_x[2], -post_z]]
+  // 88 and 99 carry the knob's shelf, 93 and 107 the anchors for the brackets underneath
+  let shelf_screws = [[88 mm, post_z], [99 mm, post_z]]
+  let anchor_screws = [[93 mm, -post_z], [107 mm, -post_z], [-107 mm, -post_z], [-93 mm, -post_z]]
+  // the same places on the back panel
+  let panel_screws = [[post_x[0], 0, post_z], [post_x[0], 0, -post_z], [-post_x[0], 0, post_z], [-post_x[0], 0, -post_z], [-post_x[1], 0, post_z], [-post_x[1], 0, -post_z], [-post_x[2], 0, post_z], [-post_x[2], 0, -post_z]]
+  post_bores = hole(module_room.floor, at: posts, d: 3.4 mm, countersink_d: 6.4 mm)
+  shelf_bores = hole(module_room.floor, at: shelf_screws, d: 3.4 mm, countersink_d: 6.4 mm)
+  anchor_bores = hole(module_room.floor, at: anchor_screws, d: 3.4 mm, countersink_d: 6.4 mm)
+  seam = split(by: yz, half: half)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Flat on its back, no supports
+  frame print_bed = place(origin: [(2 * half - 1) * out_x / 2, back, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame left_module = place(origin: [-screen_w / 4 - 0.15 mm, module_front, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame right_module = place(origin: [screen_w / 4 + 0.15 mm, module_front, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame post_heads = place(module_room.floor, at: posts)
+  frame outer_slots = place(tray.end, at: [[hole_x[0], 0, hole_z], [-hole_x[0], 0, hole_z], [hole_x[0], 0, -hole_z], [-hole_x[0], 0, -hole_z]])
+  frame shelf_heads = place(module_room.floor, at: shelf_screws)
+  frame anchor_heads = place(module_room.floor, at: anchor_screws)
+  frame desk = place(origin: [0, heel_y, heel_z], z: [0, -sin(lean), cos(lean)], x: [1, 0, 0])
+}

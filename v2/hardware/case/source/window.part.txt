@@ -1,19 +1,17 @@
 partdown 3
 part "Smoked window" {
-  // Smoked acrylic, taped to the ledge behind it, matte side out, its face level with the wood
-  use body = part("body.part")
+  // One plain rectangle of dark acrylic, taped to the front of the inner frame, matte side out. The walnut boards surround it.
+  use f = part("frame_half.part")
   material "Acrylic" (density: 1190 kg/m3)
   // why: the real sheet is dark, so the picture floats out of it and the modules vanish when they're off
   color "#17120f"
   bought
   or made by laser
   designation "Black LED acrylic, {t:mm} mm, one side matte, cut to {w:mm} x {h:mm} mm"
-  let w = body.glass_w
-  let h = body.glass_h
-  let t = body.glass_thick
-
-  sketch sheet_plan on xz { sheet = rect(body.glass_w, body.glass_h, corner: 1 mm) }
-  sheet = extrude(sheet_plan, t, down: true)
-  soft_edge = chamfer(edges(sheet.start), 0.3 mm)
+  let w = f.glass_w
+  let h = f.glass_h
+  let t = f.glass_thick
+  sketch plan on xz(-f.glass_inset) { sheet = rect(f.glass_w, f.glass_h, corner: 0.6 mm) }
+  sheet = extrude(plan, t, down: true)
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

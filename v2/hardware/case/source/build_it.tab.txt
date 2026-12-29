@@ -1,38 +1,64 @@
 {
  "title": "Build it",
- "about": "What to buy, how to print it, and how it goes together",
+ "about": "What to buy, how to cut and print it, and how it goes together",
  "show": "build",
- "format": "4.160",
+ "format": "4.161",
  "buy": [
   {
-   "name": "{material} filament",
-   "parts": [
-    "body.part",
-    "back_panel.part",
-    "foot.part",
-    "corner_tab.part",
-    "seam_plate.part",
-    "radar_bracket.part",
-    "light_shelf.part",
-    "socket_strap.part"
+   "name": "Walnut hobby board, 1/4 x 2-1/2 inch x 3 ft, planed on all sides",
+   "size": [
+    "36 in",
+    "2.5 in",
+    "0.25 in"
    ],
-   "note": "About {parts.mass as mass} in all. Brown for what may show, any color inside.",
+   "color": "#7d4e2f",
+   "holdable": [
+    "2 in",
+    "2.5 in"
+   ],
+   "kerf": "1/16 in",
+   "pieces": [
+    "board_top.part",
+    "board_bottom.part",
+    "board_end.part"
+   ],
+   "step": {
+    "mark": {
+     "title": "Mark the four boards",
+     "note": "Lay them out one after the other, so the grain runs on round the corners.\nMark with a sharp pencil and a square.",
+     "do": [
+      "tape_measure",
+      "square"
+     ]
+    },
+    "title": "Saw the four boards",
+    "note": "Fine saw and miter box, with the board clamped.\nTop and bottom must match, and so must the two ends.\nHalf a millimeter out is fine.",
+    "do": {
+     "tool": "miter_box",
+     "in": "clamps"
+    }
+   }
+  },
+  {
+   "name": "{material} filament, black or dark brown",
+   "parts": [
+    "frame_half.part",
+    "back_panel.part",
+    "seam_bar.part",
+    "knob_shelf.part",
+    "anchor.part",
+    "bracket.part",
+    "leg.part",
+    "sensor_wedge.part"
+   ],
+   "note": "About {parts.mass as mass} in all",
    "inputs": [
     "material = PETG"
    ]
   },
   {
-   "name": "Walnut veneer with peel-and-stick backing",
-   "parts": [
-    "veneer_wrap.part",
-    "veneer_end.part"
-   ],
-   "note": "About 0.6 mm thick, 520 x 250 mm or larger, grain along the long side",
-   "count": 1
-  },
-  {
    "name": "5 V, 3 A USB-C power supply from a known brand, with its safety marks",
-   "note": "Such as Adafruit 4298. The only thing that touches the wall socket.",
+   "note": "Such as Adafruit 4298. Its own cable goes into the case.",
    "count": 1
   },
   {
@@ -46,33 +72,41 @@
   },
   {
    "name": "Thin four-color wire",
-   "note": "1 m of each, for the knob and the two sensors"
+   "note": "1 m of each, for the knob and the sensors"
   },
   {
-   "name": "Thin double-sided tape, 2 mm wide, for screens",
-   "note": "One roll"
+   "name": "Double-sided foam tape, 1 mm thick, 10 mm wide",
+   "note": "One roll, a removable kind. It also holds the brackets on a monitor."
   },
   {
-   "name": "Double-sided foam tape, 0.8 mm",
-   "note": "One roll"
+   "name": "Small cable ties",
+   "note": "A few"
   },
   {
-   "name": "Two-part epoxy glue",
-   "note": "A small pack"
+   "name": "Wood glue",
+   "note": "A small bottle"
   },
   {
    "name": "Water-based clear varnish, matte",
    "note": "A small tin. Avoid oils, since oily rags can heat up by themselves."
+  },
+  {
+   "name": "Braided nylon cord, 2 mm",
+   "note": "2 m, the safety cord for use on a monitor"
   }
  ],
  "tools": [
   "Filament printer",
-  "Soldering iron with an insert tip",
-  "2 mm short-arm hex key",
-  "1.5 mm short-arm hex key",
-  "5 mm wrench",
-  "Sharp knife and steel ruler",
-  "Fine sandpaper, 240 grit",
+  "Fine saw and miter box",
+  "Clamp",
+  "Drill",
+  "5/8 inch flat or stepped drill bit",
+  "5/32 inch and 1/8 inch drill bits",
+  "Sandpaper, 180 and 240 grit",
+  "2 mm hex key",
+  "5.5 mm wrench",
+  "10 mm wrench",
+  "Soldering iron",
   "Calipers",
   "Multimeter"
  ],
@@ -83,25 +117,29 @@
   },
   {
    "title": "Measure the real parts",
-   "note": "Panels: size, thickness, screw holes and how deep they go.\nKnob board: holes, and how high the shaft stands.\nSensor boards and the socket end of the power lead.\nPut those sizes into the design before you print."
+   "note": "Panels: size, thickness, and where their screw holes are.\nKnob board: the thread and nut under the shaft, and how high the shaft stands.\nPut those sizes into the design before you print."
   },
   {
-   "title": "Print one corner tab first",
-   "note": "Try it on a real panel. It takes a few minutes and shows whether the holes meet."
+   "title": "Measure your monitor",
+   "note": "Thickness within 45 mm of its top edge: the brackets take 10 to 55 mm.\nThe hooks hang about 7 mm over the front. Check that they miss the picture.\nCheck that its stand can carry about 1.2 kg more without sinking or tilting."
+  },
+  {
+   "title": "Try the presence sensor through the wood",
+   "note": "Only if you use one. Hold it behind the board, before anything is glued.\nIf it can't see you from your chair, leave it out."
   }
  ],
  "making": [
   {
    "parts": [
-    "body.part"
+    "frame_half.part"
    ],
    "inputs": [
     "method = print"
    ],
    "steps": [
     {
-     "title": "Print the two body halves",
-     "note": "Each stands on its closed end, 172 mm tall, so the printer needs that much height.\nPETG, 0.2 mm layers, 3 walls, 25% infill, no supports.\nAdd a wide brim, since they're tall and narrow.",
+     "title": "Print the two frame halves",
+     "note": "Flat on their backs, no supports.\n4 walls, 40% infill.",
      "do": {
       "tool": "printer_3d"
      }
@@ -118,7 +156,7 @@
    "steps": [
     {
      "title": "Print the two back panels",
-     "note": "Fluted side down, no supports.\n3 walls, 40% infill.",
+     "note": "Inside face on the bed, no supports.\nThe longer one needs a bed at least 210 mm wide.",
      "do": {
       "tool": "printer_3d"
      }
@@ -127,12 +165,28 @@
   },
   {
    "parts": [
-    "foot.part",
-    "corner_tab.part",
-    "seam_plate.part",
-    "radar_bracket.part",
-    "light_shelf.part",
-    "socket_strap.part"
+    "bracket.part",
+    "leg.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print two brackets and two legs",
+     "note": "On their sides, just as the file has them. That way the layers can't peel apart under load.\n4 walls, 60% infill, no supports.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "seam_bar.part",
+    "knob_shelf.part",
+    "anchor.part",
+    "sensor_wedge.part"
    ],
    "inputs": [
     "method = print"
@@ -140,7 +194,7 @@
    "steps": [
     {
      "title": "Print the small parts",
-     "note": "Two feet, four tabs, two plates, two brackets and a strap.\nAll lie flat with no supports.",
+     "note": "Two joining bars, two anchors, the knob's shelf, and the wedge if you use a presence sensor.\nNo supports.",
      "do": {
       "tool": "printer_3d"
      }
@@ -149,96 +203,268 @@
   },
   {
    "parts": [
-    "veneer_wrap.part"
+    "board_top.part"
    ],
    "inputs": [
-    "method = Veneer, cut with a knife"
-   ],
-   "blank": [
-    "{body.length + 20 mm}",
-    "240 mm",
-    "{body.veneer}"
+    "method = saw"
    ],
    "steps": [
     {
-     "title": "Cut the veneer for the wrap",
-     "note": "About 364 x 240 mm, with the grain along the long side.\nLeave the window and holes for later.",
+     "title": "Drill two holes in the top",
+     "note": "Both are {board_top.inset as length} from the front edge and {board_top.from_end as length} from their end.\nRight: 5/8 inch for the knob. Left: 1/8 inch for the light sensor.\nPut scrap wood underneath, so the back doesn't splinter.",
      "do": {
-      "tool": "knife",
-      "on": "outline",
-      "in": "mat"
+      "tool": "drill",
+      "on": "knob_bore + light_bore",
+      "in": "scrap_board"
      }
+    },
+    {
+     "title": "Sand and varnish the top",
+     "note": "180 grit, then 240, along the grain.\nRound the outer edges a little.\nTwo thin coats of varnish on the outside only.",
+     "do": [
+      {
+       "tool": "sanding_block",
+       "on": "soft_edges"
+      },
+      {
+       "tool": "brush",
+       "on": "board.top"
+      }
+     ]
     }
    ]
   },
   {
    "parts": [
-    "veneer_end.part"
+    "board_bottom.part"
    ],
    "inputs": [
-    "method = Veneer, cut with a knife"
-   ],
-   "blank": [
-    "{body.veneer}",
-    "70 mm",
-    "116 mm"
+    "method = saw"
    ],
    "steps": [
     {
-     "title": "Cut two end pieces",
-     "note": "About 116 x 70 mm each.",
+     "title": "Drill four holes in the bottom",
+     "note": "5/32 inch. {board_bottom.from_end as length} from each end, and 33 and 47 mm from the front edge.\nThey may be 1 mm off. The brackets cover them.",
      "do": {
-      "tool": "knife",
-      "on": "outline",
-      "in": "mat"
+      "tool": "drill",
+      "on": "bores",
+      "in": "scrap_board"
      }
+    },
+    {
+     "title": "Sand and varnish the bottom",
+     "note": "The same way, on the outside only.",
+     "do": [
+      {
+       "tool": "sanding_block",
+       "on": "soft_edges"
+      },
+      {
+       "tool": "brush",
+       "on": "board.bottom"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "board_end.part"
+   ],
+   "inputs": [
+    "method = saw"
+   ],
+   "steps": [
+    {
+     "title": "Sand and varnish the ends",
+     "note": "Only the outside face and the front and back edges.\nLeave the sawn edges bare, since glue needs bare wood.",
+     "do": [
+      {
+       "tool": "sanding_block",
+       "on": "all"
+      }
+     ]
     }
    ]
   }
  ],
  "steps": [
   {
-   "title": "Press four inserts into the seam",
-   "note": "They go in the right half, level with its cut face.\nIron at about 230 C. Let it cool before you go on.",
+   "title": "Fix the knob board to its shelf",
+   "note": "Shaft up through the hole, then its nut on top.\nIt should turn and press freely.",
    "moves": [
     {
-     "add": "seam_inserts",
-     "on": "body_right",
-     "from": "-x",
-     "by": "press",
-     "with": "soldering_iron"
+     "add": "knob_shaft",
+     "on": "knob_board",
+     "from": [
+      0,
+      0.0872,
+      0.9962
+     ]
+    },
+    {
+     "add": "knob_shelf",
+     "on": "knob_board",
+     "from": [
+      0,
+      0.0872,
+      0.9962
+     ]
+    },
+    {
+     "add": "collar_nut",
+     "on": "knob_shelf",
+     "from": [
+      0,
+      0.0872,
+      0.9962
+     ],
+     "by": "screw",
+     "with": "wrench"
     }
    ]
   },
   {
-   "title": "Pin, glue and screw the halves",
-   "note": "Try it dry first.\nThin epoxy on the seam, and none in the nut channels.\nFour M3 x 8 mm screws go in from the left half, with a short hex key.\nLeave it flat overnight.",
+   "title": "Screw the shelf and anchors on",
+   "note": "Flat M3 x 12 mm screws from the front, nuts behind.\nThe shelf goes on the right, its top 1 mm above the frame's edge.\nPress four more nuts into the anchors' pockets, with a dab of glue under each.",
    "moves": [
     {
-     "add": "seam_pins",
-     "on": "body_right",
-     "from": "-x",
-     "by": "press",
-     "with": "hand"
-    },
-    {
-     "add": "body_left",
-     "on": "body_right",
-     "from": "-x",
-     "glue": true
-    },
-    {
-     "add": "seam_screws",
-     "on": "body_left",
+     "add": "frame_right",
+     "on": "knob_shelf",
      "from": [
       0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "-17 mm",
+      -0.9962,
+      0.0872
+     ]
+    },
+    {
+     "add": "shelf_screws",
+     "on": "frame_right",
+     "from": [
       0,
-      0
+      -0.9962,
+      0.0872
+     ],
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "shelf_nuts",
+     "on": "knob_shelf",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ],
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "anchor_right",
+     "on": "frame_right",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ]
+    },
+    {
+     "add": "anchor_nuts_right",
+     "on": "anchor_right",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ],
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "bracket_nuts_right",
+     "on": "anchor_right",
+     "from": [
+      0,
+      0.0872,
+      0.9962
+     ],
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Join the two frame halves",
+   "note": "Lay both face up on a flat table, ends touching.\nThe joining bars go behind, once the panels are in.\nDo the left anchor the same way.",
+   "moves": [
+    {
+     "add": "frame_left",
+     "on": "frame_right",
+     "from": "-x"
+    },
+    {
+     "add": "anchor_left",
+     "on": "frame_left",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ]
+    },
+    {
+     "add": "anchor_screws",
+     "on": "frame_left",
+     "from": [
+      0,
+      -0.9962,
+      0.0872
+     ],
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "anchor_nuts_left",
+     "on": "anchor_left",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ],
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "bracket_nuts_left",
+     "on": "anchor_left",
+     "from": [
+      0,
+      0.0872,
+      0.9962
+     ],
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Screw on the eight brass posts",
+   "note": "Flat M3 x 12 mm screws from the front.\nTight now, since the panels will cover their heads.",
+   "moves": [
+    {
+     "add": "posts",
+     "on": "frame_right",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ]
+    },
+    {
+     "add": "post_screws",
+     "on": "frame_right",
+     "from": [
+      0,
+      -0.9962,
+      0.0872
      ],
      "by": "screw",
      "with": "hex_key"
@@ -246,425 +472,63 @@
    ]
   },
   {
-   "title": "Press eight inserts round the back",
-   "note": "Level with the posts, or a hair below.",
-   "moves": [
-    {
-     "add": "panel_inserts",
-     "on": "body_right",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "by": "press",
-     "with": "soldering_iron"
-    }
-   ]
-  },
-  {
-   "title": "Wrap it in walnut",
-   "note": "Sand the print smooth and wipe it.\nStick the front down first, then roll over the top and bottom edges.\nThe grain runs along the bar, so it should bend without cracking.",
-   "moves": [
-    {
-     "add": "walnut_wrap",
-     "on": "body_right",
-     "from": [
-      0,
-      -0.9945,
-      0.1045
-     ],
-     "glue": true
-    }
-   ]
-  },
-  {
-   "title": "Cover the ends and open the holes",
-   "note": "Trim each edge with a sharp knife.\nCut the window from the front, and the knob, light and foot holes.\nRound every wood edge a little with sandpaper.\nTwo thin coats of varnish.",
-   "moves": [
-    {
-     "add": "walnut_end_right",
-     "on": "body_right",
-     "from": "+x",
-     "glue": true
-    },
-    {
-     "add": "walnut_end_left",
-     "on": "body_left",
-     "from": "-x",
-     "glue": true
-    }
-   ],
-   "do": [
-    {
-     "tool": "knife",
-     "on": "walnut_wrap.window + walnut_wrap.top_holes + walnut_wrap.foot_holes"
-    }
-   ]
-  },
-  {
-   "title": "Screw the feet on",
-   "note": "Press two inserts into the top of each foot.\nM3 x 6 mm screws, from inside.\nThe long heels point back. Then stick on the rubber pads.",
-   "moves": [
-    {
-     "add": [
-      "foot_inserts_right"
-     ],
-     "on": "foot_right",
-     "from": [
-      0,
-      0.1045,
-      0.9945
-     ],
-     "by": "press",
-     "with": "soldering_iron"
-    },
-    {
-     "add": "foot_inserts_left",
-     "on": "foot_left",
-     "from": [
-      0,
-      0.1045,
-      0.9945
-     ],
-     "by": "press",
-     "with": "soldering_iron"
-    },
-    {
-     "add": [
-      "foot_right",
-      "foot_left"
-     ],
-     "on": "walnut_wrap",
-     "from": [
-      0,
-      -0.1045,
-      -0.9945
-     ]
-    },
-    {
-     "add": "foot_screws",
-     "on": "body_right",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "by": "screw",
-     "with": "hex_key",
-     "slide": [
-      0,
-      "1.463 mm",
-      "13.923 mm"
-     ]
-    },
-    {
-     "add": [
-      "pad_front_right",
-      "pad_rear_right"
-     ],
-     "on": "foot_right",
-     "from": "-z",
-     "glue": true
-    },
-    {
-     "add": [
-      "pad_front_left",
-      "pad_rear_left"
-     ],
-     "on": "foot_left",
-     "from": "-z",
-     "glue": true
-    }
-   ]
-  },
-  {
-   "title": "Fit the window and the light rod",
-   "note": "Smooth the film onto the back of the window, clear of the tape's edge.\nTape the ledge, then press the window in, matte side out.\nGlue the clear rod in level with the wood.",
-   "moves": [
-    {
-     "add": "diffuser",
-     "on": "window",
-     "from": "+y",
-     "glue": true
-    },
-    {
-     "add": "window",
-     "on": "body_right",
-     "from": [
-      0,
-      -0.9945,
-      0.1045
-     ],
-     "glue": true
-    },
-    {
-     "add": "light_rod",
-     "on": "body_left",
-     "from": [
-      0,
-      0.1045,
-      0.9945
-     ],
-     "glue": true
-    }
-   ]
-  },
-  {
-   "title": "Drop the square nuts in",
-   "note": "Twelve nuts go in at the wide places, 70 mm from the middle, and slide along the rails.\nTop left: six. Top right: two. Bottom: two on each side.\nThe outermost one goes in first.",
-   "moves": [
-    {
-     "add": "tab_nuts[0]",
-     "on": "body_right",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "-87.4 mm",
-      0,
-      0
-     ]
-    },
-    {
-     "add": "tab_nuts[1]",
-     "on": "body_left",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "85.4 mm",
-      0,
-      0
-     ]
-    },
-    {
-     "add": "tab_nuts[2]",
-     "on": "body_right",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "-87.4 mm",
-      0,
-      0
-     ]
-    },
-    {
-     "add": "tab_nuts[3]",
-     "on": "body_left",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "87.4 mm",
-      0,
-      0
-     ]
-    },
-    {
-     "add": "shelf_nuts[1]",
-     "on": "body_left",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "74 mm",
-      0,
-      0
-     ]
-    },
-    {
-     "add": "shelf_nuts[0]",
-     "on": "body_left",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "38 mm",
-      0,
-      0
-     ]
-    },
-    {
-     "add": "bracket_nuts[1]",
-     "on": "body_left",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "23 mm",
-      0,
-      0
-     ]
-    },
-    {
-     "add": "plate_nuts_top[1]",
-     "on": "body_left",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "-51.25 mm",
-      0,
-      0
-     ]
-    },
-    {
-     "add": "bracket_nuts[0]",
-     "on": "body_left",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "-28 mm",
-      0,
-      0
-     ]
-    },
-    {
-     "add": "plate_nuts_top[0]",
-     "on": "body_right",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "49.25 mm",
-      0,
-      0
-     ]
-    },
-    {
-     "add": "plate_nuts_low[0]",
-     "on": "body_left",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "-49.25 mm",
-      0,
-      0
-     ]
-    },
-    {
-     "add": "plate_nuts_low[1]",
-     "on": "body_right",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "49.25 mm",
-      0,
-      0
-     ]
-    }
-   ]
-  },
-  {
-   "title": "Lay in the two LED modules",
-   "note": "Window down on a soft cloth.\nMind the arrows on their backs: both the same way.\nThe input side of the first one goes to the left, seen from the front.",
+   "title": "Lay in the two LED panels",
+   "note": "From the front, side by side with no gap.\nMind the arrows on their backs: both the same way.\nThe input side of the first one goes to the left, seen from the front.",
    "moves": [
     {
      "add": [
       "led_left",
       "led_right"
      ],
-     "on": "body_right",
+     "on": "frame_right",
      "from": [
       0,
-      0.9945,
-      -0.1045
+      -0.9962,
+      0.0872
      ]
     }
    ]
   },
   {
-   "title": "Hold them with tabs and plates",
-   "note": "M3 x 8 mm screws, all loose at first.\nCheck that they can't reach the bottom of the modules' holes.\nSquare the modules up from the front, then tighten.",
+   "title": "Screw the panels and bars from behind",
+   "note": "Two joining bars across the middle first.\nWide washers, M3 x 10 mm screws at the ends and M3 x 12 mm on the bars.\nCheck first that the screws can't reach the bottom of the panels' holes.\nSquare the panels up from the front, then tighten.",
    "moves": [
     {
-     "add": "tab_top_right",
-     "on": "led_right",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
+     "add": [
+      "bar_top",
+      "bar_low"
      ],
-     "slide": [
-      "-3 mm",
-      "-0.575 mm",
-      "-5.47 mm"
-     ]
-    },
-    {
-     "add": "tab_low_right",
-     "on": "led_right",
+     "on": "frame_right",
      "from": [
       0,
-      0.9945,
-      -0.1045
+      0.9962,
+      -0.0872
      ]
     },
     {
      "add": [
-      "tab_top_left",
-      "tab_low_left"
+      "washers",
+      "bar_washers_top",
+      "bar_washers_low"
      ],
-     "on": "led_left",
+     "on": "frame_right",
      "from": [
       0,
-      0.9945,
-      -0.1045
+      0.9962,
+      -0.0872
      ]
     },
     {
      "add": [
-      "seam_plate_top",
-      "seam_plate_low"
+      "module_screws",
+      "bar_screws_top",
+      "bar_screws_low"
      ],
      "on": "led_left",
      "from": [
       0,
-      0.9945,
-      -0.1045
-     ]
-    },
-    {
-     "add": [
-      "tab_screws",
-      "plate_screws_top",
-      "plate_screws_low",
-      "module_screws"
-     ],
-     "on": "led_left",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
+      0.9962,
+      -0.0872
      ],
      "by": "screw",
      "with": "hex_key"
@@ -673,22 +537,22 @@
   },
   {
    "title": "Plug in the board and the ribbon",
-   "note": "The board goes on the first module's input, its radio end outward.\nTwo foam pads under its free edge.\nThe ribbon joins that module's output to the next one's input.",
+   "note": "The board goes on the first panel's input, its radio end outward.\nThe ribbon joins that panel's output to the next one's input.",
    "moves": [
     {
      "add": "display_board",
      "on": "led_left",
      "from": [
       0,
-      0.9945,
-      -0.1045
+      0.9962,
+      -0.0872
      ]
     }
    ]
   },
   {
    "title": "Wire the power, with the fuse",
-   "note": "Board terminals, plus, to the 3 A fuse, then to both modules' red wires.\nBoard terminals, minus, to both black wires.\nCheck plus and minus with a meter before the first start.",
+   "note": "Board terminals, plus, to the 3 A fuse, then to both panels' red wires.\nBoard terminals, minus, to both black wires.\nCheck plus and minus with a meter before the first start.",
    "show": [
     "display_board",
     "led_left",
@@ -696,71 +560,110 @@
    ]
   },
   {
-   "title": "Hang the knob board",
-   "note": "Screw four pillars up into the thick pad by hand, then a gentle turn.\nShaft up through the top, then four M2.5 x 5 mm screws from below.\nThe knob goes on 1 mm clear of the wood. Tighten its set screw.",
+   "title": "Join the knob and sensor wires",
+   "note": "All share four wires: 3.3 V, ground, data and clock.\nSolder data and clock to the 3.3 V side of the board's bus.\nThe board's own four-pin plug has another order, so don't use a ready-made cable.\nTape every joint. Then test everything once more.",
+   "show": [
+    "display_board",
+    "knob_board"
+   ]
+  },
+  {
+   "title": "Put the top board on",
+   "note": "Tape the light sensor under its small hole, facing up.\nFoam tape along the frame's top edge.\nLower the board over the knob's shaft, with its front edge level with the bottom's when that goes on.",
    "moves": [
     {
-     "add": "standoffs",
-     "on": "body_right",
+     "add": "light_sensor",
+     "on": "walnut_top",
      "from": [
       0,
-      0.9945,
-      -0.1045
+      -0.0872,
+      -0.9962
      ],
-     "slide": [
-      0,
-      "-1.254 mm",
-      "-11.934 mm"
-     ],
-     "by": "screw",
-     "with": "wrench"
+     "glue": true
     },
     {
-     "add": "knob_shaft",
-     "on": "knob_board",
+     "add": "walnut_top",
+     "on": "frame_right",
      "from": [
       0,
-      0.1045,
-      0.9945
-     ]
+      0.0872,
+      0.9962
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue the two ends to the top",
+   "note": "Wood glue on the sawn edge, foam tape on the frame.\nPress each up against the top board, edges level.\nWipe off extra glue with a damp cloth.",
+   "moves": [
+    {
+     "add": "walnut_right",
+     "on": "walnut_top",
+     "from": "+x",
+     "glue": true
     },
     {
-     "add": "knob_board",
-     "on": "standoffs",
+     "add": "walnut_left",
+     "on": "walnut_top",
+     "from": "-x",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue the bottom board on",
+   "note": "Its four holes go over the anchors' holes.\nStrap or tape the box tight, and leave it overnight.\nThe wood carries no load. The brackets screw into the frame.",
+   "moves": [
+    {
+     "add": "walnut_bottom",
+     "on": "frame_right",
      "from": [
       0,
-      0.9945,
-      -0.1045
+      -0.0872,
+      -0.9962
      ],
-     "slide": [
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Tape the window in",
+   "note": "Smooth the frosted film onto the window's shiny side.\nThin strips of foam tape round the frame's front edge.\nEqual dark gaps all round, matte side out.\nIt has to come out again if a panel ever fails, so don't glue it.",
+   "moves": [
+    {
+     "add": "diffuser",
+     "on": "window",
+     "from": [
       0,
-      "-2.717 mm",
-      "-25.857 mm"
-     ]
+      0.9962,
+      -0.0872
+     ],
+     "glue": true
     },
     {
-     "add": "board_screws",
-     "on": "knob_board",
+     "add": "window",
+     "on": "frame_right",
      "from": [
       0,
-      0.9945,
-      -0.1045
+      -0.9962,
+      0.0872
      ],
-     "by": "screw",
-     "with": "hex_key",
-     "slide": [
-      0,
-      "-0.836 mm",
-      "-7.956 mm"
-     ]
-    },
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Push the knob on",
+   "note": "1 mm clear of the wood, so it can be pressed.\nThen tighten its set screw.",
+   "moves": [
     {
      "add": "knob",
      "on": "knob_shaft",
      "from": [
       0,
-      0.1045,
-      0.9945
+      0.0872,
+      0.9962
      ],
      "by": "press",
      "with": "hand"
@@ -768,154 +671,69 @@
    ]
   },
   {
-   "title": "Fit the two sensors",
-   "note": "Foam tape holds each board on its bracket.\nPresence sensor: antenna side out, under the thin place in the top. No metal in front of it.\nSlide the light sensor until it's under the clear rod.\nM3 x 6 mm screws.",
-   "moves": [
-    {
-     "add": "presence_sensor",
-     "on": "radar_bracket",
-     "from": [
-      0,
-      0.1045,
-      0.9945
-     ],
-     "glue": true
-    },
-    {
-     "add": "radar_bracket",
-     "on": "body_left",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "slide": [
-      "-14 mm",
-      0,
-      0
-     ]
-    },
-    {
-     "add": "light_sensor",
-     "on": "light_shelf",
-     "from": [
-      0,
-      0.1045,
-      0.9945
-     ],
-     "glue": true
-    },
-    {
-     "add": "light_shelf",
-     "on": "body_left",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ]
-    },
-    {
-     "add": [
-      "bracket_screws",
-      "shelf_screws"
-     ],
-     "on": "body_left",
-     "from": [
-      0,
-      0.9945,
-      -0.1045
-     ],
-     "by": "screw",
-     "with": "hex_key"
-    }
-   ]
-  },
-  {
-   "title": "Join the knob and sensor wires",
-   "note": "All three share four wires: 3.3 V, ground, data and clock.\nSolder data and clock to the 3.3 V side of the board's bus.\nThe board's own four-pin plug has another order, so don't use a ready-made cable.\nTape every joint.",
+   "title": "Bring the power cable in",
+   "note": "Lay the supply's cable in the notch at the bottom of the back.\nTie it firmly to the brass post beside the notch, so a tug can't reach the board.\nPlug it into the board's power port. Leave the other port empty.",
    "show": [
     "display_board",
-    "knob_board",
-    "light_sensor",
-    "presence_sensor"
+    "posts"
    ]
   },
   {
-   "title": "Fit the power lead in the back",
-   "note": "Press two inserts into the cradle.\nSocket end in, a slip of foam tape on it, then the strap with two M3 x 8 mm screws.\nTape the speaker over its slots.",
+   "title": "Tape on the speaker and sensor",
+   "note": "Both go on the inside of the back, with foam tape.\nThe speaker sits over the air slots on the right.\nThe presence sensor on its wedge looks up and forward, above the panels.",
    "moves": [
-    {
-     "add": "strap_inserts",
-     "on": "panel_left",
-     "from": [
-      0,
-      0.1045,
-      0.9945
-     ],
-     "by": "press",
-     "with": "soldering_iron"
-    },
-    {
-     "add": "power_lead",
-     "on": "panel_left",
-     "from": [
-      0,
-      0.1045,
-      0.9945
-     ]
-    },
-    {
-     "add": "socket_strap",
-     "on": "panel_left",
-     "from": [
-      0,
-      0.1045,
-      0.9945
-     ]
-    },
-    {
-     "add": "strap_screws",
-     "on": "socket_strap",
-     "from": [
-      0,
-      0.1045,
-      0.9945
-     ],
-     "by": "screw",
-     "with": "hex_key"
-    },
     {
      "add": "speaker",
      "on": "panel_right",
      "from": [
       0,
-      -0.9945,
-      0.1045
+      -0.9962,
+      0.0872
+     ],
+     "glue": true
+    },
+    {
+     "add": "sensor_wedge",
+     "on": "panel_left",
+     "from": [
+      0,
+      -0.9962,
+      0.0872
+     ],
+     "glue": true
+    },
+    {
+     "add": "presence_sensor",
+     "on": "sensor_wedge",
+     "from": [
+      0,
+      0.0872,
+      0.9962
      ],
      "glue": true
     }
    ]
   },
   {
-   "title": "Plug in and close the back",
-   "note": "The lead's plug goes into the board's power port. Leave the other port empty.\nTie the wires away from the slots and the screws.\nEight flat M3 x 10 mm screws.",
+   "title": "Close the back",
+   "note": "Tie the wires away from the air slots.\nEight M3 x 8 mm screws.\nGive the cable a gentle tug. It mustn't move.",
    "moves": [
     {
      "add": "panel_left",
-     "on": "body_left",
+     "on": "frame_left",
      "from": [
       0,
-      0.9945,
-      -0.1045
+      0.9962,
+      -0.0872
      ]
     },
     {
      "add": "panel_right",
-     "on": "body_right",
+     "on": "frame_right",
      "from": [
       0,
-      0.9945,
-      -0.1045
+      0.9962,
+      -0.0872
      ]
     },
     {
@@ -923,8 +741,8 @@
      "on": "panel_right",
      "from": [
       0,
-      0.9945,
-      -0.1045
+      0.9962,
+      -0.0872
      ],
      "by": "screw",
      "with": "hex_key"
@@ -932,8 +750,182 @@
    ]
   },
   {
+   "title": "Screw the two brackets on",
+   "note": "Two M3 x 16 mm screws each, up into the nuts in the anchors.\nThe hooks go to the front, and the wing nut sides both to the right.\nThey come off later without opening the case.",
+   "moves": [
+    {
+     "add": [
+      "bracket_right",
+      "bracket_left"
+     ],
+     "on": "walnut_bottom",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ]
+    },
+    {
+     "add": "bracket_screws_right",
+     "on": "bracket_right",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "bracket_screws_left",
+     "on": "bracket_left",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Stick on the rubber",
+   "note": "One strip under each plate, down inside the hook and round under it.\nOne small piece under each heel.",
+   "moves": [
+    {
+     "add": [
+      "lip_pad_right"
+     ],
+     "on": "bracket_right",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "glue": true
+    },
+    {
+     "add": [
+      "lip_pad_left"
+     ],
+     "on": "bracket_left",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "glue": true
+    },
+    {
+     "add": [
+      "heel_pad_right"
+     ],
+     "on": "bracket_right",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "glue": true
+    },
+    {
+     "add": [
+      "heel_pad_left"
+     ],
+     "on": "bracket_left",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Bolt the two legs on",
+   "note": "The bolt's head sits in the bracket's pocket.\nWasher and wing nut on the other side.\nFoam round the leg's foot, on the side that will face the monitor.",
+   "moves": [
+    {
+     "add": "leg_right",
+     "on": "bracket_right",
+     "from": "+x"
+    },
+    {
+     "add": "leg_left",
+     "on": "bracket_left",
+     "from": "+x"
+    },
+    {
+     "add": "bolt_right",
+     "on": "bracket_right",
+     "from": "-x"
+    },
+    {
+     "add": "bolt_left",
+     "on": "bracket_left",
+     "from": "-x"
+    },
+    {
+     "add": "wing_nut_right",
+     "on": "leg_right",
+     "from": "+x",
+     "by": "screw",
+     "with": "hand"
+    },
+    {
+     "add": "wing_nut_left",
+     "on": "leg_left",
+     "from": "+x",
+     "by": "screw",
+     "with": "hand"
+    },
+    {
+     "add": "foam_right",
+     "on": "leg_right",
+     "from": "-x",
+     "glue": true
+    },
+    {
+     "add": "foam_left",
+     "on": "leg_left",
+     "from": "-x",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "To stand it on a desk",
+   "note": "Swing both legs back until their feet touch the desk, then tighten the wing nuts.\nThey help it stay up if it's knocked from the front.\nWith no room behind, fold them up against the back.",
+   "show": [
+    "leg_right",
+    "leg_left",
+    "wing_nut_right",
+    "wing_nut_left"
+   ]
+  },
+  {
+   "title": "To put it on a monitor",
+   "note": "Clean the monitor's top edge. Under each plate, behind the rubber, stick a piece of the foam tape.\nHook both lips over the front edge, in the middle, and press down.\nPush each leg firmly against the monitor's back while you tighten its wing nut.",
+   "show": [
+    "bracket_right",
+    "bracket_left",
+    "leg_right",
+    "leg_left"
+   ]
+  },
+  {
+   "title": "Tie the safety cord",
+   "note": "Always, on a monitor. Without the tape, a pull as light as 200 g from behind could tip the clock forward.\nThrough the holes in both brackets, then round the monitor's stand or arm.\nSo short that a falling clock couldn't reach the desk or your hands.\nCheck that the stand doesn't sink, and tighten the wing nuts again after a week.",
+   "show": [
+    "bracket_right",
+    "bracket_left"
+   ]
+  },
+  {
    "title": "Start it and watch it",
-   "note": "Stay with it for the first two hours.\nThe back should get no more than warm. If it's hot to touch, or smells, pull the plug.\nPush the knob and the top edge. It shouldn't rock.\nHave someone qualified check the design and the wiring before daily use.",
+   "note": "Stay with it for the first two hours.\nThe back should get no more than warm. If it's hot to touch, or smells, pull the plug.\nOn a monitor, tilt the screen both ways by hand. The clock mustn't slip.\nHave someone qualified check the design and the wiring before daily use.",
    "show": [
     "window"
    ]

@@ -1,0 +1,11 @@
+partdown 3
+part "Rubber strip, heel" {
+  use b = part("bracket.part")
+  bought
+  designation "Self-adhesive silicone rubber sheet, 1 mm, cut to 13 x 18 mm"
+  material "Silicone rubber" (density: 1150 kg/m3)
+  color "#2c2c2e"
+  sketch side on yz(-b.width / 2 + 0.4 mm) { strip = polygon([[b.heel_a, b.desk_a + b.heel_a * b.slope], [b.heel_b, b.desk_a + b.heel_b * b.slope], [b.heel_b, b.desk_a + b.heel_b * b.slope + b.pad], [b.heel_a, b.desk_a + b.heel_a * b.slope + b.pad]]) }
+  strip = extrude(side, 13 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

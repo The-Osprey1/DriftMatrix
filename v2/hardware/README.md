@@ -1,7 +1,7 @@
 # The object
 
-A walnut bar with a dark front, 344 mm wide and 132 mm high. It has one USB-C
-socket and one knob.
+A walnut box with a dark front, 341 mm wide and 102 mm high, with one knob and one
+power cable. It stands on a desk or sits on top of a monitor.
 
 ![The finished clock, drawn from the model](case/front.jpg)
 
@@ -23,7 +23,7 @@ before you make them.
 | [DFRobot SEN0610](https://www.dfrobot.com/product-2795.html) | Presence sensor (C4001): a small radar, no camera | $13 |
 | [Adafruit 4298](https://www.adafruit.com/products/4298) | 5.1 V, 3 A USB-C supply | $9 |
 | [Black LED acrylic](https://tapplastics.com/black_led_sheet), 3 mm, one piece cut to size | The front. Lets about 29% of the light through and looks black when the lamps are off | from $15 |
-| Wire, a 3 A fuse with holder, screws, inserts | | about $10 |
+| Wire, a 3 A fuse with holder, screws, brass posts | | about $10 |
 
 That is about $130 before the case and shipping. Ready-cut black LED sheets are
 at most 305 mm long, too short for this front, so it has to be cut to order: ask
@@ -31,14 +31,16 @@ for 327 × 87 mm.
 
 For the case:
 
-- about 370 g of PETG, on a printer that can print 172 mm high
-- peel-and-stick walnut veneer, 0.6 mm, at least 520 × 250 mm with the grain
-  along the long side
+- one planed walnut hobby board, 1/4 × 2-1/2 inch × 3 ft. All four sides of the
+  box come out of it
+- about 270 g of PETG, on a printer with a bed at least 210 mm wide
 - a sheet of frosted film for the back of the front, which softens the lamps
-- a short USB-C extension lead rated for 3 A. Its socket end is the socket of the
-  clock. A bare socket board would work too, but only with the right resistors on
-  it, or the supply stays off
-- two steel pins and epoxy, which hold the two halves together
+- wood glue, removable foam tape and a water-based varnish
+- two M4 bolts with wing nuts for the legs, and 2 m of 2 mm cord to secure the
+  clock on a monitor
+
+The supply's own cable goes in through a notch in the back, so there is no
+separate socket.
 
 **Panels.** Waveshare shows this panel running from this board in
 [its own guide](https://docs.waveshare.com/ESP32-S3-RGB-Matrix/WLED), which is
@@ -86,8 +88,8 @@ One USB-C cable feeds the board, and the board's screw terminals feed both
 panels, each through its own power lead with the fuse in the common wire.
 
 - **Use one supply at a time.** The board's power-only USB-C port and its screw
-  terminals are the same wire, with nothing in between. Only one port is
-  reachable from outside the case.
+  terminals are the same wire, with nothing in between. In the closed case the
+  supply's cable is tied to one port, and the other is out of reach.
 - **The firmware keeps the panels under 2 A.** At full white they could ask for
   5 to 8 A, far more than this supply has. The limit is worked out from the
   picture, not measured. Check it with a meter before you trust it.
@@ -100,15 +102,18 @@ panels, each through its own power lead with the fuse in the common wire.
 ## Where things may sit
 
 - **Presence sensor:** metal blocks it, so it cannot sit behind the panels. It
-  needs its own place behind about 1 mm of plastic or veneer.
-- **Light sensor:** behind a small hole or light pipe, not behind the dark front.
+  has its own place on a wedge inside the back, looking up through the walnut top.
+  ⚠ Whether it sees you through 6 mm of wood is not tried. Test that before you
+  glue anything. The clock works without it.
+- **Light sensor:** under a small hole in the top, not behind the dark front.
 - **Controller:** keep its antenna out from behind the panels where possible.
   Its module is rated for air up to 65 °C, so the case needs openings below and
   above.
 - **Panels:** allow 17.5 mm of depth where the two locating pins stick out. That
   is from Adafruit's model of its own panel.
-  ⚠ Waveshare does not publish its hole positions. Measure a real panel before
-  you make the back.
+  ⚠ Waveshare links a drawing of its panel from
+  [this page](https://docs.waveshare.com/RGB-Matrix-Px-64x32/Resources-And-Documents).
+  Compare the holes with it and with a real panel before you print.
 
 ## Build it in this order
 
@@ -123,4 +128,4 @@ panels, each through its own power lead with the fuse in the common wire.
 4. Hold the front in place at a few distances and pick the one you like. Look at
    it at night too.
 5. Add the knob and the sensors, one at a time.
-6. Measure the panels, set the sizes in the case, and only then print or mill.
+6. Measure the panels, set the sizes in the case, and only then print and saw.

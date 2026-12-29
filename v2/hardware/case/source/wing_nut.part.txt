@@ -1,0 +1,15 @@
+partdown 3
+part "M4 wing nut" {
+  bought
+  designation "M4 wing nut with a washer, stainless"
+  material "304 stainless"
+  color "#b9bcc0"
+  sketch washer_plan on xy { washer = circle(d: 9 mm) - circle(d: 3.4 mm) }
+  washer = extrude(washer_plan, 0.8 mm)
+  sketch hub_plan on washer.end { hub = circle(d: 8 mm) - circle(d: 3.4 mm) }
+  hub = extrude(hub_plan, 4 mm)
+  sketch wing_plan on xz { wing = polygon([[3 mm, 1.6 mm], [6 mm, 1.6 mm], [10 mm, 8 mm], [9 mm, 10 mm], [7 mm, 9.6 mm], [3 mm, 4.6 mm]], corner: 0.5 mm)
+    wings = wing + mirror(wing, across: y) }
+  wings = extrude(wing_plan, 1.8 mm, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

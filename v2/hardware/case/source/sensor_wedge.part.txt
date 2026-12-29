@@ -1,0 +1,21 @@
+partdown 3
+part "Presence wedge" {
+  // Optional. Holds the presence sensor behind the modules, tilted so that it looks up and forward over them, through the wooden top.
+  // Stuck to the back panel with foam tape. Print it on its side.
+  use f = part("frame_half.part")
+  material "PETG"
+  color "#211d1a"
+  made by print(walls: 3, infill: 20)
+  param centre_z = 24 mm in 20..26 mm "Sensor's middle, up"
+  let yb = f.panel_seat - 0.8 mm
+  let yc = yb - 13 mm
+  sketch side on yz {
+    solid = polygon([[yb, centre_z + 11 mm], [yc + 11 mm, centre_z + 11 mm], [yc - 9 mm, centre_z - 9 mm], [yc - 9 mm, centre_z - 11 mm], [yb, centre_z - 11 mm]])
+    room = polygon([[yb - 2.4 mm, centre_z + 6 mm], [yc + 10 mm, centre_z + 6 mm], [yc - 4.6 mm, centre_z - 8.6 mm], [yb - 2.4 mm, centre_z - 8.6 mm]])
+    outline = solid - room
+  }
+  wedge = extrude(side, 32 mm, both: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(wedge.start, at: [0, yc, centre_z])
+  frame sensor_seat = place(origin: [0, yc - 0.85 mm, centre_z + 0.85 mm], z: [0, -0.70711, 0.70711], x: [1, 0, 0])
+}

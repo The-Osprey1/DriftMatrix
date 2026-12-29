@@ -1,0 +1,12 @@
+partdown 3
+part "M4 bolt" {
+  bought
+  designation "ISO 4017 M4 x 35 mm hex head, stainless"
+  material "304 stainless"
+  color "#b9bcc0"
+  sketch shank_plan on xy { shank = circle(d: 4 mm) }
+  shank = extrude(shank_plan, 35 mm, down: true)
+  sketch head_plan on xy { head = ngon(6, across: 7 mm) }
+  head = extrude(head_plan, 2.8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

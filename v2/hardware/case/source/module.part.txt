@@ -2,7 +2,7 @@ partdown 3
 part "LED module 64 x 32" {
   // rough: a stand-in. The threaded holes and pins are from Adafruit's drawing of its 160 x 80 mm module (product 5036).
   // Waveshare gives none for its own, and the sockets' places are a guess. Measure the real module first.
-  use body = part("body.part")
+  use body = part("frame_half.part")
   bought
   designation "64 x 32 LED matrix module, 2.5 mm pitch, 160 x 80 mm"
   mass 176 g

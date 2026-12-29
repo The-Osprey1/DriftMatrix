@@ -1,0 +1,16 @@
+partdown 3
+part "Joining bar" {
+  // A flat bar across the middle, behind the inner frame. The modules' own screws hold it, so it ties both halves of the frame together.
+  use f = part("frame_half.part")
+  material "PETG"
+  color "#211d1a"
+  made by print(walls: 4, infill: 60)
+  or made by laser, material "Acrylic"
+  param thick = 2 mm in 1.6..3 mm "Thickness"
+  sketch plan on xz(-f.back) { bar = rect(54 mm, 15 mm, center: [0, f.hole_z + 0.2 mm], corner: 2 mm) - repeat(rect(12 mm, 7 mm, corner: 2 mm), at: [[f.hole_x[1], f.hole_z], [-f.hole_x[1], f.hole_z]]) }
+  bar = extrude(plan, thick, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, f.back + thick, f.hole_z], z: [0, 1, 0], x: [1, 0, 0])
+  // Where washers go: on the bar near the middle
+  frame inner_places = place(bar.end, at: [[f.hole_x[1], 0, f.hole_z], [-f.hole_x[1], 0, f.hole_z]])
+}

@@ -82,4 +82,5 @@ browser and in the tests.
 3. Colour, softness and night brightness through the dark front.
 4. Power use. The firmware limits the current from an estimate, not a
    measurement.
-5. The case. Its warmth, balance and fit are calculated, not tried.
+5. The case. Its warmth, balance and fit are calculated, not tried. On a monitor
+   it needs its tape and safety cord.
