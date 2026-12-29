@@ -1,0 +1,14 @@
+partdown 3
+part "Ribbon cable" {
+  // Carries the picture from the first panel to the second. The spare length folds up between them.
+  bought
+  designation "16-wire ribbon cable with two 2 x 8 sockets, in the panel's box"
+  mass 10 g
+  color "#b9bbc2"
+  sketch ribbon_plan on xy { ribbon = stroke([-28.15 mm, 28.9 mm], spline([[-27.20 mm, 39.00 mm], [-22.20 mm, 49.30 mm], [-16.60 mm, 40.50 mm], [-11.10 mm, 31.80 mm], [-5.60 mm, 40.50 mm], [0.00 mm, 49.30 mm], [5.60 mm, 40.50 mm], [11.10 mm, 31.80 mm], [16.60 mm, 40.50 mm], [22.20 mm, 49.30 mm], [27.20 mm, 39.00 mm], [28.15 mm, 28.90 mm]]), width: 0.9 mm) }
+  ribbon = extrude(ribbon_plan, 20.3 mm, both: true)
+  sketch plug_plan on xz(-13 mm) { plugs = rect(6.2 mm, 25.2 mm, center: [-28.15 mm, 0]) + rect(6.2 mm, 25.2 mm, center: [28.15 mm, 0]) }
+  plugs = extrude(plug_plan, 16 mm, down: true)
+  color plugs "#1a1a1a"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -24,10 +24,47 @@ tried. Have someone qualified check the design and the wiring before you make it
 ## How it comes apart
 
 The front half holds the LED panels and the electronics. The back half carries the
-knob, the light sensor and the speaker. Undo eight screws and one plug, and the
-back lifts off, even with the brackets in place. Each half is two pieces, because
+knob, the light sensor and the speaker. Undo eight screws and two small plugs
+(the sensors' and the speaker's), and the back lifts off, even with the brackets in place. Each half is two pieces, because
 the whole case is too wide for most printers. The joints of the two halves are in
 different places, so the longer back piece ties the front together.
+
+## What holds what
+
+![How each part is held](how-parts-are-held.jpg)
+
+| Part | Held by |
+| --- | --- |
+| LED panels | Eight M3 screws with wide washers, from behind, into the panels' own threads. Four at the ends (10 mm), four through the two joining bars (12 mm) |
+| Front and back | Eight 30 mm brass posts. Flat M3 × 12 screws from the front, M3 × 8 screws from the back |
+| Board | Nothing but its socket on the first panel's pins |
+| Knob board | The nut on its shaft, in the well under the knob |
+| Knob | An M3 × 5 set screw in its side |
+| Light sensor | Foam tape, on a small shelf inside the back |
+| Speaker | Foam tape, over the air slots |
+| Bracket anchors | Two flat M3 × 12 screws each, from the front, with nuts behind |
+| Brackets | Two M3 × 12 screws each, from below, into nuts in the anchors |
+| Power cable | A cable tie round the nearest brass post |
+
+## The wires
+
+![The front half from behind](inside-front.jpg)
+
+![The back half from the inside](inside-back.jpg)
+
+| Wire | Path in the model | Use |
+| --- | --- | --- |
+| Ribbon, first panel to second | 6 cm straight across, 13 cm as drawn | 15 cm or longer, folded. The panels come with one |
+| Power, board to first panel | 6 cm | 10 cm |
+| Power, board to second panel | 22 cm | 25 cm |
+| Four thin wires, board to light sensor | 5 cm, with a plug and socket in the middle | 10 cm on each side of the plug, so that the back can be laid down |
+| Four thin wires, light sensor to knob board | 22 cm | a ready-made 30 cm cable, such as [Adafruit 5384](https://www.adafruit.com/product/5384) |
+| Speaker to board | 18 cm | 25 cm. Its own lead may be shorter, then lengthen it |
+
+The panels' own power leads can be cut to these lengths. Some older light sensor
+boards have holes in place of the two small sockets: solder the wires on there. The
+sockets of the board and the panels are drawn where they are likely to be, so
+measure the real ones before you cut anything.
 
 ## Print
 
@@ -60,14 +97,15 @@ Each of these is a size at the top of its file in `source/`.
 1. Run everything on the table first, with no case. Check the Wi-Fi with the
    panels lit, and measure the current.
 2. Push the knob board's shaft up through the well in the back, and fix it with its
-   nut, using a 10 mm socket. Tape in the light sensor and the speaker.
+   nut, using a 10 mm socket. Tape the light sensor onto its shelf
+   and the speaker over the slots, and join the light sensor to the knob board.
 3. Lay the two front halves end to end. Screw on the two anchors and the eight
    brass posts.
 4. Lay in the two panels, both arrows the same way. Screw them and the two
    joining bars on from behind. The screws must not reach the bottom of the holes
    in the panels.
 5. Plug in the board and the ribbon. Wire the power to both panels, and check
-   plus and minus with a meter. Join the four wires of the knob and the sensors
+   plus and minus with a meter. Join the board to the light sensor
    through a plug, and test everything again.
 6. Bring the supply's cable in through the hole in the back and tie it to the
    nearest brass post, so that a tug cannot reach the board.

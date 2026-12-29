@@ -1,0 +1,16 @@
+partdown 3
+part "Power cable" {
+  // The supply's own cable: in through the hole in the back, tied to the nearest brass post, into the board's power-only port.
+  // rough: which of the two ports takes only power must be read off the board.
+  bought
+  designation "Comes with the power supply. Shown with its cable tie"
+  mass 8 g
+  color "#2b2b2f"
+  cable = tube(along: spline([[-69.50 mm, 66.00 mm, -36.20 mm], [-69.40 mm, 58.00 mm, -36.00 mm], [-66.00 mm, 49.50 mm, -35.20 mm], [-64.00 mm, 44.00 mm, -34.00 mm], [-64.40 mm, 39.50 mm, -31.00 mm], [-67.50 mm, 34.50 mm, -24.00 mm], [-73.00 mm, 31.00 mm, -15.50 mm], [-80.00 mm, 28.40 mm, -10.20 mm], [-88.50 mm, 27.45 mm, -9.00 mm]]), d: 4 mm)
+  sketch plug_plan on yz(-106.65 mm) { plug = rect(6.4 mm, 11 mm, center: [27.45 mm, -9 mm], corner: 2.5 mm) }
+  plug = extrude(plug_plan, 18.15 mm)
+  sketch tie_plan on xz(-42.8 mm) { tie = slot(from: [-58 mm, -34 mm], to: [-62.7 mm, -34 mm], width: 8.6 mm) - slot(from: [-58 mm, -34 mm], to: [-62.7 mm, -34 mm], width: 6.4 mm) + rect(4 mm, 4.5 mm, center: [-61 mm, -27.6 mm]) }
+  tie = extrude(tie_plan, 2.5 mm, down: true)
+  color tie "#f4f2ec"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -62,6 +62,13 @@ part "Back half" {
     right = repeat(one, at: row(from: [-3 * pitch, 0], to: [18 * pitch, 0], count: 22))
   }
   air_slots = cut(slot_plan)
+  // A small shelf for the light sensor, under its hole. It grows straight up from the bed, so it needs no supports.
+  let shelf_z = f.open_h / 2 - 5.4 mm
+  sketch shelf_plan on xy(shelf_z) { shelf = rect(20 mm, y0 + 1 mm - (knob_y - 7 mm), center: [-knob_x, (y0 + 1 mm + knob_y - 7 mm) / 2]) }
+  shelf = extrude(shelf_plan, 2.4 mm, down: true)
+  // Closes the slots' tops behind the shelf
+  sketch root_plan on xz(-y1) { root = rect(20 mm, 5 mm, center: [-knob_x, shelf_z - 0.4 mm]) }
+  shelf_root = extrude(root_plan, thick)
   // The supply's own plug goes through here
   sketch cable_plan on xz(-y1) { cable = slot(from: [-73 mm, -36 mm], to: [-66 mm, -36 mm], width: 8.5 mm) }
   cable_hole = cut(cable_plan)
@@ -74,5 +81,5 @@ part "Back half" {
   frame post_heads = place(room.floor, at: f.panel_screws)
   frame speaker_place = place(origin: [60 mm, y0, -20 mm], z: [0, 0, 1], x: [1, 0, 0])
   frame shoulder = place(origin: [knob_x, knob_y, shoulder_z], z: [0, 0, 1], x: [1, 0, 0])
-  frame light_seat = place(origin: [-knob_x, knob_y, f.open_h / 2 - 3.9 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame light_seat = place(origin: [-knob_x, knob_y, shelf_z], z: [0, 0, 1], x: [1, 0, 0])
 }

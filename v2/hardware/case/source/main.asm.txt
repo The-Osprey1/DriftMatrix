@@ -79,6 +79,22 @@ assembly "DriftMatrix V2 case" {
   joint wedge_place = fixed(back_left.base, sensor_wedge.base, same_way: true, offset_a: place(origin: [-79 mm, 0, 0], z: [0, 0, 1]))
   joint sensor_place = fixed(sensor_wedge.sensor_seat, presence_sensor.face, same_way: true)
 
+  // The wires. Their ends are as sure as the sockets they go to, so measure those on the real boards.
+  use ribbon = part("ribbon.part")
+  joint ribbon_place = fixed(front_right.base, ribbon.base, same_way: true)
+  use power_left = part("power_left.part")
+  joint power_left_place = fixed(front_right.base, power_left.base, same_way: true)
+  use power_right = part("power_right.part")
+  joint power_right_place = fixed(front_right.base, power_right.base, same_way: true)
+  use sensor_lead = part("sensor_lead.part")
+  joint sensor_lead_place = fixed(front_right.base, sensor_lead.base, same_way: true)
+  use knob_lead = part("knob_lead.part")
+  joint knob_lead_place = fixed(front_right.base, knob_lead.base, same_way: true)
+  use speaker_lead = part("speaker_lead.part")
+  joint speaker_lead_place = fixed(front_right.base, speaker_lead.base, same_way: true)
+  use supply_cable = part("supply_cable.part")
+  joint supply_cable_place = fixed(front_right.base, supply_cable.base, same_way: true)
+
   // Two brackets underneath: feet on a desk, hooks on a monitor
   use anchor_right = part("anchor.part")
   use anchor_left = part("anchor.part")

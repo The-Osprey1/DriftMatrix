@@ -72,6 +72,9 @@ The knob, the light sensor and the presence sensor share four wires:
 | 3.3 V | `3V3` | the plug |
 | Ground | `GND` | the plug |
 
+They run from the board to the light sensor, and on from there to the knob board.
+The [case notes](case/README.md#the-wires) have the lengths and pictures.
+
 ⚠ On the Waveshare board this bus has no plug. Solder to the 3.3 V side, nets
 `I2C_SDA` and `I2C_SCL` in
 [the maker's circuit diagram](https://github.com/waveshareteam/ESP32-S3-RGB-Matrix/tree/main/hardware/schematics).

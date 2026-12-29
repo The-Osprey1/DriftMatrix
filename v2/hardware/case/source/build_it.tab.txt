@@ -55,11 +55,16 @@
   },
   {
    "name": "Stranded wire, 0.75 mm2, red and black",
-   "note": "1 m of each, for the panels' power"
+   "note": "50 cm of each, only if a panel comes without its own power lead"
   },
   {
    "name": "Thin four-color wire, with one four-pin plug and socket",
-   "note": "1 m of each, for the knob and the sensors. The plug lets the back come right off."
+   "note": "20 cm of it, from the board to the light sensor. The plug lets the back come right off."
+  },
+  {
+   "name": "Four-pin sensor cable, 300 mm, a plug at each end",
+   "note": "Such as Adafruit 5384. From the light sensor to the knob board. An older light sensor without sockets needs its wires soldered.",
+   "count": 1
   },
   {
    "name": "Double-sided foam tape, 1 mm thick, 10 mm wide",
@@ -299,7 +304,7 @@
   },
   {
    "title": "Tape the sensors and speaker in",
-   "note": "All inside the back, with foam tape.\nThe light sensor faces up, under its small hole.\nThe speaker sits over the air slots.\nThe presence sensor and its wedge are optional.",
+   "note": "All inside the back, with foam tape.\nThe light sensor lies on its little shelf and faces up, under its small hole.\nThe speaker sits over the air slots.\nThe presence sensor and its wedge are optional.\nA ready-made cable joins the light sensor to the knob board. Tape it along the top.",
    "moves": [
     {
      "add": "light_sensor",
@@ -309,12 +314,7 @@
       -0.9962,
       0.0872
      ],
-     "glue": true,
-     "slide": [
-      "0 mm",
-      "-0.7 mm",
-      "-8 mm"
-     ]
+     "glue": true
     },
     {
      "add": "speaker",
@@ -325,6 +325,15 @@
       0.0872
      ],
      "glue": true
+    },
+    {
+     "add": "knob_lead",
+     "on": "back_right",
+     "from": [
+      0,
+      -0.9962,
+      0.0872
+     ]
     },
     {
      "add": "presence_sensor",
@@ -540,38 +549,85 @@
       0.9962,
       -0.0872
      ]
+    },
+    {
+     "add": "ribbon",
+     "on": "led_left",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ]
     }
    ]
   },
   {
    "title": "Wire the power",
-   "note": "Board terminals, plus, to both panels' red wires.\nBoard terminals, minus, to both black wires.\nCheck plus and minus with a meter before the first start.\nIf your supply can give much more than 3 A, put a 3 A fuse in the plus wire.",
-   "show": [
-    "display_board",
-    "led_left",
-    "led_right"
+   "note": "One power lead for each panel: plug it into the panel, and trim it to 10 cm (left) and 25 cm (right).\nBoard terminals, plus, to both red wires. Minus, to both black wires.\nCheck plus and minus with a meter before the first start.\nIf your supply can give much more than 3 A, put a 3 A fuse in the plus wire.",
+   "moves": [
+    {
+     "add": "power_right",
+     "on": "led_right",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ]
+    },
+    {
+     "add": "power_left",
+     "on": "led_left",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ]
+    }
    ]
   },
   {
-   "title": "Join the knob and sensor wires",
-   "note": "All share four wires: 3.3 V, ground, data and clock.\nSolder data and clock to the 3.3 V side of the board's bus.\nPut your own plug and socket in the middle, so the back can come off.\nThe board's own four-pin plug has another order, so don't use a ready-made cable.",
-   "show": [
-    "display_board",
-    "knob_board"
+   "title": "Solder the sensor lead",
+   "note": "Four wires feed the light sensor, and the knob behind it: 3.3 V, ground, data and clock.\nSolder data and clock to the 3.3 V side of the board's bus.\nPut your own plug and socket in the middle, so the back can come off.\nThe board's own four-pin plug has another order, so don't use a ready-made cable.",
+   "moves": [
+    {
+     "add": "sensor_lead",
+     "on": "display_board",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ]
+    }
    ]
   },
   {
    "title": "Bring the power cable in",
    "note": "Through the round-ended hole low in the back, then tie it firmly to the nearest brass post, so a tug can't reach the board.\nPlug it into the board's power port. Leave the other port empty.",
-   "show": [
-    "display_board",
-    "posts"
+   "moves": [
+    {
+     "add": "supply_cable",
+     "on": "display_board",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ]
+    }
    ]
   },
   {
    "title": "Close the back",
-   "note": "Connect the plug, and tie the wires away from the air slots.\nSlide both pieces on. Their tongues go into the front's pockets.\nEight M3 x 8 mm screws.\nGive the cable a gentle tug. It mustn't move.",
+   "note": "Connect the sensor lead's plug and the speaker's, and tie the wires away from the air slots.\nSlide both pieces on. Their tongues go into the front's pockets.\nEight M3 x 8 mm screws.\nGive the cable a gentle tug. It mustn't move.",
    "moves": [
+    {
+     "add": "speaker_lead",
+     "on": "display_board",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ]
+    },
     {
      "add": [
       "back_right",

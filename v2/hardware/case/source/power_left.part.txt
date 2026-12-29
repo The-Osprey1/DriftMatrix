@@ -1,0 +1,16 @@
+partdown 3
+part "Power lead, left panel" {
+  // Red is plus, black is minus. From the board's screw terminals to the panel's own power socket.
+  // rough: the terminals' and the socket's places are guesses. Measure the real ones.
+  bought
+  designation "Panel power lead with its 4-pin plug, 0.75 mm2, usually in the panel's box, trimmed to 10 cm"
+  mass 6 g
+  color "#c8322b"
+  red = tube(along: [[-126.00 mm, 28.65 mm, 18.00 mm], [-126.00 mm, 28.65 mm, 20.60 mm], [-126.00 mm, 30.60 mm, 24.80 mm], [-111.00 mm, 31.00 mm, 24.00 mm], [-98.00 mm, 31.60 mm, 9.50 mm], [-83.15 mm, 35.00 mm, 0.00 mm], [-83.15 mm, 29.00 mm, 0.00 mm]], d: 2.2 mm, bend: 1.5 mm)
+  black = tube(along: [[-120.80 mm, 28.65 mm, 18.00 mm], [-120.80 mm, 28.65 mm, 19.60 mm], [-118.60 mm, 31.40 mm, 21.80 mm], [-110.50 mm, 31.60 mm, 20.60 mm], [-101.00 mm, 34.00 mm, 7.00 mm], [-88.00 mm, 38.40 mm, 0.00 mm], [-77.15 mm, 38.40 mm, 0.00 mm], [-77.15 mm, 29.00 mm, 0.00 mm]], d: 2.2 mm, bend: 1.5 mm)
+  sketch plug_plan on xz(-19.75 mm) { plug = rect(15 mm, 8 mm, center: [-80.15 mm, 0]) }
+  plug = extrude(plug_plan, 9.4 mm, down: true)
+  color black "#1d1d20"
+  color plug "#efece4"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
