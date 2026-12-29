@@ -98,15 +98,17 @@ Addresses, none of which clash: light 0x10, sound 0x18, presence 0x2A, knob
 
 One USB-C cable feeds the board, and two screws on the board feed both panels, each
 panel through its own power lead with ring terminals. The screws go into two threaded
-nuts near the board's edge, `Screen_Power` in the maker's circuit diagram. ⚠ Find out
-with a meter which one is plus. They are bare metal, and live whenever the clock is plugged in, so keep loose
-wires and tools away from them.
+nuts near the board's edge, `Screen_Power` in the maker's circuit diagram. In the
+maker's photo of the board, plus is marked **5V** and sits next to the USB sockets,
+and minus is marked **GND**. Check it with a meter, as the
+[table test](../docs/table-test/table-test.md) shows. The nuts are bare metal, and live
+whenever the clock is plugged in, so keep loose wires and tools away from them.
 
 - **No fuse with a good supply of about 3 A,** like the one in the list. If yours can
   deliver much more, put a 3 A fuse in the plus wire between the board and the panels.
-- **Use one supply at a time.** The board's power-only USB-C port and its two power
-  screws are the same wire, with nothing in between. In the closed case only one of the two
-  ports can be reached.
+- **Use one supply at a time.** The USB-C port marked **POWER** and the two power
+  screws are the same wire, with nothing in between. In the closed case only that
+  port can be reached. The other one, marked **USB**, is for loading the first software.
 - **The firmware keeps the panels under 2 A.** At full white they could ask for
   5 to 8 A, far more than this supply has. The limit is worked out from the
   picture, not measured. Check it with a meter before you trust it.
@@ -132,15 +134,14 @@ wires and tools away from them.
 
 ## Build it in this order
 
-1. **Test Wi-Fi first.** Flash the board, plug it onto one lit panel, lay both
-   flat where the display will stand, and compare the signal in the settings
-   page with the panels on and off. The clock you have now sits between -77 and
-   -90 dBm, which is weak. If V2 is worse than about -75 dBm, move the board to
-   the end of the case with the adapter before anything else.
-2. Add the second panel. Look for wrong colours, missing rows and sparkle.
-3. Measure the current with a bright daytime picture, a white picture and at
+1. **Do the [table test](../docs/table-test/table-test.md) first.** It loads the
+   software, compares the Wi-Fi with the panels lit and off, adds the second panel, and
+   records speed, free memory and signal for three days. The clock you have now sits
+   between -77 and -90 dBm, which is weak. If V2 is worse than about -75 dBm, move the
+   board to the end of the case with the adapter before anything else.
+2. Measure the current with a bright daytime picture, a white picture and at
    night. Put the real number into `DRIFT_PANEL_WHITE_MA`.
-4. The dark front can wait: the clock runs without it. When you have it, hold it in
+3. The dark front can wait: the clock runs without it. When you have it, hold it in
    place at a few distances and look at it at night too.
-5. Add the knob and the sensors, one at a time.
-6. Measure the panels, set the sizes in the case, and only then print and saw.
+4. Add the knob and the sensors, one at a time.
+5. Measure the panels, set the sizes in the case, and only then print.

@@ -86,3 +86,30 @@ def test_state_says_a_dive_goes_on_behind_a_warning(ask):
     time.sleep(0.3)
     state = json.loads(ask("GET", "/state")[1])
     assert state["story"] == "alert" and state["diving"]
+
+
+def test_the_test_picture_and_the_way_back(ask):
+    def colours():
+        time.sleep(0.2)
+        picture = ask("GET", "/screen")[1]
+        return [tuple(picture[(y * 128 + x) * 3 :][:3]) for x in (60, 124) for y in (12, 20, 28)]
+
+    assert ask("POST", "/test", {"show": "panels", "minutes": 1})[0] == 204
+    seen = [colours() for _ in range(3)]  # the white line may be passing
+    assert [(255, 0, 0), (0, 255, 0), (0, 0, 255)] * 2 in seen
+    assert ask("POST", "/test", {"show": "off"})[0] == 204
+    time.sleep(0.2)
+    state = json.loads(ask("GET", "/state")[1])
+    assert state["test"] == "off" and state["brightness"] == 0 and not any(ask("GET", "/screen")[1])
+    assert ask("POST", "/test", {"show": "none"})[0] == 204
+    time.sleep(0.2)
+    assert "test" not in json.loads(ask("GET", "/state")[1])
+    for wrong in ({"show": "smoke"}, {"show": "white", "minutes": 61}, {"show": "white", "minutes": True}, []):
+        assert ask("POST", "/test", wrong)[0] == 400
+
+
+def test_the_panels_can_hang_another_way(ask):
+    assert ask("PUT", "/settings", {"panels": {"turned": False}})[0] == 200
+    assert json.loads(ask("GET", "/settings")[1])["panels"] == {"turned": False, "swapped": False, "chip": "plain"}
+    status, body = ask("PUT", "/settings", {"panels": {"chip": "potato"}})
+    assert status == 400 and "mbi5124" in json.loads(body)["error"]

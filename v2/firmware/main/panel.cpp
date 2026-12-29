@@ -1,9 +1,12 @@
 #include "panel.h"
 
+#include <atomic>
 #include <cmath>
 
 #include "board.h"
 #include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 #if !CONFIG_DRIFT_QEMU
 #include "ESP32-HUB75-MatrixPanel-I2S-DMA.h"
@@ -45,33 +48,26 @@ float share = -1;        // of the light, taken off in the picture
 int columns = 0, next_columns = 0;  // lit columns, the coarse part of brightness
 float estimate = 0;
 
+std::atomic<bool> turned{false}, swapped{false};
+
 #if !CONFIG_DRIFT_QEMU
 MatrixPanel_I2S_DMA* matrix;
 #endif
 
 }  // namespace
 
-bool begin() {
+bool begin(int chip) {
   for (int i = 0; i < 256; i++) light[i] = uint16_t(lroundf(65535 * light_of(i / 255.f)));
 #if CONFIG_DRIFT_QEMU
-  return true;
+  return chip >= 0;
 #else
   HUB75_I2S_CFG set(64, 32, 2);
   const auto& pin = kBoard.hub75;
-#if CONFIG_DRIFT_PANEL_SWAP_GREEN_BLUE
-  set.gpio = {pin.r1, pin.b1, pin.g1, pin.r2, pin.b2, pin.g2, pin.a, pin.b, pin.c, pin.d, pin.e, pin.lat, pin.oe, pin.clk};
-#else
   set.gpio = {pin.r1, pin.g1, pin.b1, pin.r2, pin.g2, pin.b2, pin.a, pin.b, pin.c, pin.d, pin.e, pin.lat, pin.oe, pin.clk};
-#endif
-#if CONFIG_DRIFT_PANEL_CHIP_FM6126A
-  set.driver = HUB75_I2S_CFG::FM6126A;
-#elif CONFIG_DRIFT_PANEL_CHIP_ICN2038S
-  set.driver = HUB75_I2S_CFG::ICN2038S;
-#elif CONFIG_DRIFT_PANEL_CHIP_MBI5124
-  set.driver = HUB75_I2S_CFG::MBI5124;
-#elif CONFIG_DRIFT_PANEL_CHIP_DP3246
-  set.driver = HUB75_I2S_CFG::DP3246;
-#endif
+  // In the order of config::kPanelChips.
+  constexpr HUB75_I2S_CFG::shift_driver kDrivers[] = {HUB75_I2S_CFG::SHIFTREG, HUB75_I2S_CFG::FM6126A, HUB75_I2S_CFG::ICN2038S, HUB75_I2S_CFG::MBI5124,
+                                                      HUB75_I2S_CFG::DP3246};
+  set.driver = kDrivers[chip];
   set.double_buff = true;
   set.i2sspeed = HUB75_I2S_CFG::HZ_16M;
   set.latch_blanking = kBlank;
@@ -114,14 +110,12 @@ void paint(const drift::Rgb (&picture)[kHeight][kWidth], float brightness) {
     for (int i = 0; i < 256; i++) dimmed[i] = uint8_t(lroundf(255 * value_of(light_of(i / 255.f) * share)));
   }
 #if !CONFIG_DRIFT_QEMU
+  bool turn = turned, swap = swapped;
   for (int y = 0; y < kHeight; y++)
     for (int x = 0; x < kWidth; x++) {
       drift::Rgb p = picture[y][x];
-#if CONFIG_DRIFT_PANEL_INPUT_ON_LEFT
-      matrix->drawPixelRGB888(kWidth - 1 - x, kHeight - 1 - y, dimmed[p.r], dimmed[p.g], dimmed[p.b]);
-#else
-      matrix->drawPixelRGB888(x, y, dimmed[p.r], dimmed[p.g], dimmed[p.b]);
-#endif
+      if (swap) std::swap(p.g, p.b);
+      matrix->drawPixelRGB888(turn ? kWidth - 1 - x : x, turn ? kHeight - 1 - y : y, dimmed[p.r], dimmed[p.g], dimmed[p.b]);
     }
 #endif
 }
@@ -136,6 +130,22 @@ void flip() {
   if (next_columns > columns) matrix->setBrightness8(setting);
 #endif
   columns = next_columns;
+}
+
+void arrange(bool turn, bool swap) { turned = turn, swapped = swap; }
+
+void rest() {
+#if !CONFIG_DRIFT_QEMU
+  // The last lines sent were dark. Stopping sooner could leave one lit.
+  vTaskDelay(pdMS_TO_TICKS(30));
+  matrix->stopDMAoutput();
+#endif
+}
+
+void wake() {
+#if !CONFIG_DRIFT_QEMU
+  matrix->resumeDMAoutput();
+#endif
 }
 
 float amps() { return estimate; }

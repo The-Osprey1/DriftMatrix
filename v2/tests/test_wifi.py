@@ -16,6 +16,7 @@ def live(tmp_path_factory):
     folder = tmp_path_factory.mktemp("wifi")
     for name in ("log", "netif", "random", "timer", "wifi"):
         (folder / f"esp_{name}.h").write_text('#include "radio.h"\n')
+    (folder / "sdkconfig.h").write_text("")  # no choice made: the usual panels
     program = folder / "wifi_life"
     includes = [f"-I{p}" for p in (folder, RADIO, MAIN, drive.V2 / "core" / "include")]
     # strlcpy is in the device's C library, and in Linux's only since 2023.

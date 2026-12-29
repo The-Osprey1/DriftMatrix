@@ -31,7 +31,7 @@ part "Front" {
   param header_up = 0 mm in -10..10 mm "Input socket's middle, above the module's middle"
   param lift = 2.5 mm in 1..9 mm "Main board, off the module's back when plugged in"
   param board_gap = 0.8 mm in 0.3..2 mm "Room round the main board. 0.4 once it is measured"
-  // rough: read off the board which of its two USB-C ports takes only power. 0 is the one near the middle, 1 the upper one.
+  // 0 is the port marked POWER, near the middle. 1 is the upper one, marked USB. From the maker's photo of the board.
   param port: count = 0 in 0..1 "Which port the end's opening is for"
 
   let out_x = open_w / 2 + wall

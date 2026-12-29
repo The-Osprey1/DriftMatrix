@@ -4,7 +4,9 @@
 #include <cstring>
 
 #include "art.h"
+#include "config.h"
 #include "drift/display.h"
+#include "drift/test_card.h"
 #include "esp_heap_caps.h"
 #include "esp_task_wdt.h"
 #include "esp_timer.h"
@@ -29,12 +31,15 @@ drift::Text<40> standing_small;  // the notice to go back to after a short one
 drift::Text<128> standing;
 double notice_until = 0;      // seconds since start, 0 for no short one
 float limit = 1;
+Test testing = Test::None;
+double test_until = 0;
 Health state;
 
 // The two tasks pass one picture back and forth, so the next one can be drawn
 // while the panel is still taking the last.
 drift::Rgb picture[kHeight][kWidth];
 float picture_light = 0;
+bool picture_off = false;     // no signal at all
 SemaphoreHandle_t ready, taken;
 
 double uptime() { return esp_timer_get_time() / 1e6; }
@@ -54,6 +59,7 @@ void count(float ms) {
   static float worst = 0, worst_before = 0;
   double now = uptime();
   frames++;
+  state.drawn++;
   worst = ms > worst ? ms : worst;
   if (now - second >= 1) {
     state.rate = float(frames / (now - second));
@@ -67,6 +73,19 @@ void count(float ms) {
   }
   state.slowest_ms = worst > worst_before ? worst : worst_before;
   state.seconds = float(now - first);
+}
+
+// Puts the test in the place of what was drawn.
+void draw_test(double now) {
+  static auto* card = static_cast<drift::Canvas*>(heap_caps_calloc(1, sizeof(drift::Canvas), MALLOC_CAP_SPIRAM));
+  if (testing == Test::Panels && card) {
+    drift::test_card(*card, now);
+    memcpy(picture, card->px, sizeof picture);
+  } else {
+    memset(picture, testing == Test::White ? 255 : 0, sizeof picture);
+  }
+  bool lit = testing == Test::Panels || testing == Test::White;
+  picture_light = state.brightness = lit ? 1 : 0;
 }
 
 void draw(void*) {
@@ -88,11 +107,15 @@ void draw(void*) {
     }
     const drift::Canvas& drawn = bare ? plain_clock(wall::now()) : display.frame(wall::now(), float(start - last)).c;
     last = start;
+    if (testing != Test::None && start > test_until) testing = Test::None;
+    state.test = testing;
     state.brightness = (bare ? 0.4f : display.brightness()) * limit;
 
     xSemaphoreTake(taken, portMAX_DELAY);
     memcpy(picture, drawn.px, sizeof picture);
     picture_light = state.brightness;
+    if (testing != Test::None) draw_test(start);
+    picture_off = testing == Test::Off;
     state.amps = panel::amps();
     xSemaphoreGive(ready);
     count(float(uptime() - start) * 1000);
@@ -101,11 +124,16 @@ void draw(void*) {
 }
 
 void show(void*) {
+  bool resting = false;
   for (;;) {
     xSemaphoreTake(ready, portMAX_DELAY);
-    panel::paint(picture, picture_light);
+    bool rest = picture_off;
+    if (resting && !rest) panel::wake();
+    if (!resting || !rest) panel::paint(picture, picture_light);
     xSemaphoreGive(taken);
-    panel::flip();
+    if (!resting || !rest) panel::flip();
+    if (rest && !resting) panel::rest();
+    resting = rest;
   }
 }
 
@@ -116,7 +144,7 @@ void begin(bool plain) {
   ready = xSemaphoreCreateBinary();
   taken = xSemaphoreCreateBinary();
   xSemaphoreGive(taken);
-  ESP_ERROR_CHECK(panel::begin() ? ESP_OK : ESP_ERR_NO_MEM);
+  ESP_ERROR_CHECK(panel::begin(config::get().panel_chip) ? ESP_OK : ESP_ERR_NO_MEM);
   // Both on the second core, which nothing else uses.
   xTaskCreatePinnedToCore(show, "panel", 3072, nullptr, 11, nullptr, 1);
   xTaskCreatePinnedToCore(draw, "draw", 8192, nullptr, 10, nullptr, 1);
@@ -136,6 +164,10 @@ void notice(const char* small, const char* words, float seconds) {
 
 void ceiling(float brightness) {
   mail::tell([brightness](drift::Display&) { limit = brightness; });
+}
+
+void test(Test what, float seconds) {
+  mail::tell([what, seconds](drift::Display&) { testing = what, test_until = uptime() + seconds; });
 }
 
 Health health() {

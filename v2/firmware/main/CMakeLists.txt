@@ -1,4 +1,4 @@
-set(SOURCES config.cpp device.cpp feeds.cpp mail.cpp main.cpp names.cpp panel.cpp senses.cpp stage.cpp wall_clock.cpp web.cpp)
+set(SOURCES config.cpp device.cpp feeds.cpp history.cpp mail.cpp main.cpp names.cpp panel.cpp senses.cpp stage.cpp wall_clock.cpp web.cpp)
 if(CONFIG_DRIFT_QEMU)
   list(APPEND SOURCES link_qemu.cpp selftest.cpp)
 else()

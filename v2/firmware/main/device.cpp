@@ -1,12 +1,14 @@
 #include "device.h"
 
 #include <atomic>
+#include <cstring>
 
 #include "esp_attr.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "esp_system.h"
 #include "esp_timer.h"
+#include "nvs.h"
 #include "stage.h"
 #include "wifi.h"
 
@@ -24,6 +26,7 @@ RTC_NOINIT_ATTR struct {
 
 esp_reset_reason_t reason;
 bool safe = false;
+Starts count;
 std::atomic<double> restart_at{0};  // seconds since start, 0 for not planned
 
 double uptime() { return esp_timer_get_time() / 1e6; }
@@ -49,6 +52,22 @@ void begin() {
   safe = memory.crashes >= 3;
   ESP_LOGI(kTag, "started by %s, %u crashes in a row%s", why(), unsigned(memory.crashes), safe ? ", so only the clock runs" : "");
 }
+
+void remember() {
+  nvs_handle_t flash;
+  if (nvs_open("drift", NVS_READWRITE, &flash) != ESP_OK) return;
+  size_t size = sizeof count;
+  if (nvs_get_blob(flash, "starts", &count, &size) != ESP_OK || size != sizeof count) count = {};
+  count.all++;
+  if (crashed()) {
+    count.bad++;
+    strlcpy(count.last_bad, why(), sizeof count.last_bad);
+  }
+  if (nvs_set_blob(flash, "starts", &count, sizeof count) == ESP_OK) nvs_commit(flash);
+  nvs_close(flash);
+}
+
+Starts starts() { return count; }
 
 bool plain() { return safe; }
 

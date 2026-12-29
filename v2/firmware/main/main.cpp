@@ -11,6 +11,7 @@
 #include "esp_task_wdt.h"
 #include "esp_timer.h"
 #include "feeds.h"
+#include "history.h"
 #include "mail.h"
 #include "names.h"
 #include "selftest.h"
@@ -32,6 +33,7 @@ void look_after_network(void*) {
     wifi::step();
     if (!device::plain()) feeds::step();
     device::step();
+    history::step();
     if (wall::fresh()) senses::write_clock(), config::remind();  // summer time depends on the date
 
     config::Config c = config::get();
@@ -55,6 +57,7 @@ extern "C" void app_main() {
   // Real chance needs a source of noise. Until the radio runs, this is it.
   bootloader_random_enable();
   config::begin();
+  device::remember();
   wifi::choose_password();
   bootloader_random_disable();
   if (!device::plain()) senses::begin();

@@ -2,6 +2,7 @@
 
 #include <cctype>
 #include <cstring>
+#include <iterator>
 #include <mutex>
 
 #include "drift/almanac.h"
@@ -10,6 +11,7 @@
 #include "esp_rom_crc.h"
 #include "mail.h"
 #include "nvs_flash.h"
+#include "panel.h"
 #include "stage.h"
 #include "wall_clock.h"
 #include "writer.h"
@@ -72,6 +74,7 @@ void tell_display(const Config& c) {
     d.set = s;
   });
   stage::ceiling(c.brightness);
+  panel::arrange(c.panels_turned, c.panels_swapped);
 }
 
 // Each of these leaves `to` alone when the setting was not sent.
@@ -197,6 +200,15 @@ const char* change(drift::Json j, Config& c) {
   drift::Json servers = j["time_servers"];
   if (servers.ok() && (!servers.at(1).ok() || !take(servers.at(0), c.time_servers[0], server_ok) || !take(servers.at(1), c.time_servers[1], server_ok)))
     return "Give two time servers, such as time.cloudflare.com and time.google.com.";
+  drift::Json panels = j["panels"], chip = panels["chip"];
+  if (!take(panels["turned"], c.panels_turned) || !take(panels["swapped"], c.panels_swapped)) return "The panels can be turned or not, and swapped or not.";
+  if (chip.ok()) {
+    int found = -1;
+    for (int i = 0; i < int(std::size(kPanelChips)); i++)
+      if (chip.is(kPanelChips[i])) found = i;
+    if (found < 0) return "The panel chip is plain, fm6126a, icn2038s, mbi5124 or dp3246.";
+    c.panel_chip = found;
+  }
   return nullptr;
 }
 
@@ -209,6 +221,7 @@ size_t write(const Config& c, char* to, size_t size) {
   w.put(",\"quiet\":{\"on\":%s,\"from\":\"%02d:%02d\",\"to\":\"%02d:%02d\",\"dark\":%s}", w.truth(c.quiet), c.quiet_from / 60, c.quiet_from % 60,
         c.quiet_to / 60, c.quiet_to % 60, w.truth(c.quiet_dark));
   w.put(",\"brightness\":%.2f,\"tide_station\":\"%s\",\"alerts\":%s,\"quakes\":%s", c.brightness, c.tide_station, w.truth(c.alerts), w.truth(c.quakes));
+  w.put(",\"panels\":{\"turned\":%s,\"swapped\":%s,\"chip\":\"%s\"}", w.truth(c.panels_turned), w.truth(c.panels_swapped), kPanelChips[c.panel_chip]);
   w.put(",\"time_servers\":[\"%s\",\"%s\"],\"wifi\":{\"ssid\":", c.time_servers[0], c.time_servers[1]);
   w.text(c.ssid);
   w.put(",\"password_set\":%s}}", w.truth(*c.password));

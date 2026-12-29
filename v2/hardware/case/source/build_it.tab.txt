@@ -540,7 +540,7 @@
   },
   {
    "title": "Wire the power",
-   "note": "The board's two screws are its plus and minus. Find out which is which with a meter first.\nTrim the panels' leads to 20 cm (left) and 35 cm (right), with ring terminals on the ends.\nBoth red rings under plus, both black ones under minus, pointing up. Use the board's own screws, or M3 x 6 mm: longer ones would reach the panel.\nTie the long pair down with four cable ties, through the slots in the front.\nCheck plus and minus with a meter before the first start.\nIf your supply can give much more than 3 A, put a 3 A fuse in the plus wire.",
+   "note": "The board's two screws are its plus and minus. Plus is marked 5V and sits next to the USB ports. Minus is marked GND. Check it with a meter first.\nTrim the panels' leads to 20 cm (left) and 35 cm (right), with ring terminals on the ends.\nBoth red rings go under 5V, both black ones under GND, pointing up. Use the board's own screws, or M3 x 6 mm: longer ones would reach the panel.\nTie the long pair down with four cable ties, through the slots in the front.\nCheck plus and minus with a meter before the first start.\nIf your supply can give much more than 3 A, put a 3 A fuse in the plus wire.",
    "moves": [
     {
      "add": "power_left",
@@ -620,7 +620,7 @@
   },
   {
    "title": "Plug in the power",
-   "note": "The supply's own plug goes straight in through the left end.\nOnly the port meant for power can be reached there. Check that on the real board. If it's the other one, change `port` in the front's file before you print.\nA hard tug pulls the plug out and leaves the clock where it is.",
+   "note": "The supply's own plug goes straight in through the left end.\nIt fits only the port marked POWER. The other one, marked USB, stays hidden behind the case.\nA hard tug pulls the plug out and leaves the clock where it is.",
    "moves": [
     {
      "add": "supply_cable",

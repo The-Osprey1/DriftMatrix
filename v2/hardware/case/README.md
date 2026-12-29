@@ -81,8 +81,9 @@ panels are driven. Check it on the table with one panel before you close the cas
 | Speaker to board | 25 cm. Its own lead may be shorter, then lengthen it |
 
 The board has no screw terminals. The two threaded nuts near its edge are its plus
-and minus for the panels, so each power wire ends in an M3 ring there. ⚠ Find out with
-a meter which one is plus. ⚠ The circuit diagram calls the nuts M3 and the drawing
+and minus for the panels, so each power wire ends in an M3 ring there. In the maker's
+photo, plus is marked **5V**, next to the USB ports, and minus is marked **GND**. Check it
+with a meter. ⚠ The circuit diagram calls the nuts M3 and the drawing
 calls them M2.5, so try a screw. Use the board's own screws or M3 × 6: longer ones
 could reach the panel. The two hollow posts reach over these screws with 0.6 mm to
 spare, and only plastic can touch them.
@@ -132,7 +133,7 @@ Each is a size at the top of the file named here, in `source/`.
 | Panel: width, height, thickness, screw holes and how deep they go | `front_tray` | 160 × 80 × 14.5 mm |
 | Panel: middle of the input socket, from the panel's end and from its middle line | `front_tray`: `header_in`, `header_up` | 28 mm and 0, a guess |
 | Board: how far off the panel it ends up when plugged in | `front_tray`: `lift` | 2.5 mm, a guess |
-| Board: which of its two USB-C ports is the one meant only for power | `front_tray`: `port` | the one nearer the middle, a guess |
+| Board: which of its two USB-C ports is marked POWER | `front_tray`: `port` | the one nearer the middle, from the maker's photo |
 | Knob board: its body, holes, thread, nut and shaft | `back_tub`: `enc_w` | 12.4 mm body |
 | Light sensor board | `back_tub`: `light_w`, `light_d`, `light_t` | from Adafruit's page |
 | Speaker | `back_tub`: `spk_w`, `spk_h`, `spk_d` | 40 × 20 × 6 mm, a guess |
@@ -142,9 +143,8 @@ Waveshare links a drawing of its panel from
 
 ## Put it together
 
-1. Run everything on the table first, with no case. Check the Wi-Fi with the
-   panels lit, and measure the current. Find out which of the board's two power
-   screws is plus.
+1. Run everything on the table first, with no case: follow the
+   [table test](../../docs/table-test/table-test.md).
 2. Push the knob board's shaft up through the well in the back, its body between the
    two cheeks, and fix it with its nut, using a 10 mm socket.
 3. Slide the light sensor onto its shelf until the tongue clicks. Press the speaker
@@ -154,8 +154,8 @@ Waveshare links a drawing of its panel from
 5. Lay in the two panels, input side to the left as seen from the front. Screw them on
    from behind. The screws must not reach the bottom of the holes in the panels.
 6. Plug in the board, its ports to the left end, and then the ribbon.
-7. Put the panels' power wires under the board's two screws, plus with plus and minus
-   with minus, and tie the long pair down. Check with a meter. Join the board
+7. Put the panels' power wires under the board's two screws, both red ones on 5V and
+   both black ones on GND, and tie the long pair down. Check with a meter. Join the board
    to the light sensor through a plug, and test everything again.
 8. Join the two plugs, slide the back on, and close it with eight screws. If it does
    not close by hand, stop and look.

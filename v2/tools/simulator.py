@@ -36,6 +36,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +50,9 @@ MOST_BODY, MOST_IMAGE, MOST_SIGNALS = 4096, 8 << 20, 16
 AWAY = 3  # seconds to start again, or to join a network
 STORIES = "idle welcome media event focus message quake alert notice".split()
 PLACES = "moon sky shore reef deep".split()
+TESTS = "none panels white dark off".split()
+CHIPS = "plain fm6126a icn2038s mbi5124 dp3246".split()
+MOST_ROWS = 30  # of history in one answer
 NETWORKS = [
     {"ssid": "Home", "signal": -55, "locked": True},
     {"ssid": "Lighthouse", "signal": -63, "locked": True},
@@ -60,6 +64,7 @@ SETTINGS = {
     "metric": False, "clock24": False, "still": False, "wander": 1, "festive": True,
     "quiet": {"on": True, "from": "21:30", "to": "07:00", "dark": True},
     "brightness": 1.0, "tide_station": "9413450", "alerts": True, "quakes": True,
+    "panels": {"turned": True, "swapped": False, "chip": "plain"},
     "wifi": {"ssid": "Home", "password_set": True},
 }
 # A mild day in Monterey, from midnight.
@@ -115,6 +120,7 @@ def load_engine() -> ctypes.CDLL:
         ("near", None, display, truth),
         ("lux", None, display, real),
         ("notice", None, display, text, text),
+        ("test_card", None, ctypes.c_double, ctypes.c_void_p),
         ("brightness", real, display),
         ("story", number, display),
         ("place", number, display),
@@ -191,6 +197,11 @@ RULES = {
         "to": (_time, "Quiet hours end at a time such as 07:00."),
         "dark": (_switch, "quiet.dark is true or false."),
     },
+    "panels": {
+        "turned": (_switch, "panels.turned is true or false."),
+        "swapped": (_switch, "panels.swapped is true or false."),
+        "chip": (lambda v: v in CHIPS, "The panel chip is plain, fm6126a, icn2038s, mbi5124 or dp3246."),
+    },
     "wifi": {
         "ssid": (lambda v: isinstance(v, str) and 1 <= len(v.encode()) <= 32, "A network name has 1 to 32 letters."),
         "password": (lambda v: isinstance(v, str) and (not v or 8 <= len(v.encode()) <= 63),
@@ -236,6 +247,7 @@ class Simulator:
         self.began_at, self.clock_from = time.monotonic(), time.time() if now is None else now
         self.picture = bytes(WIDTH * HEIGHT * 3)
         self.display = None
+        self.starts = 0
         self.start("power")
         self.stopping = threading.Event()
         self.thread = threading.Thread(target=self.run, daemon=True)
@@ -254,6 +266,9 @@ class Simulator:
             self.told: set[str] = set()  # facts someone else looks after
             self.sampled = -math.inf
             self.lux = 180.0
+            self.starts += 1
+            self.test, self.test_until = "none", 0.0
+            self.rows: list[list] = []  # of history, one a minute
             self.slowest, self.rate = 0.0, float(FRAMES)
             self.join_at = self.away_until = 0.0
             self.use_settings()
@@ -296,7 +311,13 @@ class Simulator:
                     self.sample(now)
                 self.lib.drift_lux(self.display, self.lux)
                 self.lib.drift_frame(self.display, now, passed, picture)
-                self.picture = picture.raw
+                if tick > self.test_until:
+                    self.test = "none"
+                if self.test == "panels":
+                    self.lib.drift_test_card(tick, picture)
+                self.picture = picture.raw if self.test in ("none", "panels") else bytes([255 * (self.test == "white")]) * len(self.picture)
+                if now - self.started >= (len(self.rows) + 1) * 60:
+                    self.rows.append(self.row(now))
                 self.slowest = max(self.slowest * 0.999, (time.monotonic() - tick) * 1000)
                 self.rate += (1 / max(passed, 1e-3) - self.rate) * 0.05
 
@@ -328,6 +349,16 @@ class Simulator:
             facts.pop(1)
         self.signal([f for f in facts if f["type"] not in self.told])
 
+    def row(self, now: float) -> list:
+        """What GET /history tells about this minute. The memory is made up."""
+        return [int(now - self.started), int(now), 143000, 121000, 65000, 14_000_000, round(self.rate, 1), round(self.slowest, 1),
+                -61, 1, round(self.light() * 100)]
+
+    def light(self) -> float:
+        if self.test != "none":
+            return float(self.test in ("panels", "white"))
+        return self.lib.drift_brightness(self.display) * self.settings["brightness"]
+
     def signal(self, facts: list) -> bool:
         with self.lock:
             texts = (ctypes.c_char_p * len(facts))(*(json.dumps(f).encode() for f in facts))
@@ -348,6 +379,8 @@ class Simulator:
             wifi = merged["wifi"]
             if "wifi" in new:
                 self.password = new["wifi"].get("password", self.password)
+            if merged["panels"]["chip"] != self.settings["panels"]["chip"]:
+                self.restart()
             self.settings = {**merged, "wifi": {"ssid": wifi["ssid"], "password_set": bool(self.password)}}
             self.placed = self.placed or "lat" in new
             self.use_settings()
@@ -385,10 +418,12 @@ class Simulator:
                 "name": self.settings["name"], "version": VERSION, "board": "simulator",
                 "uptime": int(now - self.started), "reset": self.reset, "time": int(now), "clock": "network",
                 "story": STORIES[self.lib.drift_story(self.display)], "place": PLACES[self.lib.drift_place(self.display)],
-                "brightness": round(self.lib.drift_brightness(self.display) * self.settings["brightness"], 3),
+                "brightness": round(self.light(), 3), **({"test": self.test} if self.test != "none" else {}),
+                "starts": {"all": self.starts, "bad": 0, "last_bad": ""},
                 "diving": self.lib.drift_diving(self.display), "quiet": self.lib.drift_quiet(self.display),
                 "frames": {"rate": round(self.rate, 1), "slowest_ms": round(self.slowest, 1)},
                 "wifi": {"signal": -61, "joins": 1},
+                "memory": {"free": 143000, "least": 121000, "largest": 65000, "outside": 14_000_000},
                 "room": {"temp": 21.8 if self.settings["metric"] else 71.2, "humidity": 41, "light": round(self.lux), "someone": True},
                 "senses": {"knob": True, "light": True, "presence": True, "climate": True, "clock": True},
                 "feeds": {name: {**answered, "tries": 0, "error": ""} for name in feeds},
@@ -409,7 +444,7 @@ class Handler(BaseHTTPRequestHandler):
     ANSWERS = {
         "GET /": "page", "GET /hello": "hello", "GET /view": "view", "GET /networks": "networks",
         "GET /state": "state", "GET /screen": "screen", "GET /settings": "settings", "PUT /settings": "change",
-        "POST /signal": "signal", "POST /gesture": "gesture", "POST /update": "update", "POST /restart": "restart",
+        "POST /signal": "signal", "POST /gesture": "gesture", "GET /history": "history", "POST /test": "test", "POST /update": "update", "POST /restart": "restart",
     }
 
     def answer(self) -> None:
@@ -531,6 +566,22 @@ class Handler(BaseHTTPRequestHandler):
         if do not in ("turn", "press", "hold") or not (_is(steps, int) and steps and -20 <= steps <= 20):
             raise Problem(400, 'A gesture is {"do":"turn","steps":1}, {"do":"press"} or {"do":"hold"}.')
         self.sim.gesture(do, steps)
+        self.reply(204)
+
+    def history(self) -> None:
+        after = parse_qs(urlsplit(self.path).query).get("after", ["0"])[0]
+        new = [r for r in self.sim.rows if r[0] > int(after if after.isdecimal() else 0)]
+        self.reply(200, {"start": self.sim.starts, "more": len(new) > MOST_ROWS, "rows": new[:MOST_ROWS]})
+
+    def test(self) -> None:
+        t = self.json()
+        show, minutes = (t.get("show"), t.get("minutes", 5)) if isinstance(t, dict) else (None, 5)
+        if not _between(0.1, 60)(minutes):
+            raise Problem(400, "A test lasts from 0.1 to 60 minutes.")
+        if show not in TESTS:
+            raise Problem(400, "The tests are panels, white, dark, off, and none to stop.")
+        with self.sim.lock:
+            self.sim.test, self.sim.test_until = show, time.monotonic() + minutes * 60
         self.reply(204)
 
     def update(self) -> None:

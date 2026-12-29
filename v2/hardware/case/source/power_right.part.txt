@@ -1,25 +1,25 @@
 partdown 3
 part "Power lead, right panel" {
   // Red is plus, black is minus. Ring terminals under the board's two screws, and a plug in the panel's own power socket.
-  // rough: find out which screw is plus on the real board, with a meter. The panel's socket is a guess.
+  // rough: which screw is plus comes from the maker's photo: 5V is next to the USB ports, GND is the other one. The panel's socket is a guess.
   bought
   designation "Panel power lead with its 4-pin plug, 0.75 mm2, usually in the panel's box, trimmed to 35 cm, with two M3 ring terminals"
   mass 14 g
   color "#c8322b"
-  sketch minus_ring_plan on xz(-27.65 mm) { minus_ring = circle(d: 6.2 mm, center: [-146.1 mm, 28.25 mm]) - circle(d: 3.2 mm, center: [-146.1 mm, 28.25 mm]) }
-  minus_ring = extrude(minus_ring_plan, 0.8 mm, down: true)
-  sketch minus_ring_tab_plan on xz(-27.65 mm) { minus_ring_tab = polygon([[-147.20 mm, 30.65 mm], [-147.20 mm, 32.05 mm], [-145.00 mm, 32.05 mm], [-145.00 mm, 30.65 mm]]) }
-  minus_ring_tab = extrude(minus_ring_tab_plan, 0.8 mm, down: true)
-  sketch minus_ring_neck on xz(-27.65 mm) { minus_ring_barrel = polygon([[-147.50 mm, 31.45 mm], [-147.50 mm, 35.05 mm], [-144.70 mm, 35.05 mm], [-144.70 mm, 31.45 mm]]) }
-  minus_ring_barrel = extrude(minus_ring_neck, 2.4 mm, down: true)
-  sketch plus_ring_plan on xz(-27.65 mm) { plus_ring = circle(d: 6.2 mm, center: [-103.55 mm, 28.25 mm]) - circle(d: 3.2 mm, center: [-103.55 mm, 28.25 mm]) }
+  sketch plus_ring_plan on xz(-27.65 mm) { plus_ring = circle(d: 6.2 mm, center: [-146.1 mm, 28.25 mm]) - circle(d: 3.2 mm, center: [-146.1 mm, 28.25 mm]) }
   plus_ring = extrude(plus_ring_plan, 0.8 mm, down: true)
-  sketch plus_ring_tab_plan on xz(-27.65 mm) { plus_ring_tab = polygon([[-104.65 mm, 30.65 mm], [-104.65 mm, 32.05 mm], [-102.45 mm, 32.05 mm], [-102.45 mm, 30.65 mm]]) }
+  sketch plus_ring_tab_plan on xz(-27.65 mm) { plus_ring_tab = polygon([[-147.20 mm, 30.65 mm], [-147.20 mm, 32.05 mm], [-145.00 mm, 32.05 mm], [-145.00 mm, 30.65 mm]]) }
   plus_ring_tab = extrude(plus_ring_tab_plan, 0.8 mm, down: true)
-  sketch plus_ring_neck on xz(-27.65 mm) { plus_ring_barrel = polygon([[-104.95 mm, 31.45 mm], [-104.95 mm, 35.05 mm], [-102.15 mm, 35.05 mm], [-102.15 mm, 31.45 mm]]) }
+  sketch plus_ring_neck on xz(-27.65 mm) { plus_ring_barrel = polygon([[-147.50 mm, 31.45 mm], [-147.50 mm, 35.05 mm], [-144.70 mm, 35.05 mm], [-144.70 mm, 31.45 mm]]) }
   plus_ring_barrel = extrude(plus_ring_neck, 2.4 mm, down: true)
-  red = tube(along: [[-103.55 mm, 28.85 mm, 34.25 mm], [-103.55 mm, 28.85 mm, 36.20 mm], [-91.00 mm, 28.00 mm, 36.20 mm], [-86.50 mm, 26.00 mm, 23.00 mm], [-82.00 mm, 25.45 mm, 22.70 mm], [52.00 mm, 25.45 mm, 22.70 mm], [70.00 mm, 32.00 mm, 12.00 mm], [77.15 mm, 35.60 mm, 3.00 mm], [77.15 mm, 35.40 mm, 0.00 mm], [77.15 mm, 29.00 mm, 0.00 mm]], d: 2.2 mm, bend: 1.5 mm)
-  black = tube(along: [[-146.10 mm, 28.85 mm, 34.25 mm], [-146.10 mm, 28.85 mm, 37.25 mm], [-146.10 mm, 28.40 mm, 39.50 mm], [-143.00 mm, 27.20 mm, 41.60 mm], [-91.00 mm, 26.60 mm, 41.60 mm], [-83.00 mm, 26.20 mm, 31.00 mm], [-77.00 mm, 25.45 mm, 25.00 mm], [54.00 mm, 25.45 mm, 25.00 mm], [75.00 mm, 33.00 mm, 15.00 mm], [83.15 mm, 36.00 mm, 3.00 mm], [83.15 mm, 35.40 mm, 0.00 mm], [83.15 mm, 29.00 mm, 0.00 mm]], d: 2.2 mm, bend: 1.5 mm)
+  sketch minus_ring_plan on xz(-27.65 mm) { minus_ring = circle(d: 6.2 mm, center: [-103.55 mm, 28.25 mm]) - circle(d: 3.2 mm, center: [-103.55 mm, 28.25 mm]) }
+  minus_ring = extrude(minus_ring_plan, 0.8 mm, down: true)
+  sketch minus_ring_tab_plan on xz(-27.65 mm) { minus_ring_tab = polygon([[-104.65 mm, 30.65 mm], [-104.65 mm, 32.05 mm], [-102.45 mm, 32.05 mm], [-102.45 mm, 30.65 mm]]) }
+  minus_ring_tab = extrude(minus_ring_tab_plan, 0.8 mm, down: true)
+  sketch minus_ring_neck on xz(-27.65 mm) { minus_ring_barrel = polygon([[-104.95 mm, 31.45 mm], [-104.95 mm, 35.05 mm], [-102.15 mm, 35.05 mm], [-102.15 mm, 31.45 mm]]) }
+  minus_ring_barrel = extrude(minus_ring_neck, 2.4 mm, down: true)
+  red = tube(along: [[-146.10 mm, 28.85 mm, 34.25 mm], [-146.10 mm, 28.85 mm, 37.25 mm], [-146.10 mm, 28.40 mm, 39.50 mm], [-143.00 mm, 27.20 mm, 41.60 mm], [-91.00 mm, 26.60 mm, 41.60 mm], [-83.00 mm, 26.20 mm, 31.00 mm], [-77.00 mm, 25.45 mm, 25.00 mm], [54.00 mm, 25.45 mm, 25.00 mm], [75.00 mm, 33.00 mm, 15.00 mm], [83.15 mm, 36.00 mm, 3.00 mm], [83.15 mm, 35.40 mm, 0.00 mm], [83.15 mm, 29.00 mm, 0.00 mm]], d: 2.2 mm, bend: 1.5 mm)
+  black = tube(along: [[-103.55 mm, 28.85 mm, 34.25 mm], [-103.55 mm, 28.85 mm, 36.20 mm], [-91.00 mm, 28.00 mm, 36.20 mm], [-86.50 mm, 26.00 mm, 23.00 mm], [-82.00 mm, 25.45 mm, 22.70 mm], [52.00 mm, 25.45 mm, 22.70 mm], [70.00 mm, 32.00 mm, 12.00 mm], [77.15 mm, 35.60 mm, 3.00 mm], [77.15 mm, 35.40 mm, 0.00 mm], [77.15 mm, 29.00 mm, 0.00 mm]], d: 2.2 mm, bend: 1.5 mm)
   sketch plug_plan on xz(-19.75 mm) { plug = rect(15 mm, 8 mm, center: [80.15 mm, 0]) }
   plug = extrude(plug_plan, 9.4 mm, down: true)
   sketch tie_0_plan on yz(-75.25 mm) { tie_0 = rect(7 mm, 8.2 mm, center: [24.1 mm, 24.9 mm]) - rect(5.2 mm, 6.4 mm, center: [24.1 mm, 24.9 mm]) }

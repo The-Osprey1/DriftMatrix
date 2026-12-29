@@ -1,5 +1,8 @@
 CONFIG_DRIFT_BOARD_WAVESHARE=y
-# The board has 32 MB. Everything lives in the first 16.
+# The module is an ESP32-S3-WROOM-2-N32R16V: its 32 MB of flash has eight data
+# lines. Everything lives in the first 16 MB.
+CONFIG_ESPTOOLPY_OCT_FLASH=y
+CONFIG_ESPTOOLPY_FLASH_SAMPLE_MODE_STR=y
 CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_16mb.csv"
 CONFIG_SPIRAM_MODE_OCT=y

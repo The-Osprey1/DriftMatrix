@@ -3,6 +3,7 @@
 
 #include "drift/display.h"
 #include "drift/feeds.h"
+#include "drift/test_card.h"
 
 #ifdef _WIN32
 #define API extern "C" __declspec(dllexport)
@@ -21,6 +22,12 @@ API void drift_free(Display* d) { delete d; }
 
 API void drift_frame(Display* d, double now, float dt, uint8_t* rgb) {
   memcpy(rgb, d->frame(now, dt).c.px, drift::kWidth * drift::kHeight * 3);
+}
+
+API void drift_test_card(double seconds, uint8_t* rgb) {
+  static drift::Canvas card;
+  drift::test_card(card, seconds);
+  memcpy(rgb, card.px, sizeof card.px);
 }
 
 // All or nothing: the facts change only when every signal was understood.

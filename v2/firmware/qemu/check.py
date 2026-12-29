@@ -159,14 +159,28 @@ def main():
         many = [{"type": "note", "text": f"note {i}, with \"quotes\" and [brackets]"} for i in range(16)]
         check("takes sixteen at once and refuses seventeen", post(many)[0] == 204 and post(many + many[:1])[0] == 400)
         gesture = lambda what: ask("POST", "/gesture", what, key, "harbour.local")[0]
-        for _ in range(4):
-            gesture({"do": "press"})
+        # How many facts are waiting to be shown depends on how fast the emulator is.
+        until("lets go of what it shows when pressed", lambda: state()["story"] == "idle" or gesture({"do": "press"}) != 204, 30, state)
         check("turns the knob", gesture({"do": "turn", "steps": 2}) == 204)
-        until("and sinks to the Deep", lambda: state()["place"] == "deep", 10)
+        until("and sinks to the Deep", lambda: state()["place"] == "deep", 10, state)
         check("refuses a gesture it does not know", gesture({"do": "dance"}) == 400)
         status, picture = ask("GET", "/screen", key=key, host="harbour.local")
         check("sends its picture", status == 200 and len(picture) == 128 * 32 * 3 and max(picture) > 100)
         (BUILD / "screen.rgb").write_bytes(picture)
+
+        test = lambda what: ask("POST", "/test", what, key, "harbour.local")
+        check("shows the test picture", test({"show": "panels", "minutes": 0.2})[0] == 204)
+        until("with red, green and blue in their places", lambda: (p := ask("GET", "/screen", key=key, host="harbour.local")[1]) and
+              [p[(y * 128 + 60) * 3:(y * 128 + 60) * 3 + 3] for y in (12, 20, 28)] == [b"\xff\0\0", b"\0\xff\0", b"\0\0\xff"], 10)
+        check("and says that it does", state()["test"] == "panels")
+        until("goes back to the world by itself", lambda: "test" not in state(), 40)
+        check("goes dark and stops the signals", test({"show": "off"})[0] == 204 and state()["test"] == "off" and state()["brightness"] == 0)
+        check("and comes back", test({"show": "none"})[0] == 204 and "test" not in state())
+        check("refuses a test it does not know", test({"show": "smoke"})[0] == 400 and test({"show": "white", "minutes": 600})[0] == 400)
+        panels = {"turned": False, "swapped": True}
+        status, data = ask("PUT", "/settings", {"panels": panels}, key, "harbour.local")
+        check("turns the panels and swaps their colours", status == 200 and json.loads(data)["panels"] == panels | {"chip": "plain"})
+        check("refuses a panel chip it does not know", ask("PUT", "/settings", {"panels": {"chip": "potato"}}, key, "harbour.local")[0] == 400)
 
         before = state()["memory"]
         for _ in range(60):
@@ -174,6 +188,11 @@ def main():
             post({"type": "computer", "cpu": 50, "gpu": 20, "memory": 40})
         after = state()["memory"]
         check("uses no more memory after 120 requests", after["free"] > before["free"] - 4096, f"{before['free']:,} then {after['free']:,} bytes free")
+        history = lambda after=0: json.loads(ask("GET", f"/history?after={after}", key=key, host="harbour.local")[1])
+        rows = until("keeps a row of history every minute", lambda: len(r := history()["rows"]) > 1 and r, 150)
+        check("with uptime, time, memory and speed", len(rows[0]) == 11 and rows[1][0] - rows[0][0] in range(59, 75) and all(r[2] >= r[3] > 0 and r[6] > 0 for r in rows), rows[1])
+        check("and gives only what is new", [r[0] for r in history(rows[0][0])["rows"]][0] == rows[1][0] and history(10**9)["rows"] == [])
+        starts = state()["starts"]
         check("refuses a firmware that is not one", ask("POST", "/update", b"\x00" * 5000, key, "harbour.local")[0] == 400)
         status, data = ask("GET", "/state", key=key, host="harbour.local")
         print(json.dumps(json.loads(data), indent=1))
@@ -185,6 +204,10 @@ def main():
         machine.wait_for(r"joined by cable", 60, mark)
         now = json.loads(ask("GET", "/settings", key=key, host="harbour.local")[1])
         check("keeps its key and settings through a restart", again == key and now["name"] == "harbour" and now["tide_station"] == "9413450")
+        check("keeps the way the panels hang", now["panels"] == panels | {"chip": "plain"})
+        check("counts its starts", state()["starts"] == starts | {"all": starts["all"] + 1}, state()["starts"])
+        check("takes another panel chip", json.loads(ask("PUT", "/settings", {"panels": {"chip": "fm6126a"}}, key, "harbour.local")[1])["panels"]["chip"] == "fm6126a")
+        until("and starts again to use it", lambda: machine.process.poll() is not None, 20)
         check("never stopped by itself", not re.search(r"Guru Meditation|abort\(\)|assert failed|Backtrace", machine.said()))
     print(f"All {passed} checks passed.")
 

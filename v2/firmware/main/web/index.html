@@ -238,6 +238,13 @@ dt{color:var(--soft)}
 <p>Choose an update file that you downloaded. The display keeps the new version only if it starts and reaches your Wi-Fi.</p>
 <label>Update file<input type="file" id="image" accept=".bin" required></label>
 <button class="btn go">Update</button></form></details>
+<details><summary>Set up the panels</summary><div class="fields">
+<p>Show the test picture and compare. Every word should be readable, and every bar should have the colour it names.</p>
+<div class="btns"><button class="btn go" data-test="panels">Show the test picture</button><button class="btn" data-test="none">Stop</button></div>
+<label class="row"><span>Turned round<small>Change this if the words are upside down.</small></span><input type="checkbox" data-set="panels.turned"></label>
+<label class="row"><span>Swap green and blue<small>Turn this on if GREEN is blue.</small></span><input type="checkbox" data-set="panels.swapped"></label>
+<label>Chip on the panels<select data-set="panels.chip"><option value="plain">The usual kind</option><option value="fm6126a">FM6126A or FM6124</option><option value="icn2038s">ICN2038S</option><option value="mbi5124">MBI5124</option><option value="dp3246">DP3246</option></select><small>If a panel stays dark or shows the wrong columns, try the others. The display starts again each time.</small></label>
+</div></details>
 <details><summary>Start it again</summary><div class="fields">
 <p>For when something looks stuck. Your settings stay as they are.</p>
 <button class="btn go" id="restart">Start it again</button></div></details>
@@ -653,6 +660,10 @@ $('rename').onsubmit = async () => {
  go('moved');
  $('now').textContent = '';
  $('moved').querySelector('h2').focus();
+};
+document.onclick = ({target: b}) => {
+ const what = b.dataset.test;
+ if (what) run(() => ask('/test', 'POST', {show: what, minutes: 5}), what == 'none' ? 'Back to the world' : 'The test picture stays for five minutes');
 };
 const goodbye = async (work, words) => { if (await run(work, words)) excuse = words; };
 $('restart').onclick = () => goodbye(() => ask('/restart', 'POST'), 'It is starting again');

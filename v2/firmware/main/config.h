@@ -5,8 +5,33 @@
 
 #include "drift/display.h"
 #include "drift/json.h"
+#include "sdkconfig.h"
 
 namespace config {
+
+// The driver chip on the panels: 0 is the usual kind.
+constexpr const char* kPanelChips[] = {"plain", "fm6126a", "icn2038s", "mbi5124", "dp3246"};
+#if CONFIG_DRIFT_PANEL_CHIP_FM6126A
+constexpr int kPanelChip = 1;
+#elif CONFIG_DRIFT_PANEL_CHIP_ICN2038S
+constexpr int kPanelChip = 2;
+#elif CONFIG_DRIFT_PANEL_CHIP_MBI5124
+constexpr int kPanelChip = 3;
+#elif CONFIG_DRIFT_PANEL_CHIP_DP3246
+constexpr int kPanelChip = 4;
+#else
+constexpr int kPanelChip = 0;
+#endif
+#if CONFIG_DRIFT_PANEL_INPUT_ON_LEFT
+constexpr bool kPanelsTurned = true;
+#else
+constexpr bool kPanelsTurned = false;
+#endif
+#if CONFIG_DRIFT_PANEL_SWAP_GREEN_BLUE
+constexpr bool kPanelsSwapped = true;
+#else
+constexpr bool kPanelsSwapped = false;
+#endif
 
 constexpr int kKeyLength = 14;  // "6FQ2-9KTM-XW4B"
 
@@ -26,6 +51,8 @@ struct Config {
   char tide_station[12] = "";
   bool alerts = true, quakes = true;
   char time_servers[2][40] = {"time.cloudflare.com", "time.google.com"};
+  int panel_chip = kPanelChip;         // an int, so that it starts where older records end
+  bool panels_turned = kPanelsTurned, panels_swapped = kPanelsSwapped;
 };
 
 void begin();

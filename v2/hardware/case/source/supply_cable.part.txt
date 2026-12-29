@@ -1,7 +1,7 @@
 partdown 3
 part "Power cable" {
   // The supply's own cable. Its plug goes straight in through the left end.
-  // rough: which of the two ports takes only power must be read off the board.
+  // It is the port marked POWER, the lower one of the two in this case.
   bought
   designation "Comes with the power supply"
   mass 8 g

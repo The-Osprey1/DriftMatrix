@@ -1,6 +1,7 @@
 #include "web.h"
 
 #include <cstring>
+#include <iterator>
 
 #include "board.h"
 #include "config.h"
@@ -15,6 +16,7 @@
 #include "esp_ota_ops.h"
 #include "esp_timer.h"
 #include "feeds.h"
+#include "history.h"
 #include "lwip/sockets.h"
 #include "mail.h"
 #include "senses.h"
@@ -191,6 +193,38 @@ esp_err_t post_gesture(httpd_req_t* req) {
   return done(req);
 }
 
+const char* const kTests[] = {"none", "panels", "white", "dark", "off"};
+
+esp_err_t post_test(httpd_req_t* req) {
+  Json j = Json::parse(body, strlen(body)), what = j["show"], minutes = j["minutes"];
+  double m = minutes.ok() ? minutes.number(0) : 5;
+  if (!(m >= 0.1 && m <= 60)) return refuse(req, HTTPD_400, "A test lasts from 0.1 to 60 minutes.");
+  for (int i = 0; i < int(std::size(kTests)); i++) {
+    if (!what.is(kTests[i])) continue;
+    stage::test(stage::Test(i), float(m * 60));
+    return done(req);
+  }
+  return refuse(req, HTTPD_400, "The tests are panels, white, dark, off, and none to stop.");
+}
+
+// One row a minute, as many as fit in one answer.
+esp_err_t get_history(httpd_req_t* req) {
+  static history::Row rows[30];
+  char query[32] = "", after[12] = "0";
+  if (httpd_req_get_url_query_str(req, query, sizeof query) == ESP_OK) httpd_query_key_value(query, "after", after, sizeof after);
+  bool more = false;
+  int n = history::copy(strtoul(after, nullptr, 10), rows, std::size(rows), more);
+  Writer w(reply, sizeof reply);
+  w.put("{\"start\":%u,\"more\":%s,\"rows\":[", unsigned(device::starts().all), w.truth(more));
+  for (int i = 0; i < n; i++) {
+    const history::Row& r = rows[i];
+    w.put("%s[%u,%u,%u,%u,%u,%u,%.1f,%.1f,%d,%u,%u]", i ? "," : "", unsigned(r.up), unsigned(r.time), unsigned(r.free), unsigned(r.least), unsigned(r.largest),
+          unsigned(r.outside), r.rate, r.slowest_ms, r.signal, unsigned(r.joins), unsigned(r.light));
+  }
+  w.put("]}");
+  return say(req, reply);
+}
+
 esp_err_t get_state(httpd_req_t* req) {
   static const char* const kStories[] = {"idle", "welcome", "media", "event", "focus", "message", "quake", "alert", "notice"};
   static const char* const kPlaces[] = {"moon", "sky", "shore", "reef", "deep"};
@@ -208,11 +242,14 @@ esp_err_t get_state(httpd_req_t* req) {
   if (wall::known()) w.put(",\"time\":%.0f", wall::now());
   w.put(",\"clock\":\"%s\",\"story\":\"%s\",\"place\":\"%s\",\"diving\":%s,\"brightness\":%.2f,\"quiet\":%s", wall::source(), kStories[int(story)], kPlaces[int(place)],
         w.truth(diving), h.brightness, w.truth(quiet));
+  device::Starts starts = device::starts();
+  w.put(",\"starts\":{\"all\":%u,\"bad\":%u,\"last_bad\":\"%s\"}", unsigned(starts.all), unsigned(starts.bad), starts.last_bad);
+  if (h.test != stage::Test::None) w.put(",\"test\":\"%s\"", kTests[int(h.test)]);
   w.put(",\"amps\":%.1f,\"frames\":{\"rate\":%.1f,\"slowest_ms\":%.1f}", h.amps, h.rate, h.slowest_ms);
   if (wifi::joined()) w.put(",\"wifi\":{\"signal\":%d,\"joins\":%d}", wifi::signal(), wifi::joins());
   constexpr uint32_t kInside = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
-  w.put(",\"memory\":{\"free\":%u,\"least\":%u,\"largest\":%u}", unsigned(heap_caps_get_free_size(kInside)), unsigned(heap_caps_get_minimum_free_size(kInside)),
-        unsigned(heap_caps_get_largest_free_block(kInside)));
+  w.put(",\"memory\":{\"free\":%u,\"least\":%u,\"largest\":%u,\"outside\":%u}", unsigned(heap_caps_get_free_size(kInside)), unsigned(heap_caps_get_minimum_free_size(kInside)),
+        unsigned(heap_caps_get_largest_free_block(kInside)), unsigned(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
   if (s.climate || s.light || s.presence) {
     w.put(",\"room\":{");
     const char* comma = "";
@@ -252,6 +289,7 @@ esp_err_t put_settings(httpd_req_t* req) {
   }
 
   const char* wrong = nullptr;
+  int chip = config::get().panel_chip;
   config::Config now;
   bool stored = config::edit([&](config::Config& c) {
     wrong = config::change(j, c);
@@ -263,6 +301,8 @@ esp_err_t put_settings(httpd_req_t* req) {
   if (!stored) return refuse(req, HTTPD_500, "The settings could not be stored. Try again.");
   // The settings as they are read back name the network too. That changes nothing.
   if (net.ok() && (password.ok() || strcmp(new_ssid, now.ssid))) wifi::try_network(new_ssid, new_password);
+
+  if (now.panel_chip != chip) device::restart();  // the panels learn of their chip at the start
 
   size_t size = config::write(now, reply, sizeof reply);
   if (new_key || guest) snprintf(reply + size - 1, sizeof reply - size, ",\"key\":\"%s\"}", now.key);
@@ -358,6 +398,8 @@ const Route kRoutes[] = {
     {"/signal", HTTP_POST, false, post_signal},
     {"/gesture", HTTP_POST, false, post_gesture},
     {"/state", HTTP_GET, false, get_state},
+    {"/history", HTTP_GET, false, get_history},
+    {"/test", HTTP_POST, false, post_test},
     {"/screen", HTTP_GET, false, get_screen},
     {"/settings", HTTP_GET, false, get_settings},
     {"/settings", HTTP_PUT, false, put_settings},

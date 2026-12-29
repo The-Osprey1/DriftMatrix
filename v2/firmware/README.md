@@ -20,8 +20,13 @@ The first build downloads the panel library, version 3.1.3.
 
 ## Put it on the board
 
-Connect the board to the PC by USB. **Unplug the panels' own power first.** The
-board must have one power source at a time.
+The easy way on Windows, without the build tools, is the
+[table test](../docs/table-test/table-test.md): it loads the finished files, shows a
+test picture and records how the board is doing. With the build tools:
+
+Connect the socket marked **USB** to the PC. **Take the panels' power wires off the
+board first,** or they draw their power through the PC. The board must have one power
+source at a time.
 
 ```
 cd v2/firmware
@@ -43,6 +48,10 @@ back by itself if the new one does not start or cannot reach the network.
 
 After that, the settings are at `http://driftmatrix.local`.
 
+If the panels show the picture upside down, with green and blue swapped, or not at
+all, open "Set up the panels" on that page. It shows a test picture and has a switch
+for each of these.
+
 To choose another Wi-Fi without the settings page, hold the knob while the
 display starts and keep holding until it shows its own network again.
 
@@ -51,7 +60,8 @@ display starts and keep holding until it shows its own network again.
 | File | What it does |
 | --- | --- |
 | `main/stage.cpp` | Draws 40 pictures a second and hands them to the panels |
-| `main/panel.cpp` | Drives the panels and keeps the current under a limit |
+| `main/panel.cpp` | Drives the panels, turns the picture to suit them, and keeps the current under a limit |
+| `main/history.cpp` | A row every minute, for a week: speed, free memory, signal and lamps |
 | `main/mail.h` | The only way into the engine from another task |
 | `main/feeds.cpp` | Weather, air, warnings, earthquakes and tides |
 | `main/web.cpp`, `main/web/index.html` | The requests in `../docs/protocol.md`, and the settings page |
@@ -59,7 +69,7 @@ display starts and keep holding until it shows its own network again.
 | `main/senses.cpp` | Knob, light, presence, temperature and the clock chip |
 | `main/wall_clock.cpp` | The time, from the network or the clock chip |
 | `main/config.cpp` | Settings that survive a power cut |
-| `main/device.cpp` | Restarts, updates, and a plain clock after repeated crashes |
+| `main/device.cpp` | Restarts and their count, updates, and a plain clock after repeated crashes |
 
 ## Check it in the emulator
 
