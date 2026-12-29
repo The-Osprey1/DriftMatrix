@@ -1,0 +1,12 @@
+partdown 3
+part "Set screw" {
+  bought
+  designation "ISO 4029 M3 x 5 set screw"
+  material "304 stainless"
+  color "#8f9296"
+  sketch plan on xy { rod = circle(d: 3 mm) }
+  rod = extrude(plan, 5 mm)
+  sketch key_plan on rod.top { key = ngon(6, across: 1.5 mm) }
+  key = cut(key_plan, depth: 1.6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

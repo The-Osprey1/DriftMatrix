@@ -1,6 +1,6 @@
 partdown 3
 part "Small speaker" {
-  // rough: comes with the display board. Its size isn't published, so this is a guess. It sits on the back panel's slots with foam tape.
+  // rough: comes with the display board. Its size isn't published, so this is a guess. It sits on the back's slots with foam tape.
   bought
   designation "8 ohm speaker, supplied with the display board"
   mass 8 g

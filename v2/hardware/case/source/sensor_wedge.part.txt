@@ -1,8 +1,8 @@
 partdown 3
 part "Presence wedge" {
-  // Optional. Holds the presence sensor behind the modules, tilted so that it looks up and forward over them, through the wooden top.
-  // Stuck to the back panel with foam tape. Print it on its side.
-  use f = part("frame_half.part")
+  // Optional. Holds the presence sensor behind the modules, tilted so that it looks up and forward over them, through the top.
+  // Stuck to the back with foam tape. Print it on its side.
+  use f = part("front_tray.part")
   material "PETG"
   color "#211d1a"
   made by print(walls: 3, infill: 20)

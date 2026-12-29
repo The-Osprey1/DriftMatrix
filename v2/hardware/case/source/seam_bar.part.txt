@@ -1,7 +1,7 @@
 partdown 3
 part "Joining bar" {
   // A flat bar across the middle, behind the inner frame. The modules' own screws hold it, so it ties both halves of the frame together.
-  use f = part("frame_half.part")
+  use f = part("front_tray.part")
   material "PETG"
   color "#211d1a"
   made by print(walls: 4, infill: 60)

@@ -1,7 +1,7 @@
 partdown 3
 part "Brass post" {
-  // Stands between the inner frame and the back panel
-  use f = part("frame_half.part")
+  // Stands between the front and back halves
+  use f = part("front_tray.part")
   bought
   designation "M3 brass standoff, threaded at both ends, {length:mm} mm"
   material "360 brass"

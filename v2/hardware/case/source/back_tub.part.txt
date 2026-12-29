@@ -1,0 +1,78 @@
+partdown 3
+part "Back half" {
+  // The back of the case: a shallow tub that carries the knob and the sensors. Eight screws free it, and it lifts straight off with the brackets left in place.
+  // Drawn whole and split away from the front's own seam, so that the longer piece ties both front halves together. Print it with its back on the bed.
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#e9e2d2"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  param piece: count = 0 in 0..1 "Which piece (0 left, 1 right)"
+  param thick = 4 mm in 3..5 mm "Thickness of the back"
+  param pitch = 8 mm in 7.8..8.2 mm "Between air slots"
+  param slot_w = 2.6 mm in 2..3 mm "Air slots"
+  // rough: the collar is the usual M7 one of this kind of encoder. Check it on the real board.
+  param collar = 7.4 mm in 7.1..9.5 mm "Hole for the encoder's collar"
+  // why: the knob's nut hides in this well, and the shaft ends inside the knob. Change it if the real shaft isn't 20 mm.
+  param well = 5 mm in 0..8 mm "How deep the knob's nut sits"
+  param knob_x = 120 mm in 110..126 mm "Knob, from the middle"
+  let floor = 3.2 mm
+  let split_x = -42 mm
+  let y0 = f.panel_seat
+  let y1 = y0 + thick
+  let knob_y = 39 mm
+  let shoulder_z = f.case_z - well - floor
+
+  sketch plan on xz(-y1) { shell = rect(2 * f.out_x, 2 * f.out_z, corner: f.round) }
+  shell = extrude(plan, y1 - f.back)
+  back_edge = chamfer(edges(shell.start, shell.sides), 1.2 mm)
+  seam_line = chamfer(edges(shell.end, shell.sides), 0.6 mm)
+  sketch room_plan on xz(-f.back) { room = rect(f.open_w, f.open_h, corner: f.round - f.wall) }
+  room = cut(room_plan, depth: y0 - f.back)
+
+  // The knob's well. The block under it reaches the back, so it prints without supports.
+  sketch boss_plan on xy(f.case_z - 1 mm) { boss = circle(d: 24 mm, center: [knob_x, knob_y]) + rect(24 mm, y0 + 1 mm - knob_y, center: [knob_x, (knob_y + y0 + 1 mm) / 2]) }
+  boss = extrude(boss_plan, f.case_z - 1 mm - shoulder_z, down: true)
+  sketch well_plan on xy(f.case_z + 1 mm) { well = circle(d: 18 mm, center: [knob_x, knob_y]) }
+  well_cut = cut(well_plan, depth: well + 1 mm)
+  sketch bore_plan on xy(f.case_z + 1 mm) { bores = circle(d: collar, center: [knob_x, knob_y]) }
+  collar_bore = cut(bore_plan, depth: well + floor + 2 mm)
+  // Lets the light sensor see out
+  sketch light_plan on xy(f.case_z + 1 mm) { light = circle(d: 3.2 mm, center: [-knob_x, knob_y]) }
+  light_bore = cut(light_plan, depth: f.wall + 2 mm)
+
+  // Tongues that reach into the front half
+  let t0 = f.back - 3 mm
+  let tz = f.open_h / 2
+  sketch tongue_plan on yz(f.tongue_x[0]) { tongue = polygon([[t0, tz - 1.8 mm], [f.back + 6 mm, tz - 1.8 mm], [f.back + 8.5 mm, tz + 0.7 mm], [f.back + 0.8 mm, tz + 0.7 mm], [f.back + 0.8 mm, tz], [t0, tz]]) }
+  tongue = extrude(tongue_plan, 12 mm, both: true)
+  more_tongues = repeat(tongue, at: [[f.tongue_x[0], 0, 0], [f.tongue_x[1], 0, 0], [f.tongue_x[2], 0, 0]])
+  low_tongues = mirror(tongue + more_tongues, across: xy)
+
+  // Open to the front, so the back slides off past the bracket anchors
+  sketch notch_plan on xy(-f.case_z - 1 mm) { notches = repeat(rect(26 mm, 29.4 mm), at: [[100 mm, f.back + 14.3 mm], [-100 mm, f.back + 14.3 mm]]) }
+  anchor_notches = cut(notch_plan, depth: 2 * f.wall + 3 mm, both: true)
+
+  // Warm air leaves at the top, and cool air comes in at the bottom
+  sketch slot_plan on xz(-y1) {
+    up = slot(from: [0, 17 mm], to: [0, 38 mm], width: slot_w)
+    down = slot(from: [0, -28 mm], to: [0, -16 mm], width: slot_w)
+    one = up + down
+    left = repeat(one, at: row(from: [-18 * pitch, 0], to: [-8 * pitch, 0], count: 11))
+    right = repeat(one, at: row(from: [-3 * pitch, 0], to: [18 * pitch, 0], count: 22))
+  }
+  air_slots = cut(slot_plan)
+  // The supply's own plug goes through here
+  sketch cable_plan on xz(-y1) { cable = slot(from: [-73 mm, -36 mm], to: [-66 mm, -36 mm], width: 8.5 mm) }
+  cable_hole = cut(cable_plan)
+  screw_bores = hole(shell.start, at: f.panel_screws, d: 3.4 mm)
+  seam = split(by: yz(split_x), half: piece)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [[-104 mm, 62 mm][piece], y1, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame screw_mouths = place(shell.start, at: f.panel_screws)
+  frame post_heads = place(room.floor, at: f.panel_screws)
+  frame speaker_place = place(origin: [60 mm, y0, -20 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame shoulder = place(origin: [knob_x, knob_y, shoulder_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame light_seat = place(origin: [-knob_x, knob_y, f.open_h / 2 - 3.9 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,7 +1,7 @@
 partdown 3
 part "Diffuser film" {
   // Frosted film on the back of the window, so the dots melt into soft squares
-  use f = part("frame_half.part")
+  use f = part("front_tray.part")
   material "PET film" (density: 1390 kg/m3)
   color "#e9e6df"
   bought

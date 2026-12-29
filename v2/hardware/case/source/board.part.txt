@@ -1,7 +1,7 @@
 partdown 3
 part "Display board" {
   // rough: a stand-in for the Waveshare ESP32-S3-RGB-Matrix (50 x 42 mm). Where its socket sits on it is a guess. Measure it.
-  use body = part("frame_half.part")
+  use body = part("front_tray.part")
   bought
   designation "Waveshare ESP32-S3-RGB-Matrix, plugs onto the LED module"
   mass 25 g

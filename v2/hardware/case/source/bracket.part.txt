@@ -3,7 +3,7 @@ part "Bracket" {
   // One of two identical brackets under the case. On a desk its front lip and its heel are the feet, and lean the case back.
   // On a monitor the lip hooks over the front edge and the leg presses against the back. Nothing has to be swapped.
   // Print it lying on its side, so that its layers run along the lip and can't peel off.
-  use f = part("frame_half.part")
+  use f = part("front_tray.part")
   material "PETG"
   color "#1b1816"
   made by print(walls: 4, infill: 60)
@@ -15,7 +15,7 @@ part "Bracket" {
   param lip = 3 mm in 2.4..5 mm "Lip thickness"
   let screw_y = [33 mm, 47 mm]
   let pad = 1 mm
-  let zt = -f.wood_z
+  let zt = -f.case_z
   let zb = zt - thick
   // The desk, as a line through the heel, and the plastic 1 mm above it
   let slope = tan(f.lean)
@@ -23,7 +23,7 @@ part "Bracket" {
   let y_in = 4.5 mm
   let y_out = y_in - lip
   let hub_y = 74 mm
-  let hub_z = -44 mm
+  let hub_z = zt + 6.8 mm
   let hub_r = 8 mm
   let heel_a = 64 mm
   let heel_b = 82 mm

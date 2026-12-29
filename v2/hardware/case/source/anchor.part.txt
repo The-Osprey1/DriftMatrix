@@ -1,24 +1,24 @@
 partdown 3
 part "Bracket anchor" {
-  // An angle inside the case. It ties the inner frame to the brackets underneath, and holds the nuts for their screws, so the brackets come off without opening the case.
-  use f = part("frame_half.part")
+  // An angle inside the case. Its foot fills a notch in the bottom, and ties the front half to the bracket underneath, and holds the nuts for their screws, so the brackets come off without opening the case.
+  use f = part("front_tray.part")
   use bracket = part("bracket.part")
   material "PETG"
   color "#211d1a"
   made by print(walls: 4, infill: 60)
   or made by machine, material "6061-T6"
-  param thick = 5 mm in 4.6..6 mm "Foot thickness"
-  let z0 = -f.open_h / 2
+  param thick = 7 mm in 6.5..9 mm "Foot thickness"
+  let z0 = -f.case_z
   let y0 = f.back
   let y1 = f.panel_seat - 1.5 mm
-  sketch foot_plan on xy(z0) { foot = rect(28 mm, y1 - y0, center: [0, (y0 + y1) / 2]) }
+  sketch foot_plan on xy(z0) { foot = rect(25.4 mm, y1 - y0, center: [0, (y0 + y1) / 2]) }
   foot = extrude(foot_plan, thick)
-  sketch flange_plan on xz(-y0) { flange = rect(28 mm, 18 mm, center: [0, z0 + 9 mm]) }
+  sketch flange_plan on xz(-y0) { flange = rect(25.4 mm, 20.5 mm, center: [0, z0 + 10.25 mm]) }
   flange = extrude(flange_plan, 3 mm, down: true)
-  sketch rib_plan on yz(-14 mm) { rib = polygon([[y0, z0], [y1, z0], [y1, z0 + 7 mm], [y0 + 3 mm, z0 + 18 mm], [y0, z0 + 18 mm]]) }
-  rib_left = extrude(rib_plan, 2.4 mm)
-  sketch rib_plan_2 on yz(11.6 mm) { rib = polygon([[y0, z0], [y1, z0], [y1, z0 + 7 mm], [y0 + 3 mm, z0 + 18 mm], [y0, z0 + 18 mm]]) }
-  rib_right = extrude(rib_plan_2, 2.4 mm)
+  sketch rib_plan on yz(-12.7 mm) { rib = polygon([[y0, z0], [y1, z0], [y1, z0 + 9 mm], [y0 + 3 mm, z0 + 20.5 mm], [y0, z0 + 20.5 mm]]) }
+  rib_left = extrude(rib_plan, 2 mm)
+  sketch rib_plan_2 on yz(10.7 mm) { rib = polygon([[y0, z0], [y1, z0], [y1, z0 + 9 mm], [y0 + 3 mm, z0 + 20.5 mm], [y0, z0 + 20.5 mm]]) }
+  rib_right = extrude(rib_plan_2, 2 mm)
   // Six-sided pockets keep the nuts from turning
   sketch pocket_plan on xy(z0 + thick) { pockets = repeat(ngon(6, across: 5.7 mm), at: [[0, bracket.screw_y[0]], [0, bracket.screw_y[1]]]) }
   nut_pockets = cut(pocket_plan, depth: 2.6 mm)

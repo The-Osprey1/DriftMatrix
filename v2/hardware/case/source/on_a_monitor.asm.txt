@@ -7,6 +7,6 @@ assembly "On a monitor" {
   use monitor = part("monitor_top.part", thick: thick)
   use clock = assembly("main.asm", tail: 32.47 deg - asin(reach / 65.19 mm))
   joint stand = fixed(world, monitor.top_edge, same_way: true, offset_a: place(origin: [0, 0, 365 mm], z: [0, 0, 1]))
-  joint sits = fixed(monitor.top_edge, clock.frame_right.base, same_way: true, offset_a: place(origin: [0, -5.5 mm, 56.8 mm], z: [0, 0, 1]))
+  joint sits = fixed(monitor.top_edge, clock.front_right.base, same_way: true, offset_a: place(origin: [0, -5.5 mm, 53 mm], z: [0, 0, 1]))
   check no_collisions(sweep: [])
 }

@@ -1,7 +1,7 @@
 # The object
 
-A walnut box with a dark front, 341 mm wide and 102 mm high, with one knob and one
-power cable. It stands on a desk or sits on top of a monitor.
+A 3D printed case, 334 mm wide, 94 mm high and 58 mm deep, with one machined metal
+knob and one power cable. It stands on a desk or sits on top of a monitor.
 
 ![The finished clock, drawn from the model](case/front.jpg)
 
@@ -31,15 +31,16 @@ for 327 × 87 mm.
 
 For the case:
 
-- one planed walnut hobby board, 1/4 × 2-1/2 inch × 3 ft. All four sides of the
-  box come out of it
-- about 270 g of PETG, on a printer with a bed at least 210 mm wide
+- about 420 g of PETG, on a printer with a bed at least 220 mm wide
+- one round aluminum bar, 30 mm × 100 mm, for the knob. Until it is cut, any
+  push-on knob for a 6 mm shaft works. The set-up sheet is in
+  [`case/knob/`](case/knob/)
 - a sheet of frosted film for the back of the front, which softens the lamps
-- wood glue, removable foam tape and a water-based varnish
+- removable foam tape, and a four-pin plug and socket for the knob and sensors
 - two M4 bolts with wing nuts for the legs, and 2 m of 2 mm cord to secure the
   clock on a monitor
 
-The supply's own cable goes in through a notch in the back, so there is no
+The supply's own cable goes in through a hole in the back, so there is no
 separate socket.
 
 **Panels.** Waveshare shows this panel running from this board in
@@ -102,9 +103,8 @@ panels, each through its own power lead with the fuse in the common wire.
 ## Where things may sit
 
 - **Presence sensor:** metal blocks it, so it cannot sit behind the panels. It
-  has its own place on a wedge inside the back, looking up through the walnut top.
-  ⚠ Whether it sees you through 6 mm of wood is not tried. Test that before you
-  glue anything. The clock works without it.
+  has its own place on a wedge inside the back, looking up through the printed top.
+  ⚠ Whether it sees you through 3 mm of plastic is not tried. The clock works without it.
 - **Light sensor:** under a small hole in the top, not behind the dark front.
 - **Controller:** keep its antenna out from behind the panels where possible.
   Its module is rated for air up to 65 °C, so the case needs openings below and
@@ -125,7 +125,7 @@ panels, each through its own power lead with the fuse in the common wire.
 2. Add the second panel. Look for wrong colours, missing rows and sparkle.
 3. Measure the current with a bright daytime picture, a white picture and at
    night. Put the real number into `DRIFT_PANEL_WHITE_MA`.
-4. Hold the front in place at a few distances and pick the one you like. Look at
-   it at night too.
+4. The dark front can wait: the clock runs without it. When you have it, hold it in
+   place at a few distances and look at it at night too.
 5. Add the knob and the sensors, one at a time.
 6. Measure the panels, set the sizes in the case, and only then print and saw.

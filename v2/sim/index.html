@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DriftMatrix V2</title>
-<meta name="claude:search" content="A working simulator and design page for DriftMatrix V2, a wide pixel display for a desk that shows one living sea world. Turn the knob, change the hour and the weather, and send it messages, music or a storm warning. Deep teal page with a wooden LED clock at the top; also a smart clock concept, a pixel art aquarium and a parts list.">
+<meta name="claude:search" content="A working simulator and design page for DriftMatrix V2, a wide pixel display for a desk that shows one living sea world. Turn the knob, change the hour and the weather, and send it messages, music or a storm warning. Deep teal page with a black LED clock at the top; also a smart clock concept, a pixel art aquarium and a parts list.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -27,19 +27,18 @@ button,input{font:inherit;color:inherit}
 .head p{color:var(--foam);max-width:52ch}
 #glow{position:absolute;left:-8%;width:116%;top:0;height:100%;opacity:.38;pointer-events:none}
 .unit{position:relative;z-index:1}
-.knob{position:absolute;right:5.2%;bottom:calc(100% - 3px);width:9.4%;height:auto;aspect-ratio:32/17;border:0;padding:0;cursor:ns-resize;touch-action:none;border-radius:5px 5px 0 0;
- background:repeating-linear-gradient(90deg,#0003 0 1px,#fff0 1px 5px) var(--turn,0) 0,linear-gradient(90deg,#7e5a24,#d9ae5f 18%,#ffe9b4 34%,#c8974a 60%,#6d4b1c)}
-.knob::before{content:"";position:absolute;inset:auto -4% -3px;height:5px;background:#4b3312;border-radius:2px}
+.knob{position:absolute;right:9.9%;bottom:calc(100% + 1px);width:8.4%;height:auto;aspect-ratio:28/16;border:0;padding:0;cursor:ns-resize;touch-action:none;border-radius:22% 22% 2px 2px/16% 16% 2px 2px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='40' viewBox='0 0 11 40' preserveAspectRatio='none'%3E%3Cpath d='M4 33C2 25 3 20 5 15S8 8 7 -2' fill='none' stroke='%2323282b' stroke-opacity='.62' stroke-width='4.6' stroke-linecap='round'/%3E%3Cpath d='M6.6 33C4.6 25 5.6 20 7.6 15S10.6 8 9.6 -2' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E") var(--turn,0) 0/11px 100%,linear-gradient(90deg,#6c7378,#c9ced1 18%,#fbfcfc 34%,#aab1b5 62%,#5c6368)}
+.knob::before{content:"";position:absolute;inset:auto 38% -3px;height:4px;background:#3b4043}
 .knob.down{transform:translateY(3px)}
-.case{background:linear-gradient(#a8703f,#7a4a26 9%,#6a3f20 82%,#4a2a14);border-radius:clamp(7px,1.2vw,14px);padding:2.55% 3.4%;box-shadow:inset 0 1px 0 #ffd9a63d,0 26px 34px -18px #001a1cbf;position:relative}
-.case::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:.5;pointer-events:none;background:repeating-linear-gradient(.4deg,#3a1f0d42 0 1px,#0000 1px 7px),repeating-linear-gradient(-.7deg,#ffcf9414 0 2px,#0000 2px 13px)}
-.glass{position:relative;background:#050608;border-radius:clamp(3px,.5vw,6px);padding:.55%;box-shadow:inset 0 0 0 1px #000,0 1px 0 #ffd9a62e}
+.case{background:linear-gradient(#34343a,#1f1f23 6%,#19191c 90%,#0f0f11);border-radius:clamp(6px,1.6vw,20px);padding:2.1%;box-shadow:inset 0 1px 0 #ffffff24,0 -4px 0 -1px #e3dac6,0 26px 34px -18px #001a1cbf;position:relative}
+.glass{position:relative;background:#050608;border-radius:clamp(3px,.5vw,6px);padding:.55%;box-shadow:inset 0 0 0 1px #000,0 1px 0 #ffffff1f}
 #lamps{display:block;width:100%;aspect-ratio:4;border-radius:2px}
 .desk{background:linear-gradient(#3a2415,#23150b);margin:0 calc(-1*max(5vw,16px));margin-inline:calc(50% - 50vw);height:clamp(54px,8vw,104px);margin-top:-1px;position:relative;overflow:hidden}
 #mirror{position:absolute;left:50%;transform:translateX(-50%) scaleY(-1);top:0;width:min(1180px,90vw);height:100%;opacity:.42;-webkit-mask:linear-gradient(#0000,#000);mask:linear-gradient(#0000,#000)}
 
 /* the display again, small, while its controls are in sight and it is not */
-#mini{position:fixed;z-index:5;top:10px;left:50%;width:min(92vw,560px);transform:translate(-50%,-130%);transition:transform .25s;border:7px solid #6a3f20;border-radius:9px;background:#050608;box-shadow:0 12px 26px -8px #000a;pointer-events:none;box-sizing:content-box}
+#mini{position:fixed;z-index:5;top:10px;left:50%;width:min(92vw,560px);transform:translate(-50%,-130%);transition:transform .25s;border:7px solid #1f1f23;border-radius:9px;background:#050608;box-shadow:0 12px 26px -8px #000a;pointer-events:none;box-sizing:content-box}
 #mini.on{transform:translate(-50%,0)}
 
 /* controls */
@@ -81,14 +80,14 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:start}th,
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px 56px;margin-top:28px}
 .two ul{margin:10px 0 0;padding-left:20px}.two li{margin-bottom:8px}
 .small{font-size:14px;color:var(--soft);margin-top:16px}#object .small{color:#6a4f3a}
-@media(max-width:700px){.tall{grid-template-columns:minmax(0,1fr)}#map{max-width:320px}.case{padding:3% 3%}}
+@media(max-width:700px){.tall{grid-template-columns:minmax(0,1fr)}#map{max-width:320px}.case{padding:2.4%}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid #2b1a1033}.stack td,.stack td:last-child{border:0;padding:1px 0;text-align:start;white-space:normal}.stack td:first-child{font-weight:700}}
 </style>
 </head>
 <body>
 <section id="stage"><canvas id="glow" width="16" height="4" aria-hidden="true"></canvas>
 <div class="in">
-  <div class="head"><h1>DriftMatrix V2</h1><p>One living world, from the Moon to the sea floor, in a wooden box on your desk. This is the real engine running. Turn the brass knob.</p></div>
+  <div class="head"><h1>DriftMatrix V2</h1><p>One living world, from the Moon to the sea floor, in a box on your desk or your monitor. This is the real engine running. Turn the metal knob.</p></div>
   <div class="unit">
     <button class="knob" id="knob" aria-label="Knob. Arrow up rises, arrow down dives, Enter presses it"></button>
     <div class="case"><div class="glass"><canvas id="lamps" width="1024" height="256" role="img" aria-label="The display"></canvas></div></div>
@@ -116,7 +115,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:start}th,
 
 <section id="object"><div class="in"><h2>The object</h2>
   <p style="margin-top:12px" id="objecttext"></p>
-  <img class="photo" src="data:image/jpeg;base64,PICTURE_GOES_HERE" width="1920" height="1200" alt="A drawing of the finished clock on a desk: a walnut box with a dark front, a brass knob on top, and the shore at sunset on the display">
+  <img class="photo" src="data:image/jpeg;base64,PICTURE_GOES_HERE" width="1920" height="1200" alt="A drawing of the finished clock on a desk: a black and cream printed case with a machined aluminum knob on top, and the shore at sunset on the display">
   <img class="photo" src="data:image/jpeg;base64,MONITOR_GOES_HERE" width="1920" height="1200" loading="lazy" alt="A drawing of the same clock sitting on the top edge of a computer monitor">
   <div class="big" id="numbers"></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Why this one</th><th>About</th></tr></thead><tbody id="parts"></tbody></table></div>
@@ -150,8 +149,8 @@ const THINGS=[
  ['Night','Dark by default. A touch shows only the time, in deep orange.']];
 /*OBJECT*/
 const OBJECT={
-text:'A low box of real walnut with a dark front and one brass knob on top. The wood is four flat boards sawn from one hobby plank, around a printed frame. Two brackets underneath hold it on a desk, or on top of a monitor 10 to 55 mm thick. These pictures are drawn from the 3D model.',
-numbers:[['34 × 10 cm','wide and high, and 6.4 cm deep, without brackets and knob'],['4,096','dots, sixteen times as many as the clock you have'],['27 mm','tall clock digits, meant to be read from across the room'],['About $130','in parts, before the case and shipping']],
+text:'A low, fully 3D printed case with one machined metal knob on top. The knob has twenty wave-shaped grooves, cut on a small milling machine that turns the bar. The back comes off with eight screws. Two brackets underneath hold it on a desk, or on top of a monitor 10 to 55 mm thick. These pictures are drawn from the 3D model.',
+numbers:[['33 × 9 cm','wide and high, and 5.8 cm deep, without brackets and knob'],['4,096','dots, sixteen times as many as the clock you have'],['27 mm','tall clock digits, meant to be read from across the room'],['About $130','in parts, before the case and shipping']],
 parts:[
 ['Two 64 × 32 LED panels, 2.5 mm pitch','Side by side they make one 128 by 32 window.','$36 to $44','https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm'],
 ['Waveshare ESP32-S3-RGB-Matrix','Drives the panels and has a clock chip, a temperature sensor and a speaker amplifier on board.','$25','https://www.waveshare.com/esp32-s3-rgb-matrix.htm'],
@@ -160,8 +159,8 @@ parts:[
 ['Presence sensor','A small radar, no camera. Knows when you sit down again.','$13','https://www.dfrobot.com/product-2795.html'],
 ['5 volt, 3 amp USB-C supply','One cable. The display is meant to keep its lamps within what this can give.','$9','https://www.adafruit.com/products/4298'],
 ['Wire, fuse, screws','','about $10'],
-['Black LED acrylic, cut to size','Turns dots into soft light and looks black when they are off.','from $15','https://tapplastics.com/black_led_sheet'],
-['Case','One 3 foot walnut hobby board, about 270 g of printed plastic, and small hardware.','your choice']],
+['Black LED acrylic, cut to size','Turns dots into soft light and looks black when they are off. Add it last, since the clock runs without it.','from $15','https://tapplastics.com/black_led_sheet'],
+['Case','About 420 g of printed plastic, a short metal bar for the knob, and small hardware. Any 6 mm knob works until yours is cut.','your choice']],
 note:'Prices from the sellers\u2019 pages, some as saved between October and December 2026. Check stock and shipping before you order.',
 bars:[['Dots to draw with',6.25,'256',100,'4,096'],['Time on the screen during a quiet minute',28,'28%',100,'always']],
 checked:['This page runs the same code that the device will run.','The device\u2019s own software starts in an emulator of its chip, fetches its weather, tides and warnings, takes commands, and keeps its settings through a restart.','Weather, tides, warnings, earthquakes, Sun and Moon need no computer. Music, calendar and notifications come from your PC when it is on.'],

@@ -1,23 +1,33 @@
 partdown 3
-part "Brass knob" {
-  // A solid brass knob, bought. Turn it to travel, press it, or hold it.
-  bought
-  designation "Solid brass knob, {d:mm} mm wide, {h:mm} mm high, 6 mm bore with a set screw"
-  or made by turn, material "360 brass"
-  material "360 brass"
-  color "#c79a45"
-  param d = 32 mm in 24..38 mm "Knob width"
-  param h = 17 mm in 12..24 mm "Knob height"
-  param ribs: count = 60 in 0..90 "Grip grooves"
-
-  // Drawn with its underside on xy
-  sketch plan on xy { disc = circle(d: d) }
-  disc = extrude(plan, h)
-  soft_top = fillet(edges(disc.top, disc.sides), 1.2 mm)
-  soft_foot = chamfer(edges(disc.bottom, disc.sides), 0.5 mm)
-  // Fine straight grooves between a plain foot and a plain collar
-  sketch groove_plan on xy(h - 3 mm) { grooves = spin(circle(d: 1.1 mm, center: [d / 2 + 0.12 mm, 0]), count: ribs) }
-  grooves = cut(groove_plan, depth: h - 5.2 mm)
-  shaft_bore = hole(disc.bottom, at: [0, 0], d: 6.05 mm, depth: h - 3 mm)
+part "Machined knob" {
+  // Cut from 30 mm round bar on a 4th axis: the skirt, the domed top, twenty wave-shaped grip grooves and the set screw's hole.
+  // The bore and the underside are cut from below in a second setup. Turn it to travel, press it, or hold it.
+  // Drawn with its underside on xy.
+  material "6061-T6"
+  or made by machine, material "360 brass"
+  made by machine
+  color "#cfd2d6"
+  param d = 28 mm in 26..29 mm "Width. A 30 mm bar leaves 1 mm to cut all round"
+  param h = 16 mm in 14..20 mm "Height"
+  // why: the domed top falls away from the cutter's shank, so a cutter that points straight down can finish it
+  param dome = 64 mm in 50..90 mm "Radius of the top"
+  // rough: 6 mm is the usual shaft. Measure yours, then bore 0.05 mm over it.
+  param bore = 6.05 mm in 5.9..6.4 mm "Bore"
+  sketch half on xz {
+    side = path([0, 0], line([d / 2 - 0.6 mm, 0]), line([d / 2, 0.6 mm]), line([d / 2, h - 2.763 mm]), arc([d / 2 - 1.206 mm, h - 1.292 mm], radius: 1.5 mm, way: ccw), arc([0, h], radius: dome, way: ccw))
+  }
+  body = revolve(half, axis: y)
+  // One pass of a 1/8 inch ball nose cutter, 0.8 mm deep, that rises out of the metal before the plain foot. The foot is what the probe and the second clamp touch.
+  wave = cut(along: spline([[17.384 mm, -0.369 mm, 2.200 mm], [15.912 mm, 0.080 mm, 3.364 mm], [15.046 mm, 0.048 mm, 4.529 mm], [14.786 mm, -0.237 mm, 5.693 mm], [14.779 mm, -0.497 mm, 6.857 mm], [14.780 mm, -0.464 mm, 8.021 mm], [14.787 mm, -0.008 mm, 9.186 mm], [14.766 mm, 0.802 mm, 10.350 mm], [14.687 mm, 1.722 mm, 11.514 mm], [14.581 mm, 2.460 mm, 12.679 mm], [14.517 mm, 2.814 mm, 13.843 mm], [14.527 mm, 2.763 mm, 15.007 mm], [14.579 mm, 2.476 mm, 16.171 mm], [14.618 mm, 2.231 mm, 17.336 mm], [14.609 mm, 2.290 mm, 18.500 mm]]), d: 3.175 mm)
+  waves = spin(wave, count: 20, about: z)
+  shaft_bore = hole(body.near([0, 0, 0]), at: [0, 0], d: bore, depth: 11.5 mm)
+  bore_lead = chamfer(edges(shaft_bore, body.near([10 mm, 0, 0])), 0.4 mm)
+  // M3 set screw onto the shaft's flat, sunk below the grip
+  sketch access_plan on yz(d / 2 + 1 mm) { access = circle(d: 3.6 mm, center: [0, 6.5 mm]) }
+  screw_access = cut(access_plan, depth: d / 2 + 1 mm - 8.5 mm)
+  sketch tap_plan on yz(9 mm) { tap = circle(d: 2.5 mm, center: [0, 6.5 mm]) }
+  screw_thread = cut(tap_plan, depth: 8 mm)
   frame underside = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame dome_ring = place(origin: [0, 0, 15.21 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame set_seat = place(origin: [3 mm, 0, 6.5 mm], z: [1, 0, 0], x: [0, 1, 0])
 }

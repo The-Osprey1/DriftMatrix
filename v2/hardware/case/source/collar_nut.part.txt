@@ -1,6 +1,6 @@
 partdown 3
 part "Collar nut" {
-  // Holds the encoder to the shelf. It sits inside the wood, under the knob.
+  // Holds the encoder to the back half. It sits in the well under the knob.
   bought
   designation "M7 x 0.75 nut and washer for a rotary encoder (often supplied with it)"
   material "304 stainless"
