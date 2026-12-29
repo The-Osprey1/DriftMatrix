@@ -41,7 +41,7 @@
   },
   {
    "name": "Cutters with a 1/8 inch shank",
-   "note": "Flat 1/8 inch with 12 mm of cutting edge, 1/8 inch ball nose, and flat 2 mm. All for metal."
+   "note": "Flat 1/8 inch with 12 mm of cutting edge, 1/8 inch ball nose, flat 2 mm, and a V-shaped 90 degree bit with a 0.1 mm tip. All for metal."
   },
   {
    "name": "M3 tap with its handle",
@@ -204,12 +204,24 @@
      }
     },
     {
-     "title": "Mill the twenty waves",
-     "note": "The same ball nose, one groove at a time, 0.8 mm deep in four passes.\nEach one rises out of the metal before the plain foot.",
+     "title": "Mill the ring under the knurl",
+     "note": "Flat 2 mm cutter, bar turning: 2 mm wide and 0.8 mm deep, just above the plain foot.\nThe V-shaped bit ends its lines in this ring.",
      "do": {
       "tool": "cnc_mill",
       "from": "x",
-      "on": "waves"
+      "on": "relief"
+     }
+    },
+    {
+     "title": "Engrave the knurl",
+     "note": "V-shaped 90 degree bit, pointing at the bar's axis while the bar turns.\n48 lines one way, then 48 the other way.\n0.6 mm deep. Aluminum: 3 passes. Brass: 6 passes.\nThen go over it with a brass brush.",
+     "do": {
+      "tool": "cnc_mill",
+      "from": "x",
+      "on": [
+       "right_lines",
+       "left_lines"
+      ]
      }
     },
     {

@@ -28,7 +28,7 @@ button,input{font:inherit;color:inherit}
 #glow{position:absolute;left:-8%;width:116%;top:0;height:100%;opacity:.38;pointer-events:none}
 .unit{position:relative;z-index:1}
 .knob{position:absolute;right:9.9%;bottom:calc(100% + 1px);width:8.4%;height:auto;aspect-ratio:28/16;border:0;padding:0;cursor:ns-resize;touch-action:none;border-radius:22% 22% 2px 2px/16% 16% 2px 2px;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='40' viewBox='0 0 11 40' preserveAspectRatio='none'%3E%3Cpath d='M4 33C2 25 3 20 5 15S8 8 7 -2' fill='none' stroke='%2323282b' stroke-opacity='.62' stroke-width='4.6' stroke-linecap='round'/%3E%3Cpath d='M6.6 33C4.6 25 5.6 20 7.6 15S10.6 8 9.6 -2' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E") var(--turn,0) 0/11px 100%,linear-gradient(90deg,#6c7378,#c9ced1 18%,#fbfcfc 34%,#aab1b5 62%,#5c6368)}
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='40' viewBox='0 0 8 40' preserveAspectRatio='none'%3E%3CclipPath id='k'%3E%3Cpath d='M0 5H8V26.5H0z'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23k)' fill='none'%3E%3Cpath d='M0 -1.167L8 6M8 -1.167L0 6M0 6L8 13.17M8 6L0 13.17M0 13.17L8 20.33M8 13.17L0 20.33M0 20.33L8 27.5M8 20.33L0 27.5M0 27.5L8 34.67M8 27.5L0 34.67' stroke='%23fff' stroke-opacity='.7' stroke-width='1'/%3E%3Cpath d='M0 -2.167L8 5M8 -2.167L0 5M0 5L8 12.17M8 5L0 12.17M0 12.17L8 19.33M8 12.17L0 19.33M0 19.33L8 26.5M8 19.33L0 26.5M0 26.5L8 33.67M8 26.5L0 33.67' stroke='%231d2225' stroke-opacity='.72' stroke-width='1.6'/%3E%3C/g%3E%3Cpath d='M0 26.5H8V31.5H0z' fill='%2314181a' fill-opacity='.5'/%3E%3Cpath d='M0 31.5H8V32.3H0z' fill='%23fff' fill-opacity='.6'/%3E%3C/svg%3E") var(--turn,0) 0/7px 100%,linear-gradient(90deg,#6c7378,#c9ced1 18%,#fbfcfc 34%,#aab1b5 62%,#5c6368)}
 .knob::before{content:"";position:absolute;inset:auto 38% -3px;height:4px;background:#3b4043}
 .knob.down{transform:translateY(3px)}
 .case{background:linear-gradient(#34343a,#1f1f23 6%,#19191c 90%,#0f0f11);border-radius:clamp(6px,1.6vw,20px);padding:2.1%;box-shadow:inset 0 1px 0 #ffffff24,0 -4px 0 -1px #e3dac6,0 26px 34px -18px #001a1cbf;position:relative}
@@ -149,7 +149,7 @@ const THINGS=[
  ['Night','Dark by default. A touch shows only the time, in deep orange.']];
 /*OBJECT*/
 const OBJECT={
-text:'A low, fully 3D printed case with one machined metal knob on top. The knob has twenty wave-shaped grooves, cut on a small milling machine that turns the bar. The back comes off with eight screws. Two brackets underneath hold it on a desk, or on top of a monitor 10 to 55 mm thick. These pictures are drawn from the 3D model.',
+text:'A low, fully 3D printed case with one machined metal knob on top. The knob has diamond knurling, engraved line by line on a small milling machine that turns the bar. The back comes off with eight screws. Two brackets underneath hold it on a desk, or on top of a monitor 10 to 55 mm thick. These pictures are drawn from the 3D model.',
 numbers:[['33 × 9 cm','wide and high, and 5.8 cm deep, without brackets and knob'],['4,096','dots, sixteen times as many as the clock you have'],['27 mm','tall clock digits, meant to be read from across the room'],['About $130','in parts, before the case and shipping']],
 parts:[
 ['Two 64 × 32 LED panels, 2.5 mm pitch','Side by side they make one 128 by 32 window.','$36 to $44','https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm'],

@@ -1,6 +1,6 @@
 partdown 3
 part "Machined knob" {
-  // Cut from 30 mm round bar on a 4th axis: the skirt, the domed top, twenty wave-shaped grip grooves and the set screw's hole.
+  // Cut from 30 mm round bar on a 4th axis: the skirt, the domed top, the diamond knurling and the set screw's hole.
   // The bore and the underside are cut from below in a second setup. Turn it to travel, press it, or hold it.
   // Drawn with its underside on xy.
   material "6061-T6"
@@ -17,17 +17,24 @@ part "Machined knob" {
     side = path([0, 0], line([d / 2 - 0.6 mm, 0]), line([d / 2, 0.6 mm]), line([d / 2, h - 2.763 mm]), arc([d / 2 - 1.206 mm, h - 1.292 mm], radius: 1.5 mm, way: ccw), arc([0, h], radius: dome, way: ccw))
   }
   body = revolve(half, axis: y)
-  // One pass of a 1/8 inch ball nose cutter, 0.8 mm deep, that rises out of the metal before the plain foot. The foot is what the probe and the second clamp touch.
-  wave = cut(along: spline([[17.384 mm, -0.369 mm, 2.200 mm], [15.912 mm, 0.080 mm, 3.364 mm], [15.046 mm, 0.048 mm, 4.529 mm], [14.786 mm, -0.237 mm, 5.693 mm], [14.779 mm, -0.497 mm, 6.857 mm], [14.780 mm, -0.464 mm, 8.021 mm], [14.787 mm, -0.008 mm, 9.186 mm], [14.766 mm, 0.802 mm, 10.350 mm], [14.687 mm, 1.722 mm, 11.514 mm], [14.581 mm, 2.460 mm, 12.679 mm], [14.517 mm, 2.814 mm, 13.843 mm], [14.527 mm, 2.763 mm, 15.007 mm], [14.579 mm, 2.476 mm, 16.171 mm], [14.618 mm, 2.231 mm, 17.336 mm], [14.609 mm, 2.290 mm, 18.500 mm]]), d: 3.175 mm)
-  waves = spin(wave, count: 20, about: z)
+  // The knurl's lower end: a groove for the V-shaped cutter to end in, above the plain foot. The foot is what the probe and the second clamp touch.
+  sketch relief_plan on xz { ring = rect(2 mm, 2 mm, center: [d / 2 + 1 mm - 0.8 mm, 4.4 mm]) }
+  relief = cut(relief_plan, axis: y)
+  // Diamond knurling: 48 grooves each way, 30 degrees off the axis, 0.6 mm deep, with a V-shaped 90 degree cutter that points at the axis.
+  // Neighbors are 1.59 mm apart and 1.3 mm wide, so each diamond keeps a small flat top. The corners below are the cutter's shape, cut level.
+  sketch vee on xy(4.4 mm) { v = polygon([[d / 2 - 0.6 mm, -0.058 mm], [d / 2 + 0.4 mm, -1.212 mm], [d / 2 + 0.4 mm, 1.212 mm], [d / 2 - 0.6 mm, 0.058 mm]]) }
+  right_line = cut(vee, along: helix(pitch: 152.36 mm, turns: 0.08))
+  right_lines = spin(right_line, count: 48, about: z)
+  left_line = cut(vee, along: helix(pitch: 152.36 mm, turns: 0.08, hand: left))
+  left_lines = spin(left_line, count: 48, about: z)
   shaft_bore = hole(body.near([0, 0, 0]), at: [0, 0], d: bore, depth: 11.5 mm)
   bore_lead = chamfer(edges(shaft_bore, body.near([10 mm, 0, 0])), 0.4 mm)
   // M3 set screw onto the shaft's flat, sunk below the grip
-  sketch access_plan on yz(d / 2 + 1 mm) { access = circle(d: 3.6 mm, center: [0, 6.5 mm]) }
+  sketch access_plan on yz(d / 2 + 1 mm) { access = circle(d: 3.6 mm, center: [0, 8.8 mm]) }
   screw_access = cut(access_plan, depth: d / 2 + 1 mm - 8.5 mm)
-  sketch tap_plan on yz(9 mm) { tap = circle(d: 2.5 mm, center: [0, 6.5 mm]) }
+  sketch tap_plan on yz(9 mm) { tap = circle(d: 2.5 mm, center: [0, 8.8 mm]) }
   screw_thread = cut(tap_plan, depth: 8 mm)
   frame underside = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame dome_ring = place(origin: [0, 0, 15.21 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame set_seat = place(origin: [3 mm, 0, 6.5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame set_seat = place(origin: [3 mm, 0, 8.8 mm], z: [1, 0, 0], x: [0, 1, 0])
 }
