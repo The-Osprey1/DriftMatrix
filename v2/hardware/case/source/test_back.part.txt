@@ -1,0 +1,12 @@
+partdown 3
+part "Test piece, back" {
+  // The same end of the back. Try the light sensor on its shelf, the two hollow posts over the main board's screws, and how it closes on the front piece.
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#e9e2d2"
+  made by print(walls: 4, infill: 15)
+  whole = import("back_tub.part")
+  rest = cut(above: yz(-84 mm))
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [-125.5 mm, f.panel_seat + 4 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

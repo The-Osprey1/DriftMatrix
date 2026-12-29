@@ -31,17 +31,20 @@ for 327 × 87 mm.
 
 For the case:
 
-- about 420 g of PETG, on a printer with a bed at least 220 mm wide
+- about 420 g of PETG, on a printer with a bed of about 330 × 320 mm, such as a
+  Bambu Lab H3C. The front and the back are one piece each and lie diagonally
 - one round aluminum bar, 30 mm × 100 mm, for the knob. Until it is cut, any
   push-on knob for a 6 mm shaft works. The set-up sheet is in
   [`case/knob/`](case/knob/)
 - a sheet of frosted film for the back of the front, which softens the lamps
-- removable foam tape, and a four-pin plug and socket for the knob and sensors
+- four M3 ring terminals and four small cable ties for the panels' power wires
+- a four-pin plug and socket for the knob and sensors, and removable foam tape for the
+  brackets on a monitor
 - two M4 bolts with wing nuts for the legs, and 2 m of 2 mm cord to secure the
   clock on a monitor
 
-The supply's own cable goes in through a hole in the back, so there is no
-separate socket.
+The supply's own plug goes straight into the board through an opening in the left
+end, so there is no separate socket.
 
 **Panels.** Waveshare shows this panel running from this board in
 [its own guide](https://docs.waveshare.com/ESP32-S3-RGB-Matrix/WLED), which is
@@ -62,6 +65,11 @@ The controller's socket plugs straight onto the **input** header of the first
 panel, seen from behind. A ribbon cable joins that panel's output to the second
 panel's input. An ordinary ribbon does not fit the controller: to move the
 controller away from the panel you need a 2 × 8 male to male adapter.
+
+In the case both panels sit upside down, so that their inputs are at the left end,
+next to the supply's plug. The firmware turns the picture round
+(`DRIFT_PANEL_INPUT_ON_LEFT`, on by default). Turn it off if you stand the panels the
+other way.
 
 The knob, the light sensor and the presence sensor share four wires:
 
@@ -88,14 +96,17 @@ Addresses, none of which clash: light 0x10, sound 0x18, presence 0x2A, knob
 
 ## Power
 
-One USB-C cable feeds the board, and the board's screw terminals feed both
-panels, each through its own power lead.
+One USB-C cable feeds the board, and two screws on the board feed both panels, each
+panel through its own power lead with ring terminals. The screws go into two threaded
+nuts near the board's edge, `Screen_Power` in the maker's circuit diagram. ⚠ Find out
+with a meter which one is plus. They are bare metal, and live whenever the clock is plugged in, so keep loose
+wires and tools away from them.
 
 - **No fuse with a good supply of about 3 A,** like the one in the list. If yours can
   deliver much more, put a 3 A fuse in the plus wire between the board and the panels.
-- **Use one supply at a time.** The board's power-only USB-C port and its screw
-  terminals are the same wire, with nothing in between. In the closed case the
-  supply's cable is tied to one port, and the other is out of reach.
+- **Use one supply at a time.** The board's power-only USB-C port and its two power
+  screws are the same wire, with nothing in between. In the closed case only one of the two
+  ports can be reached.
 - **The firmware keeps the panels under 2 A.** At full white they could ask for
   5 to 8 A, far more than this supply has. The limit is worked out from the
   picture, not measured. Check it with a meter before you trust it.
@@ -107,9 +118,8 @@ panels, each through its own power lead.
 
 ## Where things may sit
 
-- **Presence sensor:** metal blocks it, so it cannot sit behind the panels. It
-  has its own place on a wedge inside the back, looking up through the printed top.
-  ⚠ Whether it sees you through 3 mm of plastic is not tried. The clock works without it.
+- **Presence sensor:** optional, and the case has no place for it yet. Metal blocks it,
+  so it cannot sit behind the panels. The clock works without it.
 - **Light sensor:** under a small hole in the top, not behind the dark front.
 - **Controller:** keep its antenna out from behind the panels where possible.
   Its module is rated for air up to 65 °C, so the case needs openings below and

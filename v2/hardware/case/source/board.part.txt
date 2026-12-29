@@ -1,27 +1,52 @@
 partdown 3
-part "Display board" {
-  // rough: a stand-in for the Waveshare ESP32-S3-RGB-Matrix (50 x 42 mm). Where its socket sits on it is a guess. Measure it.
+part "Main board" {
+  // From the maker's own 2D drawing of the Waveshare ESP32-S3-RGB-Matrix. Tiny parts are left out, and positions are read off the drawing to about 0.2 mm.
+  // The two screw places carry plus and minus for the LED modules: a threaded nut on the board takes a ring terminal and its screw.
+  // rough: the drawing says M2.5 and the circuit diagram says M3 for those. Try the screws on the real board.
   use body = part("front_tray.part")
   bought
   designation "Waveshare ESP32-S3-RGB-Matrix, plugs onto the LED module"
   mass 25 g
   color "#123b2a"
-  param lift = 4 mm in 1..9 mm "Board, off the module's back"
 
-  // Drawn with its module side on xy, components toward +z, and its radio end toward -x
-  sketch board_plan on xy { board = rect(50 mm, 42 mm, corner: 2 mm) - circle(d: 2.7 mm, center: [21.27 mm, 0]) - circle(d: 2.7 mm, center: [-21.27 mm, 0]) }
+  // Drawn with its module side on xy, parts toward +z, the socket's middle at the origin, the USB ports toward -x, and the edge with the two screws toward -y
+  let x0 = -17.65 mm
+  let y0 = -31.7 mm
+  sketch board_plan on xy {
+    outline = rect(50 mm, 42 mm, corner: 2 mm, center: [x0 + 25 mm, y0 + 21 mm]) - rect(24 mm, 10 mm, center: [x0 + 41.8 mm, y0 + 42 mm])
+    board = outline - circle(d: 3 mm, center: [x0 + 3.7 mm, y0 + 3.45 mm]) - circle(d: 3 mm, center: [x0 + 46.25 mm, y0 + 3.45 mm])
+  }
   board = extrude(board_plan, 1.6 mm)
-  sketch socket_plan on xy { socket = rect(5 mm, 20.3 mm) }
+  sketch socket_plan on xy { socket = rect(5.1 mm, 20.3 mm) }
   socket = extrude(socket_plan, 8.5 mm, down: true)
-  sketch radio_plan on board.top { radio = rect(25.5 mm, 18 mm, center: [-15 mm, 0]) }
+  sketch radio_plan on board.top { radio = rect(18 mm, 25.5 mm, center: [x0 + 39.6 mm, y0 + 29.3 mm]) }
   radio = extrude(radio_plan, 3.1 mm)
-  sketch usb_plan on board.top { sockets = rect(7.4 mm, 9 mm, center: [21.8 mm, 9 mm]) + rect(7.4 mm, 9 mm, center: [21.8 mm, -9 mm]) }
-  sockets = extrude(usb_plan, 3.2 mm)
-  sketch tall_plan on board.top { tall_parts = rect(10 mm, 14 mm, center: [10 mm, -11 mm]) + rect(9 mm, 5 mm, center: [6 mm, 17 mm]) }
-  tall_parts = extrude(tall_plan, 5.6 mm)
-  color tall_parts "#1f5a44"
+  sketch shield_plan on radio.top { shield = rect(15.6 mm, 17.5 mm, center: [x0 + 39.6 mm, y0 + 26.3 mm]) }
+  shield = extrude(shield_plan, 0.2 mm)
+  sketch usb_plan on board.top { ports = rect(7.6 mm, 9.2 mm, center: [x0 + 3.8 mm, y0 + 32.3 mm]) + rect(7.6 mm, 9.2 mm, center: [x0 + 3.8 mm, y0 + 19.4 mm]) }
+  ports = extrude(usb_plan, 3.2 mm)
+  sketch card_plan on board.top { card_slot = rect(15.4 mm, 14.3 mm, center: [x0 + 17.5 mm, y0 + 8.05 mm]) }
+  card_slot = extrude(card_plan, 1.9 mm)
+  sketch speaker_plan on board.top { speaker_plug = rect(8 mm, 7 mm, center: [x0 + 31 mm, y0 + 3.5 mm]) }
+  speaker_plug = extrude(speaker_plan, 5.6 mm)
+  sketch small_plan on board.top { small_plugs = rect(6.4 mm, 4.6 mm, center: [x0 + 39.8 mm, y0 + 2.3 mm]) + rect(4.3 mm, 4.6 mm, center: [x0 + 11.4 mm, y0 + 39.7 mm]) }
+  small_plugs = extrude(small_plan, 3 mm)
+  sketch button_plan on board.top { buttons = rect(3 mm, 4.2 mm, center: [x0 + 22.3 mm, y0 + 38.8 mm]) + rect(3 mm, 4.2 mm, center: [x0 + 27.4 mm, y0 + 38.8 mm]) }
+  buttons = extrude(button_plan, 2 mm)
+  sketch nut_plan on board.top { nuts = circle(d: 5.5 mm, center: [x0 + 3.7 mm, y0 + 3.45 mm]) + circle(d: 5.5 mm, center: [x0 + 46.25 mm, y0 + 3.45 mm]) - circle(d: 2.6 mm, center: [x0 + 3.7 mm, y0 + 3.45 mm]) - circle(d: 2.6 mm, center: [x0 + 46.25 mm, y0 + 3.45 mm]) }
+  nuts = extrude(nut_plan, 2.5 mm)
+  sketch under_plan on xy { under_parts = rect(5 mm, 15 mm, center: [x0 + 24.5 mm, y0 + 27.5 mm]) + rect(12 mm, 12 mm, center: [x0 + 24 mm, y0 + 10 mm]) + rect(7 mm, 7 mm, center: [x0 + 38 mm, y0 + 18 mm]) }
+  under_parts = extrude(under_plan, 1.8 mm, down: true)
   color socket "#1a1a1a"
-  color radio "#b9bcc0"
-  color sockets "#b9bcc0"
-  frame module_side = place(origin: [0, 0, -lift], z: [0, 0, 1], x: [1, 0, 0])
+  color radio "#22322b"
+  color shield "#b9bcc0"
+  color ports "#b9bcc0"
+  color card_slot "#b9bcc0"
+  color speaker_plug "#efece4"
+  color small_plugs "#efece4"
+  color buttons "#2b2b2f"
+  color nuts "#c8a24a"
+  color under_parts "#1a1a1a"
+  frame module_side = place(origin: [0, 0, -body.lift], z: [0, 0, 1], x: [1, 0, 0])
+  frame lugs = place(nuts.top, at: [[x0 + 3.7 mm, y0 + 3.45 mm], [x0 + 46.25 mm, y0 + 3.45 mm]])
 }

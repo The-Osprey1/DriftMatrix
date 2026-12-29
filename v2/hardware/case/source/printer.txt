@@ -1,0 +1,1 @@
+{"name": "Bambu Lab H3C, one color", "bed": ["310 mm","310 mm","325 mm"]}

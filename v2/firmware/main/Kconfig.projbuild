@@ -31,6 +31,15 @@ menu "DriftMatrix"
         bool "Green and blue are swapped on these panels"
         default n
 
+    config DRIFT_PANEL_INPUT_ON_LEFT
+        bool "The first panel's input is on the left, seen from the front"
+        default y
+        help
+            Panels expect their input on the right, seen from the front. The V2
+            case has it on the left, so both panels are upside down and the
+            picture is turned round to match. If the whole picture is upside
+            down on yours, change this.
+
     config DRIFT_PANEL_WHITE_MA
         int "What both panels draw at full white, in mA at 5 V"
         range 1000 20000

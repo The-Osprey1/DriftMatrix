@@ -1,13 +1,12 @@
 partdown 3
-part "Back half" {
+part "Back" {
   // The back of the case: a shallow tub that carries the knob and the sensors. Eight screws free it, and it lifts straight off with the brackets left in place.
-  // Drawn whole and split away from the front's own seam, so that the longer piece ties both front halves together. Print it with its back on the bed.
+  // why: one piece, as the user asked. Everything inside it has a printed place, so tape is only a spare. Print it with its back on the bed, turned 45 degrees.
   use f = part("front_tray.part")
   material "PETG"
   color "#e9e2d2"
   made by print(walls: 4, infill: 25)
   or made by print(process: "SLS"), material "PA12"
-  param piece: count = 0 in 0..1 "Which piece (0 left, 1 right)"
   param thick = 4 mm in 3..5 mm "Thickness of the back"
   param pitch = 8 mm in 7.8..8.2 mm "Between air slots"
   param slot_w = 2.6 mm in 2..3 mm "Air slots"
@@ -17,7 +16,6 @@ part "Back half" {
   param well = 5 mm in 0..8 mm "How deep the knob's nut sits"
   param knob_x = 120 mm in 110..126 mm "Knob, from the middle"
   let floor = 3.2 mm
-  let split_x = -42 mm
   let y0 = f.panel_seat
   let y1 = y0 + thick
   let knob_y = 39 mm
@@ -54,32 +52,96 @@ part "Back half" {
   anchor_notches = cut(notch_plan, depth: 2 * f.wall + 3 mm, both: true)
 
   // Warm air leaves at the top, and cool air comes in at the bottom
+  // why: no slots at 104 and 144 mm, where the two hollow posts stand. The same on the other side, so the back looks even.
   sketch slot_plan on xz(-y1) {
-    up = slot(from: [0, 17 mm], to: [0, 38 mm], width: slot_w)
+    up = slot(from: [0, 10 mm], to: [0, 31.8 mm], width: slot_w)
     down = slot(from: [0, -28 mm], to: [0, -16 mm], width: slot_w)
     one = up + down
-    left = repeat(one, at: row(from: [-18 * pitch, 0], to: [-8 * pitch, 0], count: 11))
-    right = repeat(one, at: row(from: [-3 * pitch, 0], to: [18 * pitch, 0], count: 22))
+    left_end = repeat(one, at: row(from: [-17 * pitch, 0], to: [-14 * pitch, 0], count: 4))
+    left = repeat(one, at: row(from: [-12 * pitch, 0], to: [-8 * pitch, 0], count: 5))
+    middle = repeat(one, at: row(from: [-6 * pitch, 0], to: [6 * pitch, 0], count: 13))
+    right = repeat(one, at: row(from: [8 * pitch, 0], to: [12 * pitch, 0], count: 5))
+    right_end = repeat(one, at: row(from: [14 * pitch, 0], to: [17 * pitch, 0], count: 4))
   }
   air_slots = cut(slot_plan)
-  // A small shelf for the light sensor, under its hole. It grows straight up from the bed, so it needs no supports.
+  // The light sensor slides in on this shelf from the front, between two rails and under two lips, until a small springy tongue clicks up in front of it
+  // rough: the sensor board is 25.4 x 17.7 x 1.6 mm by the maker's page. Measure it.
+  param light_w = 25.4 mm in 20..30 mm "Light sensor board, width"
+  param light_d = 17.7 mm in 14..22 mm "Light sensor board, depth"
+  param light_t = 1.6 mm in 0.8..2 mm "Light sensor board, thickness"
   let shelf_z = f.open_h / 2 - 5.4 mm
-  sketch shelf_plan on xy(shelf_z) { shelf = rect(20 mm, y0 + 1 mm - (knob_y - 7 mm), center: [-knob_x, (y0 + 1 mm + knob_y - 7 mm) / 2]) }
+  let rail = light_w / 2 + 0.3 mm
+  let light_y0 = knob_y - light_d / 2
+  let light_y1 = knob_y + light_d / 2 + 0.3 mm
+  let shelf_y = light_y0 - 1.6 mm
+  sketch shelf_plan on xy(shelf_z) { shelf = rect(2 * rail + 4 mm, y0 + 1 mm - shelf_y, center: [-knob_x, (y0 + 1 mm + shelf_y) / 2]) }
   shelf = extrude(shelf_plan, 2.4 mm, down: true)
-  // Closes the slots' tops behind the shelf
-  sketch root_plan on xz(-y1) { root = rect(20 mm, 5 mm, center: [-knob_x, shelf_z - 0.4 mm]) }
-  shelf_root = extrude(root_plan, thick)
-  // The supply's own plug goes through here
-  sketch cable_plan on xz(-y1) { cable = slot(from: [-73 mm, -36 mm], to: [-66 mm, -36 mm], width: 8.5 mm) }
-  cable_hole = cut(cable_plan)
+  sketch rail_plan on xy(shelf_z - 0.5 mm) { rails = rect(2 * rail + 4 mm, y0 + 1 mm - light_y0, center: [-knob_x, (y0 + 1 mm + light_y0) / 2]) - rect(2 * rail, light_y1 - light_y0 + 2 mm, center: [-knob_x, (light_y1 + light_y0) / 2 - 1 mm]) }
+  rails = extrude(rail_plan, light_t + 0.5 mm)
+  sketch lip_plan on xy(shelf_z + light_t + 0.3 mm) { lips = rect(2 * rail + 4 mm, y0 + 1 mm - (light_y1 - 2.4 mm), center: [-knob_x, (y0 + 1 mm + light_y1 - 2.4 mm) / 2]) - rect(2 * rail - 8 mm, 10 mm, center: [-knob_x, light_y1 - 5 mm]) }
+  lips = extrude(lip_plan, 1.4 mm)
+  // joins the lips to the rails, outside the board
+  sketch lip_root on xy(shelf_z + light_t - 0.5 mm) { roots = rect(2 * rail + 4 mm, y0 + 1 mm - (light_y1 - 2.4 mm), center: [-knob_x, (y0 + 1 mm + light_y1 - 2.4 mm) / 2]) - rect(2 * rail, 10 mm, center: [-knob_x, light_y1 - 5 mm]) }
+  lip_roots = extrude(lip_root, 1 mm)
+  sketch click_plan on yz(-knob_x) { click = polygon([[shelf_y, shelf_z - 0.5 mm], [shelf_y, shelf_z], [shelf_y + 1 mm, shelf_z + 0.9 mm], [light_y0 - 0.2 mm, shelf_z + 0.9 mm], [light_y0 - 0.2 mm, shelf_z - 0.5 mm]]) }
+  click = extrude(click_plan, 8 mm, both: true)
+  sketch slit_plan on xy(shelf_z + 0.5 mm) { slits = rect(1 mm, 17 mm, center: [-knob_x - 5 mm, shelf_y + 7.5 mm]) + rect(1 mm, 17 mm, center: [-knob_x + 5 mm, shelf_y + 7.5 mm]) }
+  slits = cut(slit_plan, depth: 4 mm)
+
+  // Two cheeks under the well hold the encoder's square body, so its board can't twist while the nut is tightened
+  // rough: 12.4 mm is the usual body of this kind. Measure it.
+  param enc_w = 12.4 mm in 10..15 mm "Encoder's body, width"
+  sketch cheek_plan on xy(shoulder_z + 1 mm) { cheeks = rect(enc_w + 5 mm, y0 + 1 mm - (knob_y - 6 mm), center: [knob_x, (y0 + 1 mm + knob_y - 6 mm) / 2]) - rect(enc_w + 0.6 mm, 40 mm, center: [knob_x, knob_y]) }
+  cheeks = extrude(cheek_plan, 6.4 mm, down: true)
+
+  // Two hollow posts reach over the heads of the main board's power screws. They keep the board from working loose from its socket.
+  // why: those screws carry plus and minus. Only plastic may touch them.
+  param nut_h = 2.5 mm in 0..4 mm "Main board's screw nuts, height"
+  let rim = f.board_back + nut_h + 2.1 mm
+  sketch post_plan on xz(-y1) { posts = circle(d: 10.4 mm, center: [f.lug_x[0], f.lug_z]) + circle(d: 10.4 mm, center: [f.lug_x[1], f.lug_z]) }
+  board_posts = extrude(post_plan, y1 - rim)
+  sketch cup_plan on xz(-rim) { cups = circle(d: 7.2 mm, center: [f.lug_x[0], f.lug_z]) + circle(d: 7.2 mm, center: [f.lug_x[1], f.lug_z]) }
+  cups = cut(cup_plan, depth: 1.8 mm)
+  // Open upward, where the wires leave
+  sketch gap_plan on xz(-(rim - 1 mm)) { gaps = rect(12 mm, 10 mm, center: [f.lug_x[0], f.lug_z + 5 mm]) + rect(12 mm, 10 mm, center: [f.lug_x[1], f.lug_z + 5 mm]) }
+  wire_gaps = cut(gap_plan, depth: 2.8 mm)
+
+  // The speaker drops into this frame, and two springy hooks catch its ends
+  // rough: nobody gives its size. Measure it.
+  param spk_w = 40 mm in 20..50 mm "Speaker, width"
+  param spk_h = 20 mm in 10..30 mm "Speaker, height"
+  param spk_d = 6 mm in 3..12 mm "Speaker, depth"
+  let spk_x = 24 mm
+  let spk_z = -22.5 mm
+  sketch fence_plan on xz(-(y0 + 0.5 mm)) { fences = rect(spk_w - 10 mm, 1.6 mm, center: [spk_x, spk_z + spk_h / 2 + 1.2 mm]) + rect(spk_w - 10 mm, 1.6 mm, center: [spk_x, spk_z - spk_h / 2 - 1.2 mm]) }
+  fences = extrude(fence_plan, 3.5 mm)
+  let hook_x = spk_w / 2 + 0.15 mm
+  let hook_y = y0 - spk_d - 0.25 mm
+  sketch hook_plan on xy(spk_z) {
+    right = polygon([[spk_x + hook_x, y0 + 0.5 mm], [spk_x + hook_x, hook_y], [spk_x + hook_x - 0.5 mm, hook_y - 0.5 mm], [spk_x + hook_x - 0.5 mm, hook_y - 0.9 mm], [spk_x + hook_x, hook_y - 2.2 mm], [spk_x + hook_x + 1.2 mm, hook_y - 2.2 mm], [spk_x + hook_x + 1.2 mm, y0 + 0.5 mm]])
+    left = polygon([[spk_x - hook_x, y0 + 0.5 mm], [spk_x - hook_x, hook_y], [spk_x - hook_x + 0.5 mm, hook_y - 0.5 mm], [spk_x - hook_x + 0.5 mm, hook_y - 0.9 mm], [spk_x - hook_x, hook_y - 2.2 mm], [spk_x - hook_x - 1.2 mm, hook_y - 2.2 mm], [spk_x - hook_x - 1.2 mm, y0 + 0.5 mm]])
+    hooks = right + left
+  }
+  hooks = extrude(hook_plan, 8 mm, both: true)
+
+  // Open clips for the two wires that run along the back
+  sketch top_clip_plan on yz(-86 mm) { top_clip = polygon([[y0 + 0.5 mm, 39.6 mm], [45 mm, 39.6 mm], [44 mm, 40.6 mm], [44 mm, 42.7 mm], [45 mm, 42.7 mm], [45 mm, 41 mm], [y0 + 0.5 mm, 41 mm]]) }
+  top_clips = extrude(top_clip_plan, 6 mm)
+  more_top_clips = repeat(top_clips, at: [[0, 0, 0], [58 mm, 0, 0], [112 mm, 0, 0], [146 mm, 0, 0]])
+  sketch low_clip_plan on yz(-76 mm) { low_clip = polygon([[y0 + 0.5 mm, -12.2 mm], [49.2 mm, -12.2 mm], [48.4 mm, -13 mm], [48.4 mm, -15.8 mm], [49.4 mm, -15.8 mm], [49.4 mm, -13.6 mm], [y0 + 0.5 mm, -13.6 mm]]) }
+  low_clips = extrude(low_clip_plan, 6 mm)
+  more_low_clips = repeat(low_clips, at: [[0, 0, 0], [30 mm, 0, 0], [58 mm, 0, 0]])
+
+  // The other half of the opening for the supply's plug. It is open to the front, so the back slides on past a plug.
+  sketch usb_plan on yz(-170 mm) { usb = rect(f.usb_y + 4.1 mm - f.back + 1 mm, 13.4 mm, center: [(f.usb_y + 4.1 mm + f.back - 1 mm) / 2, f.usb_z]) }
+  usb_mouth = cut(usb_plan, depth: 20 mm, both: true)
   screw_bores = hole(shell.start, at: f.panel_screws, d: 3.4 mm)
-  seam = split(by: yz(split_x), half: piece)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  frame print_bed = place(origin: [[-104 mm, 62 mm][piece], y1, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, y1, 0], z: [0, 1, 0], x: [0.70711, 0, 0.70711])
   frame screw_mouths = place(shell.start, at: f.panel_screws)
   frame post_heads = place(room.floor, at: f.panel_screws)
-  frame speaker_place = place(origin: [60 mm, y0, -20 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame speaker_place = place(origin: [spk_x, y0, spk_z], z: [0, 0, 1], x: [1, 0, 0])
   frame shoulder = place(origin: [knob_x, knob_y, shoulder_z], z: [0, 0, 1], x: [1, 0, 0])
   frame light_seat = place(origin: [-knob_x, knob_y, shelf_z], z: [0, 0, 1], x: [1, 0, 0])
 }

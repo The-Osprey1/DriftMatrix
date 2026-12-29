@@ -1,14 +1,13 @@
 partdown 3
-part "Front half" {
+part "Front" {
   // The front of the case: a shallow tray, open to the viewer. The two LED modules drop in from the front, and everything else is screwed to its back.
-  // Drawn whole and split at the middle. Print it twice: half 0 is the left end, half 1 the right. Black keeps stray light in.
+  // why: one piece, as the user asked. It lies diagonally on a 330 x 320 mm bed. Black keeps stray light in.
   // Axes: x along the bar, y from the front edge (0) to the back, z up from the middle.
   material "PETG"
   color "#1b1a1c"
   made by print(walls: 4, infill: 40)
   or made by print(process: "SLS"), material "PA12"
 
-  param half: count = 0 in 0..1 "Which half (0 left, 1 right)"
   param wall = 3 mm in 2.4..4 mm "Outer walls"
   param round = 6 mm in 2..7 mm "Outer corners"
   param open_w = 328 mm in 327..330 mm "Room for the window, width"
@@ -26,6 +25,14 @@ part "Front half" {
   param glass_inset = 1.5 mm in 0..3 mm "Window, behind the front edge"
   param plate = 4 mm in 3..5 mm "Thickness of the back plate"
   param post = 30 mm in 25..35 mm "Brass posts to the back"
+  param rib = 0.55 mm in 0..0.7 mm "Ribs that center the modules"
+  // rough: where the first module's input socket is. No maker's drawing gives it, so measure it. The main board follows it.
+  param header_in = 28 mm in 18..45 mm "Input socket's middle, in from the module's end"
+  param header_up = 0 mm in -10..10 mm "Input socket's middle, above the module's middle"
+  param lift = 2.5 mm in 1..9 mm "Main board, off the module's back when plugged in"
+  param board_gap = 0.8 mm in 0.3..2 mm "Room round the main board. 0.4 once it is measured"
+  // rough: read off the board which of its two USB-C ports takes only power. 0 is the one near the middle, 1 the upper one.
+  param port: count = 0 in 0..1 "Which port the end's opening is for"
 
   let out_x = open_w / 2 + wall
   let out_z = open_h / 2 + wall
@@ -37,6 +44,17 @@ part "Front half" {
   let room_x = screen_w / 2 + 0.75 mm
   let room_z = screen_h / 2 + 0.75 mm
   let case_z = out_z
+  // The main board, from the maker's drawing: its socket sits 17.65 mm from the edge with the USB ports and 31.7 mm from the edge with the two screws.
+  // Both modules stand on their heads (their input side is then on the left), so the ports look out of the left end and the screws are at the top.
+  let header_x = -(screen_w / 2 + 0.15 mm - header_in)
+  let board_l = header_x - 17.65 mm
+  let board_r = board_l + 50 mm
+  let board_t = 31.7 mm + header_up
+  let board_back = module_back + lift + 1.6 mm
+  let lug_x = [board_l + 3.7 mm, board_l + 46.25 mm]
+  let lug_z = board_t - 3.45 mm
+  let usb_y = board_back + 1.6 mm
+  let usb_z = header_up + [-0.6 mm, 12.3 mm][port]
   // Where the brackets' heels touch the desk, seen from the case
   let heel_y = 80 mm
   let heel_z = -case_z - 6 mm
@@ -59,31 +77,63 @@ part "Front half" {
   sketch window_plan on xz { opening = rect(310 mm, 50 mm, corner: 3 mm) }
   opening = cut(window_plan)
   // Long slots, so that modules with their screw holes in other places fit too. The maker's drawing of the module shows its own.
-  sketch slot_plan on xz { slots = repeat(rect(14 mm, 8 mm, corner: 2 mm), at: mirrored([[hole_x[0], hole_z], [hole_x[1], hole_z]], across: both)) }
+  // The left module's upper outer screw would sit under the main board, so it moves to that module's middle thread.
+  let slots_at = [[hole_x[0], hole_z], [hole_x[0], -hole_z], [hole_x[1], hole_z], [hole_x[1], -hole_z], [-hole_x[1], hole_z], [-hole_x[1], -hole_z], [-hole_x[0], -hole_z]]
+  let extra_x = -93.45 mm
+  sketch slot_plan on xz { slots = repeat(rect(14 mm, 8 mm, corner: 2 mm), at: slots_at) + rect(8 mm, 8 mm, corner: 2 mm, center: [extra_x, hole_z]) }
   module_slots = cut(slot_plan)
   // Flat screws from the front hold the brass posts and the two bracket anchors. The modules then cover their heads.
-  let post_x = [156.8 mm, 34 mm, 58 mm]
+  let post_x = [156.8 mm, 58 mm]
   let post_z = 34 mm
-  let posts = [[post_x[0], post_z], [post_x[0], -post_z], [-post_x[0], post_z], [-post_x[0], -post_z], [-post_x[1], post_z], [-post_x[1], -post_z], [-post_x[2], post_z], [-post_x[2], -post_z]]
+  let posts = [[post_x[0], post_z], [post_x[0], -post_z], [-post_x[0], post_z], [-post_x[0], -post_z], [post_x[1], post_z], [post_x[1], -post_z], [-post_x[1], post_z], [-post_x[1], -post_z]]
   // for the brackets underneath
   let anchor_screws = [[93 mm, -post_z], [107 mm, -post_z], [-107 mm, -post_z], [-93 mm, -post_z]]
   // the same places on the back panel
-  let panel_screws = [[post_x[0], 0, post_z], [post_x[0], 0, -post_z], [-post_x[0], 0, post_z], [-post_x[0], 0, -post_z], [-post_x[1], 0, post_z], [-post_x[1], 0, -post_z], [-post_x[2], 0, post_z], [-post_x[2], 0, -post_z]]
+  let panel_screws = [[post_x[0], 0, post_z], [post_x[0], 0, -post_z], [-post_x[0], 0, post_z], [-post_x[0], 0, -post_z], [post_x[1], 0, post_z], [post_x[1], 0, -post_z], [-post_x[1], 0, post_z], [-post_x[1], 0, -post_z]]
   post_bores = hole(module_room.floor, at: posts, d: 3.4 mm, countersink_d: 6.4 mm)
   anchor_bores = hole(module_room.floor, at: anchor_screws, d: 3.4 mm, countersink_d: 6.4 mm)
   // Pockets for the tongues of the back, which keep the long walls in line
   let tongue_x = [-75 mm, 10 mm, 65 mm]
   sketch pocket_plan on xz(-back) { pockets = repeat(rect(12.6 mm, 2.4 mm), at: mirrored([[tongue_x[0], 43.1 mm], [tongue_x[1], 43.1 mm], [tongue_x[2], 43.1 mm]], across: x)) }
   tongue_pockets = cut(pocket_plan, depth: 6.8 mm, both: true)
-  seam = split(by: yz, half: half)
+
+  // The opening reaches up round the main board, so its edges line the board up and it can sit as deep as its socket needs
+  sketch board_plan on xz { board_room = rect(board_r - board_l + 2 * board_gap, board_t + board_gap - 20 mm, center: [(board_l + board_r) / 2, (board_t + board_gap + 20 mm) / 2]) }
+  board_room = cut(board_plan)
+  // The supply's plug comes in through the left end. The other half of this opening is in the back.
+  sketch usb_plan on xz(-(usb_y - 4.1 mm)) { usb = rect(20 mm, 13.4 mm, center: [-164 mm, usb_z]) }
+  usb_mouth = cut(usb_plan, depth: 10 mm)
+  // Thin ribs with a sloped start center the modules as they drop in
+  let r0 = module_front + 0.6 mm
+  sketch rib_plan on yz(-126 mm) {
+    top = polygon([[r0, room_z + 1 mm], [r0, room_z], [r0 + 1.5 mm, room_z - rib], [module_back + 1 mm, room_z - rib], [module_back + 1 mm, room_z + 1 mm]])
+    low = polygon([[r0, -room_z - 1 mm], [r0, -room_z], [r0 + 1.5 mm, rib - room_z], [module_back + 1 mm, rib - room_z], [module_back + 1 mm, -room_z - 1 mm]])
+    ribs = top + low
+  }
+  ribs = extrude(rib_plan, 10 mm)
+  more_ribs = repeat(ribs, at: [[0, 0, 0], [90 mm, 0, 0], [152 mm, 0, 0], [242 mm, 0, 0]])
+  let end_rib = max(rib - 0.15 mm, 0.05 mm)
+  sketch end_plan on xy(15 mm) {
+    right = polygon([[room_x + 1 mm, r0], [room_x, r0], [room_x - end_rib, r0 + 1.5 mm], [room_x - end_rib, module_back + 1 mm], [room_x + 1 mm, module_back + 1 mm]])
+    left = polygon([[-room_x - 1 mm, r0], [-room_x, r0], [end_rib - room_x, r0 + 1.5 mm], [end_rib - room_x, module_back + 1 mm], [-room_x - 1 mm, module_back + 1 mm]])
+    end_ribs = right + left
+  }
+  end_ribs = extrude(end_plan, 8 mm)
+  low_end_ribs = mirror(end_ribs, across: xy)
+  // Slots for cable ties along the opening's upper edge. A shallow pocket on the module's side lets the tie pass behind it.
+  let tie_x = [-74 mm, -42 mm, 0 mm, 42 mm]
+  sketch tie_plan on xz { ties = repeat(rect(4.2 mm, 2 mm), at: [[tie_x[0], 28.4 mm], [tie_x[1], 28.4 mm], [tie_x[2], 28.4 mm], [tie_x[3], 28.4 mm]]) }
+  tie_slots = cut(tie_plan)
+  sketch relief_plan on xz(-module_back) { reliefs = repeat(rect(4.2 mm, 6.4 mm), at: [[tie_x[0], 26.2 mm], [tie_x[1], 26.2 mm], [tie_x[2], 26.2 mm], [tie_x[3], 26.2 mm]]) }
+  tie_reliefs = cut(relief_plan, depth: 1.5 mm)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  // Flat on its back, no supports
-  frame print_bed = place(origin: [(2 * half - 1) * out_x / 2, back, 0], z: [0, 1, 0], x: [1, 0, 0])
+  // Flat on its back and turned 45 degrees, no supports
+  frame print_bed = place(origin: [0, back, 0], z: [0, 1, 0], x: [0.70711, 0, 0.70711])
   frame left_module = place(origin: [-screen_w / 4 - 0.15 mm, module_front, 0], z: [0, 1, 0], x: [1, 0, 0])
   frame right_module = place(origin: [screen_w / 4 + 0.15 mm, module_front, 0], z: [0, 1, 0], x: [1, 0, 0])
   frame post_heads = place(module_room.floor, at: posts)
-  frame outer_slots = place(tray.end, at: [[hole_x[0], 0, hole_z], [-hole_x[0], 0, hole_z], [hole_x[0], 0, -hole_z], [-hole_x[0], 0, -hole_z]])
+  frame panel_slots = place(tray.end, at: [[hole_x[0], 0, hole_z], [hole_x[0], 0, -hole_z], [hole_x[1], 0, hole_z], [hole_x[1], 0, -hole_z], [-hole_x[1], 0, hole_z], [-hole_x[1], 0, -hole_z], [-hole_x[0], 0, -hole_z], [extra_x, 0, hole_z]])
   frame anchor_heads = place(module_room.floor, at: anchor_screws)
   frame desk = place(origin: [0, heel_y, heel_z], z: [0, -sin(lean), cos(lean)], x: [1, 0, 0])
 }

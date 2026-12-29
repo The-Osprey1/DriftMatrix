@@ -117,7 +117,11 @@ void paint(const drift::Rgb (&picture)[kHeight][kWidth], float brightness) {
   for (int y = 0; y < kHeight; y++)
     for (int x = 0; x < kWidth; x++) {
       drift::Rgb p = picture[y][x];
+#if CONFIG_DRIFT_PANEL_INPUT_ON_LEFT
+      matrix->drawPixelRGB888(kWidth - 1 - x, kHeight - 1 - y, dimmed[p.r], dimmed[p.g], dimmed[p.b]);
+#else
       matrix->drawPixelRGB888(x, y, dimmed[p.r], dimmed[p.g], dimmed[p.b]);
+#endif
     }
 #endif
 }

@@ -8,11 +8,9 @@
    "name": "{material} filament, black",
    "parts": [
     "front_tray.part",
-    "seam_bar.part",
     "anchor.part",
     "bracket.part",
-    "leg.part",
-    "sensor_wedge.part"
+    "leg.part"
    ],
    "note": "About {parts.mass as mass} in all",
    "inputs": [
@@ -55,7 +53,12 @@
   },
   {
    "name": "Stranded wire, 0.75 mm2, red and black",
-   "note": "50 cm of each, only if a panel comes without its own power lead"
+   "note": "60 cm of each, only if a panel comes without its own power lead"
+  },
+  {
+   "name": "M3 ring terminals for 0.75 mm2 wire",
+   "note": "Only if the panels' power leads don't already end in rings or forks",
+   "count": 4
   },
   {
    "name": "Thin four-color wire, with one four-pin plug and socket",
@@ -68,11 +71,11 @@
   },
   {
    "name": "Double-sided foam tape, 1 mm thick, 10 mm wide",
-   "note": "One roll, a removable kind. It also holds the brackets on a monitor."
+   "note": "One roll, a removable kind. For the brackets on a monitor, and later the window. Nothing inside the case needs it."
   },
   {
    "name": "Small cable ties",
-   "note": "A few"
+   "note": "Four, 2.5 mm wide"
   },
   {
    "name": "Braided nylon cord, 2 mm",
@@ -80,7 +83,7 @@
   }
  ],
  "tools": [
-  "Filament printer",
+  "Filament printer with a bed of 330 x 320 mm, such as a Bambu Lab H3C",
   "Desktop milling machine with a 4th axis, such as a Makera Z1",
   "Vise for the milling machine",
   "Hacksaw",
@@ -100,7 +103,11 @@
   },
   {
    "title": "Measure the real parts",
-   "note": "Panels: size, thickness, and where their screw holes are.\nKnob board: the thread and nut under the shaft, how thick the shaft is, and how high it stands.\nPut those sizes into the design before you print or machine anything."
+   "note": "Panels: size, thickness, where their screw holes are, and where the input socket sits.\nBoard: how far off the panel it ends up when plugged in, and whether its two screws are M3 or M2.5.\nKnob board, light sensor and speaker: width, height and thickness.\nPut those sizes into the design before you print."
+  },
+  {
+   "title": "Print the four test pieces",
+   "note": "They are cut from the real front and back, and are in their own print file.\nTry the panel, board, plug, light sensor, knob board and speaker in them.\nOnly then start the two long prints."
   },
   {
    "title": "Measure your monitor",
@@ -121,8 +128,8 @@
    ],
    "steps": [
     {
-     "title": "Print the two front halves",
-     "note": "Flat on their backs, no supports.\n4 walls, 40% infill.",
+     "title": "Print the front",
+     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n4 walls, 40% infill.\nAdd a 5 mm brim, since such a long part can lift at its corners.",
      "do": {
       "tool": "printer_3d"
      }
@@ -138,8 +145,8 @@
    ],
    "steps": [
     {
-     "title": "Print the two back pieces",
-     "note": "Flat on their backs, no supports.\nThe longer one needs a bed at least 220 mm wide.\n4 walls, 25% infill.",
+     "title": "Print the back",
+     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n4 walls, 25% infill, with a 5 mm brim.",
      "do": {
       "tool": "printer_3d"
      }
@@ -166,17 +173,15 @@
   },
   {
    "parts": [
-    "seam_bar.part",
-    "anchor.part",
-    "sensor_wedge.part"
+    "anchor.part"
    ],
    "inputs": [
     "method = print"
    ],
    "steps": [
     {
-     "title": "Print the small parts",
-     "note": "Two joining bars, two anchors, and the wedge if you use a presence sensor.\nNo supports.",
+     "title": "Print the two anchors",
+     "note": "4 walls, 60% infill, no supports.",
      "do": {
       "tool": "printer_3d"
      }
@@ -264,7 +269,7 @@
  "steps": [
   {
    "title": "Fix the knob board into the back",
-   "note": "Shaft up through the hole in the well, from inside.\nIts nut goes on from above, with a 10 mm socket.\nIt should turn and press freely.",
+   "note": "Shaft up through the hole in the well, from inside. Its square body goes between the two cheeks, which keep it straight.\nIts nut goes on from above, with a 10 mm socket.\nIt should turn and press freely.",
    "moves": [
     {
      "add": "knob_shaft",
@@ -277,7 +282,7 @@
     },
     {
      "add": "knob_board",
-     "on": "back_right",
+     "on": "back_part",
      "from": [
       0,
       -0.9962,
@@ -291,7 +296,7 @@
     },
     {
      "add": "collar_nut",
-     "on": "back_right",
+     "on": "back_part",
      "from": [
       0,
       0.0872,
@@ -303,68 +308,60 @@
    ]
   },
   {
-   "title": "Tape the sensors and speaker in",
-   "note": "All inside the back, with foam tape.\nThe light sensor lies on its little shelf and faces up, under its small hole.\nThe speaker sits over the air slots.\nThe presence sensor and its wedge are optional.\nA ready-made cable joins the light sensor to the knob board. Tape it along the top.",
+   "title": "Click in the light sensor and the speaker",
+   "note": "No tape.\nThe light sensor slides onto its shelf, face up, between the rails and under the two lips, until the little tongue clicks up in front of it.\nThe speaker drops into its frame until both hooks snap over its ends.\nA ready-made cable joins the light sensor to the knob board. Lay it in the clips along the top, and the speaker's wires in the three low clips.",
    "moves": [
     {
      "add": "light_sensor",
-     "on": "back_left",
+     "on": "back_part",
      "from": [
       0,
       -0.9962,
       0.0872
      ],
-     "glue": true
-    },
-    {
-     "add": "speaker",
-     "on": "back_right",
-     "from": [
-      0,
-      -0.9962,
-      0.0872
-     ],
-     "glue": true
-    },
-    {
-     "add": "knob_lead",
-     "on": "back_right",
-     "from": [
-      0,
-      -0.9962,
-      0.0872
+     "by": "snap",
+     "past": [
+      "back_part"
      ]
     },
     {
-     "add": "presence_sensor",
-     "on": "sensor_wedge",
-     "from": [
-      0,
-      0.0872,
-      0.9962
-     ],
-     "glue": true
-    },
-    {
-     "add": "sensor_wedge",
-     "on": "back_left",
+     "add": "speaker",
+     "on": "back_part",
      "from": [
       0,
       -0.9962,
       0.0872
      ],
-     "glue": true
-    }
-   ]
-  },
-  {
-   "title": "Put the two front halves together",
-   "note": "Lay both face up on a flat table, ends touching.\nThe joining bars go behind, once the panels are in.",
-   "moves": [
+     "by": "snap",
+     "past": [
+      "back_part"
+     ]
+    },
     {
-     "add": "front_left",
-     "on": "front_right",
-     "from": "-x"
+     "add": "knob_lead",
+     "on": "back_part",
+     "from": [
+      0,
+      -0.9962,
+      0.0872
+     ],
+     "by": "snap",
+     "past": [
+      "back_part"
+     ]
+    },
+    {
+     "add": "speaker_lead",
+     "on": "back_part",
+     "from": [
+      0,
+      -0.9962,
+      0.0872
+     ],
+     "by": "snap",
+     "past": [
+      "back_part"
+     ]
     }
    ]
   },
@@ -374,7 +371,7 @@
    "moves": [
     {
      "add": "anchor_right",
-     "on": "front_right",
+     "on": "front_part",
      "from": [
       0,
       0.9962,
@@ -383,7 +380,7 @@
     },
     {
      "add": "anchor_left",
-     "on": "front_left",
+     "on": "front_part",
      "from": [
       0,
       0.9962,
@@ -392,7 +389,7 @@
     },
     {
      "add": "anchor_screws",
-     "on": "front_right",
+     "on": "front_part",
      "from": [
       0,
       -0.9962,
@@ -453,7 +450,7 @@
    "moves": [
     {
      "add": "posts",
-     "on": "front_right",
+     "on": "front_part",
      "from": [
       0,
       0.9962,
@@ -462,7 +459,7 @@
     },
     {
      "add": "post_screws",
-     "on": "front_right",
+     "on": "front_part",
      "from": [
       0,
       -0.9962,
@@ -475,14 +472,14 @@
   },
   {
    "title": "Lay in the two LED panels",
-   "note": "From the front, side by side with no gap.\nMind the arrows on their backs: both the same way.\nThe input side of the first one goes to the left, seen from the front.",
+   "note": "From the front, side by side with no gap. Thin ribs center them.\nThe input side of each goes to the left, seen from the front. The print on their backs is then most likely upside down, and that's right: the software turns the picture round.",
    "moves": [
     {
      "add": [
       "led_left",
       "led_right"
      ],
-     "on": "front_right",
+     "on": "front_part",
      "from": [
       0,
       -0.9962,
@@ -492,15 +489,12 @@
    ]
   },
   {
-   "title": "Screw the panels and bars from behind",
-   "note": "Two joining bars across the middle first.\nWide washers, M3 x 10 mm screws at the ends and M3 x 12 mm on the bars.\nCheck first that the screws can't reach the bottom of the panels' holes.\nSquare the panels up from the front, then tighten.",
+   "title": "Screw the panels on from behind",
+   "note": "Eight M3 x 10 mm screws with wide washers.\nCheck first that the screws can't reach the bottom of the panels' holes.\nOne corner stays without a screw, since the board sits there. The first panel has one nearer its middle instead, if it has a thread there.\nSquare the panels up from the front, then tighten.",
    "moves": [
     {
-     "add": [
-      "bar_top",
-      "bar_low"
-     ],
-     "on": "front_right",
+     "add": "washers",
+     "on": "front_part",
      "from": [
       0,
       0.9962,
@@ -508,24 +502,7 @@
      ]
     },
     {
-     "add": [
-      "washers",
-      "bar_washers_top",
-      "bar_washers_low"
-     ],
-     "on": "front_right",
-     "from": [
-      0,
-      0.9962,
-      -0.0872
-     ]
-    },
-    {
-     "add": [
-      "module_screws",
-      "bar_screws_top",
-      "bar_screws_low"
-     ],
+     "add": "module_screws",
      "on": "led_left",
      "from": [
       0,
@@ -539,7 +516,7 @@
   },
   {
    "title": "Plug in the board and the ribbon",
-   "note": "The board goes on the first panel's input, its radio end outward.\nThe ribbon joins that panel's output to the next one's input.",
+   "note": "The opening has the board's shape, so it goes in straight. Its two USB ports look out of the left end, and its two screws are at the top.\nThe ribbon joins that panel's output to the next one's input.",
    "moves": [
     {
      "add": "display_board",
@@ -563,17 +540,8 @@
   },
   {
    "title": "Wire the power",
-   "note": "One power lead for each panel: plug it into the panel, and trim it to 10 cm (left) and 25 cm (right).\nBoard terminals, plus, to both red wires. Minus, to both black wires.\nCheck plus and minus with a meter before the first start.\nIf your supply can give much more than 3 A, put a 3 A fuse in the plus wire.",
+   "note": "The board's two screws are its plus and minus. Find out which is which with a meter first.\nTrim the panels' leads to 20 cm (left) and 35 cm (right), with ring terminals on the ends.\nBoth red rings under plus, both black ones under minus, pointing up. Use the board's own screws, or M3 x 6 mm: longer ones would reach the panel.\nTie the long pair down with four cable ties, through the slots in the front.\nCheck plus and minus with a meter before the first start.\nIf your supply can give much more than 3 A, put a 3 A fuse in the plus wire.",
    "moves": [
-    {
-     "add": "power_right",
-     "on": "led_right",
-     "from": [
-      0,
-      0.9962,
-      -0.0872
-     ]
-    },
     {
      "add": "power_left",
      "on": "led_left",
@@ -582,6 +550,30 @@
       0.9962,
       -0.0872
      ]
+    },
+    {
+     "add": "power_right",
+     "on": "led_right",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ],
+     "past": [
+      "front_part",
+      "power_left"
+     ]
+    },
+    {
+     "add": "power_screws",
+     "on": "display_board",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ],
+     "by": "screw",
+     "with": "hex_key"
     }
    ]
   },
@@ -601,39 +593,12 @@
    ]
   },
   {
-   "title": "Bring the power cable in",
-   "note": "Through the round-ended hole low in the back, then tie it firmly to the nearest brass post, so a tug can't reach the board.\nPlug it into the board's power port. Leave the other port empty.",
-   "moves": [
-    {
-     "add": "supply_cable",
-     "on": "display_board",
-     "from": [
-      0,
-      0.9962,
-      -0.0872
-     ]
-    }
-   ]
-  },
-  {
    "title": "Close the back",
-   "note": "Connect the sensor lead's plug and the speaker's, and tie the wires away from the air slots.\nSlide both pieces on. Their tongues go into the front's pockets.\nEight M3 x 8 mm screws.\nGive the cable a gentle tug. It mustn't move.",
+   "note": "Connect the sensor lead's plug and the speaker's. Slide the back straight on. Its tongues go into the front's pockets, and its two hollow posts go over the heads of the board's screws, which keeps the board on its socket.\nIf it doesn't close by hand, stop and look. Don't pull it shut with the screws.\nEight M3 x 8 mm screws.",
    "moves": [
     {
-     "add": "speaker_lead",
-     "on": "display_board",
-     "from": [
-      0,
-      0.9962,
-      -0.0872
-     ]
-    },
-    {
-     "add": [
-      "back_right",
-      "back_left"
-     ],
-     "on": "front_right",
+     "add": "back_part",
+     "on": "front_part",
      "from": [
       0,
       0.9962,
@@ -642,7 +607,7 @@
     },
     {
      "add": "back_screws",
-     "on": "back_right",
+     "on": "back_part",
      "from": [
       0,
       0.9962,
@@ -650,6 +615,17 @@
      ],
      "by": "screw",
      "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Plug in the power",
+   "note": "The supply's own plug goes straight in through the left end.\nOnly the port meant for power can be reached there. Check that on the real board. If it's the other one, change `port` in the front's file before you print.\nA hard tug pulls the plug out and leaves the clock where it is.",
+   "moves": [
+    {
+     "add": "supply_cable",
+     "on": "display_board",
+     "from": "-x"
     }
    ]
   },
@@ -686,7 +662,7 @@
       "bracket_right",
       "bracket_left"
      ],
-     "on": "front_right",
+     "on": "front_part",
      "from": [
       0,
       -0.0872,
@@ -875,7 +851,7 @@
     },
     {
      "add": "window",
-     "on": "front_right",
+     "on": "front_part",
      "from": [
       0,
       -0.9962,
