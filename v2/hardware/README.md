@@ -13,40 +13,49 @@ before you make them.
 
 ## Parts
 
-The limit for everything is **$100**. This list comes to about **$99.50**, before sales
-tax on the screws, if the light sensor, a supply, wire and tools are already there.
-Prices were read on 30 December 2026.
+Prices were read on 30 December 2026, in US dollars and without sales tax. Everything
+that opens or plugs in can be changed later: see [Made to be changed](#made-to-be-changed).
 
 | Part | What for | Price |
 | --- | --- | --- |
-| 2 × [Waveshare RGB-Matrix-P2.5-64x32](https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm), Standard | The lamps: 160 × 80 mm each, side by side. Each comes with its ribbon cable and power lead | $35.98 |
-| [Waveshare ESP32-S3-RGB-Matrix](https://www.waveshare.com/esp32-s3-rgb-matrix.htm) | The controller. It also has a clock chip with a battery, a temperature and humidity sensor, and comes with a speaker | $24.99 |
-| Waveshare's shipping, Registered Post Air Mail | | $28.00 |
-| [20 pan head screws, M3 × 12 mm](https://homedepot.com/p/Hillman-M3-0-5-x-12-mm-Phillips-Pan-Head-Machine-Screws-20-Pack-45292/204795015) | The case takes 19, all the same | $4.53 |
-| 260 g of PETG | The case. Counted by weight, from [$22.99 a kilogram](https://shop3duniverse.com/products/bambu-lab-petg-basic-1-75mm-1kg). A whole new spool brings the total to about $117 | $5.98 |
+| 2 × [Waveshare RGB-Matrix-P2.5-64x32](https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm), Standard | The lamps: 160 × 80 mm each, side by side. Each comes with its ribbon cable and power lead | with the next line |
+| [Waveshare ESP32-S3-RGB-Matrix](https://www.waveshare.com/esp32-s3-rgb-matrix.htm) | The controller. It also has a clock chip with a battery, a temperature and humidity sensor, and comes with a speaker | $92.13 for all three at Amazon |
+| [Arduino Modulino Knob](https://store-usa.arduino.cc/products/modulino-knob), ABX00107 | Turn, press, hold. It has a 15 mm metal shaft for the [machined knob](case/knob/), four screw holes and two small sockets, so nothing has to be soldered to it | $8.00 at Amazon |
+| [DFRobot SEN0610](https://www.dfrobot.com/product-2795.html) | Presence sensor: a small radar with no camera | $12.90 at DFRobot, $16.28 at [RobotShop](https://www.robotshop.com/products/dfrobot-gravity-c4001-24ghz-mmwave-human-presence-detection-sensor-12m-i2c-uart) |
+| [Black LED acrylic](https://www.tapplastics.com/product/plastics/cut_to_size_plastic/black_led_sheet/668), 3 mm, cut to 327 × 87 mm, matte on one side | The dark front. Order it last, after measuring the printed front | from $15 |
+| 50 brass threads, M3 × 4 mm, 4.2 mm outside: Adafruit 4255 at [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4255/10244656), sold out at Adafruit itself | 17 are melted into the plastic, so that screws can come out and go back. Others of the same size fit too | $5.95 |
+| Cable with the small four-pin plug at both ends (sold as STEMMA QT or Qwiic), [30 cm](https://www.adafruit.com/product/5384) | Light sensor to knob | $1.25 |
+| 2 × [20 pan head screws, M3 × 12 mm](https://homedepot.com/p/Hillman-M3-0-5-x-12-mm-Phillips-Pan-Head-Machine-Screws-20-Pack-45292/204795015) | The case takes 23, all the same | $9.06 |
+| 330 g of PETG, black and one more color | The case. Counted by weight, from [$22.99 a kilogram](https://shop3duniverse.com/products/bambu-lab-petg-basic-1-75mm-1kg) | $7.60 |
+| One M3 × 5 mm set screw and an M3 tap | The machined knob | not priced |
+
+That is about **$155**, before shipping from the small shops and before whole spools of plastic.
 
 Already there: [Adafruit 4162](https://www.adafruit.com/product/4162), the light sensor
-(VEML7700), and a 5 V, 3 A USB-C supply. Out of a drawer: thin wire, four M3 ring terminals if
-the panels' leads have none, four cable ties or bits of string, and strips of rubber for
-under the brackets. On a monitor also removable foam tape and 2 m of strong cord.
+(VEML7700), a 5 V, 3 A USB-C supply, and the metal for the knob. Out of a drawer: thin wire,
+four M3 ring terminals if the panels' leads have none, four cable ties or bits of string, thin
+foam tape for the dark front, and strips of rubber for under the brackets. On a monitor also
+removable foam tape and 2 m of strong cord.
 
-**Cheaper still.** Nineteen M3 × 12 mm screws that are already there save $4.53. The same board
-and panels at [RobotShop](https://www.robotshop.com/products/waveshare-rgb-full-color-led-matrix-panel-25mm-pitch-64x32-px)
-came to $75.08 before shipping, which wins when its shipping is under $13.89. It shows that
-only at checkout, and it had two panels left.
+**The film behind the dark front is a trial, not a purchase.** The drawing has room for a frosted
+film that softens the dots. Look through the dark sheet first, then with a strip of baking
+paper behind it, and buy a film only if that looks better.
 
-### Left out, and can come later
+**Without a part.** The firmware looks for each part when it starts and carries on without
+the ones that are missing. Everything runs without the knob, the dark front and the presence sensor.
 
-| Part | Price | What it takes |
-| --- | --- | --- |
-| Turning knob: [Adafruit 5880](https://www.adafruit.com/product/5880) and a knob for a 6 mm shaft | from $8 | A new back with a place for it. The [machined knob](case/knob/) is ready |
-| Dark front: [black LED acrylic](https://tapplastics.com/black_led_sheet), 3 mm, cut to 327 × 87 mm | from $15 | Nothing. The front already has the recess for it |
-| Presence sensor: [DFRobot SEN0610](https://www.dfrobot.com/product-2795.html), a small radar with no camera | $13 | A place in the case |
+## Made to be changed
 
-The firmware looks for each part when it starts and carries on without the ones that
-are missing. Without the knob, a macro pad key turns, presses and holds through the
-[PC companion](../bridge/README.md#keys-and-macros), the settings page has the same buttons, and the
-board's own **BOOT** button presses and holds.
+- **Two spaces in the top**, each 44 mm wide between its grooves, take a plate that slides in from the
+  front edge. One holds the knob and the other holds the presence sensor. A plate that you draw yourself
+  can hold something else, and `blank-cover-plate.stl` closes a space that is not used. The
+  front locks both plates in.
+- **Brass threads** take every screw that opens the case, so it can be opened many times.
+- **One small plug system.** The knob board has two sockets, one in and one out. A later sensor
+  joins the end of the chain, if its address is free. All of them share 3.3 V.
+- **The dark front** sits in a recess on thin foam tape and comes out again.
+- **The controller** lifts off the panel. One with the same socket needs a new opening in the front.
+- **The software** updates over Wi-Fi, and keeps the old version until the new one has started well.
 
 **Panels.** Waveshare shows this panel running from this board in
 [its own guide](https://docs.waveshare.com/ESP32-S3-RGB-Matrix/WLED), which is
@@ -73,7 +82,7 @@ next to the supply's plug. The firmware turns the picture round
 (`DRIFT_PANEL_INPUT_ON_LEFT`, on by default). Turn it off if you stand the panels the
 other way.
 
-The light sensor takes four wires. A knob and a presence sensor would share them:
+Light sensor, knob and presence sensor share four wires, one after the other:
 
 | Wire | On the Waveshare board | On the Matrix Portal S3 |
 | --- | --- | --- |
@@ -89,11 +98,16 @@ The [case notes](case/README.md#the-wires) have the lengths and pictures.
 [the maker's circuit diagram](https://github.com/waveshareteam/ESP32-S3-RGB-Matrix/tree/main/hardware/schematics).
 The pads of GPIO 47 and 48 themselves run at 1.8 V and must not be touched.
 
+From the light sensor on, ready-made cables with the small plug go to the knob. The presence
+sensor has a larger plug with its wires in another order: plus, minus, C, D. Join its own cable to half of the
+short cable that comes with the Arduino knob: plus to plus, minus to minus, **C to clock and D to data**.
+Go by the names, not the colors, and check with a meter before you plug it in.
+
 ⚠ The board's own four-pin plug looks like Adafruit's but has its wires in the
 opposite order. Never join the two with a ready-made cable.
 
-Addresses, none of which clash: light 0x10, sound 0x18, presence 0x2A, knob
-0x36, microphones 0x40, clock 0x51, motion 0x6B, climate 0x70.
+Addresses, none of which clash: light 0x10, sound 0x18, presence 0x2A, the Arduino knob
+0x3A or 0x3B, microphones 0x40, clock 0x51, motion 0x6B, climate 0x70.
 
 ## Power
 
@@ -121,8 +135,8 @@ whenever the clock is plugged in, so keep loose wires and tools away from them.
 
 ## Where things may sit
 
-- **Presence sensor:** optional, and the case has no place for it yet. Metal blocks it,
-  so it cannot sit behind the panels. The clock works without it.
+- **Presence sensor:** in the black hood on top, looking forward over the panels. Metal blocks
+  it, so it cannot sit behind them. ⚠ How well it sees through 1.2 mm of plastic is not tried.
 - **Light sensor:** under a small hole in the top, not behind a dark front.
 - **Controller:** keep its antenna out from behind the panels where possible.
   Its module is rated for air up to 65 °C, so the case needs openings below and
@@ -142,5 +156,5 @@ whenever the clock is plugged in, so keep loose wires and tools away from them.
    board to the end of the case with the adapter before anything else.
 2. Measure the current with a bright daytime picture, a white picture and at
    night. Put the real number into `DRIFT_PANEL_WHITE_MA`.
-3. Add the light sensor.
-4. Measure the panels, set the sizes in the case, and only then print.
+3. Add the light sensor, the knob and the presence sensor, one at a time.
+4. Measure the panels and the knob board, set the sizes in the case, and only then print.

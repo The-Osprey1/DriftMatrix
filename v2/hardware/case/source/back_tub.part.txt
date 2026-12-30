@@ -1,16 +1,16 @@
 partdown 3
 part "Back" {
-  // The back of the case: a shallow tub that carries the light sensor, the speaker and the two brackets. Seven screws free it.
+  // The back of the case: a shallow tub that carries the light sensor, the speaker, the two brackets and two swappable plates in its top. Seven screws free it.
   // why: one piece, as the user asked. Everything inside it has a printed place, so tape is only a spare. Print it with its back on the bed, turned 45 degrees.
   use f = part("front_tray.part")
   material "PETG"
   color "#e9e2d2"
-  made by print(walls: 3, infill: 5)
+  made by print(walls: 3, infill: 15)
   or made by print(process: "SLS"), material "PA12"
-  param thick = 1.6 mm in 1.6..4 mm "Thickness of the back"
-  param side = 1.6 mm in 1.6..3 mm "Thickness of the sides and the bottom"
+  param thick = 2.4 mm in 1.6..4 mm "Thickness of the back"
+  param side = 2.4 mm in 1.6..3 mm "Thickness of the sides and the bottom"
   // why: thicker than the rest, for a hand that presses on it
-  param roof = 2.5 mm in 1.6..4 mm "Thickness of the top"
+  param roof = 3 mm in 1.6..4 mm "Thickness of the top"
   param pitch = 8 mm in 7.8..8.2 mm "Between air slots"
   param slot_w = 4.6 mm in 2..5 mm "Air slots"
   param sensor_x = 120 mm in 110..126 mm "Light sensor, from the middle"
@@ -25,6 +25,22 @@ part "Back" {
   sketch room_plan on xz(-f.back) { room = rect(2 * (f.out_x - side), 2 * f.out_z - side - roof, corner: f.round - side, center: [0, (side - roof) / 2]) }
   room = cut(room_plan, depth: y0 - f.back)
 
+  // Two bays in the top, each with a V-shaped groove down its sides. A plate slides in from the open edge, and the front keeps it in.
+  // why: a knob, a sensor or whatever comes later needs only a new small plate, never a new back
+  sketch bay_frame_plan on xz(-f.back) { bay_frames = rect(2 * f.bay_half + 11.7 mm, 7 mm, center: [f.bay_x[0], f.case_z - 3.75 mm]) + rect(2 * f.bay_half + 11.7 mm, 7 mm, center: [f.bay_x[1], f.case_z - 3.75 mm]) }
+  bay_frames = extrude(bay_frame_plan, y0 + 0.5 mm - f.back, down: true)
+  let w = f.bay_half
+  sketch bay_plan on xz(1 mm - f.back) {
+    bay = polygon([[-w - 0.25 mm, f.case_z + 0.5 mm], [-w - 0.25 mm, f.case_z], [-w - 2.75 mm, f.case_z - 2.5 mm], [-w - 0.15 mm, f.case_z - 5.1 mm], [-w - 0.15 mm, f.case_z - 8 mm], [w + 0.15 mm, f.case_z - 8 mm], [w + 0.15 mm, f.case_z - 5.1 mm], [w + 2.75 mm, f.case_z - 2.5 mm], [w + 0.25 mm, f.case_z], [w + 0.25 mm, f.case_z + 0.5 mm]])
+    bays = repeat(bay, at: [[f.bay_x[0], 0], [f.bay_x[1], 0]])
+  }
+  bays = cut(bay_plan, depth: y0 + 1 mm - f.back)
+
+  // Braces under the right bay, for a hand that leans on the knob
+  sketch brace_plan on yz(f.bay_x[1] - w - 5.85 mm) { brace = polygon([[46.5 mm, f.case_z - 7 mm], [y0 + 0.5 mm, f.case_z - 15 mm], [y0 + 0.5 mm, f.case_z - 5.5 mm], [46.5 mm, f.case_z - 5.5 mm]]) }
+  brace = extrude(brace_plan, 5.7 mm)
+  far_brace = repeat(brace, at: [[0, 0, 0], [2 * w + 6 mm, 0, 0]])
+
   // Lets the light sensor see out
   sketch light_plan on xy(f.case_z + 1 mm) { light = circle(d: 3.2 mm, center: [-sensor_x, sensor_y]) }
   light_bore = cut(light_plan, depth: f.wall + 2 mm)
@@ -36,7 +52,7 @@ part "Back" {
   let tr = f.out_z - roof + 0.5 mm
   sketch tongue_plan on yz(f.tongue_x[0]) { tongue = polygon([[t0, tz - 1.8 mm], [f.back + 6 mm, tz - 1.8 mm], [f.back + 6 mm + tr - tz + 1.8 mm, tr], [f.back + 0.8 mm, tr], [f.back + 0.8 mm, tz], [t0, tz]]) }
   tongue = extrude(tongue_plan, 12 mm, both: true)
-  more_tongues = repeat(tongue, at: [[f.tongue_x[0] - f.tongue_x[0], 0, 0], [f.tongue_x[1] - f.tongue_x[0], 0, 0], [f.tongue_x[2] - f.tongue_x[0], 0, 0], [f.tongue_x[3] - f.tongue_x[0], 0, 0], [f.tongue_x[4] - f.tongue_x[0], 0, 0], [f.tongue_x[5] - f.tongue_x[0], 0, 0], [f.tongue_x[6] - f.tongue_x[0], 0, 0], [f.tongue_x[7] - f.tongue_x[0], 0, 0], [f.tongue_x[8] - f.tongue_x[0], 0, 0]])
+  more_tongues = repeat(tongue, at: [[f.tongue_x[0] - f.tongue_x[0], 0, 0], [f.tongue_x[1] - f.tongue_x[0], 0, 0], [f.tongue_x[2] - f.tongue_x[0], 0, 0], [f.tongue_x[3] - f.tongue_x[0], 0, 0], [f.tongue_x[4] - f.tongue_x[0], 0, 0], [f.tongue_x[5] - f.tongue_x[0], 0, 0], [f.tongue_x[6] - f.tongue_x[0], 0, 0]])
   sketch low_tongue_plan on yz(f.tongue_low[0]) { low_tongue = polygon([[t0, 1.8 mm - tz], [f.back + 6 mm, 1.8 mm - tz], [f.back + 6 mm + tw - tz + 1.8 mm, -tw], [f.back + 0.8 mm, -tw], [f.back + 0.8 mm, -tz], [t0, -tz]]) }
   low_tongue = extrude(low_tongue_plan, 12 mm, both: true)
   low_tongues = repeat(low_tongue, at: [[f.tongue_low[0], 0, 0], [f.tongue_low[1], 0, 0], [f.tongue_low[2], 0, 0]])
@@ -44,7 +60,7 @@ part "Back" {
   // Warm air leaves at the top, and cool air comes in at the bottom
   // why: no slots at 104 and 144 mm, where the two hollow posts stand. The same on the other side, so the back looks even.
   sketch slot_plan on xz(-y1) {
-    up = slot(from: [0, 8 mm], to: [0, 36 mm], width: slot_w)
+    up = slot(from: [0, 8 mm], to: [0, 32 mm], width: slot_w)
     down = slot(from: [0, -36 mm], to: [0, -8 mm], width: slot_w)
     one = up + down
     left_end = repeat(one, at: row(from: [-17 * pitch, 0], to: [-14 * pitch, 0], count: 4))
@@ -65,8 +81,11 @@ part "Back" {
   rib = extrude(rib_plan, 2.4 mm)
   outer_rib = repeat(rib, at: [[0, 0, 0], [16 mm, 0, 0]])
   far_block = mirror(block + rib + outer_rib, across: yz)
-  sketch foot_plan on xy(9.8 mm - f.case_z) { foot_holes = circle(d: f.pilot, center: [foot_x, foot_y[0]]) + circle(d: f.pilot, center: [foot_x, foot_y[1]]) + circle(d: f.pilot, center: [-foot_x, foot_y[0]]) + circle(d: f.pilot, center: [-foot_x, foot_y[1]]) }
+  sketch foot_plan on xy(9.8 mm - f.case_z) { foot_holes = repeat(circle(d: f.through), at: [[foot_x, foot_y[0]], [foot_x, foot_y[1]], [-foot_x, foot_y[0]], [-foot_x, foot_y[1]]]) }
   foot_bores = cut(foot_plan, depth: 11 mm)
+  // Brass threads go in here from below
+  sketch foot_insert_plan on xy(f.insert_l + 0.5 mm - f.case_z) { foot_inserts = repeat(circle(d: f.insert_d), at: [[foot_x, foot_y[0]], [foot_x, foot_y[1]], [-foot_x, foot_y[0]], [-foot_x, foot_y[1]]]) }
+  foot_insert_bores = cut(foot_insert_plan, depth: 6 mm)
 
   // The main board's two small buttons, BOOT and RESET, are behind these holes. A thin wooden stick reaches them.
   sketch button_plan on xz(1 mm - y0) { button_holes = circle(d: 4.2 mm, center: [f.board_l + 22.3 mm, f.header_up - 7.1 mm]) + circle(d: 4.2 mm, center: [f.board_l + 27.4 mm, f.header_up - 7.1 mm]) }
@@ -131,6 +150,11 @@ part "Back" {
   low_clips = extrude(low_clip_plan, 6 mm)
   more_low_clips = repeat(low_clips, at: [[0, 0, 0], [30 mm, 0, 0], [58 mm, 0, 0]])
 
+  // Clips for the cable from the light sensor to the knob, just under the screws' columns
+  sketch top_clip_plan on yz(-84 mm) { top_clip = polygon([[y0 + 0.5 mm, 34.4 mm], [44.2 mm, 34.4 mm], [43.2 mm, 35.4 mm], [43.2 mm, 37.6 mm], [44.2 mm, 37.6 mm], [44.2 mm, 35.8 mm], [y0 + 0.5 mm, 35.8 mm]]) }
+  top_clips = extrude(top_clip_plan, 6 mm)
+  more_top_clips = repeat(top_clips, at: [[0, 0, 0], [58 mm, 0, 0], [114 mm, 0, 0], [136 mm, 0, 0]])
+
   // The other half of the opening for the supply's plug. It is open to the front, so the back slides on past a plug.
   sketch usb_plan on yz(-170 mm) { usb = rect(f.usb_y + 4.1 mm - f.back + 1 mm, 13.4 mm, center: [(f.usb_y + 4.1 mm + f.back - 1 mm) / 2, f.usb_z]) }
   usb_mouth = cut(usb_plan, depth: 20 mm, both: true)
@@ -142,6 +166,9 @@ part "Back" {
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(origin: [0, y1, 0], z: [0, 1, 0], x: [0.70711, 0, 0.70711])
   frame screw_seats = place(screw_bores[0].counterbore_floor, at: f.closing)
+  frame foot_mouths = place(shell.near([100 mm, 40 mm, -f.case_z]), at: [[foot_x, foot_y[0], -f.case_z], [foot_x, foot_y[1], -f.case_z], [-foot_x, foot_y[0], -f.case_z], [-foot_x, foot_y[1], -f.case_z]])
+  frame left_bay = place(origin: [f.bay_x[0], 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame right_bay = place(origin: [f.bay_x[1], 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame speaker_place = place(origin: [spk_x, y0, spk_z], z: [0, 0, 1], x: [1, 0, 0])
   frame light_seat = place(origin: [-sensor_x, sensor_y, shelf_z], z: [0, 0, 1], x: [1, 0, 0])
 }

@@ -4,7 +4,7 @@ part "Test piece, front" {
   use f = part("front_tray.part")
   material "PETG"
   color "#1b1a1c"
-  made by print(walls: 2, infill: 8)
+  made by print(walls: 3, infill: 15)
   whole = import("front_tray.part")
   rest = cut(above: yz(-97 mm))
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

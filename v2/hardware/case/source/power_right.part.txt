@@ -28,10 +28,10 @@ part "Power lead, right panel" {
   sketch tie_1_plan on yz(-43.25 mm) { tie_1 = rect(7 mm, 8.2 mm, center: [24.1 mm, 24.9 mm]) - rect(5.2 mm, 6.4 mm, center: [24.1 mm, 24.9 mm]) }
   tie_1 = extrude(tie_1_plan, 2.5 mm)
   color tie_1 "#f4f2ec"
-  sketch tie_2_plan on yz(-1.25 mm) { tie_2 = rect(7 mm, 8.2 mm, center: [24.1 mm, 24.9 mm]) - rect(5.2 mm, 6.4 mm, center: [24.1 mm, 24.9 mm]) }
+  sketch tie_2_plan on yz(26.75 mm) { tie_2 = rect(7 mm, 8.2 mm, center: [24.1 mm, 24.9 mm]) - rect(5.2 mm, 6.4 mm, center: [24.1 mm, 24.9 mm]) }
   tie_2 = extrude(tie_2_plan, 2.5 mm)
   color tie_2 "#f4f2ec"
-  sketch tie_3_plan on yz(40.75 mm) { tie_3 = rect(7 mm, 8.2 mm, center: [24.1 mm, 24.9 mm]) - rect(5.2 mm, 6.4 mm, center: [24.1 mm, 24.9 mm]) }
+  sketch tie_3_plan on yz(47.75 mm) { tie_3 = rect(7 mm, 8.2 mm, center: [24.1 mm, 24.9 mm]) - rect(5.2 mm, 6.4 mm, center: [24.1 mm, 24.9 mm]) }
   tie_3 = extrude(tie_3_plan, 2.5 mm)
   color tie_3 "#f4f2ec"
   color black "#1d1d20"

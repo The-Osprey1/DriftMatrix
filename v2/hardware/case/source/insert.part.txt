@@ -1,0 +1,15 @@
+partdown 3
+part "Brass thread" {
+  // Melted into the plastic with a soldering iron. Screws can go in and out of it as often as you like.
+  bought
+  use f = part("front_tray.part")
+  designation "Heat-set insert, M3 x {l:mm} mm, brass, for a {d:mm} mm hole"
+  material "360 brass"
+  color "#d4a04a"
+  let l = f.insert_l
+  let d = f.insert_d
+  // rough: drawn as wide as its hole. The real one is a little wider and presses into the plastic.
+  sketch plan on xy { ring = circle(d: f.insert_d) - circle(d: 3 mm) }
+  ring = extrude(plan, f.insert_l, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

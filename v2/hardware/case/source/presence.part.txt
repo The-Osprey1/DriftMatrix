@@ -1,0 +1,20 @@
+partdown 3
+part "Presence sensor" {
+  // rough: a stand-in for the DFRobot SEN0610, a small radar that feels whether someone is there. It has no camera. Only its 22 x 30 mm outline comes from the maker.
+  bought
+  designation "DFRobot SEN0610 presence sensor (C4001, 24 GHz, 12 m)"
+  mass 6 g
+  color "#23252a"
+  sketch plan on xz { board = rect(22 mm, 30 mm, center: [0, 15 mm]) }
+  board = extrude(plan, 1.6 mm, down: true)
+  sketch chip_plan on xz { chip = rect(7 mm, 7 mm, center: [0, 14 mm]) }
+  chip = extrude(chip_plan, 0.9 mm)
+  sketch patch_plan on xz { patches = repeat(rect(3 mm, 3.6 mm), at: [[-5 mm, 25 mm], [0, 25 mm], [5 mm, 25 mm]]) }
+  patches = extrude(patch_plan, 0.1 mm)
+  sketch socket_plan on xz(-1.6 mm) { socket = rect(10 mm, 6 mm, center: [0, 3.2 mm]) }
+  socket = extrude(socket_plan, 5 mm, down: true)
+  color chip "#0e0f11"
+  color patches "#c9a24a"
+  color socket "#efece4"
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

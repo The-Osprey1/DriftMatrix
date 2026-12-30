@@ -1,0 +1,54 @@
+partdown 3
+part "Presence plate" {
+  // Slides into the middle bay in the top, with a small wedge for the presence sensor. The sensor looks forward through the wedge's thin front.
+  // why: the LED panels and their metal would hide the room from a sensor inside the case
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#1b1a1c"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  // rough: 22 x 30 mm comes from the maker's data sheet. The thickness is a guess. Measure it.
+  param board_w = 22 mm in 18..26 mm "Sensor board, width"
+  param board_h = 30 mm in 24..34 mm "Sensor board, height"
+  param board_t = 1.6 mm in 1..2 mm "Sensor board, thickness"
+  param front_gap = 4 mm in 2..6 mm "Air between the board and the wedge's front"
+  // why: thin plastic lets the radar through best
+  param face = 1.2 mm in 0.8..2 mm "Wedge's front, thickness"
+  let y0 = f.bay_y[0]
+  let rear = f.bay_y[1]
+  // The board stands deep in the case, so that only its upper half needs the wedge
+  let foot_z = f.case_z - 18 mm
+  let board_y = y0 + face + front_gap
+  let half = board_w / 2 + 0.3 mm
+  let side = 2.4 mm
+  let roof_z = foot_z + board_h + 0.4 mm
+  let top = roof_z + 1.8 mm
+  let flat = y0 + 9 mm
+
+  sketch profile on xz(-rear) { plate = polygon([[-f.bay_half, f.case_z], [-f.bay_half - 2.5 mm, f.case_z - 2.5 mm], [-f.bay_half, f.case_z - 5 mm], [f.bay_half, f.case_z - 5 mm], [f.bay_half + 2.5 mm, f.case_z - 2.5 mm], [f.bay_half, f.case_z]]) }
+  plate = extrude(profile, rear - y0)
+  // The wedge: a flat face to the front, and a rear that falls away at 45 degrees, so that it prints lying on its face without support
+  sketch wedge_plan on xz(-y0) { wedge = rect(2 * half + 2 * side, top - f.case_z + 7 mm, corner: 4 mm, center: [0, (top + f.case_z - 7 mm) / 2]) }
+  wedge = extrude(wedge_plan, rear - y0, down: true)
+  sketch slope_plan on yz { away = polygon([[flat, top + 1 mm], [flat, top], [flat + top - f.case_z, f.case_z], [rear + 1 mm, f.case_z], [rear + 1 mm, top + 1 mm]]) + polygon([[y0 - 1 mm, f.case_z - 5 mm], [rear + 1 mm, f.case_z - 5 mm], [rear + 1 mm, f.case_z - 9 mm], [y0 - 1 mm, f.case_z - 9 mm]]) }
+  slope = cut(slope_plan, depth: 40 mm, both: true)
+  // The sensor board slides up into it from below
+  sketch room_plan on yz { room = polygon([[y0 + face, f.case_z - 8 mm], [y0 + face, roof_z], [flat - 0.8 mm, roof_z], [flat - 0.8 mm + roof_z - f.case_z + 6 mm, f.case_z - 6 mm], [flat - 0.8 mm + roof_z - f.case_z + 6 mm, f.case_z - 8 mm]]) }
+  room = cut(room_plan, depth: 2 * half, both: true)
+  // Four thin ribs hold it: two in front of its edges, two behind them, which slope so that they print without support
+  sketch rib_plan on xy(f.case_z - 5 mm) {
+    front_right = rect(1.9 mm, front_gap + 0.5 mm, center: [half - 0.85 mm, board_y - 0.15 mm - (front_gap + 0.5 mm) / 2])
+    rear_right = polygon([[half + 0.1 mm, board_y + board_t + 0.15 mm - 0.1 mm], [half - 1.7 mm, board_y + board_t + 1.95 mm], [half - 1.7 mm, board_y + board_t + 2.4 mm], [half + 0.1 mm, board_y + board_t + 4.2 mm]])
+    front_left = rect(1.9 mm, front_gap + 0.5 mm, center: [0.85 mm - half, board_y - 0.15 mm - (front_gap + 0.5 mm) / 2])
+    rear_left = polygon([[-half - 0.1 mm, board_y + board_t + 0.15 mm - 0.1 mm], [1.7 mm - half, board_y + board_t + 1.95 mm], [1.7 mm - half, board_y + board_t + 2.4 mm], [-half - 0.1 mm, board_y + board_t + 4.2 mm]])
+    ribs = front_right + rear_right + front_left + rear_left
+  }
+  ribs = extrude(rib_plan, 13 mm)
+  // A springy strip under the board's lower edge. Bend it forward to slide the board in. Once the case is closed, the front keeps it from bending.
+  sketch strip_plan on yz { strip = polygon([[y0, f.case_z - 4 mm], [y0, foot_z - 2.2 mm], [board_y + board_t, foot_z - 2.2 mm], [board_y + board_t, foot_z - 0.2 mm], [y0 + 1.4 mm, foot_z - 0.2 mm], [y0 + 1.4 mm, f.case_z - 4 mm]]) }
+  strip = extrude(strip_plan, 12 mm, both: true)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, y0, f.case_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame sensor = place(origin: [0, board_y, foot_z], z: [0, 0, 1], x: [1, 0, 0])
+}

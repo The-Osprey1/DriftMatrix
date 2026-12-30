@@ -27,14 +27,16 @@ part "Machined knob" {
   right_lines = spin(right_line, count: 48, about: z)
   left_line = cut(vee, along: helix(pitch: 152.36 mm, turns: 0.08, hand: left))
   left_lines = spin(left_line, count: 48, about: z)
-  shaft_bore = hole(body.near([0, 0, 0]), at: [0, 0], d: bore, depth: 11.5 mm)
+  shaft_bore = hole(body.near([0, 0, 0]), at: [0, 0], d: bore, depth: 10 mm)
   bore_lead = chamfer(edges(shaft_bore, body.near([10 mm, 0, 0])), 0.4 mm)
+  // why: the shaft only reaches 9 mm into the knob, so the screw sits low enough to press on its flat
+  let set_z = 7 mm
   // M3 set screw onto the shaft's flat, sunk below the grip
-  sketch access_plan on yz(d / 2 + 1 mm) { access = circle(d: 3.6 mm, center: [0, 8.8 mm]) }
+  sketch access_plan on yz(d / 2 + 1 mm) { access = circle(d: 3.6 mm, center: [0, set_z]) }
   screw_access = cut(access_plan, depth: d / 2 + 1 mm - 8.5 mm)
-  sketch tap_plan on yz(9 mm) { tap = circle(d: 2.5 mm, center: [0, 8.8 mm]) }
+  sketch tap_plan on yz(9 mm) { tap = circle(d: 2.5 mm, center: [0, set_z]) }
   screw_thread = cut(tap_plan, depth: 8 mm)
   frame underside = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame dome_ring = place(origin: [0, 0, 15.21 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame set_seat = place(origin: [3 mm, 0, 8.8 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame set_seat = place(origin: [2 mm, 0, set_z], z: [1, 0, 0], x: [0, 1, 0])
 }

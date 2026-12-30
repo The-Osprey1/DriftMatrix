@@ -1,0 +1,15 @@
+partdown 3
+part "Cover plate" {
+  // Closes a bay in the top that nothing uses. Slide it out to add something later.
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#e9e2d2"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  // A V down each side, 0.15 mm clear of the groove. It can't lift out, only slide.
+  sketch profile on xz(-f.bay_y[1]) { plate = polygon([[-f.bay_half, f.case_z], [-f.bay_half - 2.5 mm, f.case_z - 2.5 mm], [-f.bay_half, f.case_z - 5 mm], [f.bay_half, f.case_z - 5 mm], [f.bay_half + 2.5 mm, f.case_z - 2.5 mm], [f.bay_half, f.case_z]]) }
+  plate = extrude(profile, f.bay_y[1] - f.bay_y[0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Lying on its top face, which comes out smooth. The V's sides slope at 45 degrees, so nothing needs support
+  frame print_bed = place(origin: [0, f.plate_y, f.case_z], z: [0, 0, 1], x: [1, 0, 0])
+}

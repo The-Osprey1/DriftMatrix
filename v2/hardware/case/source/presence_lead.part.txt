@@ -1,0 +1,24 @@
+partdown 3
+part "Presence lead" {
+  // From the knob board back to the presence sensor. Its two ends have different plugs, with the wires in a different order.
+  // why: the sensor's own cable is joined to one with the small plug. Plus goes to plus, minus to minus, C to clock (yellow), D to data (blue).
+  bought
+  designation "Four thin wires, 150 mm, a small sensor plug at one end and the presence sensor's own plug at the other"
+  mass 4 g
+  color "#1d1d20"
+  ground = tube(along: spline([[85.70 mm, 37.27 mm, 36.50 mm], [82.00 mm, 37.48 mm, 36.20 mm], [77.00 mm, 40.27 mm, 36.20 mm], [68.00 mm, 48.27 mm, 38.20 mm], [58.00 mm, 49.57 mm, 37.20 mm], [48.00 mm, 49.67 mm, 36.50 mm], [29.00 mm, 49.67 mm, 36.40 mm], [20.00 mm, 49.57 mm, 32.00 mm], [11.00 mm, 46.60 mm, 26.00 mm], [2.96 mm, 40.62 mm, 20.00 mm], [-2.93 mm, 36.16 mm, 18.20 mm], [-3.00 mm, 34.20 mm, 21.80 mm]]), d: 1 mm)
+  plus = tube(along: spline([[85.70 mm, 38.42 mm, 36.50 mm], [82.00 mm, 38.62 mm, 36.20 mm], [77.00 mm, 41.42 mm, 36.20 mm], [68.00 mm, 49.42 mm, 38.20 mm], [58.00 mm, 50.72 mm, 37.20 mm], [48.00 mm, 50.82 mm, 36.50 mm], [29.00 mm, 50.82 mm, 36.40 mm], [20.00 mm, 50.72 mm, 32.00 mm], [11.00 mm, 47.87 mm, 26.00 mm], [3.66 mm, 41.54 mm, 20.00 mm], [-0.98 mm, 36.38 mm, 18.20 mm], [-1.00 mm, 34.20 mm, 21.80 mm]]), d: 1 mm)
+  data = tube(along: spline([[85.70 mm, 39.58 mm, 36.50 mm], [82.00 mm, 39.78 mm, 36.20 mm], [77.00 mm, 42.58 mm, 36.20 mm], [68.00 mm, 50.58 mm, 38.20 mm], [58.00 mm, 51.88 mm, 37.20 mm], [48.00 mm, 51.98 mm, 36.50 mm], [29.00 mm, 51.98 mm, 36.40 mm], [20.00 mm, 51.88 mm, 32.00 mm], [11.00 mm, 49.13 mm, 26.00 mm], [4.34 mm, 42.46 mm, 20.00 mm], [0.98 mm, 36.62 mm, 18.20 mm], [1.00 mm, 34.20 mm, 21.80 mm]]), d: 1 mm)
+  clock = tube(along: spline([[85.70 mm, 40.73 mm, 36.50 mm], [82.00 mm, 40.93 mm, 36.20 mm], [77.00 mm, 43.73 mm, 36.20 mm], [68.00 mm, 51.73 mm, 38.20 mm], [58.00 mm, 53.02 mm, 37.20 mm], [48.00 mm, 53.12 mm, 36.50 mm], [29.00 mm, 53.12 mm, 36.40 mm], [20.00 mm, 53.02 mm, 32.00 mm], [11.00 mm, 50.40 mm, 26.00 mm], [5.04 mm, 43.38 mm, 20.00 mm], [2.93 mm, 36.84 mm, 18.20 mm], [3.00 mm, 34.20 mm, 21.80 mm]]), d: 1 mm)
+  color ground "#1d1d20"
+  color plus "#c8322b"
+  color data "#2f6fd0"
+  color clock "#e0b020"
+  sketch end_1 on yz(85.2 mm) { plug_1 = rect(5.6 mm, 2.6 mm, center: [39 mm, 36.5 mm]) }
+  plug_1 = extrude(end_1, 2.15 mm)
+  sketch end_2 on xy(21.2 mm) { plug_2 = rect(9.6 mm, 4.6 mm, center: [0, 34.2 mm]) }
+  plug_2 = extrude(end_2, 7.7 mm)
+  color plug_1 "#efece4"
+  color plug_2 "#efece4"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -6,7 +6,7 @@ part "Bracket" {
   use f = part("front_tray.part")
   material "PETG"
   color "#1b1816"
-  made by print(walls: 4, infill: 40)
+  made by print(walls: 4, infill: 60)
   or made by machine, material "6061-T6"
   or made by print(process: "SLS"), material "PA12"
 
@@ -40,7 +40,7 @@ part "Bracket" {
     ear = heel + hub
   }
   ear = extrude(ear_plan, width / 2 - 0.2 mm)
-  // One M3 x 12 mm screw holds the leg. Its head sits deep in the ear, and it cuts its own thread in the leg.
+  // One M3 x 12 mm screw holds the leg. Its head sits deep in the ear, and it turns in a brass thread in the leg.
   param grip = 3.4 mm in 3..5 mm "Ear between the screw's head and the leg"
   sketch bolt_plan on yz { bore = circle(d: 3.4 mm, center: [hub_y, hub_z]) }
   bolt_bore = cut(bolt_plan)

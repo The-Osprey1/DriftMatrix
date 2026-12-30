@@ -10,7 +10,8 @@
     "front_tray.part",
     "bracket.part",
     "leg.part",
-    "washer.part"
+    "washer.part",
+    "eye_plate.part"
    ],
    "note": "About {parts.mass as mass} in all",
    "inputs": [
@@ -20,12 +21,38 @@
   {
    "name": "{material} filament, any light color",
    "parts": [
-    "back_tub.part"
+    "back_tub.part",
+    "knob_plate.part"
    ],
    "note": "About {parts.mass as mass} in all. Black works too.",
    "inputs": [
     "material = PETG"
    ]
+  },
+  {
+   "name": "Round bar, 30 mm across, 100 mm long",
+   "parts": [
+    "knob.part"
+   ],
+   "note": "Aluminum 6061 first. Brass is about three times as heavy, and cuts at half the depth.",
+   "inputs": [
+    "material = 6061-T6"
+   ]
+  },
+  {
+   "name": "M3 tap with its handle",
+   "note": "For the knob's set screw",
+   "count": 1
+  },
+  {
+   "name": "Four-pin sensor cable, 300 mm, a plug at each end",
+   "note": "Adafruit 5384. From the light sensor to the knob board. An older light sensor without sockets needs its wires soldered.",
+   "count": 1
+  },
+  {
+   "name": "Double-sided foam tape, 1 mm thick, 3 mm wide, a removable kind",
+   "note": "For the dark window",
+   "count": 1
   },
   {
    "name": "5 V, 3 A USB-C power supply from a known brand, with its safety marks",
@@ -52,7 +79,8 @@
  "tools": [
   "Filament printer with a bed of 330 x 320 mm, such as a Bambu Lab H3C",
   "Phillips screwdriver with a shaft of 40 mm or longer, 6 mm across or less",
-  "Soldering iron",
+  "Soldering iron, with a tip for brass threads if you have one",
+  "1.5 mm hex key",
   "Calipers",
   "Multimeter",
   "Safety glasses"
@@ -64,11 +92,15 @@
   },
   {
    "title": "Measure the real parts",
-   "note": "Panels: size, thickness, where their screw holes are and how deep, and where the input socket sits.\nBoard: how far off the panel it ends up when plugged in, and whether its two screws are M3 or M2.5.\nLight sensor and speaker: width, height and thickness.\nPut those sizes into the design before you print."
+   "note": "Panels: size, thickness, where their screw holes are and how deep, and where the input socket sits.\nBoard: how far off the panel it ends up when plugged in, and whether its two screws are M3 or M2.5.\nKnob board: how high the encoder's body is, and how long and thick its shaft is.\nLight sensor, presence sensor and speaker: width, height and thickness.\nPut those sizes into the design before you print."
   },
   {
-   "title": "Print the front test piece",
-   "note": "The left end of the real front, about 20 g of plastic.\nTry the panel, the board and the plug in it. Only then start the two long prints.\nThe back has a test piece too, about 35 g."
+   "title": "Print the small pieces first",
+   "note": "The test file has the left end of the front, the left end of the back and one bay of the back.\nTry the panel, the board and the plug in the front piece, and the light sensor in the back piece.\nMelt a brass thread into one. If it goes in crooked or loose, change the size of its hole.\nPrint the knob plate and the presence plate too. Slide them into the bay, and try their boards.\nOnly then start the two long prints."
+  },
+  {
+   "title": "Use the board's own plastic knob at first",
+   "note": "So the metal one never holds up the rest."
   },
   {
    "title": "Measure your monitor",
@@ -86,7 +118,7 @@
    "steps": [
     {
      "title": "Print the front",
-     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n2 walls, 8% infill, and a 5 mm brim, since such a long part can lift at its corners.",
+     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n3 walls, 15% infill, and a 5 mm brim, since such a long part can lift at its corners.",
      "do": {
       "tool": "printer_3d"
      }
@@ -103,7 +135,7 @@
    "steps": [
     {
      "title": "Print the back",
-     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n3 walls, 5% infill, with a 5 mm brim.",
+     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n3 walls, 15% infill, with a 5 mm brim.",
      "do": {
       "tool": "printer_3d"
      }
@@ -122,15 +154,179 @@
    "steps": [
     {
      "title": "Print two brackets, two legs and six washers",
-     "note": "On their sides, just as the file has them. That way the layers can't peel apart under load.\n4 walls, 40% infill, no supports. The washers are solid.",
+     "note": "On their sides, just as the file has them. That way the layers can't peel apart under load.\nBrackets: 4 walls, 60% infill. Legs and washers: solid. No supports.",
      "do": {
       "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "knob_plate.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the knob plate",
+     "note": "Lying on its smooth top face. No supports.\n4 walls, 30% infill.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "eye_plate.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the presence plate",
+     "note": "Lying on its thin front face. No supports.\n3 walls, 30% infill.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "knob.part"
+   ],
+   "inputs": [
+    "method = machine"
+   ],
+   "steps": [
+    {
+     "title": "Clamp the bar in the 4th axis",
+     "note": "About 35 mm sticks out of the chuck. Check first that your chuck takes a 30 mm bar.\nThe pictures show a plain vise, but yours turns the bar.\nGlasses on, lid closed."
+    },
+    {
+     "title": "Mill the outside and the dome",
+     "note": "Flat 1/8 inch cutter, bar turning: 30 mm down to {knob.d as length}, over a length of 22 mm.\nThen the ball nose for the dome and its soft edge.\nAluminum: 0.2 mm deep. Brass: 0.1 mm.",
+     "do": {
+      "tool": "cnc_mill",
+      "from": "z"
+     }
+    },
+    {
+     "title": "Mill the ring under the knurl",
+     "note": "Flat 2 mm cutter, bar turning: 2 mm wide and 0.8 mm deep, just above the plain foot.\nThe V-shaped bit ends its lines in this ring.",
+     "do": {
+      "tool": "cnc_mill",
+      "from": "x",
+      "on": "relief"
+     }
+    },
+    {
+     "title": "Engrave the knurl",
+     "note": "V-shaped 90 degree bit, pointing at the bar's axis while the bar turns.\n48 lines one way, then 48 the other way.\n0.6 mm deep. Aluminum: 3 passes. Brass: 6 passes.\nThen go over it with a brass brush.",
+     "do": {
+      "tool": "cnc_mill",
+      "from": "x",
+      "on": [
+       "right_lines",
+       "left_lines"
+      ]
+     }
+    },
+    {
+     "title": "Mill the set screw's hole",
+     "note": "Flat 2 mm cutter, in circles: 3.6 mm wide for the first 5.5 mm, then 2.5 mm wide to the middle.",
+     "do": {
+      "tool": "cnc_mill",
+      "from": "x",
+      "on": "screw_access"
+     }
+    },
+    {
+     "title": "Neck it down, then saw it off",
+     "note": "Behind the knob, mill a groove 4.5 mm wide until about 8 mm is left in the middle. Leave 0.3 mm on the knob's underside.\nStop the machine, take the bar out, and saw through the neck by hand.\nNever let the cutter part it off, since the knob would fly.",
+     "do": {
+      "tool": "hacksaw",
+      "on": "body.bottom"
+     }
+    },
+    {
+     "title": "Mill the underside and the bore",
+     "note": "Upside down in the printed holding collar, in the vise. Squeeze it across the slit.\nFind the middle with the probe on the plain foot.\nMill the underside flat, then the bore, {knob.bore as length} wide and 10 mm deep.\nMeasure your shaft first, and try the fit before you unclamp.",
+     "do": {
+      "tool": "cnc_mill",
+      "from": "-z",
+      "on": "shaft_bore"
+     }
+    },
+    {
+     "title": "Tap the thread and clean it up",
+     "note": "M3, by hand, with a drop of oil.\nTake the sharp edges off with a fine file and a cloth.",
+     "do": {
+      "tool": "tap",
+      "on": "screw_access"
      }
     }
    ]
   }
  ],
  "steps": [
+  {
+   "title": "Melt in the brass threads",
+   "note": "Seventeen: seven in the front, four under the back, one in each leg, four in the knob plate.\nSet the iron to about 230 C. Let its weight do the work, and stop when the brass is level with the plastic.\nIn the legs they go in from the far side, down to the step inside.\nWork in fresh air, and let each one cool before you touch it.",
+   "moves": [
+    {
+     "add": "inserts_front",
+     "on": "front_part",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ],
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "inserts_back",
+     "on": "back_part",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "inserts_knob",
+     "on": "knob_plate",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "insert_right",
+     "on": "leg_right",
+     "from": "+x",
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "insert_left",
+     "on": "leg_left",
+     "from": "+x",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
   {
    "title": "Click in the light sensor and the speaker",
    "note": "No tape.\nThe light sensor slides onto its shelf, face up, between the rails and under the two lips, until the little tongue clicks up in front of it.\nThe speaker drops into its frame until both hooks snap over its ends. Lay its wires in the three clips.",
@@ -177,8 +373,144 @@
    ]
   },
   {
+   "title": "Put the knob on its plate",
+   "note": "Pull the white plastic knob off its shaft. Don't twist it.\nThe shaft goes up through the plate. Four M3 x 12 mm screws hold the board from below.\nSlide the metal knob on, 1 mm clear of the plate, so it can be pressed. Its set screw presses on the shaft's flat side.\nIt should turn and press freely.",
+   "moves": [
+    {
+     "add": "knob_shaft",
+     "on": "knob_board",
+     "from": [
+      0,
+      0.0872,
+      0.9962
+     ]
+    },
+    {
+     "add": "knob_board",
+     "on": "knob_plate",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ]
+    },
+    {
+     "add": "knob_screws",
+     "on": "knob_board",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "knob",
+     "on": "knob_shaft",
+     "from": [
+      0,
+      0.0872,
+      0.9962
+     ],
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "set_screw",
+     "on": "knob",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Put the presence sensor in its plate",
+   "note": "Bend the springy strip forward a little, slide the sensor up from below until it clicks, chips to the front.\nOnce the case is closed, the front keeps the strip from bending.",
+   "moves": [
+    {
+     "add": "presence",
+     "on": "eye_plate",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "by": "snap",
+     "past": [
+      "eye_plate"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Slide both plates into the top",
+   "note": "From the open edge, back to the stop. The knob goes to the right, seen from the front.\nThey can't lift out, and the front locks them once the case is closed.\nTo change one later, undo the seven screws in the back and slide it out.",
+   "moves": [
+    {
+     "add": "knob_plate",
+     "on": "back_part",
+     "from": [
+      0,
+      -0.9962,
+      0.0872
+     ]
+    },
+    {
+     "add": "eye_plate",
+     "on": "back_part",
+     "from": [
+      0,
+      -0.9962,
+      0.0872
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Plug in the two sensor cables",
+   "note": "The long cable runs from the light sensor to the knob board's outer socket, through the clips.\nThe second one runs from the knob board's inner socket to the presence sensor. Join the sensor's own cable to one half of the short cable that comes with the knob board: red to plus, black to minus, blue to D, yellow to C.\nThe two plugs have their wires in a different order, so go by the names and check with a meter.",
+   "moves": [
+    {
+     "add": "knob_lead",
+     "on": "back_part",
+     "from": [
+      0,
+      -0.9962,
+      0.0872
+     ],
+     "by": "snap",
+     "past": [
+      "back_part",
+      "knob_board",
+      "knob_plate",
+      "eye_plate",
+      "presence"
+     ]
+    },
+    {
+     "add": "presence_lead",
+     "on": "back_part",
+     "from": [
+      0,
+      -0.9962,
+      0.0872
+     ],
+     "by": "snap",
+     "past": [
+      "back_part",
+      "knob_board",
+      "knob_lead",
+      "eye_plate",
+      "presence"
+     ]
+    }
+   ]
+  },
+  {
    "title": "Screw the two brackets on",
-   "note": "Two M3 x 12 mm screws each, up into the back. They cut their own threads, so turn slowly and stop when they are snug.\nThe hooks go to the front, and the ears both to the left.",
+   "note": "Two M3 x 12 mm screws each, up into the brass threads.\nThe hooks go to the front, and the ears both to the left.",
    "moves": [
     {
      "add": [
@@ -340,7 +672,7 @@
   },
   {
    "title": "Close the case",
-   "note": "Connect the sensor lead and the speaker. Slide the back straight on. Its tongues go into the front's pockets, and its two hollow posts go over the heads of the board's screws, which keeps the board on its socket.\nIf it doesn't close by hand, stop and look. Don't pull it shut with the screws.\nSeven M3 x 12 mm screws, deep down in the seven holes. They cut their own threads: stop when they are snug.",
+   "note": "Connect the sensor lead and the speaker. Slide the back straight on. Its tongues go into the front's pockets, and its two hollow posts go over the heads of the board's screws, which keeps the board on its socket.\nIf it doesn't close by hand, stop and look. Don't pull it shut with the screws.\nSeven M3 x 12 mm screws, deep down in the seven holes.",
    "moves": [
     {
      "add": "back_part",
@@ -361,6 +693,32 @@
      ],
      "by": "screw",
      "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Tape the dark window in",
+   "note": "Do this last, once everything works.\nSmooth the frosted film onto the window's shiny side.\nThin foam tape on the ledge round the panels.\nEqual dark gaps all round, matte side out.\nIt has to come out again if a panel ever fails, so don't glue it.",
+   "moves": [
+    {
+     "add": "diffuser",
+     "on": "window",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ],
+     "glue": true
+    },
+    {
+     "add": "window",
+     "on": "front_part",
+     "from": [
+      0,
+      -0.9962,
+      0.0872
+     ],
+     "glue": true
     }
    ]
   },

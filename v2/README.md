@@ -19,9 +19,8 @@ the browser, and the firmware runs in Espressif's emulator. See [What is not pro
 - **Press** to hear more, or to say "seen" to a warning or a message.
 - **Hold** to start a 25 minute focus dive, or to stop it.
 
-The first build has no knob, to keep all its parts under $100. Until one is added, keys on a
-macro pad do the same through the [PC companion](bridge/README.md#keys-and-macros), and so do the
-buttons on the settings page.
+Keys on a macro pad do the same through the [PC companion](bridge/README.md#keys-and-macros), and so do
+the buttons on the settings page. The display also runs without a knob.
 
 ## What is where
 

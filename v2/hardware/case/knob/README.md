@@ -7,12 +7,13 @@ without the 4th axis.
 
 ![The knob on the clock](../knob.jpg)
 
-**It is not part of the first build.** The case now has no place for a knob, to keep the
-whole clock under $100. A new back would bring it in.
+It fits the 15 mm shaft of the [Arduino Modulino Knob](https://store-usa.arduino.cc/products/modulino-knob),
+which sits under a plate in the top of the case. The plate slides out, so another knob or
+another board can take its place later.
 
 **This is a plan, not a proven program.** Nobody has cut it yet. Have someone who
 knows machining check it, look at the simulation, and make a first pass in the air.
-Any 6 mm push-on knob, 28 mm wide or less, works on the clock until then.
+The white plastic knob that comes with the board works until then.
 
 | File | What it is |
 | --- | --- |
@@ -42,8 +43,10 @@ A shallower cut leaves larger flats and a softer feel. Do not go deeper than
   but does not say what size of bar its chuck grips. It has to take 30 mm.
 - **Check your bits.** You need the 90 degree bit for metal. The 60 degree one also
   works. At the same depth it makes grooves about 0.8 mm wide, with larger flats.
-- **Measure the shaft** of your knob board. The bore is drawn at 6.05 mm for a
-  6 mm shaft. Measure how far it stands out of the case, too.
+- **Measure the shaft** of your knob board, with its white knob pulled off. The bore is drawn
+  at 6.05 mm for a 6 mm shaft. Fit the plate and measure how far the shaft stands out of the
+  case, too. It should be about 10 mm, with a flat of about 7 mm at its end. If it is shorter
+  or longer, change the bore's depth and the height of the set screw's hole before you cut.
 - **Print the collar** and try it on the bar once it is cut to 28 mm. The knob
   should slide in by hand.
 - **Try the knurl on scrap first.** A piece of the same bar, or plastic, is enough
@@ -91,7 +94,7 @@ end. Zero on the bar's axis and on its end.
    starts in the ring and runs off the top edge, so the bit only ever plunges in air.
    Cut all 48 lines one way, then all 48 the other way. Take 3 passes in aluminum
    or 6 in brass. Go over it with the brass brush afterwards.
-5. **Set screw's hole.** Flat 2 mm cutter, in circles, 8.8 mm up from the
+5. **Set screw's hole.** Flat 2 mm cutter, in circles, 7 mm up from the
    underside. First 3.6 mm wide and 5.5 mm deep, then 2.5 mm wide to 13 mm deep.
 6. **Neck.** Flat 1/8 inch cutter, bar turning. A groove 4.5 mm wide behind the
    knob, 10 mm deep, which leaves about 8 mm in the middle. Leave 0.3 mm of extra
@@ -133,7 +136,7 @@ the side of the bar.
 2. Find the middle by probing the foot at four places.
 3. Mill the stub and the underside flat, to a height of 16 mm.
 4. Mill the bore with the flat 1/8 inch cutter in circles, 6.05 mm wide and
-   11.5 mm deep. Cut it 0.1 mm small first, try the shaft, and only then cut to
+   10 mm deep. Cut it 0.1 mm small first, try the shaft, and only then cut to
    size. Do not unclamp in between.
 5. Bevel the edge of the foot by 0.6 mm and the edge of the bore by 0.4 mm.
 

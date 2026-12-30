@@ -6,6 +6,7 @@
 #include <mutex>
 
 #include "board.h"
+#include "clicks.h"
 #include "drift/almanac.h"
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
@@ -108,6 +109,31 @@ bool knob_read(Part& p) {
   on_turn(-int32_t(uint32_t(b[0]) << 24 | b[1] << 16 | b[2] << 8 | b[3]));
   if (!knob_ask(p, 0x01, 0x04, b, 4)) return false;
   knob_down = !((uint32_t(b[0]) << 24) & kSwitch);
+  return true;
+}
+
+// ---- knob: Arduino Modulino Knob --------------------------------------------
+
+Clicks clicks;
+
+// It answers with what it is, its count (low byte first) and whether it is down.
+bool modulino_ask(Part& p, int16_t* count, bool* down) {
+  uint8_t b[4];
+  if (!p.receive(b, 4) || (b[0] != 0x74 && b[0] != 0x76)) return false;
+  *count = int16_t(b[1] | b[2] << 8);
+  *down = b[3];
+  return true;
+}
+bool modulino_start(Part& p) {
+  int16_t count;
+  bool ok = modulino_ask(p, &count, &knob_down);
+  if (ok) clicks.start(count);
+  return ok;
+}
+bool modulino_read(Part& p) {
+  int16_t count;
+  if (!modulino_ask(p, &count, &knob_down)) return false;
+  on_turn(clicks.read(count, uptime()));
   return true;
 }
 
@@ -251,11 +277,14 @@ bool radar_read(Part& p) {
 Part parts[] = {
     {"clock chip", 0x51, chip_start, chip_read, 10},
     {"knob", 0x36, knob_start, knob_read, 0.015},
+    {"knob", 0x3A, modulino_start, modulino_read, 0.015},  // its papers give both
+    {"knob", 0x3B, modulino_start, modulino_read, 0.015},
     {"light sensor", 0x10, light_start, light_read, 0.5},
     {"climate sensor", 0x70, climate_start, climate_read, 60},
     {"presence sensor", 0x2A, radar_start, radar_read, 0.25},
 };
-Part &clock_chip = parts[0], &knob = parts[1], &light = parts[2], &climate = parts[3], &radar = parts[4];
+Part &clock_chip = parts[0], &light = parts[4], &climate = parts[5], &radar = parts[6];
+bool is_knob(const Part& p) { return p.address == 0x36 || p.address == 0x3A || p.address == 0x3B; }
 
 void look_for(Part& p) {
   p.here = p.start(p);
@@ -273,7 +302,7 @@ void step_part(Part& p) {
   } else if (++p.misses >= 5) {
     ESP_LOGW(kTag, "lost the %s", p.name);
     p.here = false;
-    if (&p == &knob) knob_down = false;
+    if (is_knob(p)) knob_down = false;
     if (&p == &radar) on_presence(false, false);
     p.due = uptime() + 20;
     i2c_master_bus_reset(bus);  // in case it stopped in the middle of a word
@@ -328,7 +357,8 @@ State state() {
   std::lock_guard<std::mutex> hold(lock);
   State s = felt;
   s.clock = clock_chip.here;
-  s.knob = knob.here;
+  s.knob = false;
+  for (const Part& p : parts) s.knob |= is_knob(p) && p.here;
   s.light = light.here || meter;
   s.climate = climate.here && s.humidity > 0;
   return s;

@@ -149,18 +149,18 @@ const THINGS=[
  ['Night','Dark by default. A touch shows only the time, in deep orange.']];
 /*OBJECT*/
 const OBJECT={
-text:'A low, fully 3D printed case with one machined metal knob on top. The knob has diamond knurling, engraved line by line on a small milling machine that turns the bar. The back comes off with eight screws. Two brackets underneath hold it on a desk, or on top of a monitor 10 to 55 mm thick. These pictures are drawn from the 3D model.',
-numbers:[['33 × 9 cm','wide and high, and 5.8 cm deep, without brackets and knob'],['4,096','dots, sixteen times as many as the clock you have'],['27 mm','tall clock digits, meant to be read from across the room'],['About $130','in parts, before the case and shipping']],
+text:'A low, fully 3D printed case with one machined metal knob on top. The knob has diamond knurling, engraved line by line on a small milling machine that turns the bar. The back comes off with seven screws, and two plates in the top slide out, so parts can be swapped or added later. Two brackets underneath hold it on a desk, or on top of a monitor 10 to 55 mm thick. These pictures are drawn from the 3D model.',
+numbers:[['33 × 9 cm','wide and high, and 5.6 cm deep, without brackets and knob'],['4,096','dots, sixteen times as many as the clock you have'],['27 mm','tall clock digits, meant to be read from across the room'],['About $155','in parts and plastic, before shipping, with the light sensor, the supply and the knob\u2019s metal already there']],
 parts:[
 ['Two 64 × 32 LED panels, 2.5 mm pitch','Side by side they make one 128 by 32 window.','$36 to $44','https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm'],
 ['Waveshare ESP32-S3-RGB-Matrix','Drives the panels and has a clock chip, a temperature sensor and a speaker amplifier on board.','$25','https://www.waveshare.com/esp32-s3-rgb-matrix.htm'],
-['Knob with a push switch','Turn, press, hold. Nothing else to learn.','$8','https://www.adafruit.com/product/5880'],
+['Arduino Modulino Knob','Turn, press, hold. Nothing else to learn. The machined knob goes on its metal shaft.','$8','https://store-usa.arduino.cc/products/modulino-knob'],
 ['Light sensor','Matches the lamps to the room.','$5','https://www.adafruit.com/product/4162'],
 ['Presence sensor','A small radar, no camera. Knows when you sit down again.','$13','https://www.dfrobot.com/product-2795.html'],
 ['5 volt, 3 amp USB-C supply','One cable. The display is meant to keep its lamps within what this can give.','$9','https://www.adafruit.com/products/4298'],
-['Wire and screws','','about $10'],
-['Black LED acrylic, cut to size','Turns dots into soft light and looks black when they are off. Add it last, since the clock runs without it.','from $15','https://tapplastics.com/black_led_sheet'],
-['Case','About 420 g of printed plastic, a short metal bar for the knob, and small hardware. Any 6 mm knob works until yours is cut.','your choice']],
+['Brass threads, screws and a cable','The brass lets the case be opened as often as you like.','about $16'],
+['Black LED acrylic, cut to size','Turns dots into soft light and looks black when they are off. Add it last, since the clock runs without it.','from $15','https://www.tapplastics.com/product/plastics/cut_to_size_plastic/black_led_sheet/668'],
+['Case','About 330 g of printed plastic and a short metal bar for the knob. The Arduino board\u2019s own white knob works until yours is cut.','about $8']],
 note:'Prices from the sellers\u2019 pages, some as saved between October and December 2026. Check stock and shipping before you order.',
 bars:[['Dots to draw with',6.25,'256',100,'4,096'],['Time on the screen during a quiet minute',28,'28%',100,'always']],
 checked:['This page runs the same code that the device will run.','The device\u2019s own software starts in an emulator of its chip, fetches its weather, tides and warnings, takes commands, and keeps its settings through a restart.','Weather, tides, warnings, earthquakes, Sun and Moon need no computer. Music, calendar and notifications come from your PC when it is on.'],

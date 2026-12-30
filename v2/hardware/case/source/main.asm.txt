@@ -1,6 +1,6 @@
 partdown 3
 assembly "DriftMatrix V2 case" {
-  // An LED desk clock in a printed case.
+  // An LED desk clock in a printed case, with a machined metal knob on top.
   // It stands on a desk or sits on top of a monitor, on the same two brackets.
   // x runs to the viewer's right, y from the window to the back, z up. The desk is z = 0.
   param tail = 124.6 deg in -18..140 deg "Legs: about 125 on a desk, -15 to 30 on a monitor"
@@ -8,6 +8,12 @@ assembly "DriftMatrix V2 case" {
   // The front, in one piece
   use front_part = part("front_tray.part")
   joint stand = fixed(world, front_part.desk, same_way: true)
+
+  // The dark window, with frosted film behind it
+  use window = part("window.part")
+  use diffuser = part("diffuser.part")
+  joint window_place = fixed(front_part.base, window.base, same_way: true)
+  joint film_place = fixed(front_part.base, diffuser.base, same_way: true)
 
   // Two LED modules, each held by three screws into its own threads
   use led_left = part("module.part")
@@ -37,6 +43,34 @@ assembly "DriftMatrix V2 case" {
   // Seven screws from behind close the case
   use back_screws = part("screw.part", copies: 7)
   joint back_screw_places = fixed(back_part.screw_seats, back_screws.seat, same_way: true)
+  // Brass threads, melted into the front, the back and the legs
+  use inserts_front = part("insert.part", copies: 7)
+  joint insert_front_places = fixed(front_part.closing_mouths, inserts_front.seat, same_way: true)
+  use inserts_back = part("insert.part", copies: 4)
+  joint insert_back_places = fixed(back_part.foot_mouths, inserts_back.seat, same_way: true)
+
+  // Two plates slide into the top from the seam, and the front keeps them there. Swap them for others later.
+  // The right one carries the knob: turn it, or press it
+  use knob_plate = part("knob_plate.part")
+  joint knob_plate_place = fixed(back_part.right_bay, knob_plate.base, same_way: true)
+  use knob_board = part("knob_board.part")
+  use knob_shaft = part("shaft.part")
+  use knob = part("knob.part")
+  use set_screw = part("set_screw.part")
+  joint knob_board_place = fixed(knob_plate.shoulder, knob_board.shoulder, same_way: true)
+  use inserts_knob = part("insert.part", copies: 4)
+  joint insert_knob_places = fixed(knob_plate.insert_mouths, inserts_knob.seat, same_way: true)
+  use knob_screws = part("screw.part", copies: 4)
+  joint knob_screw_places = fixed(knob_board.below, knob_screws.seat, same_way: true)
+  joint knob_turn = cylindrical(knob_board.shoulder, knob_shaft.base, same_way: true, limit_z: -0.5..0 mm)
+  joint knob_grip = fixed(knob_shaft.base, knob.underside, same_way: true, offset_a: place(origin: [0, 0, 6 mm], z: [0, 0, 1]))
+  joint set_place = fixed(knob.set_seat, set_screw.seat, same_way: true)
+  // The middle one carries the presence sensor
+  use eye_plate = part("eye_plate.part")
+  joint eye_plate_place = fixed(back_part.left_bay, eye_plate.base, same_way: true)
+  use presence = part("presence.part")
+  joint presence_place = fixed(eye_plate.sensor, presence.foot, same_way: true)
+
   use speaker = part("speaker.part")
   joint speaker_place = fixed(back_part.speaker_place, speaker.back, same_way: true)
 
@@ -49,6 +83,10 @@ assembly "DriftMatrix V2 case" {
   joint power_right_place = fixed(front_part.base, power_right.base, same_way: true)
   use sensor_lead = part("sensor_lead.part")
   joint sensor_lead_place = fixed(front_part.base, sensor_lead.base, same_way: true)
+  use knob_lead = part("knob_lead.part")
+  joint knob_lead_place = fixed(front_part.base, knob_lead.base, same_way: true)
+  use presence_lead = part("presence_lead.part")
+  joint presence_lead_place = fixed(front_part.base, presence_lead.base, same_way: true)
   use speaker_lead = part("speaker_lead.part")
   joint speaker_lead_place = fixed(front_part.base, speaker_lead.base, same_way: true)
   use supply_cable = part("supply_cable.part")
@@ -77,6 +115,10 @@ assembly "DriftMatrix V2 case" {
   use leg_left = part("leg.part")
   joint leg_right_turn = revolute(bracket_right.pivot, leg_right.pivot, same_way: true, limit: -18..140 deg, at: tail)
   joint leg_left_turn = revolute(bracket_left.pivot, leg_left.pivot, same_way: true, limit: -18..140 deg, at: tail)
+  use insert_right = part("insert.part")
+  use insert_left = part("insert.part")
+  joint insert_right_place = fixed(leg_right.insert_seat, insert_right.seat, same_way: true)
+  joint insert_left_place = fixed(leg_left.insert_seat, insert_left.seat, same_way: true)
   use foam_right = part("leg_pad.part")
   use foam_left = part("leg_pad.part")
   joint foam_1 = fixed(leg_right.foot_middle, foam_right.middle, same_way: true)
@@ -91,11 +133,13 @@ assembly "DriftMatrix V2 case" {
   fit module_threads_left = threaded(module_screws, led_left)
   fit module_threads_right = threaded(module_screws, led_right)
   fit power_threads = threaded(power_screws, display_board)
-fit back_threads = threaded(back_screws, front_part)
-  fit bracket_threads_1 = threaded(bracket_screws_right, back_part)
-  fit bracket_threads_2 = threaded(bracket_screws_left, back_part)
-  fit leg_threads_1 = threaded(bolt_right, leg_right)
-  fit leg_threads_2 = threaded(bolt_left, leg_left)
+  fit back_threads = threaded(back_screws, inserts_front)
+  fit bracket_threads_1 = threaded(bracket_screws_right, inserts_back)
+  fit bracket_threads_2 = threaded(bracket_screws_left, inserts_back)
+  fit leg_threads_1 = threaded(bolt_right, insert_right)
+  fit leg_threads_2 = threaded(bolt_left, insert_left)
+  fit knob_threads = threaded(knob_screws, inserts_knob)
+  fit set_threads = threaded(set_screw, knob)
 
   check no_collisions(sweep: [])
 }

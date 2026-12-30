@@ -5,7 +5,7 @@ part "Front" {
   // Axes: x along the bar, y from the front edge (0) to the back, z up from the middle.
   material "PETG"
   color "#1b1a1c"
-  made by print(walls: 2, infill: 8)
+  made by print(walls: 3, infill: 15)
   or made by print(process: "SLS"), material "PA12"
 
   param wall = 3 mm in 2.4..4 mm "Outer walls"
@@ -82,19 +82,23 @@ part "Front" {
   let extra_x = -93.45 mm
   sketch slot_plan on xz { slots = repeat(rect(14 mm, 8 mm, corner: 2 mm), at: slots_at) + rect(8 mm, 8 mm, corner: 2 mm, center: [extra_x, hole_z]) }
   module_slots = cut(slot_plan)
-  // Seven screws from the back close the case. They cut their own threads in the solid strips above and below the modules.
-  param pilot = 2.6 mm in 2.4..2.8 mm "Holes that M3 screws cut their own threads in"
+  // Seven screws from the back close the case. They turn in brass threads, melted into the solid strips above and below the modules.
+  // why: the clock is meant to be opened again and again, so every screw turns in brass
+  param insert_d = 3.9 mm in 3.8..4.4 mm "Holes for the brass threads. Take the size that their maker gives"
+  param insert_l = 4 mm in 3..5 mm "Brass threads, length"
+  param through = 3.3 mm in 3.2..3.6 mm "Room for a screw's end behind the brass"
   // The lower ones sit next to the brackets, which carry the clock
   let close_x = [156 mm, 52 mm, -52 mm, -156 mm]
   let close_low = [129 mm, 0 mm, -129 mm]
   let close_z = case_z - 4.1 mm
   let closing = [[close_x[0], 0, close_z], [close_x[1], 0, close_z], [close_x[2], 0, close_z], [close_x[3], 0, close_z], [close_low[0], 0, -close_z], [close_low[1], 0, -close_z], [close_low[2], 0, -close_z]]
-  closing_holes = hole(tray.end, at: closing, d: pilot, depth: 11 mm)
+  closing_holes = hole(tray.end, at: closing, d: through, depth: 9 mm)
+  insert_holes = hole(tray.end, at: closing, d: insert_d, depth: insert_l + 0.5 mm)
   // Pockets for the tongues of the back, which keep the long walls in line
-  // Close together, since they carry a hand that presses on the thin back
-  let tongue_x = [-143 mm, -104 mm, -78 mm, -26 mm, 0 mm, 26 mm, 78 mm, 104 mm, 143 mm]
+  // They leave room for the two swappable plates in the top
+  let tongue_x = [-143 mm, -104 mm, -72 mm, -34.5 mm, 34.5 mm, 72 mm, 143 mm]
   let tongue_low = [-78 mm, 32 mm, 78 mm]
-  sketch pocket_plan on xz(-back) { pockets = repeat(rect(12.6 mm, 2.4 mm), at: [[tongue_x[0], 43.1 mm], [tongue_x[1], 43.1 mm], [tongue_x[2], 43.1 mm], [tongue_x[3], 43.1 mm], [tongue_x[4], 43.1 mm], [tongue_x[5], 43.1 mm], [tongue_x[6], 43.1 mm], [tongue_x[7], 43.1 mm], [tongue_x[8], 43.1 mm], [tongue_low[0], -43.1 mm], [tongue_low[1], -43.1 mm], [tongue_low[2], -43.1 mm]]) }
+  sketch pocket_plan on xz(-back) { pockets = repeat(rect(12.6 mm, 2.4 mm), at: [[tongue_x[0], 43.1 mm], [tongue_x[1], 43.1 mm], [tongue_x[2], 43.1 mm], [tongue_x[3], 43.1 mm], [tongue_x[4], 43.1 mm], [tongue_x[5], 43.1 mm], [tongue_x[6], 43.1 mm], [tongue_low[0], -43.1 mm], [tongue_low[1], -43.1 mm], [tongue_low[2], -43.1 mm]]) }
   tongue_pockets = cut(pocket_plan, depth: 6.8 mm, both: true)
 
   // The opening reaches up round the main board, so its edges line the board up and it can sit as deep as its socket needs
@@ -124,11 +128,18 @@ part "Front" {
   sketch light_plan on xz { light = rect(102 mm, 13 mm, corner: 2 mm, center: [80.5 mm, -31.4 mm]) + rect(102 mm, 13 mm, corner: 2 mm, center: [-80.5 mm, -31.4 mm]) + rect(80 mm, 13 mm, corner: 2 mm, center: [91.5 mm, 31.4 mm]) }
   lighter = cut(light_plan)
   // Slots for cable ties along the opening's upper edge. A shallow pocket on the module's side lets the tie pass behind it.
-  let tie_x = [-74 mm, -42 mm, 0 mm, 42 mm]
+  let tie_x = [-74 mm, -42 mm, 28 mm, 49 mm]
   sketch tie_plan on xz { ties = repeat(rect(4.2 mm, 2 mm), at: [[tie_x[0], 28.4 mm], [tie_x[1], 28.4 mm], [tie_x[2], 28.4 mm], [tie_x[3], 28.4 mm]]) }
   tie_slots = cut(tie_plan)
   sketch relief_plan on xz(-module_back) { reliefs = repeat(rect(4.2 mm, 6.4 mm), at: [[tie_x[0], 26.2 mm], [tie_x[1], 26.2 mm], [tie_x[2], 26.2 mm], [tie_x[3], 26.2 mm]]) }
   tie_reliefs = cut(relief_plan, depth: 1.5 mm)
+
+  // The two swappable plates in the top slide in from the seam, and the front locks them there
+  let bay_x = [0 mm, 108 mm]
+  // Half of a plate's width at the top
+  let bay_half = 21.9 mm
+  let bay_y = [back + 0.1 mm, back + post - 0.15 mm]
+  let plate_y = 39 mm
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   // Flat on its back and turned 45 degrees, no supports
