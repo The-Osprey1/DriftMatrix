@@ -1,10 +1,10 @@
 partdown 3
 part "M3 screw" {
   bought
-  designation "ISO 7380 M3 x {length:mm} stainless button head"
+  designation "M3 x {length:mm} pan head screw, stainless"
   material "304 stainless"
   color "#b9bcc0"
-  param length = 8 mm in 4..30 mm "Length"
+  param length = 12 mm in 4..30 mm "Length"
   // Drawn head up. The seat is under the head.
   sketch shank_plan on xy { shank = circle(d: 3 mm) }
   shank = extrude(shank_plan, length, down: true)

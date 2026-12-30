@@ -6,14 +6,15 @@ part "Bracket" {
   use f = part("front_tray.part")
   material "PETG"
   color "#1b1816"
-  made by print(walls: 4, infill: 60)
+  made by print(walls: 4, infill: 40)
   or made by machine, material "6061-T6"
   or made by print(process: "SLS"), material "PA12"
 
-  param width = 28 mm in 24..36 mm "Width"
+  param width = 24 mm in 22..36 mm "Width"
   param thick = 5 mm in 4..7 mm "Plate thickness"
   param lip = 3 mm in 2.4..5 mm "Lip thickness"
   let screw_y = [33 mm, 47 mm]
+  let ear_t = width / 2 - 0.2 mm
   let pad = 1 mm
   let zt = -f.case_z
   let zb = zt - thick
@@ -39,11 +40,12 @@ part "Bracket" {
     ear = heel + hub
   }
   ear = extrude(ear_plan, width / 2 - 0.2 mm)
-  // The bolt's six-sided head sits in a pocket, so one hand can turn the wing nut
-  sketch bolt_plan on yz { bore = circle(d: 4.3 mm, center: [hub_y, hub_z]) }
+  // One M3 x 12 mm screw holds the leg. Its head sits deep in the ear, and it cuts its own thread in the leg.
+  param grip = 3.4 mm in 3..5 mm "Ear between the screw's head and the leg"
+  sketch bolt_plan on yz { bore = circle(d: 3.4 mm, center: [hub_y, hub_z]) }
   bolt_bore = cut(bolt_plan)
-  sketch head_plan on yz(-width / 2 + 3.2 mm) { head = ngon(6, across: 7.2 mm, center: [hub_y, hub_z]) }
-  head_pocket = cut(head_plan, depth: 4 mm)
+  sketch head_plan on yz(-0.2 mm - grip) { head = circle(d: 6.4 mm, center: [hub_y, hub_z]) }
+  head_pocket = cut(head_plan, depth: width)
   // For the safety cord
   sketch cord_plan on yz { cord = circle(d: 2.6 mm, center: [59.5 mm, zt - 2.4 mm]) }
   cord_hole = cut(cord_plan)
@@ -53,6 +55,6 @@ part "Bracket" {
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(origin: [-width / 2, 40 mm, zb], z: [-1, 0, 0])
   frame pivot = place(origin: [0, hub_y, hub_z], z: [1, 0, 0], x: [0, 1, 0])
-  frame bolt_seat = place(origin: [-width / 2 + 3.2 mm, hub_y, hub_z], z: [-1, 0, 0])
+  frame bolt_seat = place(origin: [-0.2 mm - grip, hub_y, hub_z], z: [-1, 0, 0])
   frame screw_mouths = place(screw_bores[0].counterbore_floor, at: [[0, screw_y[0], zb], [0, screw_y[1], zb]])
 }

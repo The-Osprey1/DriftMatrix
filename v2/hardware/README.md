@@ -1,7 +1,6 @@
 # The object
 
-A 3D printed case, 334 mm wide, 94 mm high and 58 mm deep, with one machined metal
-knob and one power cable. It stands on a desk or sits on top of a monitor.
+A 3D printed case, 334 mm wide, 94 mm high and 56 mm deep, with one power cable. It stands on a desk or sits on top of a monitor.
 
 ![The finished clock, drawn from the model](case/front.jpg)
 
@@ -14,37 +13,40 @@ before you make them.
 
 ## Parts
 
+The limit for everything is **$100**. This list comes to about **$99.50**, before sales
+tax on the screws, if the light sensor, a supply, wire and tools are already there.
+Prices were read on 30 December 2026.
+
 | Part | What for | Price |
 | --- | --- | --- |
-| 2 × [Waveshare RGB-Matrix-P2.5-64x32](https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm) | The lamps: 160 × 80 mm each, side by side | $18 to $22 each |
-| [Waveshare ESP32-S3-RGB-Matrix](https://www.waveshare.com/esp32-s3-rgb-matrix.htm) | The controller. It also has a clock chip with a battery, a temperature and humidity sensor, and comes with a speaker | $25 |
-| [Adafruit 5880](https://www.adafruit.com/product/5880) | The knob, with a push switch | $8 |
-| [Adafruit 4162](https://www.adafruit.com/product/4162) | Light sensor (VEML7700) | $5 |
-| [DFRobot SEN0610](https://www.dfrobot.com/product-2795.html) | Presence sensor (C4001): a small radar, no camera | $13 |
-| [Adafruit 4298](https://www.adafruit.com/products/4298) | 5.1 V, 3 A USB-C supply | $9 |
-| [Black LED acrylic](https://tapplastics.com/black_led_sheet), 3 mm, one piece cut to size | The front. Lets about 29% of the light through and looks black when the lamps are off | from $15 |
-| Wire, screws, brass posts | | about $10 |
+| 2 × [Waveshare RGB-Matrix-P2.5-64x32](https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm), Standard | The lamps: 160 × 80 mm each, side by side. Each comes with its ribbon cable and power lead | $35.98 |
+| [Waveshare ESP32-S3-RGB-Matrix](https://www.waveshare.com/esp32-s3-rgb-matrix.htm) | The controller. It also has a clock chip with a battery, a temperature and humidity sensor, and comes with a speaker | $24.99 |
+| Waveshare's shipping, Registered Post Air Mail | | $28.00 |
+| [20 pan head screws, M3 × 12 mm](https://homedepot.com/p/Hillman-M3-0-5-x-12-mm-Phillips-Pan-Head-Machine-Screws-20-Pack-45292/204795015) | The case takes 19, all the same | $4.53 |
+| 260 g of PETG | The case. Counted by weight, from [$22.99 a kilogram](https://shop3duniverse.com/products/bambu-lab-petg-basic-1-75mm-1kg). A whole new spool brings the total to about $117 | $5.98 |
 
-That is about $130 before the case and shipping. Ready-cut black LED sheets are
-at most 305 mm long, too short for this front, so it has to be cut to order: ask
-for 327 × 87 mm.
+Already there: [Adafruit 4162](https://www.adafruit.com/product/4162), the light sensor
+(VEML7700), and a 5 V, 3 A USB-C supply. Out of a drawer: thin wire, four M3 ring terminals if
+the panels' leads have none, four cable ties or bits of string, and strips of rubber for
+under the brackets. On a monitor also removable foam tape and 2 m of strong cord.
 
-For the case:
+**Cheaper still.** Nineteen M3 × 12 mm screws that are already there save $4.53. The same board
+and panels at [RobotShop](https://www.robotshop.com/products/waveshare-rgb-full-color-led-matrix-panel-25mm-pitch-64x32-px)
+came to $75.08 before shipping, which wins when its shipping is under $13.89. It shows that
+only at checkout, and it had two panels left.
 
-- about 420 g of PETG, on a printer with a bed of about 330 × 320 mm, such as a
-  Bambu Lab H3C. The front and the back are one piece each and lie diagonally
-- one round aluminum bar, 30 mm × 100 mm, for the knob. Until it is cut, any
-  push-on knob for a 6 mm shaft works. The set-up sheet is in
-  [`case/knob/`](case/knob/)
-- a sheet of frosted film for the back of the front, which softens the lamps
-- four M3 ring terminals and four small cable ties for the panels' power wires
-- a four-pin plug and socket for the knob and sensors, and removable foam tape for the
-  brackets on a monitor
-- two M4 bolts with wing nuts for the legs, and 2 m of 2 mm cord to secure the
-  clock on a monitor
+### Left out, and can come later
 
-The supply's own plug goes straight into the board through an opening in the left
-end, so there is no separate socket.
+| Part | Price | What it takes |
+| --- | --- | --- |
+| Turning knob: [Adafruit 5880](https://www.adafruit.com/product/5880) and a knob for a 6 mm shaft | from $8 | A new back with a place for it. The [machined knob](case/knob/) is ready |
+| Dark front: [black LED acrylic](https://tapplastics.com/black_led_sheet), 3 mm, cut to 327 × 87 mm | from $15 | Nothing. The front already has the recess for it |
+| Presence sensor: [DFRobot SEN0610](https://www.dfrobot.com/product-2795.html), a small radar with no camera | $13 | A place in the case |
+
+The firmware looks for each part when it starts and carries on without the ones that
+are missing. Without the knob, a macro pad key turns, presses and holds through the
+[PC companion](../bridge/README.md#keys-and-macros), the settings page has the same buttons, and the
+board's own **BOOT** button presses and holds.
 
 **Panels.** Waveshare shows this panel running from this board in
 [its own guide](https://docs.waveshare.com/ESP32-S3-RGB-Matrix/WLED), which is
@@ -71,7 +73,7 @@ next to the supply's plug. The firmware turns the picture round
 (`DRIFT_PANEL_INPUT_ON_LEFT`, on by default). Turn it off if you stand the panels the
 other way.
 
-The knob, the light sensor and the presence sensor share four wires:
+The light sensor takes four wires. A knob and a presence sensor would share them:
 
 | Wire | On the Waveshare board | On the Matrix Portal S3 |
 | --- | --- | --- |
@@ -80,7 +82,6 @@ The knob, the light sensor and the presence sensor share four wires:
 | 3.3 V | `3V3` | the plug |
 | Ground | `GND` | the plug |
 
-They run from the board to the light sensor, and on from there to the knob board.
 The [case notes](case/README.md#the-wires) have the lengths and pictures.
 
 ⚠ On the Waveshare board this bus has no plug. Solder to the 3.3 V side, nets
@@ -104,13 +105,13 @@ and minus is marked **GND**. Check it with a meter, as the
 [table test](../docs/table-test/table-test.md) shows. The nuts are bare metal, and live
 whenever the clock is plugged in, so keep loose wires and tools away from them.
 
-- **No fuse with a good supply of about 3 A,** like the one in the list. If yours can
+- **No fuse with a good supply of about 3 A.** If yours can
   deliver much more, put a 3 A fuse in the plus wire between the board and the panels.
 - **Use one supply at a time.** The USB-C port marked **POWER** and the two power
   screws are the same wire, with nothing in between. In the closed case only that
   port can be reached. The other one, marked **USB**, is for loading the first software.
 - **The firmware keeps the panels under 2 A.** At full white they could ask for
-  5 to 8 A, far more than this supply has. The limit is worked out from the
+  5 to 8 A, far more than such a supply has. The limit is worked out from the
   picture, not measured. Check it with a meter before you trust it.
 - **Do not add the large capacitors that panel guides suggest** straight onto
   the USB-C supply. They can make it shut off when plugged in. If bright
@@ -122,7 +123,7 @@ whenever the clock is plugged in, so keep loose wires and tools away from them.
 
 - **Presence sensor:** optional, and the case has no place for it yet. Metal blocks it,
   so it cannot sit behind the panels. The clock works without it.
-- **Light sensor:** under a small hole in the top, not behind the dark front.
+- **Light sensor:** under a small hole in the top, not behind a dark front.
 - **Controller:** keep its antenna out from behind the panels where possible.
   Its module is rated for air up to 65 °C, so the case needs openings below and
   above.
@@ -141,7 +142,5 @@ whenever the clock is plugged in, so keep loose wires and tools away from them.
    board to the end of the case with the adapter before anything else.
 2. Measure the current with a bright daytime picture, a white picture and at
    night. Put the real number into `DRIFT_PANEL_WHITE_MA`.
-3. The dark front can wait: the clock runs without it. When you have it, hold it in
-   place at a few distances and look at it at night too.
-4. Add the knob and the sensors, one at a time.
-5. Measure the panels, set the sizes in the case, and only then print.
+3. Add the light sensor.
+4. Measure the panels, set the sizes in the case, and only then print.

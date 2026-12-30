@@ -7,6 +7,9 @@ without the 4th axis.
 
 ![The knob on the clock](../knob.jpg)
 
+**It is not part of the first build.** The case now has no place for a knob, to keep the
+whole clock under $100. A new back would bring it in.
+
 **This is a plan, not a proven program.** Nobody has cut it yet. Have someone who
 knows machining check it, look at the simulation, and make a first pass in the air.
 Any 6 mm push-on knob, 28 mm wide or less, works on the clock until then.

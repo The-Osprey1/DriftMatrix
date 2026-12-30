@@ -18,7 +18,7 @@ part "Power lead, left panel" {
   minus_ring_tab = extrude(minus_ring_tab_plan, 0.8 mm, down: true)
   sketch minus_ring_neck on xz(-26.85 mm) { minus_ring_barrel = polygon([[-101.48 mm, 31.06 mm], [-98.36 mm, 32.86 mm], [-96.96 mm, 30.44 mm], [-100.08 mm, 28.64 mm]]) }
   minus_ring_barrel = extrude(minus_ring_neck, 2.4 mm, down: true)
-  red = tube(along: [[-140.90 mm, 28.05 mm, 31.25 mm], [-138.31 mm, 28.05 mm, 32.75 mm], [-136.50 mm, 27.20 mm, 36.00 mm], [-134.00 mm, 26.60 mm, 39.30 mm], [-106.00 mm, 26.60 mm, 39.30 mm], [-95.00 mm, 31.00 mm, 38.50 mm], [-82.00 mm, 34.00 mm, 24.00 mm], [-77.15 mm, 36.00 mm, 8.00 mm], [-77.15 mm, 35.40 mm, 0.00 mm], [-77.15 mm, 29.00 mm, 0.00 mm]], d: 2.2 mm, bend: 1.5 mm)
+  red = tube(along: [[-140.90 mm, 28.05 mm, 31.25 mm], [-138.31 mm, 28.05 mm, 32.75 mm], [-136.50 mm, 27.20 mm, 35.60 mm], [-134.00 mm, 26.60 mm, 38.50 mm], [-106.00 mm, 26.60 mm, 38.50 mm], [-95.00 mm, 31.00 mm, 38.50 mm], [-82.00 mm, 34.00 mm, 24.00 mm], [-77.15 mm, 36.00 mm, 8.00 mm], [-77.15 mm, 35.40 mm, 0.00 mm], [-77.15 mm, 29.00 mm, 0.00 mm]], d: 2.2 mm, bend: 1.5 mm)
   black = tube(along: [[-98.35 mm, 28.05 mm, 31.25 mm], [-95.76 mm, 28.05 mm, 32.75 mm], [-94.00 mm, 29.00 mm, 33.00 mm], [-90.00 mm, 35.00 mm, 24.00 mm], [-85.50 mm, 37.00 mm, 8.00 mm], [-83.15 mm, 35.40 mm, 0.00 mm], [-83.15 mm, 29.00 mm, 0.00 mm]], d: 2.2 mm, bend: 1.5 mm)
   sketch plug_plan on xz(-19.75 mm) { plug = rect(15 mm, 8 mm, center: [-80.15 mm, 0]) }
   plug = extrude(plug_plan, 9.4 mm, down: true)

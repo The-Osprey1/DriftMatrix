@@ -1,12 +1,12 @@
 partdown 3
-part "Wide washer" {
-  // Covers the long slots, so that the screw can sit anywhere in them
-  bought
-  designation "M3 wide washer, 12 mm across, 1 mm thick, stainless"
-  material "304 stainless"
-  color "#b9bcc0"
-  sketch plan on xy { ring = circle(d: 12 mm) - circle(d: 3.2 mm) }
-  ring = extrude(plan, 1 mm)
+part "Printed washer" {
+  // Covers a long slot, so that its screw can sit anywhere in it. 3 mm thick, so that a 12 mm screw goes 5 mm into the module.
+  material "PETG"
+  color "#1b1a1c"
+  made by print(walls: 3, infill: 100)
+  param thick = 3 mm in 2..6 mm "Thickness. Thicker if a screw touches the bottom of its hole"
+  sketch plan on xy { ring = rect(12 mm, 12 mm, corner: 2 mm) - circle(d: 3.4 mm) }
+  ring = extrude(plan, thick)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  frame top = place(origin: [0, 0, 1 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
 }

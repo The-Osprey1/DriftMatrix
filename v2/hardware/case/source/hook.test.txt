@@ -1,0 +1,57 @@
+{
+ "title": "Hook on a monitor",
+ "format": "5.161",
+ "target": 3,
+ "maxDeflection": "2 mm",
+ "body": "bracket_right",
+ "inputs": [
+  "bracket_right.thick",
+  "bracket_right.lip"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=dujxac22166136261;axis=z;parts=0e734,2,1 17ids,2,0 4iv5w,6,0 czyni,21,3 e4c2i,1,0 f6h1g,1,0 fnqmr,1,0 j5mpc,1,1 jm7ji,1,0 kbgw5,1,0 ojlhd,1,0 oocf5,1,1 ow00m,2,1 q9wgj,2,1 qusya,1,0 tdnmw,2,1 wg9s1,1,0 xjvis,1,0 yzpqx,1,0;0e734:contact=-12,12,-12,12 1.5,82,5.8,23.3 -58.9,-32.2,-40,-32.2;czyni:contact=-12,12,-5.2,-2.8,-2.8,2.8,2.8,8.4 1.5,82,30.2,44.2,71.2,35.8,49.8,76.8 -58.9,-32.2,-51.6,-51.6,-43,-38,-38,-37.4;j5mpc:contact=-12,12,-12,12 1.5,82,1.5,24.3 -58.9,-32.2,-47,-32.2;oocf5:contact=-12,12,-12,12 1.5,82,21.3,55.8 -58.9,-32.2,-47,-32.2;ow00m:contact=-12,12,0.2,12 1.5,82,62.9,82 -58.9,-32.2,-58.9,-32.2;q9wgj:contact=-12,12,-11.5,11.5 1.5,82,1.5,27 -58.9,-32.2,-58.9,-52;tdnmw:contact=-12,12,-11.6,-0.6 1.5,82,64,82 -58.9,-32.2,-54.4,-51.8;oocf5:material=PETG;bracket_right.thick @ bracket_right.thick:mm1:5 @ bracket_right.thick=5;bracket_right.lip @ bracket_right.lip:mm1:3 @ bracket_right.lip=3;czyni:layout=1570,107.1,-105.7,31.5,-7.6,24,80.5,26.7;q9wgj:layout=1170,100,-100,14.3,-55.9,24,80.5,26.7;#=vayddn",
+  "touches": "0=1;0:oocf5=1;1=1;1:q9wgj=1;2=0.32;2:czyni=0.32",
+  "strength": "formed=",
+  "answer": "source=dujxac22166136261;axis=z;solid=3731658049;strength=2605082736;up=[0,-0.087,0.996];asked=2454644627;seconds=6",
+  "edges": "y5ir26=y 28~52 1.5~66 middle max0:34.7 min1:45.3|screw_bores hole [0,0,-1] from [-1.7,31.3,-50] to [1.7,34.7,-47] 0t7z-c520-277-bgdx-kp7k-@dzq7|screw_bores hole [0,0,-1] from [-1.7,45.3,-50] to [1.7,48.7,-47] 0t7z-kr0e-277-kp7k-bgdx-@87fs;om3xxb=x 0~0 -12~12 middle min:-12 max:12,y 4.5~4.5 4.5~4.5 near min:4.5 min:4.5,z -56~-56 -58.61~-52 near min:-58.61 max:-52"
+ },
+ "partBox": [
+  [-12,1.5,-58.87],
+  [12,82,-32.2]
+ ],
+ "partUp": [0,-0.087,0.996],
+ "down": [0,0,-1],
+ "loadDuration": "604800 s",
+ "temperature": "35 °C",
+ "clamps": [
+  {
+   "name": "Under the case",
+   "faces": [
+    "plate flat [0,0,1] from [-12,1.5,-47] to [12,66,-47] 0t7z-lpm3-91-@z056"
+   ],
+   "between": {
+    "y": ["28 mm","52 mm"]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Hook",
+   "faces": [
+    "plate flat [0,1,0] from [-12,4.5,-58.61] to [12,4.5,-52] 0t7z-m3x4-100-aekc-@fc7j"
+   ],
+   "spot": [0,"4.5 mm","-56 mm"],
+   "force": [0,"-10 N",0],
+   "supports": false
+  },
+  {
+   "name": "Leg",
+   "faces": [
+    "head_pocket hole [-1,0,0] from [-12,70.8,-43.4] to [-3.6,77.2,-37] 0t7z-lpm3-314-@8y6r"
+   ],
+   "force": [0,"10 N",0],
+   "supports": false
+  }
+ ]
+}

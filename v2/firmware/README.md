@@ -53,7 +53,9 @@ all, open "Set up the panels" on that page. It shows a test picture and has a sw
 for each of these.
 
 To choose another Wi-Fi without the settings page, hold the knob while the
-display starts and keep holding until it shows its own network again.
+display starts and keep holding until it shows its own network again. With no knob, use
+the board's BOOT button, but press it only **after** the display has lit up, within ten seconds.
+Held while the power comes on, that button makes the board wait for new software instead.
 
 ## What is where
 

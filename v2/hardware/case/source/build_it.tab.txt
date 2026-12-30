@@ -1,6 +1,6 @@
 {
  "title": "Build it",
- "about": "What to buy, print and machine, and how it goes together",
+ "about": "What to buy and print, and how it goes together",
  "show": "build",
  "format": "4.161",
  "buy": [
@@ -8,9 +8,9 @@
    "name": "{material} filament, black",
    "parts": [
     "front_tray.part",
-    "anchor.part",
     "bracket.part",
-    "leg.part"
+    "leg.part",
+    "washer.part"
    ],
    "note": "About {parts.mass as mass} in all",
    "inputs": [
@@ -28,94 +28,51 @@
    ]
   },
   {
-   "name": "Round bar, 30 mm across, 100 mm long",
-   "parts": [
-    "knob.part"
-   ],
-   "note": "Aluminum 6061 first. Brass is about three times as heavy, and cuts at half the depth.",
-   "inputs": [
-    "material = 6061-T6"
-   ]
-  },
-  {
-   "name": "Cutters with a 1/8 inch shank",
-   "note": "Flat 1/8 inch with 12 mm of cutting edge, 1/8 inch ball nose, flat 2 mm, and a V-shaped 90 degree bit with a 0.1 mm tip. All for metal."
-  },
-  {
-   "name": "M3 tap with its handle",
-   "note": "For the knob's set screw",
-   "count": 1
-  },
-  {
    "name": "5 V, 3 A USB-C power supply from a known brand, with its safety marks",
-   "note": "Such as Adafruit 4298. Its own cable goes into the case.",
+   "note": "Any one that you own. Its own cable goes into the case.",
    "count": 1
   },
   {
-   "name": "Stranded wire, 0.75 mm2, red and black",
-   "note": "60 cm of each, only if a panel comes without its own power lead"
+   "name": "Thin wire, four colors",
+   "note": "20 cm of each, from the board to the light sensor. A plug in the middle is handy, but it works without."
   },
   {
-   "name": "M3 ring terminals for 0.75 mm2 wire",
-   "note": "Only if the panels' power leads don't already end in rings or forks",
-   "count": 4
+   "name": "Four cable ties or bits of string",
+   "note": "To tie the long pair of power wires down"
   },
   {
-   "name": "Thin four-color wire, with one four-pin plug and socket",
-   "note": "20 cm of it, from the board to the light sensor. The plug lets the back come right off."
+   "name": "Something soft and thin, such as an old bicycle tube",
+   "note": "Under the brackets. Rubber strips to stick on work too."
   },
   {
-   "name": "Four-pin sensor cable, 300 mm, a plug at each end",
-   "note": "Such as Adafruit 5384. From the light sensor to the knob board. An older light sensor without sockets needs its wires soldered.",
-   "count": 1
-  },
-  {
-   "name": "Double-sided foam tape, 1 mm thick, 10 mm wide",
-   "note": "One roll, a removable kind. For the brackets on a monitor, and later the window. Nothing inside the case needs it."
-  },
-  {
-   "name": "Small cable ties",
-   "note": "Four, 2.5 mm wide"
-  },
-  {
-   "name": "Braided nylon cord, 2 mm",
-   "note": "2 m, the safety cord for use on a monitor"
+   "name": "Removable foam tape and 2 m of strong cord",
+   "note": "Only for use on a monitor"
   }
  ],
  "tools": [
   "Filament printer with a bed of 330 x 320 mm, such as a Bambu Lab H3C",
-  "Desktop milling machine with a 4th axis, such as a Makera Z1",
-  "Vise for the milling machine",
-  "Hacksaw",
-  "Safety glasses",
-  "2 mm and 1.5 mm hex keys",
-  "5.5 mm wrench",
-  "10 mm socket",
-  "10 mm wrench",
+  "Phillips screwdriver with a shaft of 40 mm or longer, 6 mm across or less",
   "Soldering iron",
   "Calipers",
-  "Multimeter"
+  "Multimeter",
+  "Safety glasses"
  ],
  "before": [
   {
    "title": "Try the electronics on the table",
-   "note": "Run both panels, the board, the knob and the sensors with no case.\nCheck the Wi-Fi signal with the panels lit.\nMeasure the current with a bright picture. It should stay under 2 A."
+   "note": "Run the board and both panels with no case.\nCheck the Wi-Fi signal with the panels lit.\nMeasure the current with a bright picture. It should stay under 2 A."
   },
   {
    "title": "Measure the real parts",
-   "note": "Panels: size, thickness, where their screw holes are, and where the input socket sits.\nBoard: how far off the panel it ends up when plugged in, and whether its two screws are M3 or M2.5.\nKnob board, light sensor and speaker: width, height and thickness.\nPut those sizes into the design before you print."
+   "note": "Panels: size, thickness, where their screw holes are and how deep, and where the input socket sits.\nBoard: how far off the panel it ends up when plugged in, and whether its two screws are M3 or M2.5.\nLight sensor and speaker: width, height and thickness.\nPut those sizes into the design before you print."
   },
   {
-   "title": "Print the four test pieces",
-   "note": "They are cut from the real front and back, and are in their own print file.\nTry the panel, board, plug, light sensor, knob board and speaker in them.\nOnly then start the two long prints."
+   "title": "Print the front test piece",
+   "note": "The left end of the real front, about 20 g of plastic.\nTry the panel, the board and the plug in it. Only then start the two long prints.\nThe back has a test piece too, about 35 g."
   },
   {
    "title": "Measure your monitor",
-   "note": "Thickness within 45 mm of its top edge: the brackets take 10 to 55 mm.\nThe hooks hang about 7 mm over the front. Check that they miss the picture.\nCheck that its stand can carry about 1.2 kg more without sinking or tilting."
-  },
-  {
-   "title": "Use any plastic knob at first",
-   "note": "A push-on knob for a 6 mm shaft, 28 mm across or less, will do.\nSo the metal one never holds up the rest."
+   "note": "Thickness within 45 mm of its top edge: the brackets take 10 to 55 mm.\nThe hooks hang about 7 mm over the front. Check that they miss the picture.\nCheck that its stand can carry about 0.8 kg more without sinking or tilting."
   }
  ],
  "making": [
@@ -129,7 +86,7 @@
    "steps": [
     {
      "title": "Print the front",
-     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n4 walls, 40% infill.\nAdd a 5 mm brim, since such a long part can lift at its corners.",
+     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n2 walls, 8% infill, and a 5 mm brim, since such a long part can lift at its corners.",
      "do": {
       "tool": "printer_3d"
      }
@@ -146,7 +103,7 @@
    "steps": [
     {
      "title": "Print the back",
-     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n4 walls, 25% infill, with a 5 mm brim.",
+     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n3 walls, 5% infill, with a 5 mm brim.",
      "do": {
       "tool": "printer_3d"
      }
@@ -156,111 +113,18 @@
   {
    "parts": [
     "bracket.part",
-    "leg.part"
+    "leg.part",
+    "washer.part"
    ],
    "inputs": [
     "method = print"
    ],
    "steps": [
     {
-     "title": "Print two brackets and two legs",
-     "note": "On their sides, just as the file has them. That way the layers can't peel apart under load.\n4 walls, 60% infill, no supports.",
+     "title": "Print two brackets, two legs and six washers",
+     "note": "On their sides, just as the file has them. That way the layers can't peel apart under load.\n4 walls, 40% infill, no supports. The washers are solid.",
      "do": {
       "tool": "printer_3d"
-     }
-    }
-   ]
-  },
-  {
-   "parts": [
-    "anchor.part"
-   ],
-   "inputs": [
-    "method = print"
-   ],
-   "steps": [
-    {
-     "title": "Print the two anchors",
-     "note": "4 walls, 60% infill, no supports.",
-     "do": {
-      "tool": "printer_3d"
-     }
-    }
-   ]
-  },
-  {
-   "parts": [
-    "knob.part"
-   ],
-   "inputs": [
-    "method = machine"
-   ],
-   "steps": [
-    {
-     "title": "Clamp the bar in the 4th axis",
-     "note": "About 35 mm sticks out of the chuck. Check first that your chuck takes a 30 mm bar.\nThe pictures show a plain vise, but yours turns the bar.\nGlasses on, lid closed."
-    },
-    {
-     "title": "Mill the outside and the dome",
-     "note": "Flat 1/8 inch cutter, bar turning: 30 mm down to {knob.d as length}, over a length of 22 mm.\nThen the ball nose for the dome and its soft edge.\nAluminum: 0.2 mm deep. Brass: 0.1 mm.",
-     "do": {
-      "tool": "cnc_mill",
-      "from": "z"
-     }
-    },
-    {
-     "title": "Mill the ring under the knurl",
-     "note": "Flat 2 mm cutter, bar turning: 2 mm wide and 0.8 mm deep, just above the plain foot.\nThe V-shaped bit ends its lines in this ring.",
-     "do": {
-      "tool": "cnc_mill",
-      "from": "x",
-      "on": "relief"
-     }
-    },
-    {
-     "title": "Engrave the knurl",
-     "note": "V-shaped 90 degree bit, pointing at the bar's axis while the bar turns.\n48 lines one way, then 48 the other way.\n0.6 mm deep. Aluminum: 3 passes. Brass: 6 passes.\nThen go over it with a brass brush.",
-     "do": {
-      "tool": "cnc_mill",
-      "from": "x",
-      "on": [
-       "right_lines",
-       "left_lines"
-      ]
-     }
-    },
-    {
-     "title": "Mill the set screw's hole",
-     "note": "Flat 2 mm cutter, in circles: 3.6 mm wide for the first 5.5 mm, then 2.5 mm wide to the middle.",
-     "do": {
-      "tool": "cnc_mill",
-      "from": "x",
-      "on": "screw_access"
-     }
-    },
-    {
-     "title": "Neck it down, then saw it off",
-     "note": "Behind the knob, mill a groove 4.5 mm wide until about 8 mm is left in the middle. Leave 0.3 mm on the knob's underside.\nStop the machine, take the bar out, and saw through the neck by hand.\nNever let the cutter part it off, since the knob would fly.",
-     "do": {
-      "tool": "hacksaw",
-      "on": "body.bottom"
-     }
-    },
-    {
-     "title": "Mill the underside and the bore",
-     "note": "Upside down in the printed holding collar, in the vise. Squeeze it across the slit.\nFind the middle with the probe on the plain foot.\nMill the underside flat, then the bore, {knob.bore as length} wide and 11.5 mm deep.\nMeasure your shaft first, and try the fit before you unclamp.",
-     "do": {
-      "tool": "cnc_mill",
-      "from": "-z",
-      "on": "shaft_bore"
-     }
-    },
-    {
-     "title": "Tap the thread and clean it up",
-     "note": "M3, by hand, with a drop of oil.\nTake the sharp edges off with a fine file and a cloth.",
-     "do": {
-      "tool": "tap",
-      "on": "screw_access"
      }
     }
    ]
@@ -268,48 +132,8 @@
  ],
  "steps": [
   {
-   "title": "Fix the knob board into the back",
-   "note": "Shaft up through the hole in the well, from inside. Its square body goes between the two cheeks, which keep it straight.\nIts nut goes on from above, with a 10 mm socket.\nIt should turn and press freely.",
-   "moves": [
-    {
-     "add": "knob_shaft",
-     "on": "knob_board",
-     "from": [
-      0,
-      0.0872,
-      0.9962
-     ]
-    },
-    {
-     "add": "knob_board",
-     "on": "back_part",
-     "from": [
-      0,
-      -0.9962,
-      0.0872
-     ],
-     "slide": [
-      "0 mm",
-      "-2.18 mm",
-      "-24.9 mm"
-     ]
-    },
-    {
-     "add": "collar_nut",
-     "on": "back_part",
-     "from": [
-      0,
-      0.0872,
-      0.9962
-     ],
-     "by": "screw",
-     "with": "wrench"
-    }
-   ]
-  },
-  {
    "title": "Click in the light sensor and the speaker",
-   "note": "No tape.\nThe light sensor slides onto its shelf, face up, between the rails and under the two lips, until the little tongue clicks up in front of it.\nThe speaker drops into its frame until both hooks snap over its ends.\nA ready-made cable joins the light sensor to the knob board. Lay it in the clips along the top, and the speaker's wires in the three low clips.",
+   "note": "No tape.\nThe light sensor slides onto its shelf, face up, between the rails and under the two lips, until the little tongue clicks up in front of it.\nThe speaker drops into its frame until both hooks snap over its ends. Lay its wires in the three clips.",
    "moves": [
     {
      "add": "light_sensor",
@@ -338,19 +162,6 @@
      ]
     },
     {
-     "add": "knob_lead",
-     "on": "back_part",
-     "from": [
-      0,
-      -0.9962,
-      0.0872
-     ],
-     "by": "snap",
-     "past": [
-      "back_part"
-     ]
-    },
-    {
      "add": "speaker_lead",
      "on": "back_part",
      "from": [
@@ -366,107 +177,42 @@
    ]
   },
   {
-   "title": "Screw the anchors on",
-   "note": "Flat M3 x 12 mm screws from the front, nuts behind.\nPress four more nuts into the anchors' pockets, with a dab of glue under each.",
+   "title": "Screw the two brackets on",
+   "note": "Two M3 x 12 mm screws each, up into the back. They cut their own threads, so turn slowly and stop when they are snug.\nThe hooks go to the front, and the ears both to the left.",
    "moves": [
     {
-     "add": "anchor_right",
-     "on": "front_part",
+     "add": [
+      "bracket_right",
+      "bracket_left"
+     ],
+     "on": "back_part",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      -0.0872,
+      -0.9962
      ]
     },
     {
-     "add": "anchor_left",
-     "on": "front_part",
+     "add": "bracket_screws_right",
+     "on": "bracket_right",
      "from": [
       0,
-      0.9962,
-      -0.0872
-     ]
-    },
-    {
-     "add": "anchor_screws",
-     "on": "front_part",
-     "from": [
-      0,
-      -0.9962,
-      0.0872
+      -0.0872,
+      -0.9962
      ],
      "by": "screw",
-     "with": "hex_key"
+     "with": "screwdriver"
     },
     {
-     "add": "anchor_nuts_right",
-     "on": "anchor_right",
+     "add": "bracket_screws_left",
+     "on": "bracket_left",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      -0.0872,
+      -0.9962
      ],
      "by": "screw",
-     "with": "wrench"
-    },
-    {
-     "add": "anchor_nuts_left",
-     "on": "anchor_left",
-     "from": [
-      0,
-      0.9962,
-      -0.0872
-     ],
-     "by": "screw",
-     "with": "wrench"
-    },
-    {
-     "add": "bracket_nuts_right",
-     "on": "anchor_right",
-     "from": [
-      0,
-      0.0872,
-      0.9962
-     ],
-     "by": "press",
-     "with": "hand"
-    },
-    {
-     "add": "bracket_nuts_left",
-     "on": "anchor_left",
-     "from": [
-      0,
-      0.0872,
-      0.9962
-     ],
-     "by": "press",
-     "with": "hand"
-    }
-   ]
-  },
-  {
-   "title": "Screw on the eight brass posts",
-   "note": "Flat M3 x 12 mm screws from the front.\nTight now, since the panels will cover their heads.",
-   "moves": [
-    {
-     "add": "posts",
-     "on": "front_part",
-     "from": [
-      0,
-      0.9962,
-      -0.0872
-     ]
-    },
-    {
-     "add": "post_screws",
-     "on": "front_part",
-     "from": [
-      0,
-      -0.9962,
-      0.0872
-     ],
-     "by": "screw",
-     "with": "hex_key"
+     "with": "screwdriver"
     }
    ]
   },
@@ -490,7 +236,7 @@
   },
   {
    "title": "Screw the panels on from behind",
-   "note": "Eight M3 x 10 mm screws with wide washers.\nCheck first that the screws can't reach the bottom of the panels' holes.\nOne corner stays without a screw, since the board sits there. The first panel has one nearer its middle instead, if it has a thread there.\nSquare the panels up from the front, then tighten.",
+   "note": "Three M3 x 12 mm screws each, with a printed washer under every head.\nCheck first that a screw can't reach the bottom of the panel's hole. Print a thicker washer if it does.\nSquare the panels up from the front, then tighten.",
    "moves": [
     {
      "add": "washers",
@@ -510,7 +256,7 @@
       -0.0872
      ],
      "by": "screw",
-     "with": "hex_key"
+     "with": "screwdriver"
     }
    ]
   },
@@ -540,7 +286,7 @@
   },
   {
    "title": "Wire the power",
-   "note": "The board's two screws are its plus and minus. Plus is marked 5V and sits next to the USB ports. Minus is marked GND. Check it with a meter first.\nTrim the panels' leads to 20 cm (left) and 35 cm (right), with ring terminals on the ends.\nBoth red rings go under 5V, both black ones under GND, pointing up. Use the board's own screws, or M3 x 6 mm: longer ones would reach the panel.\nTie the long pair down with four cable ties, through the slots in the front.\nCheck plus and minus with a meter before the first start.\nIf your supply can give much more than 3 A, put a 3 A fuse in the plus wire.",
+   "note": "The board's two screws are its plus and minus. Plus is marked 5V and sits next to the USB ports. Minus is marked GND. Check it with a meter first.\nTrim the panels' leads to 20 cm (left) and 35 cm (right), and keep the ends that fit under the screws. Plain ends need M3 ring terminals.\nBoth red rings go under 5V, both black ones under GND, pointing up. Use the short screws from the board's box. A 12 mm one would reach the panel.\nTie the long pair down with four cable ties, through the slots in the front.\nCheck plus and minus with a meter before the first start.\nIf your supply can give much more than 3 A, put a 3 A fuse in the plus wire.",
    "moves": [
     {
      "add": "power_left",
@@ -573,13 +319,13 @@
       -0.0872
      ],
      "by": "screw",
-     "with": "hex_key"
+     "with": "screwdriver"
     }
    ]
   },
   {
    "title": "Solder the sensor lead",
-   "note": "Four wires feed the light sensor, and the knob behind it: 3.3 V, ground, data and clock.\nSolder data and clock to the 3.3 V side of the board's bus.\nPut your own plug and socket in the middle, so the back can come off.\nThe board's own four-pin plug has another order, so don't use a ready-made cable.",
+   "note": "Four wires feed the light sensor: 3.3 V, ground, data and clock.\nSolder data and clock to the 3.3 V side of the board's bus.\nA plug and socket in the middle lets the back come off. With plain wires, leave them 20 cm long, so that the back can lie beside the front.\nThe board's own four-pin plug has another order, so don't use a ready-made cable.",
    "moves": [
     {
      "add": "sensor_lead",
@@ -593,8 +339,8 @@
    ]
   },
   {
-   "title": "Close the back",
-   "note": "Connect the sensor lead's plug and the speaker's. Slide the back straight on. Its tongues go into the front's pockets, and its two hollow posts go over the heads of the board's screws, which keeps the board on its socket.\nIf it doesn't close by hand, stop and look. Don't pull it shut with the screws.\nEight M3 x 8 mm screws.",
+   "title": "Close the case",
+   "note": "Connect the sensor lead and the speaker. Slide the back straight on. Its tongues go into the front's pockets, and its two hollow posts go over the heads of the board's screws, which keeps the board on its socket.\nIf it doesn't close by hand, stop and look. Don't pull it shut with the screws.\nSeven M3 x 12 mm screws, deep down in the seven holes. They cut their own threads: stop when they are snug.",
    "moves": [
     {
      "add": "back_part",
@@ -614,87 +360,12 @@
       -0.0872
      ],
      "by": "screw",
-     "with": "hex_key"
+     "with": "screwdriver"
     }
    ]
   },
   {
-   "title": "Plug in the power",
-   "note": "The supply's own plug goes straight in through the left end.\nIt fits only the port marked POWER. The other one, marked USB, stays hidden behind the case.\nA hard tug pulls the plug out and leaves the clock where it is.",
-   "moves": [
-    {
-     "add": "supply_cable",
-     "on": "display_board",
-     "from": "-x"
-    }
-   ]
-  },
-  {
-   "title": "Put the knob on",
-   "note": "Turn the set screw's hole to the flat of the shaft.\nLeave 1 mm under the knob, so it can be pressed.\nTighten the set screw gently, with the 1.5 mm hex key.",
-   "moves": [
-    {
-     "add": "knob",
-     "on": "knob_shaft",
-     "from": [
-      0,
-      0.0872,
-      0.9962
-     ],
-     "by": "press",
-     "with": "hand"
-    },
-    {
-     "add": "set_screw",
-     "on": "knob",
-     "from": "+x",
-     "by": "screw",
-     "with": "hex_key"
-    }
-   ]
-  },
-  {
-   "title": "Screw the two brackets on",
-   "note": "Two M3 x 12 mm screws each, up into the nuts in the anchors.\nThe hooks go to the front, and the wing nut sides both to the right.\nThe back can still come off with them in place.",
-   "moves": [
-    {
-     "add": [
-      "bracket_right",
-      "bracket_left"
-     ],
-     "on": "front_part",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ]
-    },
-    {
-     "add": "bracket_screws_right",
-     "on": "bracket_right",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "by": "screw",
-     "with": "hex_key"
-    },
-    {
-     "add": "bracket_screws_left",
-     "on": "bracket_left",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "by": "screw",
-     "with": "hex_key"
-    }
-   ]
-  },
-  {
-   "title": "Stick on the rubber",
+   "title": "Stick on something soft",
    "note": "One strip under each plate, down inside the hook and round under it.\nOne small piece under each heel.",
    "moves": [
     {
@@ -748,8 +419,8 @@
    ]
   },
   {
-   "title": "Bolt the two legs on",
-   "note": "The bolt's head sits in the bracket's pocket.\nWasher and wing nut on the other side.\nFoam round the leg's foot, on the side that will face the monitor.",
+   "title": "Screw the two legs on",
+   "note": "One M3 x 12 mm screw each, through the bracket's ear and into the leg.\nSet the leg first, then tighten.\nFoam round the leg's foot, on the side that will face the monitor.",
    "moves": [
     {
      "add": "leg_right",
@@ -764,26 +435,16 @@
     {
      "add": "bolt_right",
      "on": "bracket_right",
-     "from": "-x"
+     "from": "-x",
+     "by": "screw",
+     "with": "screwdriver"
     },
     {
      "add": "bolt_left",
      "on": "bracket_left",
-     "from": "-x"
-    },
-    {
-     "add": "wing_nut_right",
-     "on": "leg_right",
-     "from": "+x",
+     "from": "-x",
      "by": "screw",
-     "with": "hand"
-    },
-    {
-     "add": "wing_nut_left",
-     "on": "leg_left",
-     "from": "+x",
-     "by": "screw",
-     "with": "hand"
+     "with": "screwdriver"
     },
     {
      "add": "foam_right",
@@ -800,18 +461,29 @@
    ]
   },
   {
+   "title": "Plug in the power",
+   "note": "The supply's own plug goes straight in through the left end.\nIt fits only the port marked POWER. The other one, marked USB, stays hidden behind the case.\nA hard tug pulls the plug out and leaves the clock where it is.",
+   "moves": [
+    {
+     "add": "supply_cable",
+     "on": "display_board",
+     "from": "-x"
+    }
+   ]
+  },
+  {
    "title": "To stand it on a desk",
-   "note": "Swing both legs back until their feet touch the desk, then tighten the wing nuts.\nThey help it stay up if it's knocked from the front.\nWith no room behind, fold them up against the back.",
+   "note": "Swing both legs back until their feet touch the desk, then tighten their screws.\nThey help it stay up if it's knocked from the front.\nWith no room behind, fold them up against the back.",
    "show": [
     "leg_right",
     "leg_left",
-    "wing_nut_right",
-    "wing_nut_left"
+    "bolt_right",
+    "bolt_left"
    ]
   },
   {
    "title": "To put it on a monitor",
-   "note": "Clean the monitor's top edge. Under each plate, behind the rubber, stick a piece of the foam tape.\nHook both lips over the front edge, in the middle, and press down.\nPush each leg firmly against the monitor's back while you tighten its wing nut.",
+   "note": "Clean the monitor's top edge. Under each plate, behind the soft strip, stick a piece of the foam tape.\nHook both lips over the front edge, in the middle, and press down.\nPush each leg firmly against the monitor's back while you tighten its screw.",
    "show": [
     "bracket_right",
     "bracket_left",
@@ -821,7 +493,7 @@
   },
   {
    "title": "Tie the safety cord",
-   "note": "Always, on a monitor. Without the tape, a pull as light as 150 g from behind could tip the clock forward.\nThrough the holes in both brackets, then round the monitor's stand or arm.\nSo short that a falling clock couldn't reach the desk or your hands.\nCheck that the stand doesn't sink, and tighten the wing nuts again after a week.",
+   "note": "Always, on a monitor. Without the tape, a light pull from behind could tip the clock forward.\nThrough the holes in both brackets, then round the monitor's stand or arm.\nSo short that a falling clock couldn't reach the desk or your hands.\nCheck that the stand doesn't sink, and tighten the legs' screws again after a week.",
    "show": [
     "bracket_right",
     "bracket_left"
@@ -833,32 +505,6 @@
    "show": [
     "led_left",
     "led_right"
-   ]
-  },
-  {
-   "title": "Later: add the dark window",
-   "note": "Leave this out until everything works. The clock runs without it.\nSmooth the frosted film onto the window's shiny side.\nThin strips of foam tape round the ledge, matte side out.\nIt has to come out again if a panel ever fails, so don't glue it.",
-   "moves": [
-    {
-     "add": "diffuser",
-     "on": "window",
-     "from": [
-      0,
-      0.9962,
-      -0.0872
-     ],
-     "glue": true
-    },
-    {
-     "add": "window",
-     "on": "front_part",
-     "from": [
-      0,
-      -0.9962,
-      0.0872
-     ],
-     "glue": true
-    }
    ]
   }
  ]

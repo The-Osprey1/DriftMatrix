@@ -1,11 +1,11 @@
 partdown 3
 part "Front" {
-  // The front of the case: a shallow tray, open to the viewer. The two LED modules drop in from the front, and everything else is screwed to its back.
+  // The front of the case: a shallow tray, open to the viewer. The two LED modules drop in from the front, and the back closes over it with seven screws from behind.
   // why: one piece, as the user asked. It lies diagonally on a 330 x 320 mm bed. Black keeps stray light in.
   // Axes: x along the bar, y from the front edge (0) to the back, z up from the middle.
   material "PETG"
   color "#1b1a1c"
-  made by print(walls: 4, infill: 40)
+  made by print(walls: 2, infill: 8)
   or made by print(process: "SLS"), material "PA12"
 
   param wall = 3 mm in 2.4..4 mm "Outer walls"
@@ -24,7 +24,7 @@ part "Front" {
   param glass_h = 87 mm in 86.5..88 mm "Window height"
   param glass_inset = 1.5 mm in 0..3 mm "Window, behind the front edge"
   param plate = 4 mm in 3..5 mm "Thickness of the back plate"
-  param post = 30 mm in 25..35 mm "Brass posts to the back"
+  param post = 30 mm in 25..35 mm "Room behind the front, for the board and wires"
   param rib = 0.55 mm in 0..0.7 mm "Ribs that center the modules"
   // rough: where the first module's input socket is. No maker's drawing gives it, so measure it. The main board follows it.
   param header_in = 28 mm in 18..45 mm "Input socket's middle, in from the module's end"
@@ -82,19 +82,19 @@ part "Front" {
   let extra_x = -93.45 mm
   sketch slot_plan on xz { slots = repeat(rect(14 mm, 8 mm, corner: 2 mm), at: slots_at) + rect(8 mm, 8 mm, corner: 2 mm, center: [extra_x, hole_z]) }
   module_slots = cut(slot_plan)
-  // Flat screws from the front hold the brass posts and the two bracket anchors. The modules then cover their heads.
-  let post_x = [156.8 mm, 58 mm]
-  let post_z = 34 mm
-  let posts = [[post_x[0], post_z], [post_x[0], -post_z], [-post_x[0], post_z], [-post_x[0], -post_z], [post_x[1], post_z], [post_x[1], -post_z], [-post_x[1], post_z], [-post_x[1], -post_z]]
-  // for the brackets underneath
-  let anchor_screws = [[93 mm, -post_z], [107 mm, -post_z], [-107 mm, -post_z], [-93 mm, -post_z]]
-  // the same places on the back panel
-  let panel_screws = [[post_x[0], 0, post_z], [post_x[0], 0, -post_z], [-post_x[0], 0, post_z], [-post_x[0], 0, -post_z], [post_x[1], 0, post_z], [post_x[1], 0, -post_z], [-post_x[1], 0, post_z], [-post_x[1], 0, -post_z]]
-  post_bores = hole(module_room.floor, at: posts, d: 3.4 mm, countersink_d: 6.4 mm)
-  anchor_bores = hole(module_room.floor, at: anchor_screws, d: 3.4 mm, countersink_d: 6.4 mm)
+  // Seven screws from the back close the case. They cut their own threads in the solid strips above and below the modules.
+  param pilot = 2.6 mm in 2.4..2.8 mm "Holes that M3 screws cut their own threads in"
+  // The lower ones sit next to the brackets, which carry the clock
+  let close_x = [156 mm, 52 mm, -52 mm, -156 mm]
+  let close_low = [129 mm, 0 mm, -129 mm]
+  let close_z = case_z - 4.1 mm
+  let closing = [[close_x[0], 0, close_z], [close_x[1], 0, close_z], [close_x[2], 0, close_z], [close_x[3], 0, close_z], [close_low[0], 0, -close_z], [close_low[1], 0, -close_z], [close_low[2], 0, -close_z]]
+  closing_holes = hole(tray.end, at: closing, d: pilot, depth: 11 mm)
   // Pockets for the tongues of the back, which keep the long walls in line
-  let tongue_x = [-75 mm, 10 mm, 65 mm]
-  sketch pocket_plan on xz(-back) { pockets = repeat(rect(12.6 mm, 2.4 mm), at: mirrored([[tongue_x[0], 43.1 mm], [tongue_x[1], 43.1 mm], [tongue_x[2], 43.1 mm]], across: x)) }
+  // Close together, since they carry a hand that presses on the thin back
+  let tongue_x = [-143 mm, -104 mm, -78 mm, -26 mm, 0 mm, 26 mm, 78 mm, 104 mm, 143 mm]
+  let tongue_low = [-78 mm, 32 mm, 78 mm]
+  sketch pocket_plan on xz(-back) { pockets = repeat(rect(12.6 mm, 2.4 mm), at: [[tongue_x[0], 43.1 mm], [tongue_x[1], 43.1 mm], [tongue_x[2], 43.1 mm], [tongue_x[3], 43.1 mm], [tongue_x[4], 43.1 mm], [tongue_x[5], 43.1 mm], [tongue_x[6], 43.1 mm], [tongue_x[7], 43.1 mm], [tongue_x[8], 43.1 mm], [tongue_low[0], -43.1 mm], [tongue_low[1], -43.1 mm], [tongue_low[2], -43.1 mm]]) }
   tongue_pockets = cut(pocket_plan, depth: 6.8 mm, both: true)
 
   // The opening reaches up round the main board, so its edges line the board up and it can sit as deep as its socket needs
@@ -120,6 +120,9 @@ part "Front" {
   }
   end_ribs = extrude(end_plan, 8 mm)
   low_end_ribs = mirror(end_ribs, across: xy)
+  // Less plastic where nothing is screwed on. The modules stiffen these stretches.
+  sketch light_plan on xz { light = rect(102 mm, 13 mm, corner: 2 mm, center: [80.5 mm, -31.4 mm]) + rect(102 mm, 13 mm, corner: 2 mm, center: [-80.5 mm, -31.4 mm]) + rect(80 mm, 13 mm, corner: 2 mm, center: [91.5 mm, 31.4 mm]) }
+  lighter = cut(light_plan)
   // Slots for cable ties along the opening's upper edge. A shallow pocket on the module's side lets the tie pass behind it.
   let tie_x = [-74 mm, -42 mm, 0 mm, 42 mm]
   sketch tie_plan on xz { ties = repeat(rect(4.2 mm, 2 mm), at: [[tie_x[0], 28.4 mm], [tie_x[1], 28.4 mm], [tie_x[2], 28.4 mm], [tie_x[3], 28.4 mm]]) }
@@ -132,8 +135,8 @@ part "Front" {
   frame print_bed = place(origin: [0, back, 0], z: [0, 1, 0], x: [0.70711, 0, 0.70711])
   frame left_module = place(origin: [-screen_w / 4 - 0.15 mm, module_front, 0], z: [0, 1, 0], x: [1, 0, 0])
   frame right_module = place(origin: [screen_w / 4 + 0.15 mm, module_front, 0], z: [0, 1, 0], x: [1, 0, 0])
-  frame post_heads = place(module_room.floor, at: posts)
-  frame panel_slots = place(tray.end, at: [[hole_x[0], 0, hole_z], [hole_x[0], 0, -hole_z], [hole_x[1], 0, hole_z], [hole_x[1], 0, -hole_z], [-hole_x[1], 0, hole_z], [-hole_x[1], 0, -hole_z], [-hole_x[0], 0, -hole_z], [extra_x, 0, hole_z]])
-  frame anchor_heads = place(module_room.floor, at: anchor_screws)
+// Three screws hold each module. The other slots stay open, in case a module has its threads elsewhere.
+  frame panel_slots = place(tray.end, at: [[hole_x[0], 0, hole_z], [hole_x[0], 0, -hole_z], [hole_x[1], 0, hole_z], [-hole_x[1], 0, hole_z], [-hole_x[1], 0, -hole_z], [-hole_x[0], 0, -hole_z]])
+  frame closing_mouths = place(tray.end, at: closing)
   frame desk = place(origin: [0, heel_y, heel_z], z: [0, -sin(lean), cos(lean)], x: [1, 0, 0])
 }

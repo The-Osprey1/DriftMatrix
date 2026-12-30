@@ -19,6 +19,10 @@ the browser, and the firmware runs in Espressif's emulator. See [What is not pro
 - **Press** to hear more, or to say "seen" to a warning or a message.
 - **Hold** to start a 25 minute focus dive, or to stop it.
 
+The first build has no knob, to keep all its parts under $100. Until one is added, keys on a
+macro pad do the same through the [PC companion](bridge/README.md#keys-and-macros), and so do the
+buttons on the settings page.
+
 ## What is where
 
 | Folder | What it holds |
@@ -79,7 +83,8 @@ browser and in the tests.
 1. Wi-Fi reception with the antenna behind two LED panels. Test this first,
    before making the case.
 2. Drawing speed on the real chip. The target is 40 pictures a second.
-3. Colour, softness and night brightness through the dark front.
+3. Colour, softness and night brightness of the bare lamps, and through a dark front if one is
+   added.
 4. Power use. The firmware limits the current from an estimate, not a
    measurement.
 5. The case. Its warmth, balance and fit are calculated, not tried. On a monitor

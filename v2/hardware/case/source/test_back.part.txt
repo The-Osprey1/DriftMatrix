@@ -4,9 +4,9 @@ part "Test piece, back" {
   use f = part("front_tray.part")
   material "PETG"
   color "#e9e2d2"
-  made by print(walls: 4, infill: 15)
+  made by print(walls: 2, infill: 8)
   whole = import("back_tub.part")
-  rest = cut(above: yz(-84 mm))
+  rest = cut(above: yz(-97 mm))
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  frame print_bed = place(origin: [-125.5 mm, f.panel_seat + 4 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [-132 mm, f.panel_seat + 4 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
 }

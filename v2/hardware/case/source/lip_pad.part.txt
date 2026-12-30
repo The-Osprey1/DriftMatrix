@@ -3,7 +3,7 @@ part "Rubber strip, front" {
   // One strip that runs under the plate, down inside the lip and round under it. It grips the desk, and keeps the plastic off the monitor.
   use b = part("bracket.part")
   bought
-  designation "Self-adhesive silicone rubber sheet, 1 mm, cut to 28 x 32 mm"
+  designation "Self-adhesive silicone rubber sheet, 1 mm, cut to 23 x 32 mm"
   material "Silicone rubber" (density: 1150 kg/m3)
   color "#2c2c2e"
   let y1 = b.y_in + b.pad
