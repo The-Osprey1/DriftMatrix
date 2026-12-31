@@ -1,6 +1,7 @@
 # The object
 
-A 3D printed case, 334 mm wide, 94 mm high and 56 mm deep, with one power cable. It stands on a desk or sits on top of a monitor.
+A 3D printed case, 334 mm wide, 94 mm high and 56 mm deep, with one power cable. It stands on a desk. A way to put it on a monitor is
+[still being worked out](monitor-mounting.md).
 
 ![The finished clock, drawn from the model](case/front.jpg)
 
@@ -19,7 +20,7 @@ that opens or plugs in can be changed later: see [Made to be changed](#made-to-b
 | Part | What for | Price |
 | --- | --- | --- |
 | 2 × [Waveshare RGB-Matrix-P2.5-64x32](https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm), Standard | The lamps: 160 × 80 mm each, side by side. Each comes with its ribbon cable and power lead | with the next line |
-| [Waveshare ESP32-S3-RGB-Matrix](https://www.waveshare.com/esp32-s3-rgb-matrix.htm) | The controller. It also has a clock chip with a battery, a temperature and humidity sensor, and comes with a speaker | $92.13 for all three at Amazon |
+| [Waveshare ESP32-S3-RGB-Matrix](https://www.waveshare.com/esp32-s3-rgb-matrix.htm) | The controller. It also has a clock chip, a temperature and humidity sensor, and comes with a speaker. **No battery is included**: its maker lists only a plug for one. The clock gets the time over Wi-Fi, so it does not need one | $92.13 for all three at Amazon |
 | [Arduino Modulino Knob](https://store-usa.arduino.cc/products/modulino-knob), ABX00107 | Turn, press, hold. It has a 15 mm metal shaft for the [machined knob](case/knob/), four screw holes and two small sockets, so nothing has to be soldered to it | $8.00 at Amazon |
 | [DFRobot SEN0610](https://www.dfrobot.com/product-2795.html) | Presence sensor: a small radar with no camera | $12.90 at DFRobot, $16.28 at [RobotShop](https://www.robotshop.com/products/dfrobot-gravity-c4001-24ghz-mmwave-human-presence-detection-sensor-12m-i2c-uart) |
 | 50 brass threads, M3 × 4 mm, 4.2 mm outside: Adafruit 4255 at [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4255/10244656), sold out at Adafruit itself | 17 are melted into the plastic, so that screws can come out and go back. Others of the same size fit too | $5.95 |
@@ -34,7 +35,10 @@ Already there: [Adafruit 4162](https://www.adafruit.com/product/4162), the light
 (VEML7700), a 5 V, 3 A USB-C supply, and the metal for the knob. Out of a drawer: thin wire,
 four M3 ring terminals if the panels' leads have none, four cable ties or bits of string, thin
 foam tape for the dark front, and strips of rubber for under the brackets. On a monitor also
-removable foam tape and 2 m of strong cord.
+removable foam tape and 2 m of strong cord. For the table test also a small USB-C power meter that shows amperes.
+
+The sum leaves out sales tax, shipping, whole spools, the set screw and tap, the power meter, and whatever comes out of the
+[power protection](power-protection.md) and the monitor mounting. Keep $30 to $50 aside for those.
 
 **The dark front is printed.** It is a sheet 0.6 mm thick: one layer of black, so that it looks dark
 when the lamps are off, then two layers of a light color that carry it and soften the dots. Only one
@@ -128,14 +132,15 @@ and minus is marked **GND**. Check it with a meter, as the
 [table test](../docs/table-test/table-test.md) shows. The nuts are bare metal, and live
 whenever the clock is plugged in, so keep loose wires and tools away from them.
 
-- **No fuse with a good supply of about 3 A.** If yours can
-  deliver much more, put a 3 A fuse in the plus wire between the board and the panels.
+- **There is no fuse or limiter between the supply and the panels,** on the board or in the wires. Whether to add one is
+  being decided: [what is there, and what is recommended](power-protection.md). Until then use a supply of 5 V and 3 A from a maker whose
+  name is on it, and pull the plug when nobody is near.
 - **Use one supply at a time.** The USB-C port marked **POWER** and the two power
   screws are the same wire, with nothing in between. In the closed case only that
   port can be reached. The other one, marked **USB**, is for loading the first software.
 - **The firmware keeps the panels under 2 A.** At full white they could ask for
   5 to 8 A, far more than such a supply has. The limit is worked out from the
-  picture, not measured. Check it with a meter before you trust it.
+  picture, not measured. Check it in step 8 of the table test before you trust it.
 - **Do not add the large capacitors that panel guides suggest** straight onto
   the USB-C supply. They can make it shut off when plugged in. If bright
   pictures flicker, add them behind a soft-start switch.
@@ -160,10 +165,14 @@ whenever the clock is plugged in, so keep loose wires and tools away from them.
 
 1. **Do the [table test](../docs/table-test/table-test.md) first.** It loads the
    software, compares the Wi-Fi with the panels lit and off, adds the second panel, and
-   records speed, free memory and signal for three days. The clock you have now sits
+   records speed, free memory, signal, connection and time for three days without a break. The clock you have now sits
    between -77 and -90 dBm, which is weak. If V2 is worse than about -75 dBm, move the
    board to the end of the case with the adapter before anything else.
-2. Measure the current with a bright daytime picture, a white picture and at
-   night. Put the real number into `DRIFT_PANEL_WHITE_MA`.
+2. Measure the current with the white test picture (step 8 of the table test). **Do not put that reading
+   into `DRIFT_PANEL_WHITE_MA`.** The software has already dimmed the picture, to about a quarter of full
+   white, so the reading is not what full white draws. The panels should read 2.0 A or less. If they
+   draw more, raise `DRIFT_PANEL_WHITE_MA` by the same ratio: at 2.5 A, from 8,000 to 10,000. If they draw
+   less, leave it alone. The build refuses anything under 5,000, the two panels' own rating.
 3. Add the light sensor, the knob and the presence sensor, one at a time.
 4. Measure the panels and the knob board, set the sizes in the case, and only then print.
+5. **Desk first.** The monitor comes after the clock has proved itself on the desk.

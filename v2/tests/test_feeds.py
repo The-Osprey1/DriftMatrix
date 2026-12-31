@@ -15,6 +15,7 @@ from drive import DATA
 NOW = 1798483200  # 10:40 in the morning of 28 December 2026 in California
 HOME = (36.62, -121.90)
 HOUR = 3600
+UNKNOWN = 255  # no chance of rain was given for that hour
 
 
 def answer(name):
@@ -44,7 +45,8 @@ def test_forecast(probe):
     first = sent["hourly"]["time"].index(NOW // HOUR * HOUR)
     assert got["has_hours"] and got["hours_from"] == NOW // HOUR * HOUR
     assert got["temps"] == pytest.approx([t for t in sent["hourly"]["temperature_2m"][first : first + 24]], abs=0.51)
-    assert got["rains"] == sent["hourly"]["precipitation_probability"][first : first + 24]
+    # Open-Meteo gives the chance for the hour before each time, so the one for this hour stands an hour later.
+    assert got["rains"] == sent["hourly"]["precipitation_probability"][first + 1 : first + 25]
 
 
 @pytest.mark.parametrize("code, sky, rain", [
@@ -100,10 +102,10 @@ def test_forecast_with_holes(probe):
     assert not hours(lambda h: h.__setitem__("time", [t - 3 * 86400 for t in h["time"]]))["has_hours"]
     # Times as words, because the question was asked without timeformat=unixtime.
     assert not hours(lambda h: h.__setitem__("time", ["2026-12-28T00:00"] * 48))["has_hours"]
-    # No chance of rain is known for this place: that is not a reason to drop the rest.
+    # No chance of rain is known for this place: that is not a reason to drop the rest, or to promise a dry day.
     for change in (lambda h: h.pop("precipitation_probability"), lambda h: h.__setitem__("precipitation_probability", [None] * 48)):
         got = hours(change)
-        assert got["has_hours"] and got["rains"] == [0] * 24
+        assert got["has_hours"] and got["rains"] == [UNKNOWN] * 24
 
 
 def test_only_what_is_missing_is_left_out(probe):

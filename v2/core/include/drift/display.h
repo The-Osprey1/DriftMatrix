@@ -74,6 +74,7 @@ class Display {
   double life_ = 0;
   // Camera
   Place heading_ = Place::Shore;
+  Place chosen_ = Place::Shore;     // by hand, while `held_until_` lasts
   float speed_ = 0;
   double held_until_ = 0;         // the knob decides until then
   // Story

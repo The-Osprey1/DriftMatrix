@@ -17,8 +17,8 @@ The white plastic knob that comes with the board works until then.
 
 | File | What it is |
 | --- | --- |
-| `knob.step` | The finished knob as a solid |
-| `knob-before-knurling.step` | The same without the knurl, for the other tool paths. It is a much lighter file |
+| `knob-before-knurling.step` | The knob as a solid, without the knurl. The tool paths need this one and the lines below |
+| `knob-finished.stl` | The finished knob with its knurl, made of triangles. It is for looking at and for comparing a simulation with, not for tool paths |
 | `knurl-lines.dxf` | The 96 lines of the knurl, laid out flat, for a wrapped tool path |
 | `holding-collar.stl` | A printed block that holds the knob upside down in the vise. PETG, 6 walls, 100% infill |
 
@@ -53,9 +53,27 @@ A shallower cut leaves larger flats and a softer feel. Do not go deeper than
   to see whether the lines meet and to feel the depth.
 - Wear safety glasses, keep the lid closed, and stay with the machine.
 
-**Metal:** start with aluminum 6061. Brass looks and feels heavier, about 72 g
+**Metal:** make the first one in aluminum 6061. Brass looks and feels heavier, about 72 g
 against 23 g, but it cuts at half the depth, so it takes two to three times as
 long.
+
+## Room for every cutter
+
+Check this against your own bits before you make any tool path. No tool paths are included here, on purpose.
+The sizes are from the drawing, and Makera's 2 mm bit has 8 mm of edge under a
+[3.175 mm shank](https://core-electronics.com.au/makera-spiral-o-single-flute-bit-for-metal-3-175mm-shank-2mm-x-8mm.html).
+
+| Cut | Cutter | What could touch | Room |
+| --- | --- | --- | --- |
+| Ring under the knurl | 2 mm flat | 0.8 mm deep, so only the edge goes in | 7.2 mm of edge above it |
+| Knurl | 90 degree V, 0.1 mm tip | Its cut is 1.3 mm wide at 0.6 mm deep, and it starts in the ring, which is 2 mm wide | 0.35 mm on each side |
+| Set screw's hole, wide part | 2 mm flat | 5.5 mm deep, less than the 8 mm of edge | 2.5 mm of edge above it |
+| Set screw's hole, narrow part | 2 mm flat | 11.5 mm deep, so 3.5 mm of the shank goes into the wide part. Circling a 2.5 mm hole, the shank sweeps 3.675 mm | 0.26 mm on each side in 4.2 mm. In the earlier 3.6 mm it would have rubbed |
+| Bore | 3.175 mm flat, 12 mm of edge | 10 mm deep. The shank is no wider than the cutter | 2 mm of edge above it |
+| Neck | 3.175 mm flat, 12 mm of edge | 10 mm deep in a groove 4.5 mm wide | 2 mm of edge above it |
+
+⚠ **Still to check on your machine:** how far each bit stands out of its holder. For the set screw's hole and the neck the holder has to
+clear the bar, and for the bore it has to clear the collar and the vise. Run the simulation with your real holder and chuck in it.
 
 ## Cutters and speeds
 
@@ -95,7 +113,8 @@ end. Zero on the bar's axis and on its end.
    Cut all 48 lines one way, then all 48 the other way. Take 3 passes in aluminum
    or 6 in brass. Go over it with the brass brush afterwards.
 5. **Set screw's hole.** Flat 2 mm cutter, in circles, 7 mm up from the
-   underside. First 3.6 mm wide and 5.5 mm deep, then 2.5 mm wide to 13 mm deep.
+   underside. First 4.2 mm wide and 5.5 mm deep, then 2.5 mm wide to 11.5 mm deep. The first part has to be this wide: see
+   [Room for every cutter](#room-for-every-cutter).
 6. **Neck.** Flat 1/8 inch cutter, bar turning. A groove 4.5 mm wide behind the
    knob, 10 mm deep, which leaves about 8 mm in the middle. Leave 0.3 mm of extra
    metal on the underside.
@@ -131,9 +150,8 @@ The bore cannot be cut on the 4th axis, because there the spindle always points 
 the side of the bar.
 
 1. Put the knob in the collar, dome down. Clamp the collar in the vise so that the
-   jaws close its slit. The plain foot stands 2.5 mm above the block. The plastic is
-   meant to take the marks, not the knurl.
-2. Find the middle by probing the foot at four places.
+   jaws close its slit. The collar grips the plain foot, not the knurl, and the foot stands 1.2 mm above the block.
+2. Find the middle by probing the foot at four places. The probe has about 1.5 mm of foot to touch before the underside is cut.
 3. Mill the stub and the underside flat, to a height of 16 mm.
 4. Mill the bore with the flat 1/8 inch cutter in circles, 6.05 mm wide and
    10 mm deep. Cut it 0.1 mm small first, try the shaft, and only then cut to
@@ -144,7 +162,9 @@ the side of the bar.
 
 Tap the side hole M3 by hand, with a drop of oil. Take the sharp edges off with a
 fine file, and run a thumb over the knurl with care the first time. Fit it with
-the set screw on the flat of the shaft, 1 mm clear of the case, and tighten gently.
+the set screw on the flat of the shaft, **1.5 mm clear of the case**, and tighten gently. Press it: it has to click before it
+touches. The switch moves [0.2 to 0.8 mm](https://www.mouser.com/catalog/specsheets/Bourns_06062023_PEC11J_datasheet.pdf), by the data sheet of
+the Bourns part that this kind of board uses. Try it on yours.
 
 The knurl should take about 15 minutes in aluminum and 30 in brass. The whole knob
 is roughly an hour and a quarter in aluminum and three in brass, without the time to

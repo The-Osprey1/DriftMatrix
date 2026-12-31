@@ -91,7 +91,7 @@ void Display::turn(int steps) {
   int p = int(story_ == Story::Focus && held_until_ <= 0 ? nearest_place(scene_.cam) : heading_) + steps;
   p = p < 0 ? 0 : p >= kPlaces ? kPlaces - 1 : p;
   if (Place(p) != heading_) page_ = 0, page_at_ = now_;
-  heading_ = Place(p);
+  heading_ = chosen_ = Place(p);
   held_until_ = now_ + 60;
 }
 
@@ -113,6 +113,7 @@ void Display::press() {
 
 void Display::hold() {
   touched_at_ = now_;
+  if (quiet_ && level_ < 0.02f) return;
   if (running(now_)) {
     sig.focus = Focus{};
   } else {
@@ -211,7 +212,8 @@ void Display::choose(double now, float dt) {
   else if (sig.alert_ok(now) && sig.alert.at != seen_alert_ && (sig.alert.level >= Level::Warning || now - sig.alert.at < 45)) want = Story::Alert, about = sig.alert.at;
   // The time of a quake is refined by a second or two after the first report.
   else if (sig.quake_ok(now) && fabs(sig.quake.at - seen_quake_) > 30) want = Story::Quake, about = sig.quake.at;
-  else if (waiting_ > 0) want = Story::Message, about = letters_[0].at;
+  // Letters wait until a dive is over and has said so. A rest is a good time for them.
+  else if (waiting_ > 0 && (f.rest || !sig.focus_ok(now) || now > f.started + f.length + 12)) want = Story::Message, about = letters_[0].at;
   else if (sig.focus_ok(now)) want = Story::Focus;
   else if (sig.event_ok(now) && sig.event.starts - now < 10 * kMinute) want = Story::Event;
   else if (now < welcome_until_) want = Story::Welcome;
@@ -236,8 +238,10 @@ void Display::choose(double now, float dt) {
 
   if (held_until_ > 0 && now > held_until_) held_until_ = 0, page_ = 0, page_at_ = now;
   bool urgent = story_ >= Story::Message;
-  if (urgent) heading_ = Place::Shore;
-  else if (held_until_ > 0) return;
+  if (urgent) {
+    heading_ = Place::Shore;
+    if (held_until_ > 0) held_until_ += dt;  // the chosen place waits, and comes back afterwards
+  } else if (held_until_ > 0) heading_ = chosen_;
   else if (story_ == Story::Focus) heading_ = Place::Shore;  // the dive steers itself
   else if (story_ == Story::Event || story_ == Story::Welcome) heading_ = Place::Shore;
   else heading_ = wander(now);
@@ -346,15 +350,26 @@ int Display::facts(Place place, double now, Caption* out, int most) const {
       snprintf(a, sizeof a, "now %d°", temp);
       add(a, sky_word(sig.weather, k.day > 0.4f), kSky);
       if (sig.weather.has_hours) {
+        // When it probably starts, or else the hour with the highest chance.
+        // "Unlikely" is said only when every hour ahead is known.
+        const uint8_t* chance = sig.weather.hour_rain;
         int from = int((now - sig.weather.hours_from) / kHour), rain = -1;
-        for (int i = from < 0 ? 0 : from; i < 24 && rain < 0; i++)
-          if (sig.weather.hour_rain[i] >= 45) rain = i;
-        if (rain >= 0) {
-          write_clock(t, sizeof t, sig.weather.hours_from + rain * kHour, set);
-          snprintf(b, sizeof b, "%d%% at %s", sig.weather.hour_rain[rain], t);
+        bool all_known = true;
+        for (int i = from < 0 ? 0 : from; i < 24; i++) {
+          if (chance[i] == Weather::kUnknown) {
+            all_known = false;
+            continue;
+          }
+          if (rain < 0 || chance[i] > chance[rain]) rain = i;
+          if (chance[i] >= 45) break;
+        }
+        if (rain >= 0 && chance[rain] >= 10) {
+          double at = sig.weather.hours_from + rain * kHour;
+          write_clock(t, sizeof t, at, set);
+          snprintf(b, sizeof b, at > now ? "%d%% at %s" : "%d%% this hour", chance[rain], t);
           add("rain", b, kSky);
-        } else {
-          add("rain", "none today", kSky);
+        } else if (rain >= 0 && all_known) {
+          add("rain", "unlikely", kSky);
         }
       }
       snprintf(b, sizeof b, "%d %s", int(lroundf(sig.weather.wind)), set.metric ? "km/h" : "mph");

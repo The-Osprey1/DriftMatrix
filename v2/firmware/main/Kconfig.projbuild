@@ -42,12 +42,18 @@ menu "DriftMatrix"
 
     config DRIFT_PANEL_WHITE_MA
         int "What both panels draw at full white, in mA at 5 V"
-        range 1000 20000
+        range 5000 20000
         default 8000
         help
-            Measure it, or take the highest figure a maker gives. The current
-            limit is worked out from this number, so too high is only a little
-            dim and too low is dangerous. Makers say 2,500 to 4,000 a panel.
+            The highest figure a maker gives, for both panels together. Makers
+            say 2,500 to 4,000 a panel. The current limit is worked out from this
+            number: too high is only a little dim, and too low lets the panels
+            draw more than the limit.
+
+            NEVER put the reading of the white test picture here. That picture is
+            already dimmed by the limit, to about a quarter of full white with
+            these numbers. If it draws more than DRIFT_PANEL_LIMIT_MA, raise this
+            number by the same ratio. If it draws less, leave this number alone.
 
     config DRIFT_PANEL_LIMIT_MA
         int "The most both panels may draw, in mA at 5 V"

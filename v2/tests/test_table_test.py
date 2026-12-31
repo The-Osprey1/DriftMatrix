@@ -46,7 +46,8 @@ def test_a_wrong_key_is_explained(clock):
 
 def test_the_lamps_are_compared_and_the_world_comes_back(clock, tmp_path):
     words = table_test.compare(rounds=2, seconds=0.5, settle=0.1, every=0.1)
-    assert words.count("GOOD:") == 2 and "NOT" not in words
+    assert words.count("GOOD:") == 3 and "NOT" not in words
+    assert table_test.checks()["answers"]["good"]
     assert clock.test == "none"
     rows = next((tmp_path / "out").glob("compare-*.csv")).read_text().splitlines()
     assert {row.split(",")[0] for row in rows[1:]} == {"white", "dark", "off"}
@@ -70,20 +71,27 @@ def test_the_record_grows_without_doubles_and_survives_a_restart(clock):
     minutes(40)
     third = table_test.collect(display)
     assert {r["start"] for r in third} == {1, 2} and len({(r["start"], r["up"]) for r in third}) == len(third)
-    assert "Steadiness" in table_test.report()
+    words = table_test.report()
+    assert "Earlier runs, kept apart" in words and "start 1, " in words
+    assert len(list((table_test.folder() / "reports").iterdir())) == 1
 
 
-STATE = {"uptime": 4 * 86400, "starts": {"all": 2, "bad": 0, "last_bad": ""}}
+STATE = {"uptime": 4 * 86400, "starts": {"all": 2, "bad": 0, "last_bad": ""}, "time": 1_800_000_000 + 4 * 86400, "clock": "network"}
+CHECKED = {"answers": {"good": True, "words": "all answered", "when": "2027-01-05 10:00"}, "power": {"good": True, "words": "2.1 A and 4.9 V", "when": "2027-01-05 10:00"}}
 
 
-def rows(n=4 * 1440, **changes):
-    usual = {"start": 2, "time": 0, "free": 143000, "least": 121000, "largest": 65000, "outside": 14_000_000,
+def rows(n=4 * 1440, start=2, **changes):
+    usual = {"start": start, "free": 143000, "least": 121000, "largest": 65000, "outside": 14_000_000,
              "rate": 40.0, "slowest_ms": 20.0, "signal": -62, "joins": 1, "light": 60}
-    return [usual | {"up": 60 * (i + 1)} | {k: v(i / n) if callable(v) else v for k, v in changes.items()} for i in range(n)]
+    return [usual | {"up": 60 * (i + 1), "time": 1_800_000_000 + 60 * (i + 1)} | {k: v(i / n) if callable(v) else v for k, v in changes.items()} for i in range(n)]
+
+
+def judge(rows, checked=CHECKED, **state):
+    return table_test.judge_record(rows, STATE | state, checked, STATE["time"] + 1)
 
 
 def test_a_good_record_passes():
-    words = table_test.judge_record(rows(), STATE)
+    words = judge(rows())
     assert "Everything passed" in words and "NOT GOOD" not in words
 
 
@@ -94,17 +102,78 @@ def test_a_good_record_passes():
     ("Wi-Fi", {"signal": -84}, {}),
     ("Wi-Fi", {"signal": lambda t: 0 if t > 0.9 else -60}, {}),
     ("Wi-Fi", {"signal": 0}, {}),
-    ("Steadiness", {}, {"starts": {"all": 3, "bad": 1, "last_bad": "low voltage"}}),
+    ("Connection", {"joins": lambda t: 1 + int(5760 * t)}, {}),
+    ("Time", {"time": 0}, {}),
+    ("Time", {"time": lambda t: 0 if t > 0.5 else 1_800_000_000 + 60 * (round(t * 5760) + 1)}, {}),
+    ("Time", {"time": lambda t: 1_800_000_000 + 60 * (round(t * 5760) + 1) + 3600 * (t > 0.5)}, {}),
+    ("Time", {}, {"time": 1_800_000_000}),
+    ("Time", {}, {"time": None, "clock": "none"}),
+    ("Time", {}, {"clock": "chip"}),
 ])
 def test_a_bad_record_names_what_is_wrong(name, changes, state):
-    words = table_test.judge_record(rows(**changes), STATE | state)
+    words = judge(rows(**changes), **state)
     bad = [line for line in words.splitlines() if line.startswith("NOT GOOD")]
     assert len(bad) == 1 and name in bad[0] and "did not pass" in words
 
 
+# ---- the cases of the review of 31 December 2026 --------------------------------
+
+def test_two_runs_do_not_add_up_to_three_days():
+    words = judge(rows(2160, start=1) + rows(2160))
+    assert "Everything passed" not in words and "36.0 hours to go" in words
+
+
+def test_a_restart_begins_the_three_days_again():
+    assert "too short to judge" in judge(rows(4319, start=1) + rows(1))
+    assert "too short to judge" in judge(rows(4320, start=1))  # started again a moment ago, nothing recorded yet
+
+
+def test_minutes_that_were_never_fetched_break_a_run():
+    whole = rows(4400)
+    assert "Everything passed" in judge(whole)
+    assert "Everything passed" not in judge(whole[:200] + whole[210:])
+
+
+def test_an_old_failure_is_told_but_not_counted():
+    words = judge(rows(300, start=1, signal=-84) + rows(4320), starts={"all": 2, "bad": 1, "last_bad": "low voltage"})
+    assert "Everything passed" in words and "BEFORE THIS RUN: 1 crash or" in words and "low voltage" in words
+    past = table_test.earlier_runs(rows(300, start=1, signal=-84) + rows(4320))
+    assert len(past) == 1 and "start 1" in past[0] and "signal -84" in past[0]
+
+
+def test_failures_are_written_down_once(tmp_path, monkeypatch):
+    monkeypatch.setenv("DRIFT_TABLE_TEST", str(tmp_path))
+    for all_, bad in ((1, 0), (3, 1), (3, 1), (6, 3)):
+        table_test.note_failures({"starts": {"all": all_, "bad": bad, "last_bad": "crash"}})
+    assert [json.loads(line)["new"] for line in (tmp_path / "failures.log").read_text().splitlines()] == [1, 2]
+
+
+def test_nothing_passes_before_the_power_and_the_answers_are_checked():
+    for name in CHECKED:
+        left = {k: v for k, v in CHECKED.items() if k != name}
+        assert "still open" in judge(rows(), left) and "NOT CHECKED" in judge(rows(), left)
+        assert "did not pass" in judge(rows(), left | {name: CHECKED[name] | {"good": False}})
+
+
+@pytest.mark.parametrize(("panels", "amps", "volts", "cool", "good"), [
+    (2, 2.2, 4.85, True, True), (1, 1.2, 4.9, True, False), (2, 3.4, 4.8, True, False), (2, 2.2, 4.3, True, False),
+    (2, 2.2, 5.6, True, False), (2, 0, 4.9, True, False), (2, 2.2, 4.85, False, False)])  # fmt: skip
+def test_the_power_is_judged(panels, amps, volts, cool, good):
+    assert table_test.judge_power(panels, amps, volts, cool)[0] is good
+
+
+def test_the_power_step_asks_and_remembers(clock, monkeypatch, capsys):
+    answers = iter(["two", "2", "2,1", "4.9", "y"])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    table_test.power()
+    kept = table_test.checks()["power"]
+    assert kept["good"] and (kept["panels"], kept["amps"], kept["volts"]) == (2, 2.1, 4.9) and clock.test == "none"
+    assert "GOOD: 2.1 A and 4.9 V with 2 panels white" in capsys.readouterr().out
+
+
 def test_a_short_record_is_not_judged():
-    assert "too short" in table_test.judge_record(rows(12), STATE)
-    assert "So far" in table_test.judge_record(rows(1440), STATE)
+    assert "too short" in judge(rows(12))
+    assert "So far" in judge(rows(1440))
 
 
 def test_lamps_that_disturb_the_radio_are_noticed():
@@ -113,6 +182,8 @@ def test_lamps_that_disturb_the_radio_are_noticed():
     assert "NOT GOOD: with the lamps on, the signal is 8 lower" in table_test.judge_comparison({"white": seen(-70, 0), "dark": seen(-64, 0), "off": seen(-62, 0)})
     assert "10% more answers are lost" in table_test.judge_comparison({"white": seen(-62, 10), "dark": seen(-62, 0), "off": seen(-62, 0)})
     assert "Try the clock in another place" in table_test.judge_comparison({k: seen(-82, 0) for k in table_test.KINDS})
+    everywhere = table_test.judge_comparison({k: seen(-62, 50) for k in table_test.KINDS})  # equally bad is still bad
+    assert "NOT GOOD: 50% of the questions had no answer" in everywhere
     assert "nothing to compare" in table_test.judge_comparison({k: seen(-62, 100) for k in table_test.KINDS})
 
 

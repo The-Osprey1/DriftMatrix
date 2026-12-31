@@ -183,8 +183,8 @@ bool apply_signal(const char* json, size_t size, double now, int utc_offset, Sig
       for (Json t = temps.first(); t.ok() && i < 24; t = t.next(), i++) w.hour_temp[i] = int8_t(clamped(t, -100, 127, 0));
       w.has_hours = i == 24;
       i = 0;
-      for (Json r = rains.first(); r.ok() && i < 24; r = r.next(), i++) w.hour_rain[i] = uint8_t(clamped(r, 0, 100, 0));
-      for (; i < 24; i++) w.hour_rain[i] = 0;
+      for (Json r = rains.first(); r.ok() && i < 24; r = r.next(), i++) w.hour_rain[i] = r.is_number() ? uint8_t(clamped(r, 0, 100, 0)) : Weather::kUnknown;
+      for (; i < 24; i++) w.hour_rain[i] = Weather::kUnknown;
       w.hours_from = floor(now / kHour) * kHour;
     } else if (now - w.hours_from > 3 * kHour) {
       w.has_hours = false;  // hours heard long ago do not belong to news from now
@@ -263,7 +263,10 @@ bool read_open_meteo(const char* json, size_t size, double now, Weather& out, in
   if (w.sky == Sky::Rain || w.sky == Sky::Snow || w.sky == Sky::Storm) w.rain = heavy ? 1.f : light ? 0.3f : 0.6f;
 
   Json times = hourly["time"], temps = hourly["temperature_2m"], rains = hourly["precipitation_probability"];
+  // A temperature is for its own moment, but a chance of rain is for the hour
+  // before its time: the chance for this hour stands with the next one.
   Json t = times.first(), a = temps.first(), r = rains.first();
+  if (r.ok()) r = r.next();
   double hour = floor(now / kHour) * kHour;
   int n = 0;
   while (t.ok() && a.ok() && n < 24) {
@@ -273,8 +276,8 @@ bool read_open_meteo(const char* json, size_t size, double now, Weather& out, in
       if (a.is_null()) break;
       double v = a.number(0);
       w.hour_temp[n] = int8_t(lround(v < -100 ? -100 : v > 127 ? 127 : v));
-      double p = r.ok() ? r.number(0) : 0;
-      w.hour_rain[n] = uint8_t(p < 0 ? 0 : p > 100 ? 100 : p);
+      double p;
+      w.hour_rain[n] = number_between(r, 0, 100, p) ? uint8_t(p) : Weather::kUnknown;
       n++;
     }
     t = t.next();

@@ -221,3 +221,57 @@ def test_the_southern_sky_is_the_other_way_round(play):
         return light
     north, south = halves(50), halves(-50)
     assert (north[0] < north[1]) != (south[0] < south[1])
+
+
+# ---- found by the second review ----------------------------------------------
+
+DIVE = {"type": "focus", "minutes": 25}
+
+
+def rain_words(play, rains, hour=0):
+    """What the pages about the sky say of the rain."""
+    send = {"type": "weather", "temp": 55, "sky": "cloudy", "cloud": 0.8, "temps": HOURS["temps"]} | ({} if rains is None else {"rains": rains})
+    show = play(*HOME, send, "place 1", "run 8", *["info", "press", "run 2"] * 5)
+    return {i.words for i in show.info if i.small == "RAIN"}
+
+
+def test_a_chance_of_rain_is_never_called_none(play):
+    assert rain_words(play, [44] * 24) == {"44% this hour"}
+    assert rain_words(play, [5] * 6 + [30] + [5] * 17) == {"30% at 4:00 PM"}
+    assert rain_words(play, [10, 50, 90] + [0] * 21) == {"50% at 11:00 AM"}  # when it starts matters more than its worst hour
+    assert rain_words(play, [3] * 24) == {"unlikely"}
+
+
+def test_rain_that_nobody_forecast_is_not_mentioned(play):
+    assert rain_words(play, None) == set()
+    assert rain_words(play, [0] * 3 + [None] * 21) == set()
+    assert rain_words(play, [None] * 3 + [70] * 21) == {"70% at 1:00 PM"}
+
+
+def test_a_message_waits_for_the_end_of_a_dive(play):
+    show = play(*HOME, DIVE, "run 1000", "info", message("Tea is ready"), "run 20", "info", "run 486", "info", "run 24", "info", "run 90", "info")
+    before, during, done, told, after = show.info
+    assert before.story == during.story == "focus" and during.camera >= before.camera
+    assert done.words == "take a breath"
+    assert told.words == "Tea is ready"
+    assert after.story == "idle"
+
+
+def test_a_message_is_told_during_a_rest(play):
+    assert play(*HOME, DIVE | {"rest": True}, "run 60", message("Tea is ready"), "run 12", "info").info[0].words == "Tea is ready"
+
+
+def test_a_warning_still_interrupts_a_dive(play):
+    assert play(*HOME, DIVE, "run 600", STORIES[5][0], "run 12", "info").info[0].story == "alert"
+
+
+def test_the_chosen_place_comes_back_after_a_message(play):
+    show = play(*HOME, "turn 2", "run 12", "info", message("Hello"), "run 12", "info", "run 28", "info")
+    chosen, told, after = show.info
+    assert chosen.place == after.place != told.place
+
+
+def test_the_first_touch_at_night_only_wakes_it(play):
+    show = play(*NIGHT, "run 60", "info", "hold", "run 6", "info", "hold", "run 6", "info")
+    assert [i.story for i in show.info] == ["idle", "idle", "focus"]
+    assert show.info[1].level > 0.03

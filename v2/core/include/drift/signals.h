@@ -38,7 +38,8 @@ struct Weather {
   // The next 24 hours, one per hour from `hours_from`.
   double hours_from = 0;
   int8_t hour_temp[24] = {0};
-  uint8_t hour_rain[24] = {0};  // chance, 0..100
+  static constexpr uint8_t kUnknown = 255;
+  uint8_t hour_rain[24] = {0};  // chance during that hour, 0..100, or kUnknown
   bool has_hours = false;
 };
 

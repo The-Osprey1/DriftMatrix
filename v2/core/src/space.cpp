@@ -84,7 +84,9 @@ void paint_day_ribbon(Scene& s, const Signals& sig, const Settings& set, float s
     float h = (x - x0) / float(x1 - x0) * 23.f;
     int i = int(h) > 22 ? 22 : int(h);
     float temp = lerpf(w.hour_temp[i], w.hour_temp[i + 1], h - i);
-    float rain = lerpf(w.hour_rain[i], w.hour_rain[i + 1], h - i) / 100.f;
+    uint8_t r0 = w.hour_rain[i], r1 = w.hour_rain[i + 1];
+    // Nobody knows, so no drops are drawn.
+    float rain = r0 == Weather::kUnknown || r1 == Weather::kUnknown ? 0 : lerpf(r0, r1, h - i) / 100.f;
     tops[x] = base - 1 - int((temp - lo) / spread * 7.f + 0.5f);
     // The colour of each column is the colour of the sky at that hour.
     Conditions then = k;

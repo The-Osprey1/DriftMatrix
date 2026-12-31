@@ -60,8 +60,8 @@ assembly "DriftMatrix V2 case" {
   joint insert_knob_places = fixed(knob_plate.insert_mouths, inserts_knob.seat, same_way: true)
   use knob_screws = part("screw.part", copies: 4)
   joint knob_screw_places = fixed(knob_board.below, knob_screws.seat, same_way: true)
-  joint knob_turn = cylindrical(knob_board.shoulder, knob_shaft.base, same_way: true, limit_z: -0.5..0 mm)
-  joint knob_grip = fixed(knob_shaft.base, knob.underside, same_way: true, offset_a: place(origin: [0, 0, 6 mm], z: [0, 0, 1]))
+  joint knob_turn = cylindrical(knob_board.shoulder, knob_shaft.base, same_way: true, limit_z: -0.8..0 mm)
+  joint knob_grip = fixed(knob_shaft.base, knob.underside, same_way: true, offset_a: place(origin: [0, 0, 6.5 mm], z: [0, 0, 1]))
   joint set_place = fixed(knob.set_seat, set_screw.seat, same_way: true)
   // The middle one carries the presence sensor
   use eye_plate = part("eye_plate.part")

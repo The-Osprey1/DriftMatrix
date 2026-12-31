@@ -56,7 +56,7 @@ one exception is a `note`, which stays until somebody takes it down.
 
 | Type | Fields | Believed for |
 | --- | --- | --- |
-| `message` | `from`, `text`, `colour` `"#7CE0FF"` | shown once |
+| `message` | `from`, `text`, `colour` `"#7CE0FF"` | shown once, after a running focus dive |
 | `media` | `playing`, `title`, `artist`, `position` and `length` in seconds, `colours` (two) | until the song would end |
 | `event` | `title`, and `starts` (Unix seconds) or `minutes` from now | until 5 minutes in |
 | `focus` | `minutes`, `rest`, or `stop: true` | its length |
@@ -74,6 +74,9 @@ one exception is a `note`, which stays until somebody takes it down.
 curl -H "Authorization: Bearer $KEY" http://driftmatrix.local/signal \
      -d '{"type":"focus","minutes":25}'
 ```
+
+`rains` is the chance of rain during each hour in percent, starting with this hour. Use `null`
+for an hour that nobody forecast: the display then says nothing about it, and never "unlikely".
 
 Send a fact when it changes, and `media` and `computer` again at least every 60
 seconds while they last. Nothing needs sending faster than once a second.
@@ -99,7 +102,7 @@ overruled.
 
 Anything the device cannot know is left out rather than guessed. `story` is what
 is on the display now, and `diving` says whether a focus dive is running, which
-can go on behind a message or a warning.
+can go on behind a warning.
 
 `memory` is in bytes. `free`, `least` (ever, since the start) and `largest` (in
 one piece) are about the fast memory inside the chip, which is the scarce kind;

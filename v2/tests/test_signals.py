@@ -153,7 +153,7 @@ def test_weather(send, heard):
     assert not send("weather", sky="rain") and not send("weather", temp=1000)
     assert send("weather", temp=50, **{"temps": [50] * 23}) and not heard("weather")["has_hours"]
     assert send("weather", temp=50, temps=[500] * 24, rains=[-5, 200]) and heard("weather")["temps"] == [127] * 24
-    assert heard("weather")["rains"][:3] == [0, 100, 0]
+    assert heard("weather")["rains"][:3] == [0, 100, 255]  # 255: nobody said
 
 
 def test_old_hours_do_not_pass_as_new(send, heard):

@@ -1,7 +1,7 @@
 # The case
 
-An enclosure for the LED desk clock, with two brackets that hold it on a desk or
-on top of a monitor. Everything is 3D printed: the front and the back are one piece
+An enclosure for the LED desk clock, with two brackets that hold it on a desk. They can also hook over a
+monitor, but [do not use them for that yet](../monitor-mounting.md). Everything is 3D printed: the front and the back are one piece
 each, and every part inside has a printed place, so nothing in there hangs on tape.
 Two spaces in the top take plates that slide out, and every screw that opens the case goes
 into brass, so parts can be swapped later.
@@ -19,7 +19,7 @@ tried. Have someone qualified check the design and the wiring before you make it
 | --- | --- |
 | `*.jpg` | Pictures drawn from the model |
 | `whole-clock.step`, `clock-on-a-monitor.step` | Everything, for CAD software |
-| `print/` | One STL for each printed part, already lying the right way, and the same parts laid out on three plates (3MF). `test-pieces.3mf` holds three pieces to try first. `blank-cover-plate.stl` closes a space in the top that nothing uses |
+| `print/` | One STL for each printed part, already lying the right way, and the same parts laid out on four plates (3MF). `test-pieces-plate-1.3mf` and `test-pieces-plate-2.3mf` hold four pieces to try first. `blank-cover-plate.stl` closes a space in the top that nothing uses |
 | `knob/` | The machined knob: its shape, a printed block that holds it, and the [set-up sheet](knob/README.md) |
 | `source/` | The Partdown files that the shapes come from |
 
@@ -37,7 +37,7 @@ sensor's plate slide out of the top.
 
 | Part | Lined up by | Held by |
 | --- | --- | --- |
-| LED panels | Thin ribs round the front's opening | Three screws each, with printed washers, from behind, into the panels' own threads |
+| LED panels | Thin ribs round the front's opening. Together the two panels have 1.4 mm of room from end to end | Three screws each, with printed washers, from behind, into the panels' own threads |
 | Main board | An opening in the front with the board's shape | Its socket on the panel's pins, and two hollow posts on the back that stand over the heads of its two power screws |
 | Light sensor | A shelf with rails, two lips and a springy tongue that clicks up in front of it | The same |
 | Knob board | A plate with four posts, which slides into the right space on top | Four screws into brass threads, close to the shaft, so that a press does not bend the board |
@@ -110,17 +110,24 @@ degrees in the slicer, and add a 5 mm brim, since such long parts can lift at th
 
 | Plate | Holds |
 | --- | --- |
-| `test-pieces.3mf` | Three pieces cut from the real front, the real back and the space for the knob, about 79 g together |
+| `test-pieces-plate-1.3mf` | The long strip: the lower edge of the front over its full width. Also as `full-width-strip.stl` |
+| `test-pieces-plate-2.3mf` | Three pieces cut from the real front, the real back and the space for the knob. All four together take about 125 g |
 | `clock-parts-plate-1.3mf` | The front of the case |
 | `clock-parts-plate-2.3mf` | The back |
-| `clock-parts-plate-3.3mf` | Brackets, legs, washers, the knob's plate and the presence sensor's plate |
-| `test-tiles.stl` | Four little windows to choose how the printed front is made, about 9 g |
+| `clock-parts-plate-3.3mf` | The thin printed front, the same part as `front-sheet.stl`. It changes color after the first layer, see [the printed front](#the-printed-front) |
+| `clock-parts-plate-4.3mf` | Brackets, legs, washers, the knob's plate and the presence sensor's plate |
+| `test-tiles.stl` | Four frames with windows 100 mm wide, to choose how the printed front is made, about 19 g |
 | `grid-tile.stl` | A little window with a black wall round every lamp, 32 by 16 lamps, about 3 g |
 | `front-sheet.stl` | The printed front, on a plate of its own, about 22 g |
 
-**Print the front's test piece first.** Try the panel, the board and the plug in it. It
-covers the sizes that are still a guess, for about two dollars of plastic together. The second piece is for the light sensor.
-The third is the space for the knob: slide the knob's plate in, melt in a brass thread, and put the
+**Print the test pieces first.** They cover the sizes that are still a guess.
+
+- **The long strip** is the lower edge of the front over its full width of 334 mm. It lies at 45 degrees like the real front, so
+  it shrinks and bends the same way. Lay both panels in it. They have to drop in without force and meet in the middle. Measure
+  the room that is left at the ends: it should be about 1.4 mm in all. If it is less than 0.4 mm, raise `end_room` in `front_tray`.
+- **The left end of the front:** try the panel, the board and the plug in it.
+- **The left end of the back** is for the light sensor.
+- **The space for the knob:** slide the knob's plate in, melt in a brass thread, and put the
 real knob board on.
 
 The 3MF plates carry the walls and infill of each part. With the STL files, set them
@@ -143,10 +150,10 @@ case. How it looks is a guess until you hold a piece of it over a lit panel, so 
 
 1. Print `test-tiles.stl` twice, solid, in 0.2 mm layers, the first layer too. Print one all in
    the light color. For the other, start in black and change to the light color at layer 2.
-2. Lay each on a lit panel, rims down. The windows then stand about 2 mm off the lamps, as in the case.
-   The holes above a window count its layers, from one to four.
-3. Look from your chair, by day and in the dark. Pick the window where the time is easy to read
-   and the lamps cannot be seen once the plug is out.
+2. Lay each frame on the lit panels, rim down. Every window then hangs exactly 2 mm in front of the lamps, as in the case,
+   whatever its thickness. Only the thickness differs. The holes in the tab count its layers, from one to four.
+3. Look at the time, the small letters of the forecast, the darkest deep scene and a bright sky through each, from your chair,
+   by day and in the dark. Pick the frame where all four are clear and the lamps cannot be seen once the plug is out.
 4. Print `front-sheet.stl` the same way. It is drawn with three layers: one black, two light. For
    another number, change `thick` in `source/front_sheet.part.txt`. If the all light tile
    looks better, leave the black out.
@@ -202,7 +209,7 @@ Waveshare links a drawing of its panel from
 3. Slide the light sensor onto its shelf until the tongue clicks. Press the speaker
    into its frame until both hooks snap, and lay its wires in their clips.
 4. Pull the white knob off the knob board. Screw the board under its plate, shaft up. Push the metal
-   knob on, 1 mm clear of the plate, and tighten its set screw on the flat of the shaft.
+   knob on, 1.5 mm clear of the plate, and tighten its set screw on the flat of the shaft.
 5. Slide the presence sensor up into its plate until the strip clicks, chips to the front.
 6. Slide both plates into the top, the knob to the right as seen from the front. Plug in the two cables and
    press them into the clips.
@@ -245,10 +252,14 @@ back; it is then easier to push over from the front.
 
 ## On a monitor
 
+**Not yet.** On a top edge thinner than about 22 mm the tape in step 1 has nowhere to stick, and plastic legs slowly lose their
+grip. [What is wrong and what is recommended instead](../monitor-mounting.md). The rest of this part describes the
+present brackets, so that they can be compared.
+
 ![The brackets from behind](monitor-mount.jpg)
 
-The brackets take a top edge **10 to 55 mm thick**, measured within 45 mm of the
-top. Their hooks hang about 7 mm over the front, so check that they miss the
+The brackets hook over a top edge 10 to 55 mm thick, measured within 45 mm of the
+top, but with room for the tape only from **about 22 mm**. Their hooks hang about 7 mm over the front, so check that they miss the
 picture. Check too that the stand can carry about 1 kg more.
 
 1. Stick a piece of removable foam tape under each bracket, behind the rubber.

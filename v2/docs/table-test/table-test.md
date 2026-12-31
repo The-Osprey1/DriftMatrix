@@ -1,16 +1,17 @@
 # Table test
 
-Try the electronics on a table before you print the case. It takes about an hour of
-work, then three days of leaving the clock on. You need the board, one panel and a
-meter. The knob, the sensors and the second panel can come later.
+Try the electronics on a table before you print the case. It takes about two hours of
+work, then three days of leaving the clock on without a break. The knob and the sensors
+can come later. Both panels are needed, because one panel says little about the power.
 
 ## What you need
 
 - The Waveshare ESP32-S3-RGB-Matrix board
-- One panel, with the flat ribbon and the power lead that came with it
-- A 5 volt, 3 ampere USB-C supply
+- Both panels, with the flat ribbons and the power leads that came with them
+- The USB-C supply that the clock will keep. Its label should say 5 volts and 3 amperes, and name a maker
 - A USB-C cable that carries data, not one that only charges
-- A meter, two M3 ring terminals, and the board's own two screws or M3 screws 6 mm long
+- A meter for volts, and a small USB-C power meter that goes between the supply and the board and shows amperes
+- Four M3 ring terminals, and the board's own two screws or M3 screws 6 mm long
 - A Windows PC, a phone, and the file `DriftMatrix-table-test.zip`
 - A dry table with wood or cardboard under the parts, never metal
 
@@ -22,6 +23,11 @@ meter. The knob, the sensors and the second panel can come later.
 
 Nobody has run this on a real board yet. Ask someone who knows electronics to look at
 your wiring before you leave the clock on by itself.
+
+**Decide on the power protection first.** The board has no fuse or limiter of its own
+between the supply and the panels. The choices are in
+[power-protection.md](../../hardware/power-protection.md). If something is added, add it
+before step 8: the three days only count for the wiring that the clock keeps.
 
 ## Step 1: load the software
 
@@ -120,14 +126,19 @@ go to **Set up the panels** near the end of the page:
 ### Choose the printed front
 
 Only if you have printed `test-tiles.stl` twice: once all in the light color, and once with the first
-layer in black and the rest in the light color.
+layer in black and the rest in the light color. This is easier after step 7, with both panels.
 
-1. Go back to the clock picture. Lay the panel face up and put a tile on it, rims down, without pressing.
-2. Look from your chair, by day and in the dark. The holes above a window count its layers.
-3. Pull the plug and look again: can you still see the lamps?
-4. If you also printed `grid-tile.stl`, slide it until its walls sit between the lamps, and compare.
-5. Pick the window where the time is easy to read, the colors are clear and the lamps are hidden
-   when it is off. Send me which tile and how many holes.
+Each print gives four frames. Every window is 100 mm wide, so the whole time fits, and hangs 2 mm in front
+of the lamps, as in the case. The holes in the tab count its layers, from one to four.
+
+1. Lay the panels face up. Put a frame on them, rim down, without pressing. It has to lie flat.
+2. Look at the same four things through every frame: the time, the forecast with its small letters, the
+   Deep at its darkest, and a bright day in the Sky.
+3. Look from your chair, by day and in the dark.
+4. Pull the plug and look again: can you still see the lamps?
+5. If you also printed `grid-tile.stl`, slide it until its walls sit between the lamps, and compare.
+6. Pick the frame where the time and the small letters are easy to read, dark scenes keep their shapes, and the
+   lamps are hidden when it is off. Send me which print and how many holes.
 
 ## Step 6: Wi-Fi with the lamps on and off
 
@@ -137,24 +148,51 @@ first DriftMatrix already had weak Wi-Fi.
 1. Put the clock where it will stand.
 2. In **Table test.bat**, type `3`. The panel goes bright, dark and fully off by turns
    for about ten minutes. Leave it alone.
-3. Read the two lines at the end. Both should start with GOOD.
+3. Read the three lines at the end. All should start with GOOD.
 
 Signal numbers are below zero. -50 is strong, -75 is just good enough and -90 is nearly
 gone. The first DriftMatrix sat between -77 and -90.
 
-## Step 7: the second panel, then three days on
+## Step 7: the second panel
 
-1. Pull the plug. Run the ribbon from **OUT** on panel 1 to **IN** on panel 2. Put panel
-   2's red ring on 5V and its black ring on GND, on top of the first pair.
-2. Plug in, and repeat steps 5 and 6. Only have one panel? Skip this and go on.
-3. Leave the clock on for three days. The PC does not have to stay on: the clock keeps a
-   note of itself every minute, for up to a week.
-4. Once a day, start **Table test.bat** and type `4`. It fetches the notes and shows the
-   report. A power cut erases notes that were not fetched yet.
+1. Pull the plug. Run the ribbon from **OUT** on panel 1 to **IN** on panel 2.
+2. Check panel 2's power lead with the meter, as in step 4. Pull the plug again. Then put its red ring on 5V
+   and its black ring on GND, on top of the first pair, and push the lead into panel 2.
+3. Plug in, and repeat steps 5 and 6 with both panels. The newest result counts.
+
+## Step 8: measure the power
+
+1. Pull the plug. Put the USB-C power meter between the supply and the socket marked **POWER**.
+2. Plug in, type `4` in **Table test.bat**, and do what it says. Both panels turn white for ten minutes.
+3. Read the amperes on the USB-C meter: 2.6 or less.
+4. Read the volts at the second panel's power plug: from 4.6 to 5.3. The two tips must not touch each other. If it is
+   too low, read them at the board's two nuts as well. Low there too means the supply or its cable. Fine there means the
+   panel's lead or its rings.
+5. Feel the wires, the two screws and the plugs. Warm is fine. If anything is too hot to keep a finger on, pull
+   the plug and stop.
+6. Pull the plug, wait ten seconds, and plug it in again, ten times. The clock has to start every time.
+
+The software dims a white picture on purpose, to stay under its limit, so this is not the most that the panels
+could ask for. Do not copy the reading into the settings of the software.
+
+A loose screw or plug can get hot at a normal current. No fuse and no limiter notices that. Your fingers do, so
+do not skip this step.
+
+## Step 9: three days on, without a break
+
+1. Put the clock where it will stand, with both panels on. Leave the plug in for three whole days: 72 hours.
+2. Stay near it for the first two hours, and feel the wires, screws and plugs again.
+3. On the second day, turn the Wi-Fi router off for about five minutes, then on again. The clock should come
+   back by itself.
+4. Once a day, start **Table test.bat** and type `5`. It fetches the notes and shows the report. The PC does not
+   have to stay on: the clock keeps a note of itself every minute, for up to a week.
+
+If the clock starts again for any reason, the three days begin again at zero. The report says so. The earlier
+run is not lost: it stays in the record and is shown apart. A power cut erases notes that were not fetched yet.
 
 ## What the report means
 
-Each line starts with GOOD or NOT GOOD. When all four are good after three days, the
+Each line starts with GOOD, NOT GOOD or NOT CHECKED. When all seven are good after three days, the
 electronics are ready for the case. The limits are a first estimate, and the first real
 board may change them.
 
@@ -163,7 +201,15 @@ board may change them.
 | Speed | At least 38 pictures a second in 99% of the minutes | Send the report back |
 | Memory | Free memory shrinks by less than 5% from start to end, and never falls below 30 thousand bytes | Send the report back |
 | Wi-Fi | The signal is usually -75 or better, and it is away for less than 1% of the time | Move the clock, or turn the board's black antenna end away from the panel and other metal |
-| Steadiness | No crash and no dip in power | "Low voltage" points at the supply, a cable or a loose screw. For anything else, send the report back |
+| Connection | It joins the Wi-Fi again at most 3 times a day | The same as for Wi-Fi. If the signal is good, send the report back |
+| Time | It knew the time from the network all along, never jumped, and is within a minute of your PC | Check your PC's own clock first, then send the report back |
+| Answers | At most 2% of the questions in step 6 got no answer, with the lamps bright, dark and off | Move the clock and do step 6 again |
+| Power | Step 8 passed with both panels | Do what the line says, then step 8 again |
+
+A crash or a dip in power ends the run, so a run of three days had none. If the clock ever had one before, the
+report says so under **BEFORE THIS RUN**. "Low voltage" points at the supply, a cable or a loose screw. Find the
+reason before you trust the clock alone.
 
 The files are in `%LOCALAPPDATA%\DriftMatrix\table-test`. Paste that into the address bar
-of the File Explorer. The result to send is the text of `report.txt`.
+of the File Explorer. The result to send is the text of `report.txt`. Older reports are in `reports`, and
+every crash is noted in `failures.log`.

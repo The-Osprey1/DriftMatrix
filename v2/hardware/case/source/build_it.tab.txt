@@ -89,7 +89,7 @@
  "before": [
   {
    "title": "Try the electronics on the table",
-   "note": "Run the board and both panels with no case.\nCheck the Wi-Fi signal with the panels lit.\nMeasure the current with a bright picture. It should stay under 2 A."
+   "note": "Run the board and both panels with no case, for three days without a break.\nCheck the Wi-Fi signal with the panels lit.\nMeasure the current with both panels white: 2.6 A or less through the supply's plug. Feel the screws and plugs for heat."
   },
   {
    "title": "Measure the real parts",
@@ -97,15 +97,15 @@
   },
   {
    "title": "Print the small pieces first",
-   "note": "The test file has the left end of the front, the left end of the back and one bay of the back.\nTry the panel, the board and the plug in the front piece, and the light sensor in the back piece.\nMelt a brass thread into one. If it goes in crooked or loose, change the size of its hole.\nPrint the knob plate and the presence plate too. Slide them into the bay, and try their boards.\nOnly then start the two long prints."
+   "note": "The test file has the lower edge of the front over its full width, the left end of the front, the left end of the back and one bay of the back.\nLay both panels in the long piece. They should drop in and meet in the middle.\nTry the panel, the board and the plug in the front piece, and the light sensor in the back piece.\nMelt a brass thread into one. If it goes in crooked or loose, change the size of its hole.\nPrint the knob plate and the presence plate too. Slide them into the bay, and try their boards.\nOnly then start the two long prints."
   },
   {
    "title": "Use the board's own plastic knob at first",
    "note": "So the metal one never holds up the rest."
   },
   {
-   "title": "Measure your monitor",
-   "note": "Thickness within 45 mm of its top edge: the brackets take 10 to 55 mm.\nThe hooks hang about 7 mm over the front. Check that they miss the picture.\nCheck that its stand can carry about 0.8 kg more without sinking or tilting."
+   "title": "Stand it on the desk first",
+   "note": "The brackets aren't ready for a monitor: on a top edge thinner than 22 mm the tape has nowhere to stick.\nA steel plate behind the monitor is being looked at instead."
   }
  ],
  "making": [
@@ -239,7 +239,7 @@
     },
     {
      "title": "Mill the set screw's hole",
-     "note": "Flat 2 mm cutter, in circles: 3.6 mm wide for the first 5.5 mm, then 2.5 mm wide to the middle.",
+     "note": "Flat 2 mm cutter, in circles: 4.2 mm wide for the first 5.5 mm, so that its thicker shank has room, then 2.5 mm wide down to 11.5 mm.",
      "do": {
       "tool": "cnc_mill",
       "from": "x",
@@ -375,7 +375,7 @@
   },
   {
    "title": "Put the knob on its plate",
-   "note": "Pull the white plastic knob off its shaft. Don't twist it.\nThe shaft goes up through the plate. Four M3 x 12 mm screws hold the board from below.\nSlide the metal knob on, 1 mm clear of the plate, so it can be pressed. Its set screw presses on the shaft's flat side.\nIt should turn and press freely.",
+   "note": "Pull the white plastic knob off its shaft. Don't twist it.\nThe shaft goes up through the plate. Four M3 x 12 mm screws hold the board from below.\nSlide the metal knob on, 1.5 mm clear of the plate, so it can be pressed. Its set screw presses on the shaft's flat side.\nIt should turn and press freely.",
    "moves": [
     {
      "add": "knob_shaft",

@@ -30,6 +30,8 @@ part "Front" {
   param plate = 4 mm in 3..5 mm "Thickness of the back plate"
   param post = 30 mm in 25..35 mm "Room behind the front, for the board and wires"
   param rib = 0.55 mm in 0..0.7 mm "Ribs that center the modules"
+  // why: a print this long can come out 0.3% short, which is 1 mm. With less room the modules would not go in.
+  param end_room = 1.25 mm in 0.75..2 mm "Room at each end of the modules, before the ribs"
   // rough: where the first module's input socket is. No maker's drawing gives it, so measure it. The main board follows it.
   param header_in = 28 mm in 18..45 mm "Input socket's middle, in from the module's end"
   param header_up = 0 mm in -10..10 mm "Input socket's middle, above the module's middle"
@@ -45,7 +47,7 @@ part "Front" {
   let module_back = module_front + module_thick
   let back = module_back + plate
   let panel_seat = back + post
-  let room_x = screen_w / 2 + 0.75 mm
+  let room_x = screen_w / 2 + end_room
   let room_z = screen_h / 2 + 0.75 mm
   let case_z = out_z
   // The main board, from the maker's drawing: its socket sits 17.65 mm from the edge with the USB ports and 31.7 mm from the edge with the two screws.

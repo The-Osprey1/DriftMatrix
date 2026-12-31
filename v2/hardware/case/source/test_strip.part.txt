@@ -1,0 +1,15 @@
+partdown 3
+part "Test piece, full width" {
+  // The lower edge of the front over its whole width, cut from the real shape: both ends, the seam between the panels, the screw slots and the ribs.
+  // Lay both panels in it, before the long prints. It lies at 45 degrees on the bed like the real front, so it shrinks the same way.
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#1b1a1c"
+  made by print(walls: 3, infill: 15)
+  whole = import("front_tray.part")
+  sketch box_plan on xz { box = rect(340 mm, 36 mm, center: [0, -31 mm]) }
+  around = cut(box_plan, outside: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The same way round as the front, on its back
+  frame print_bed = place(origin: [0, f.back, -31 mm], z: [0, 1, 0], x: [0.70711, 0, 0.70711])
+}

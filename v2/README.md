@@ -59,8 +59,9 @@ themselves, so nothing has to be taken down when a sender dies.
 
 `Display` picks one **story** at a time, most urgent first: a notice from the
 device itself, a warning, an earthquake, a message, a focus dive, a meeting, a
-welcome back, music, and otherwise the day as it is. A story moves the camera
-and chooses the words. The painters then draw the world back to front, and the
+welcome back, music, and otherwise the day as it is. Messages wait until a
+running focus dive is over; warnings and earthquakes do not. A story moves the
+camera and chooses the words. The painters then draw the world back to front, and the
 clock goes on top, always in the same place.
 
 Drawing uses no heap, no files and no network, and the same inputs always give
