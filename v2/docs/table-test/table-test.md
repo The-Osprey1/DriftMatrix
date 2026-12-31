@@ -117,6 +117,17 @@ go to **Set up the panels** near the end of the page:
 | Missing columns, or a panel that stays dark | Chip on the panels: try the others one by one |
 | Nothing at all | Pull the plug. Check that the board is on IN and that the power lead is pushed in all the way |
 
+### Choose the printed front
+
+Only if you have printed `test-tiles.stl` twice: once all in the light color, and once with the first
+layer in black and the rest in the light color.
+
+1. Go back to the clock picture. Lay the panel face up and put a tile on it, rims down, without pressing.
+2. Look from your chair, by day and in the dark. The holes above a window count its layers.
+3. Pull the plug and look again: can you still see the lamps?
+4. Pick the window where the time is easy to read, the colors are clear and the lamps are hidden
+   when it is off. Send me which tile and how many holes.
+
 ## Step 6: Wi-Fi with the lamps on and off
 
 This is the most important test. LED panels can disturb the radio beside them, and the

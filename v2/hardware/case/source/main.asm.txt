@@ -9,11 +9,9 @@ assembly "DriftMatrix V2 case" {
   use front_part = part("front_tray.part")
   joint stand = fixed(world, front_part.desk, same_way: true)
 
-  // The dark window, with frosted film behind it
-  use window = part("window.part")
-  use diffuser = part("diffuser.part")
-  joint window_place = fixed(front_part.base, window.base, same_way: true)
-  joint film_place = fixed(front_part.base, diffuser.base, same_way: true)
+  // The printed front, a thin black sheet that the lamps shine through. The bought window in window.part fits the same place.
+  use front_sheet = part("front_sheet.part")
+  joint sheet_place = fixed(front_part.base, front_sheet.base, same_way: true)
 
   // Two LED modules, each held by three screws into its own threads
   use led_left = part("module.part")

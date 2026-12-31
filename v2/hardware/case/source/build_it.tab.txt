@@ -11,9 +11,10 @@
     "bracket.part",
     "leg.part",
     "washer.part",
-    "eye_plate.part"
+    "eye_plate.part",
+    "front_sheet.part"
    ],
-   "note": "About {parts.mass as mass} in all",
+   "note": "About {parts.mass as mass} in all. The printed front needs it for one layer only.",
    "inputs": [
     "material = PETG"
    ]
@@ -51,7 +52,7 @@
   },
   {
    "name": "Double-sided foam tape, 1 mm thick, 3 mm wide, a removable kind",
-   "note": "For the dark window",
+   "note": "For the printed front",
    "count": 1
   },
   {
@@ -697,21 +698,11 @@
    ]
   },
   {
-   "title": "Tape the dark window in",
-   "note": "Do this last, once everything works.\nIf a frosted film looked better in your trial, smooth it onto the window's back.\nThin foam tape on the ledge round the panels.\nEqual gaps all round, under 1 mm. If one side is shinier, it goes inside.\nIt has to come out again if a panel ever fails, so don't glue it.",
+   "title": "Tape the printed front in",
+   "note": "Do this last, once everything works.\nThe black side, which lay on the bed, faces you.\nThin foam tape on the ledge round the panels.\nEqual gaps all round, about 0.4 mm.\nDon't glue it. The bought window fits the same place, if you want it later.",
    "moves": [
     {
-     "add": "diffuser",
-     "on": "window",
-     "from": [
-      0,
-      0.9962,
-      -0.0872
-     ],
-     "glue": true
-    },
-    {
-     "add": "window",
+     "add": "front_sheet",
      "on": "front_part",
      "from": [
       0,

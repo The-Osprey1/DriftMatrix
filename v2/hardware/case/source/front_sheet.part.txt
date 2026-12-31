@@ -1,0 +1,21 @@
+partdown 3
+part "Printed front" {
+  // One thin sheet in place of the bought window: one layer of black, then two layers of a light color behind it.
+  // why: black plastic lets almost no light through beyond 0.3 mm, so only the first layer is black. It keeps the front dark when the lamps are off, and the light layers carry it and soften the dots.
+  // It goes in the same recess, so the bought window still fits later.
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#1b1a1c"
+  made by print(walls: 2, infill: 100)
+  // rough: nobody has tried it yet. Pick it by eye with the test tiles, on a lit module
+  param thick = 0.6 mm in 0.2..1.2 mm "Thickness, in layers of 0.2 mm. The first one is black"
+  param tape = 1 mm in 0.5..2 mm "Foam tape on the ledge"
+  param air = 0.4 mm in 0.2..0.8 mm "Air on each side"
+  // why: 2 mm in front of the lamps. Closer shows single dots, and farther smears small letters.
+  let lies = f.front - tape - thick
+  sketch plan on xz(-lies) { sheet = rect(f.glass_room_w - 2 * air, f.glass_room_h - 2 * air, corner: 1 mm) }
+  sheet = extrude(plan, thick, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Its front lies on the bed, so the bed's own fine texture is the face that you see
+  frame print_bed = place(origin: [0, lies, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

@@ -1,0 +1,31 @@
+partdown 3
+part "Light test, four thicknesses" {
+  // Four little windows, 0.2, 0.4, 0.6 and 0.8 mm thick. Hold them on the lit module to choose how the printed front is made.
+  // Print it twice: once with only its first layer black and the rest in a light color, and once all in the light color.
+  // Its rims stand on the module and keep each window about 2 mm off the lamps, as in the case.
+  material "PETG"
+  color "#e9e2d2"
+  made by print(walls: 2, infill: 100)
+  let cell = 36 mm
+  let high = 40 mm
+  let rim = 1.2 mm
+  let tall = 2.6 mm
+  let step = cell + rim
+  sketch outline on xy { block = rect(4 * step + rim, high + 2 * rim + 7 mm, corner: 1 mm, center: [0, 3.5 mm]) }
+  block = extrude(outline, tall)
+  // Each window goes one layer less deep than the one before
+  sketch one on xy(tall) { a = rect(cell, high, center: [-1.5 * step, 0]) }
+  sketch two on xy(tall) { b = rect(cell, high, center: [-0.5 * step, 0]) }
+  sketch three on xy(tall) { c = rect(cell, high, center: [0.5 * step, 0]) }
+  sketch four on xy(tall) { d = rect(cell, high, center: [1.5 * step, 0]) }
+  w1 = cut(one, depth: tall - 0.2 mm)
+  w2 = cut(two, depth: tall - 0.4 mm)
+  w3 = cut(three, depth: tall - 0.6 mm)
+  w4 = cut(four, depth: tall - 0.8 mm)
+  // As many holes above a window as it has layers
+  let up = high / 2 + rim + 3.2 mm
+  sketch count_plan on xy { holes = repeat(circle(d: 3 mm), at: [[-1.5 * step, up], [-0.5 * step - 3 mm, up], [-0.5 * step + 3 mm, up], [0.5 * step - 6 mm, up], [0.5 * step, up], [0.5 * step + 6 mm, up], [1.5 * step - 9 mm, up], [1.5 * step - 3 mm, up], [1.5 * step + 3 mm, up], [1.5 * step + 9 mm, up]]) }
+  count_holes = cut(count_plan, both: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

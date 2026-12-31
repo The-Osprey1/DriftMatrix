@@ -82,8 +82,8 @@ browser and in the tests.
 1. Wi-Fi reception with the antenna behind two LED panels. Test this first,
    before making the case.
 2. Drawing speed on the real chip. The target is 40 pictures a second.
-3. Colour, softness and night brightness of the bare lamps, and through a dark front if one is
-   added.
+3. Colour, softness and night brightness of the bare lamps, and through the printed
+   front.
 4. Power use. The firmware limits the current from an estimate, not a
    measurement.
 5. The case. Its warmth, balance and fit are calculated, not tried. On a monitor

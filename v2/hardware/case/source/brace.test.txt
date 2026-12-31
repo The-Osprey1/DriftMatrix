@@ -9,10 +9,10 @@
  ],
  "partMaterial": "PETG",
  "madeFor": {
-  "loads": "source=d1im3k5a2166136261;axis=z;parts=0e734,2,0 17ids,2,1 1omvr,1,0 2hyzw,1,0 3eoww,1,0 4iv5w,6,0 50ba1,1,0 czyni,25,1 e1mm9,1,0 e4c2i,2,1 f6h1g,1,0 fnqmr,1,0 j5mpc,1,0 jm7ji,1,0 kbgw5,1,0 nkvge,1,0 ojlhd,1,0 oocf5,1,1 ow00m,1,0 q9wgj,2,0 qusya,1,0 qzcps,1,0 rvaqr,1,0 s6iy2,1,0 sk3x0,1,0 tdnmw,2,1 u03b7,1,0 wg9s1,1,0 wi3sj,17,1 xjvis,1,0 yzpqx,1,0;17ids:contact=-43,9,-43,-32 -63,9,-63,-45 0.2,12,0.2,11.2;czyni:contact=-43,9,-4,4 -63,9,-4,4 0.2,12,0.2,8.4;e4c2i:contact=-43,9,-19.9,9 -63,9,-11.1,9 0.2,12,0.2,12;oocf5:contact=-43,9,4.3,9 -63,9,-35.2,9 0.2,12,0.2,12;tdnmw:contact=-43,9,-16.2,-3.9 -63,9,0,9 0.2,12,0.2,0.2;wi3sj:contact=-43,9,-1.9,2 -63,9,-1.9,1.9 0.2,12,3.6,7.6;czyni:material=304 stainless;wi3sj:material=360 brass;e4c2i:material=PETG;leg_right.thick @ leg_right.thick:mm1:9 @ leg_right.thick=9;17ids:layout=520,100,-38.5,-55,-94.3,52,72,11.8;#=1tgrwi4",
+  "loads": "source=d14giric2166136261;axis=z;parts=0e734,2,0 17ids,2,1 1omvr,1,0 2hyzw,1,0 4iv5w,6,0 50ba1,1,0 czyni,25,1 e1mm9,1,0 e4c2i,2,1 f6h1g,1,0 fnqmr,1,0 j5mpc,1,0 jm7ji,1,0 kbgw5,1,0 nkvge,1,0 ojlhd,1,0 oocf5,1,1 ow00m,1,0 q9wgj,2,0 qusya,1,0 rvaqr,1,0 s6iy2,1,0 sk3x0,1,0 tdnmw,2,1 u03b7,1,0 v43g3,1,0 wg9s1,1,0 wi3sj,17,1 xjvis,1,0 yzpqx,1,0;17ids:contact=-43,9,-43,-32 -63,9,-63,-45 0.2,12,0.2,11.2;czyni:contact=-43,9,-4,4 -63,9,-4,4 0.2,12,0.2,8.4;e4c2i:contact=-43,9,-19.9,9 -63,9,-11.1,9 0.2,12,0.2,12;oocf5:contact=-43,9,4.3,9 -63,9,-35.2,9 0.2,12,0.2,12;tdnmw:contact=-43,9,-16.2,-3.9 -63,9,0,9 0.2,12,0.2,0.2;wi3sj:contact=-43,9,-1.9,2 -63,9,-1.9,1.9 0.2,12,3.6,7.6;czyni:material=304 stainless;wi3sj:material=360 brass;e4c2i:material=PETG;leg_right.thick @ leg_right.thick:mm1:9 @ leg_right.thick=9;17ids:layout=520,100,-38.5,-55,-94.3,52,72,11.8;#=17765yc",
   "touches": "0=1;0:czyni=1;0:wi3sj=1;0:e4c2i=1;1=1;1:17ids=1",
   "strength": "formed=",
-  "answer": "source=d1im3k5a2166136261;axis=z;solid=4125130872;strength=1375660360;up=[0.869,-0.494,0];asked=4176167685;seconds=18",
+  "answer": "source=d14giric2166136261;axis=z;solid=4125130872;strength=1375660360;up=[0.869,-0.494,0];asked=4176167685;seconds=18",
   "edges": "1o98skg=x -43~-43 -43~-27.65 near min:-43 min:-43,y -55~-55 -63~-47 middle min:-63 max:-47,z 6~6 0.2~12 middle min:0.2 max:12"
  },
  "partBox": [

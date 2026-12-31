@@ -27,7 +27,7 @@ tried. Have someone qualified check the design and the wiring before you make it
 
 ![The parts, pulled apart](exploded.jpg)
 
-The front holds the dark window, the LED panels and the electronics. The back carries the knob, the
+The front holds the dark front sheet, the LED panels and the electronics. The back carries the knob, the
 light and presence sensors, the speaker and the brackets. Pull out the supply's plug, undo seven screws, and
 the back lifts off, even with the brackets in place. Two small plugs inside, the sensor's and
 the speaker's, then set it free. With the back off, the knob's plate and the presence
@@ -43,7 +43,7 @@ sensor's plate slide out of the top.
 | Knob board | A plate with four posts, which slides into the right space on top | Four screws into brass threads, close to the shaft, so that a press does not bend the board |
 | Presence sensor | Its black plate, which slides into the middle space on top | A springy strip that clicks in behind it. The front keeps the strip from bending |
 | Both plates | V-shaped grooves in the top | The front, once the case is closed. They cannot lift out |
-| Dark window, 12 7/8 × 3 7/16 inches (327.0 × 87.3 mm) | A recess of 328.8 × 88.8 mm in the front | Thin foam tape on the ledge round the panels |
+| Printed front, 328 × 88 × 0.6 mm | A recess of 328.8 × 88.8 mm in the front. The bought sheet fits it too | Thin foam tape on the ledge round the panels |
 | Speaker | A frame | Two hooks that snap over its ends |
 | Speaker's wires | Three clips along the back | The same |
 | Long pair of power wires | Slots in the front | Four small cable ties or bits of string |
@@ -103,7 +103,7 @@ Where the input sits on the panel is still a guess, and the board follows it.
 
 ## Print
 
-About 330 g of PETG, 0.2 mm layers, no supports. The front and the back are 334 mm
+About 350 g of PETG, 0.2 mm layers, no supports. The front and the back are 334 mm
 long, so they lie at 45 degrees, where each takes 298 × 298 mm. They are laid out for a
 Bambu Lab H3C (330 × 320 mm); a smaller bed will not take them. Keep them at 45
 degrees in the slicer, and add a 5 mm brim, since such long parts can lift at the corners.
@@ -111,9 +111,11 @@ degrees in the slicer, and add a 5 mm brim, since such long parts can lift at th
 | Plate | Holds |
 | --- | --- |
 | `test-pieces.3mf` | Three pieces cut from the real front, the real back and the space for the knob, about 79 g together |
-| `clock-parts-plate-1.3mf` | The front |
+| `clock-parts-plate-1.3mf` | The front of the case |
 | `clock-parts-plate-2.3mf` | The back |
 | `clock-parts-plate-3.3mf` | Brackets, legs, washers, the knob's plate and the presence sensor's plate |
+| `test-tiles.stl` | Four little windows to choose how the printed front is made, about 9 g |
+| `front-sheet.stl` | The printed front, on a plate of its own, about 22 g |
 
 **Print the front's test piece first.** Try the panel, the board and the plug in it. It
 covers the sizes that are still a guess, for about two dollars of plastic together. The second piece is for the light sensor.
@@ -132,6 +134,24 @@ yourself:
 
 Print the front and the presence sensor's plate in black. The back can be any
 color, and the knob's plate looks best in the same one.
+
+### The printed front
+
+A thin sheet that the lamps shine through. It goes on the bed in one piece, at 45 degrees like the front of the
+case. How it looks is a guess until you hold a piece of it over a lit panel, so start with the tiles.
+
+1. Print `test-tiles.stl` twice, solid, in 0.2 mm layers, the first layer too. Print one all in
+   the light color. For the other, start in black and change to the light color at layer 2.
+2. Lay each on a lit panel, rims down. The windows then stand about 2 mm off the lamps, as in the case.
+   The holes above a window count its layers, from one to four.
+3. Look from your chair, by day and in the dark. Pick the window where the time is easy to read
+   and the lamps cannot be seen once the plug is out.
+4. Print `front-sheet.stl` the same way. It is drawn with three layers: one black, two light. For
+   another number, change `thick` in `source/front_sheet.part.txt`. If the all light tile
+   looks better, leave the black out.
+
+Use a clean bed with a fine texture, because the side on the bed is the side you see. Let it cool
+before you lift it, and do not fold it.
 
 ## Measure these on the real parts before you print
 
@@ -178,8 +198,8 @@ Waveshare links a drawing of its panel from
     to the light sensor through a plug, and test everything again.
 11. Join the two plugs, slide the back on, and close it with seven screws. If it does
     not close by hand, stop and look.
-12. Tape the dark window in once everything works, with equal gaps all round, each under 1 mm. If one side
-    is shinier, it goes inside. Do not glue it.
+12. Tape the printed front in once everything works, black side out, with equal gaps all round, about
+    0.4 mm. The foam tape is 1 mm thick, which leaves 2 mm between the lamps and the sheet. Do not glue it.
 13. Stick rubber under the brackets, and screw on the legs.
 14. Put the supply's plug in at the left end.
 
