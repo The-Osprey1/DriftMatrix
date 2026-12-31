@@ -10,8 +10,8 @@ part "Front" {
 
   param wall = 3 mm in 2.4..4 mm "Outer walls"
   param round = 6 mm in 2..7 mm "Outer corners"
-  param open_w = 328 mm in 327..330 mm "Room for the window, width"
-  param open_h = 88 mm in 87.5..90 mm "Room for the window, height"
+  param open_w = 328 mm in 327..330 mm "Inside of the case, width"
+  param open_h = 88 mm in 87.5..90 mm "Inside of the case, height"
   param lean = 5 deg in 2..9 deg "Backward lean on a desk"
 
   // rough: 160 x 80 mm comes from the shops. Measure both modules, a second source says 76.8 mm high.
@@ -20,8 +20,12 @@ part "Front" {
   // rough: 14.5 mm is from Adafruit's drawing of its module (product 5036). Others list 12 mm. Measure the real modules.
   param module_thick = 14.5 mm in 8..18 mm "Module thickness"
   param glass_thick = 3 mm in 2..5 mm "Window thickness"
+  // The shop cuts in sixteenths of an inch: 12 7/8 x 3 7/16 inches, give or take 1/32 inch (0.8 mm)
   param glass_w = 327 mm in 326..328 mm "Window width"
-  param glass_h = 87 mm in 86.5..88 mm "Window height"
+  param glass_h = 87.3 mm in 84.9..88.1 mm "Window height"
+  // why: the largest sheet the shop may send still needs 0.35 mm of air on each side, for the print's own error and for warmth
+  param glass_room_w = 328.8 mm in 328..329 mm "Room for the window, width"
+  param glass_room_h = 88.8 mm in 87..89 mm "Room for the window, height"
   param glass_inset = 1.5 mm in 0..3 mm "Window, behind the front edge"
   param plate = 4 mm in 3..5 mm "Thickness of the back plate"
   param post = 30 mm in 25..35 mm "Room behind the front, for the board and wires"
@@ -64,11 +68,11 @@ part "Front" {
 
   sketch outline_plan on xz { outline = rect(2 * out_x, 2 * out_z, corner: round) }
   tray = extrude(outline_plan, back, down: true)
-  soft_front = fillet(edges(tray.start, tray.sides), 1.2 mm)
+  soft_front = fillet(edges(tray.start, tray.sides), 0.8 mm)
   // A fine shadow line where front and back meet hides a small step
   seam_line = chamfer(edges(tray.end, tray.sides), 0.6 mm)
   // The window's place, open to the front. The clock also runs without it.
-  sketch glass_plan on xz { glass_room = rect(open_w, open_h, corner: 0.8 mm) }
+  sketch glass_plan on xz { glass_room = rect(glass_room_w, glass_room_h, corner: 1.2 mm) }
   glass_room = cut(glass_plan, depth: front)
   // The modules drop in from the front
   sketch room_plan on xz(-front) { room = rect(2 * room_x, 2 * room_z) }

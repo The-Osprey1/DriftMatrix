@@ -43,7 +43,7 @@ sensor's plate slide out of the top.
 | Knob board | A plate with four posts, which slides into the right space on top | Four screws into brass threads, close to the shaft, so that a press does not bend the board |
 | Presence sensor | Its black plate, which slides into the middle space on top | A springy strip that clicks in behind it. The front keeps the strip from bending |
 | Both plates | V-shaped grooves in the top | The front, once the case is closed. They cannot lift out |
-| Dark window | A recess of 328 × 88 mm in the front | Thin foam tape on the ledge round the panels |
+| Dark window, 12 7/8 × 3 7/16 inches (327.0 × 87.3 mm) | A recess of 328.8 × 88.8 mm in the front | Thin foam tape on the ledge round the panels |
 | Speaker | A frame | Two hooks that snap over its ends |
 | Speaker's wires | Three clips along the back | The same |
 | Long pair of power wires | Slots in the front | Four small cable ties or bits of string |
@@ -178,7 +178,8 @@ Waveshare links a drawing of its panel from
     to the light sensor through a plug, and test everything again.
 11. Join the two plugs, slide the back on, and close it with seven screws. If it does
     not close by hand, stop and look.
-12. Tape the dark window in, matte side out, once everything works. Do not glue it.
+12. Tape the dark window in once everything works, with equal gaps all round, each under 1 mm. If one side
+    is shinier, it goes inside. Do not glue it.
 13. Stick rubber under the brackets, and screw on the legs.
 14. Put the supply's plug in at the left end.
 

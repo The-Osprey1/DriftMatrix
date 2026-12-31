@@ -698,7 +698,7 @@
   },
   {
    "title": "Tape the dark window in",
-   "note": "Do this last, once everything works.\nSmooth the frosted film onto the window's shiny side.\nThin foam tape on the ledge round the panels.\nEqual dark gaps all round, matte side out.\nIt has to come out again if a panel ever fails, so don't glue it.",
+   "note": "Do this last, once everything works.\nIf a frosted film looked better in your trial, smooth it onto the window's back.\nThin foam tape on the ledge round the panels.\nEqual gaps all round, under 1 mm. If one side is shinier, it goes inside.\nIt has to come out again if a panel ever fails, so don't glue it.",
    "moves": [
     {
      "add": "diffuser",

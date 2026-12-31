@@ -22,7 +22,7 @@ that opens or plugs in can be changed later: see [Made to be changed](#made-to-b
 | [Waveshare ESP32-S3-RGB-Matrix](https://www.waveshare.com/esp32-s3-rgb-matrix.htm) | The controller. It also has a clock chip with a battery, a temperature and humidity sensor, and comes with a speaker | $92.13 for all three at Amazon |
 | [Arduino Modulino Knob](https://store-usa.arduino.cc/products/modulino-knob), ABX00107 | Turn, press, hold. It has a 15 mm metal shaft for the [machined knob](case/knob/), four screw holes and two small sockets, so nothing has to be soldered to it | $8.00 at Amazon |
 | [DFRobot SEN0610](https://www.dfrobot.com/product-2795.html) | Presence sensor: a small radar with no camera | $12.90 at DFRobot, $16.28 at [RobotShop](https://www.robotshop.com/products/dfrobot-gravity-c4001-24ghz-mmwave-human-presence-detection-sensor-12m-i2c-uart) |
-| [Black LED acrylic](https://www.tapplastics.com/product/plastics/cut_to_size_plastic/black_led_sheet/668), 3 mm, cut to 327 × 87 mm, matte on one side | The dark front. Order it last, after measuring the printed front | from $15 |
+| [Black LED acrylic](https://www.tapplastics.com/product/plastics/cut_to_size_plastic/black_led_sheet/668), 1/8 inch (3 mm) thick, cut to **12 7/8 × 3 7/16 inches** (327.0 × 87.3 mm) | The dark front. The shop cuts in sixteenths of an inch, and a cut piece cannot be returned | from $15 |
 | 50 brass threads, M3 × 4 mm, 4.2 mm outside: Adafruit 4255 at [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4255/10244656), sold out at Adafruit itself | 17 are melted into the plastic, so that screws can come out and go back. Others of the same size fit too | $5.95 |
 | Cable with the small four-pin plug at both ends (sold as STEMMA QT or Qwiic), [30 cm](https://www.adafruit.com/product/5384) | Light sensor to knob | $1.25 |
 | 2 × [20 pan head screws, M3 × 12 mm](https://homedepot.com/p/Hillman-M3-0-5-x-12-mm-Phillips-Pan-Head-Machine-Screws-20-Pack-45292/204795015) | The case takes 23, all the same | $9.06 |
@@ -53,7 +53,9 @@ the ones that are missing. Everything runs without the knob, the dark front and 
 - **Brass threads** take every screw that opens the case, so it can be opened many times.
 - **One small plug system.** The knob board has two sockets, one in and one out. A later sensor
   joins the end of the chain, if its address is free. All of them share 3.3 V.
-- **The dark front** sits in a recess on thin foam tape and comes out again.
+- **The dark front** sits in a recess on thin foam tape and comes out again. The recess is
+  328.8 × 88.8 mm. The shop cuts to within 1/32 inch (0.8 mm), so the largest piece it may send still
+  has 0.35 mm of air on each side, and the smallest still covers the panels by 2.4 mm all round.
 - **The controller** lifts off the panel. One with the same socket needs a new opening in the front.
 - **The software** updates over Wi-Fi, and keeps the old version until the new one has started well.
 
