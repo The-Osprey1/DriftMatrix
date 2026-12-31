@@ -125,7 +125,8 @@ layer in black and the rest in the light color.
 1. Go back to the clock picture. Lay the panel face up and put a tile on it, rims down, without pressing.
 2. Look from your chair, by day and in the dark. The holes above a window count its layers.
 3. Pull the plug and look again: can you still see the lamps?
-4. Pick the window where the time is easy to read, the colors are clear and the lamps are hidden
+4. If you also printed `grid-tile.stl`, slide it until its walls sit between the lamps, and compare.
+5. Pick the window where the time is easy to read, the colors are clear and the lamps are hidden
    when it is off. Send me which tile and how many holes.
 
 ## Step 6: Wi-Fi with the lamps on and off

@@ -115,6 +115,7 @@ degrees in the slicer, and add a 5 mm brim, since such long parts can lift at th
 | `clock-parts-plate-2.3mf` | The back |
 | `clock-parts-plate-3.3mf` | Brackets, legs, washers, the knob's plate and the presence sensor's plate |
 | `test-tiles.stl` | Four little windows to choose how the printed front is made, about 9 g |
+| `grid-tile.stl` | A little window with a black wall round every lamp, 32 by 16 lamps, about 3 g |
 | `front-sheet.stl` | The printed front, on a plate of its own, about 22 g |
 
 **Print the front's test piece first.** Try the panel, the board and the plug in it. It
@@ -152,6 +153,23 @@ case. How it looks is a guess until you hold a piece of it over a lit panel, so 
 
 Use a clean bed with a fine texture, because the side on the bed is the side you see. Let it cool
 before you lift it, and do not fold it.
+
+**A grid instead?** `grid-tile.stl` has a light face with a black wall round every lamp, which should show
+clean squares instead of soft dots. Somebody has done this on a [64 × 64 panel](https://hackaday.com/2026/09/04/parchment-paper-paired-with-3d-printed-grid-gives-a-nice-glow/)
+of the same family. Lay it on a lit panel next to the others.
+
+- Print it with a 0.4 mm nozzle in 0.2 mm layers. Start in the light color and change to black at layer 3.
+- Set the line width to 0.42 mm and the wall generator to Arachne. In the slicer's preview every wall must be one
+  unbroken line.
+- Slide it until the walls sit between the lamps. Do not press on them.
+
+At this size it is a tight fit. Lamps on panels like this are usually about 2 mm wide with 2.5 mm from one to the
+next, so a wall as thin as the nozzle can draw just fills the gap. Waveshare does not give the lamp's size, so measure it.
+Black walls also swallow light: by a rough sum only about half of it reaches the face straight. A 0.2 mm nozzle
+leaves more room (`line` = 0.22 mm in `source/test_grid.part.txt`).
+
+There is no full-size grid yet. Over 320 mm, plastic that shrinks by 0.3% puts the outermost walls 0.5 mm off, in front of
+the lamps. It would need a trial strip first, to measure the shrinkage and scale the print. It can still be one piece.
 
 ## Measure these on the real parts before you print
 
