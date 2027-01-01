@@ -87,5 +87,5 @@ browser and in the tests.
    front.
 4. Power use. The firmware limits the current from an estimate, not a
    measurement.
-5. The case. Its warmth, balance and fit are calculated, not tried. On a monitor
-   it needs its tape and safety cord.
+5. The case. Its warmth, balance and fit are calculated, not tried. It stands on a desk only: the
+   mount for a monitor is not drawn yet.

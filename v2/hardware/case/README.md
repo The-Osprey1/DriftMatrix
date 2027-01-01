@@ -1,13 +1,14 @@
 # The case
 
-An enclosure for the LED desk clock, with two brackets that hold it on a desk. They can also hook over a
-monitor, but [do not use them for that yet](../monitor-mounting.md). Everything is 3D printed: the front and the back are one piece
-each, and every part inside has a printed place, so nothing in there hangs on tape.
+An enclosure for the LED desk clock, with two brackets that hold it on a desk. It is
+[not for a monitor yet](../monitor-mounting.md). Everything is 3D printed: the front and the back are one piece
+each, and every part has a printed place. No foam tape is used anywhere.
+The white front that softens the lamps comes out with a fingernail, so it is easy to try another.
 Two spaces in the top take plates that slide out, and every screw that opens the case goes
 into brass, so parts can be swapped later.
 
 ![On a desk](front.jpg)
-![On top of a monitor](on-a-monitor.jpg)
+![Swapping the front](front-swap.jpg)
 
 The case is 334 mm wide, 94 mm high and 56 mm deep. On a desk it stands about
 105 mm high with its brackets, and 120 mm with the knob. It weighs about 950 g.
@@ -18,8 +19,8 @@ tried. Have someone qualified check the design and the wiring before you make it
 | File | What it is |
 | --- | --- |
 | `*.jpg` | Pictures drawn from the model |
-| `whole-clock.step`, `clock-on-a-monitor.step` | Everything, for CAD software |
-| `print/` | One STL for each printed part, already lying the right way, and the same parts laid out on four plates (3MF). `test-pieces-plate-1.3mf` and `test-pieces-plate-2.3mf` hold four pieces to try first. `blank-cover-plate.stl` closes a space in the top that nothing uses |
+| `whole-clock.step` | Everything, for CAD software. The front is drawn there without its small walls |
+| `print/` | One STL for each printed part, already lying the right way, and the same parts laid out on three plates (3MF), with the white front apart. `test-pieces-plate-1.3mf` and `test-pieces-plate-2.3mf` hold four pieces to try first. `blank-cover-plate.stl` closes a space in the top that nothing uses |
 | `knob/` | The machined knob: its shape, a printed block that holds it, and the [set-up sheet](knob/README.md) |
 | `source/` | The Partdown files that the shapes come from |
 
@@ -27,7 +28,7 @@ tried. Have someone qualified check the design and the wiring before you make it
 
 ![The parts, pulled apart](exploded.jpg)
 
-The front holds the dark front sheet, the LED panels and the electronics. The back carries the knob, the
+The front of the case holds the white front with its thin frame, the LED panels and the electronics. The back carries the knob, the
 light and presence sensors, the speaker and the brackets. Pull out the supply's plug, undo seven screws, and
 the back lifts off, even with the brackets in place. Two small plugs inside, the sensor's and
 the speaker's, then set it free. With the back off, the knob's plate and the presence
@@ -43,7 +44,8 @@ sensor's plate slide out of the top.
 | Knob board | A plate with four posts, which slides into the right space on top | Four screws into brass threads, close to the shaft, so that a press does not bend the board |
 | Presence sensor | Its black plate, which slides into the middle space on top | A springy strip that clicks in behind it. The front keeps the strip from bending |
 | Both plates | V-shaped grooves in the top | The front, once the case is closed. They cannot lift out |
-| Printed front, 328 × 88 × 0.6 mm | A recess of 328.8 × 88.8 mm in the front. The bought sheet fits it too | Thin foam tape on the ledge round the panels |
+| White printed front, 328.2 × 88.2 mm | Its own walls, which sit between the lamps. It lies in a recess of 328.8 × 88.8 mm, on the ledge round the panels | The front frame |
+| Front frame | The same recess | Ten thin springs along its edge, which press on the sides of the recess |
 | Speaker | A frame | Two hooks that snap over its ends |
 | Speaker's wires | Three clips along the back | The same |
 | Long pair of power wires | Slots in the front | Four small cable ties or bits of string |
@@ -112,13 +114,15 @@ degrees in the slicer, and add a 5 mm brim, since such long parts can lift at th
 | --- | --- |
 | `test-pieces-plate-1.3mf` | The long strip: the lower edge of the front over its full width. Also as `full-width-strip.stl` |
 | `test-pieces-plate-2.3mf` | Three pieces cut from the real front, the real back and the space for the knob. All four together take about 125 g |
-| `clock-parts-plate-1.3mf` | The front of the case |
-| `clock-parts-plate-2.3mf` | The back |
-| `clock-parts-plate-3.3mf` | The thin printed front, the same part as `front-sheet.stl`. It changes color after the first layer, see [the printed front](#the-printed-front) |
-| `clock-parts-plate-4.3mf` | Brackets, legs, washers, the knob's plate and the presence sensor's plate |
-| `test-tiles.stl` | Four frames with windows 100 mm wide, to choose how the printed front is made, about 19 g |
-| `grid-tile.stl` | A little window with a black wall round every lamp, 32 by 16 lamps, about 3 g |
-| `front-sheet.stl` | The printed front, on a plate of its own, about 22 g |
+| `clock-parts-plate-1.3mf` | The front of the case, one leg and one bracket |
+| `clock-parts-plate-2.3mf` | The back, one leg, the presence sensor's plate and two washers |
+| `clock-parts-plate-3.3mf` | The front frame, the knob's plate, one bracket and four washers |
+| `soft-tiles.stl` | **Print this first for the look:** six small white fronts to hold on a lit panel, about 18 g |
+| `grid-strip.stl` | The white front's walls over the full width, but only 8 lamps high, about 7 g |
+| `front-soft.stl` | The white front, about 31 g |
+| `front-frame.stl` | The frame that holds any front, black, about 8 g. The same as on plate 3 |
+| `front-plain.stl`, `test-tiles.stl` | The other look: a dark plain front, and its own test tiles |
+| `grid-tile.stl` | A trial with black walls, 32 by 16 lamps, about 3 g |
 
 **Print the test pieces first.** They cover the sizes that are still a guess.
 
@@ -138,45 +142,72 @@ yourself:
 - legs, on their sides: 4 walls, solid. Without that they are too weak round the brass thread
 - knob's plate, lying on its top face: 4 walls, 30%
 - presence sensor's plate, lying on the front of its hood: 3 walls, 30%
-- washers: solid
+- washers and front frame: solid
+- white front, soft tiles and strip: 1 wall, solid
 
-Print the front and the presence sensor's plate in black. The back can be any
+Print the front of the case, the front frame and the presence sensor's plate in black, and the front in white. The back can be any
 color, and the knob's plate looks best in the same one.
 
-### The printed front
+### The white front
 
-A thin sheet that the lamps shine through. It goes on the bed in one piece, at 45 degrees like the front of the
-case. How it looks is a guess until you hold a piece of it over a lit panel, so start with the tiles.
+One white piece: a thin face with a low white wall round every lamp, like a small ice cube tray. A white 16 × 16 clock on
+[MakerWorld](https://makerworld.com/en/models/3782454-wi-fi-controlled-16x16-rgb-led-matrix-esp32) gave the idea. This is an own drawing
+for our lamps, which are four times closer together, so everything is smaller:
 
-1. Print `test-tiles.stl` twice, solid, in 0.2 mm layers, the first layer too. Print one all in
-   the light color. For the other, start in black and change to the light color at layer 2.
-2. Lay each frame on the lit panels, rim down. Every window then hangs exactly 2 mm in front of the lamps, as in the case,
-   whatever its thickness. Only the thickness differs. The holes in the tab count its layers, from one to four.
-3. Look at the time, the small letters of the forecast, the darkest deep scene and a bright sky through each, from your chair,
-   by day and in the dark. Pick the frame where all four are clear and the lamps cannot be seen once the plug is out.
-4. Print `front-sheet.stl` the same way. It is drawn with three layers: one black, two light. For
-   another number, change `thick` in `source/front_sheet.part.txt`. If the all light tile
-   looks better, leave the black out.
+| | That clock, measured from its file | V2 |
+| --- | --- | --- |
+| From lamp to lamp | 9.9 mm | 2.5 mm |
+| Face | 2 mm | 0.6 mm |
+| Walls | 3 mm high, 0.9 mm wide | 0.8 mm high, 0.42 mm wide, one line of a 0.4 mm nozzle |
+
+White walls keep the colors of neighbors apart but pass a little light, so the squares stay soft. They also waste less light:
+by the same rough calculation black walls let out about half as much as white ones.
+
+![Six looks, calculated](front-looks.jpg)
+
+*Calculated, not photographed. Nobody has held any of these over a real panel yet.*
+
+**Know this before you choose white.** A white face also shows the light of the room. In a bright room black looks light gray, so the
+night and deep sea scenes lose some of their darkness. The dark plain front is better at that, and shows a softer, less clear picture.
+
+**Find your look, in this order:**
+
+1. Print `soft-tiles.stl` once, in white, faces down, in 0.2 mm layers, the first layer too. Set the line width to 0.42 mm and the
+   wall generator to Arachne. In the slicer's preview every wall must be one unbroken line.
+2. Lay the tiles on a lit panel, walls down, and slide each until its walls drop between the lamps. Do not press. A longer
+   outer wall holds every tile at its own distance.
+3. Look from your chair, by day and in the dark. The holes in the tab give the tile's number:
+
+   | Holes | Face | From the lamps to the face |
+   | --- | --- | --- |
+   | 1, 2, 3 | 0.4, 0.6, 0.8 mm | 1.2 mm |
+   | 4, 5, 6 | 0.4, 0.6, 0.8 mm | 2 mm |
+
+   Higher numbers in a row are softer, and so is the second row. By calculation tile 1 or 2 comes closest to the MakerWorld clock.
+4. Print `grid-strip.stl` and lay it across both lit panels. A print this long comes out a little short, and this shows whether
+   the walls still miss the lamps at both ends. If they do not, raise `pitch` in `source/grid_strip.part.txt` a little and try again,
+   then set the same number in `front_grid`.
+5. Print `front-soft.stl`. It is drawn like tile 2. For another tile, set `thick` and `gap` in `source/front_sheet.part.txt` to the numbers in
+   the table.
 
 Use a clean bed with a fine texture, because the side on the bed is the side you see. Let it cool
 before you lift it, and do not fold it.
 
-**A grid instead?** `grid-tile.stl` has a light face with a black wall round every lamp, which should show
-clean squares instead of soft dots. Somebody has done this on a [64 × 64 panel](https://hackaday.com/2026/09/04/parchment-paper-paired-with-3d-printed-grid-gives-a-nice-glow/)
-of the same family. Lay it on a lit panel next to the others.
+**Swap it.** Hook a fingernail into one of the two notches at the bottom of the black frame, pull the frame out, and change the front.
+Every front carries its own distance in its thicker margin, so the same frame holds them all. No screws, and the clock can stay on its feet.
+Pull the plug first. The springs press about 0.4 mm into the sides. Whether that grip is right is an estimate: if the frame is loose, raise
+`out` in `source/front_frame.part.txt` by 0.1 mm, and if it is stiff, lower it.
 
-- Print it with a 0.4 mm nozzle in 0.2 mm layers. Start in the light color and change to black at layer 3.
-- Set the line width to 0.42 mm and the wall generator to Arachne. In the slicer's preview every wall must be one
-  unbroken line.
-- Slide it until the walls sit between the lamps. Do not press on them.
+**Other fronts**
 
-At this size it is a tight fit. Lamps on panels like this are usually about 2 mm wide with 2.5 mm from one to the
-next, so a wall as thin as the nozzle can draw just fills the gap. Waveshare does not give the lamp's size, so measure it.
-Black walls also swallow light: by a rough sum only about half of it reaches the face straight. A 0.2 mm nozzle
-leaves more room (`line` = 0.22 mm in `source/test_grid.part.txt`).
+- `front-plain.stl`: no walls, 2 mm off the lamps. Start in black and change to a light color at layer 2. To choose its thickness, print
+  `test-tiles.stl` twice, once all light and once with the first layer black. The holes count the layers.
+- `grid-tile.stl`: a light face with black walls, for hard, clean squares. Change to black at layer 3. Somebody did this on a
+  [64 × 64 panel](https://hackaday.com/2026/09/04/parchment-paper-paired-with-3d-printed-grid-gives-a-nice-glow/).
+- The bought dark sheet, 3 mm thick, is held by the same frame printed 1.4 mm high: set `high` in `source/front_frame.part.txt`.
 
-There is no full-size grid yet. Over 320 mm, plastic that shrinks by 0.3% puts the outermost walls 0.5 mm off, in front of
-the lamps. It would need a trial strip first, to measure the shrinkage and scale the print. It can still be one piece.
+The lamps on panels like this are usually about 2 mm wide, and Waveshare does not give their size. If the walls touch them, print with a
+0.2 mm nozzle and `line` = 0.22 mm.
 
 ## Measure these on the real parts before you print
 
@@ -223,8 +254,8 @@ Waveshare links a drawing of its panel from
     to the light sensor through a plug, and test everything again.
 11. Join the two plugs, slide the back on, and close it with seven screws. If it does
     not close by hand, stop and look.
-12. Tape the printed front in once everything works, black side out, with equal gaps all round, about
-    0.4 mm. The foam tape is 1 mm thick, which leaves 2 mm between the lamps and the sheet. Do not glue it.
+12. Once everything works, lay the white front in, walls inward, and slide it until they sit between the lamps. Do not
+    force it. Press the black frame in over it, evenly all round, until it touches the front.
 13. Stick rubber under the brackets, and screw on the legs.
 14. Put the supply's plug in at the left end.
 
@@ -236,6 +267,8 @@ The [3D model](https://claude.ai/artifact/LP262kDBtWyRE1Lg4z46b1) shows every
 step (private until shared). `source/build_it.tab.txt` has the full text.
 
 ## Change something later
+
+The white front comes out from the outside: see [swap it](#the-white-front). For everything else, open the case.
 
 Undo the seven screws, pull the two small plugs apart, and lay the back down. The plate for the knob or the
 presence sensor slides out towards the front. To put something new on top, start from `cover_plate` in
@@ -252,25 +285,9 @@ back; it is then easier to push over from the front.
 
 ## On a monitor
 
-**Not yet.** On a top edge thinner than about 22 mm the tape in step 1 has nowhere to stick, and plastic legs slowly lose their
-grip. [What is wrong and what is recommended instead](../monitor-mounting.md). The rest of this part describes the
-present brackets, so that they can be compared.
-
-![The brackets from behind](monitor-mount.jpg)
-
-The brackets hook over a top edge 10 to 55 mm thick, measured within 45 mm of the
-top, but with room for the tape only from **about 22 mm**. Their hooks hang about 7 mm over the front, so check that they miss the
-picture. Check too that the stand can carry about 1 kg more.
-
-1. Stick a piece of removable foam tape under each bracket, behind the rubber.
-2. Hook both lips over the front edge and press down.
-3. Push each leg firmly against the monitor's back while you tighten its screw.
-4. **Always tie the safety cord:** through both brackets and round the monitor's
-   stand, so short that a falling clock could not reach the desk or your hands.
-
-Do not skip either one. Without the tape, a pull of about 100 g from behind is
-enough to tip the clock forward, and the cord is there in case the tape lets go. Tighten the legs' screws again after a
-week, and tilt the screen by hand to see that nothing slips.
+**Not yet.** The brackets hook over a monitor's top edge, but nothing there keeps the clock from tipping forward: about 100 g of pull is
+enough. Only tape could have held it, and that is out. Keep the clock on the desk until
+[a mount that screws to the back of the monitor](../monitor-mounting.md) is drawn.
 
 ## What was calculated
 

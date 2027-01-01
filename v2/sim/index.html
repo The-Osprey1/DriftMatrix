@@ -87,7 +87,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:start}th,
 <body>
 <section id="stage"><canvas id="glow" width="16" height="4" aria-hidden="true"></canvas>
 <div class="in">
-  <div class="head"><h1>DriftMatrix V2</h1><p>One living world, from the Moon to the sea floor, in a box on your desk or your monitor. This is the real engine running. Turn the metal knob.</p></div>
+  <div class="head"><h1>DriftMatrix V2</h1><p>One living world, from the Moon to the sea floor, in a box on your desk. This is the real engine running. Turn the metal knob.</p></div>
   <div class="unit">
     <button class="knob" id="knob" aria-label="Knob. Arrow up rises, arrow down dives, Enter presses it"></button>
     <div class="case"><div class="glass"><canvas id="lamps" width="1024" height="256" role="img" aria-label="The display"></canvas></div></div>
@@ -116,7 +116,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:start}th,
 <section id="object"><div class="in"><h2>The object</h2>
   <p style="margin-top:12px" id="objecttext"></p>
   <img class="photo" src="data:image/jpeg;base64,PICTURE_GOES_HERE" width="1920" height="1200" alt="A drawing of the finished clock on a desk: a black and cream printed case with a machined aluminum knob on top, and the shore at sunset on the display">
-  <img class="photo" src="data:image/jpeg;base64,MONITOR_GOES_HERE" width="1920" height="1200" loading="lazy" alt="A drawing of the same clock sitting on the top edge of a computer monitor">
+  <img class="photo" src="data:image/jpeg;base64,SWAP_GOES_HERE" width="1600" height="1030" loading="lazy" alt="A drawing of the same clock with its white front and a thin black frame pulled out in front of it">
   <div class="big" id="numbers"></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Why this one</th><th>About</th></tr></thead><tbody id="parts"></tbody></table></div>
   <p class="small" id="partsnote"></p>
@@ -149,7 +149,7 @@ const THINGS=[
  ['Night','Dark by default. A touch shows only the time, in deep orange.']];
 /*OBJECT*/
 const OBJECT={
-text:'A low, fully 3D printed case with one machined metal knob on top. The knob has diamond knurling, engraved line by line on a small milling machine that turns the bar. The back comes off with seven screws, and two plates in the top slide out, so parts can be swapped or added later. Two brackets underneath hold it on a desk, or on top of a monitor 10 to 55 mm thick. These pictures are drawn from the 3D model.',
+text:'A low, fully 3D printed case with one machined metal knob on top. The knob has diamond knurling, engraved line by line on a small milling machine that turns the bar. The back comes off with seven screws, and two plates in the top slide out, so parts can be swapped or added later. The white front softens the lamps. A thin frame holds it without tape or screws, so it swaps with a fingernail. Two brackets underneath hold the clock on a desk. These pictures are drawn from the 3D model.',
 numbers:[['33 × 9 cm','wide and high, and 5.6 cm deep, without brackets and knob'],['4,096','dots, sixteen times as many as the clock you have'],['27 mm','tall clock digits, meant to be read from across the room'],['About $141','in parts and plastic, before shipping, with the light sensor, the supply and the knob\u2019s metal already there']],
 parts:[
 ['Two 64 × 32 LED panels, 2.5 mm pitch','Side by side they make one 128 by 32 window.','$36 to $44','https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm'],
@@ -164,7 +164,7 @@ parts:[
 note:'Prices from the sellers\u2019 pages, some as saved between October and December 2026. Check stock and shipping before you order.',
 bars:[['Dots to draw with',6.25,'256',100,'4,096'],['Time on the screen during a quiet minute',28,'28%',100,'always']],
 checked:['This page runs the same code that the device will run.','The device\u2019s own software starts in an emulator of its chip, fetches its weather, tides and warnings, takes commands, and keeps its settings through a restart.','Weather, tides, warnings, earthquakes, Sun and Moon need no computer. Music, calendar and notifications come from your PC when it is on.'],
-unchecked:['Nothing has been built yet, neither the electronics nor the case. Have someone qualified check the case and the wiring first.','On a monitor, a light pull from behind could tip the clock forward. It needs its tape and its safety cord there.','Wi-Fi with the antenna behind two LED panels. This is the biggest open question and the first thing to test.','Colour and softness through the dark front.','Speed, power use and warmth on the real parts.']};
+unchecked:['Nothing has been built yet, neither the electronics nor the case. Have someone qualified check the case and the wiring first.','The clock is for a desk only so far. A mount that screws to the back of a monitor is not drawn yet.','Wi-Fi with the antenna behind two LED panels. This is the biggest open question and the first thing to test.','Colour and softness through the white front. In a bright room it will make black look light gray.','Speed, power use and warmth on the real parts.']};
 /*END*/
 $('places').innerHTML=PLACES.map((p,i)=>`<li><button data-p="${i}">${p[0]}</button><p>${p[1]}</p></li>`).join('');
 $('things').innerHTML=THINGS.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('');

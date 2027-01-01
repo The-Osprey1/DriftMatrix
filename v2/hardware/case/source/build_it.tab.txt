@@ -2,7 +2,7 @@
  "title": "Build it",
  "about": "What to buy and print, and how it goes together",
  "show": "build",
- "format": "4.161",
+ "format": "4.163",
  "buy": [
   {
    "name": "{material} filament, black",
@@ -12,9 +12,9 @@
     "leg.part",
     "washer.part",
     "eye_plate.part",
-    "front_sheet.part"
+    "front_frame.part"
    ],
-   "note": "About {parts.mass as mass} in all. The printed front needs it for one layer only.",
+   "note": "About {parts.mass as mass} in all.",
    "inputs": [
     "material = PETG"
    ]
@@ -51,9 +51,8 @@
    "count": 1
   },
   {
-   "name": "Double-sided foam tape, 1 mm thick, 3 mm wide, a removable kind",
-   "note": "For the printed front",
-   "count": 1
+   "name": "White PETG filament",
+   "note": "About 31 g for the front, 18 g for its six test tiles and 7 g for the long test strip"
   },
   {
    "name": "5 V, 3 A USB-C power supply from a known brand, with its safety marks",
@@ -71,10 +70,6 @@
   {
    "name": "Something soft and thin, such as an old bicycle tube",
    "note": "Under the brackets. Rubber strips to stick on work too."
-  },
-  {
-   "name": "Removable foam tape and 2 m of strong cord",
-   "note": "Only for use on a monitor"
   }
  ],
  "tools": [
@@ -105,7 +100,7 @@
   },
   {
    "title": "Stand it on the desk first",
-   "note": "The brackets aren't ready for a monitor: on a top edge thinner than 22 mm the tape has nowhere to stick.\nA steel plate behind the monitor is being looked at instead."
+   "note": "Desk only for now. On a monitor these brackets could tip forward at a light pull, and nothing holds them yet.\nA steel plate screwed to the monitor's back is recommended instead."
   }
  ],
  "making": [
@@ -330,7 +325,7 @@
   },
   {
    "title": "Click in the light sensor and the speaker",
-   "note": "No tape.\nThe light sensor slides onto its shelf, face up, between the rails and under the two lips, until the little tongue clicks up in front of it.\nThe speaker drops into its frame until both hooks snap over its ends. Lay its wires in the three clips.",
+   "note": "The light sensor slides onto its shelf, face up, between the rails and under the two lips, until the little tongue clicks up in front of it.\nThe speaker drops into its frame until both hooks snap over its ends. Lay its wires in the three clips.",
    "moves": [
     {
      "add": "light_sensor",
@@ -698,8 +693,8 @@
    ]
   },
   {
-   "title": "Tape the printed front in",
-   "note": "Do this last, once everything works.\nThe black side, which lay on the bed, faces you.\nThin foam tape on the ledge round the panels.\nEqual gaps all round, about 0.4 mm.\nDon't glue it. The bought window fits the same place, if you want it later.",
+   "title": "Put the front in",
+   "note": "Do this last, once everything works.\nLay the white front on the ledge round the panels, walls inward. Slide it until every wall sits between two lamps.\nPress the black frame in over it. Its springs hold it, with no tape.\nTo swap the front, pull the frame out with a fingernail in the two notches at the bottom.",
    "moves": [
     {
      "add": "front_sheet",
@@ -708,8 +703,17 @@
       0,
       -0.9962,
       0.0872
+     ]
+    },
+    {
+     "add": "front_frame",
+     "on": "front_part",
+     "from": [
+      0,
+      -0.9962,
+      0.0872
      ],
-     "glue": true
+     "by": "press"
     }
    ]
   },
@@ -769,7 +773,7 @@
   },
   {
    "title": "Screw the two legs on",
-   "note": "One M3 x 12 mm screw each, through the bracket's ear and into the leg.\nSet the leg first, then tighten.\nFoam round the leg's foot, on the side that will face the monitor.",
+   "note": "One M3 x 12 mm screw each, through the bracket's ear and into the leg.\nSet the leg first, then tighten.\nRubber round the leg's foot.",
    "moves": [
     {
      "add": "leg_right",
@@ -796,13 +800,13 @@
      "with": "screwdriver"
     },
     {
-     "add": "foam_right",
+     "add": "rubber_right",
      "on": "leg_right",
      "from": "-x",
      "glue": true
     },
     {
-     "add": "foam_left",
+     "add": "rubber_left",
      "on": "leg_left",
      "from": "-x",
      "glue": true
@@ -831,8 +835,8 @@
    ]
   },
   {
-   "title": "To put it on a monitor",
-   "note": "Clean the monitor's top edge. Under each plate, behind the soft strip, stick a piece of the foam tape.\nHook both lips over the front edge, in the middle, and press down.\nPush each leg firmly against the monitor's back while you tighten its screw.",
+   "title": "Not on a monitor yet",
+   "note": "These brackets hook over a top edge, but nothing keeps the clock from tipping forward there.\nWait for the mount that screws to the four holes in a monitor's back.",
    "show": [
     "bracket_right",
     "bracket_left",
@@ -841,16 +845,8 @@
    ]
   },
   {
-   "title": "Tie the safety cord",
-   "note": "Always, on a monitor. Without the tape, a light pull from behind could tip the clock forward.\nThrough the holes in both brackets, then round the monitor's stand or arm.\nSo short that a falling clock couldn't reach the desk or your hands.\nCheck that the stand doesn't sink, and tighten the legs' screws again after a week.",
-   "show": [
-    "bracket_right",
-    "bracket_left"
-   ]
-  },
-  {
    "title": "Start it and watch it",
-   "note": "Stay with it for the first two hours.\nThe back should get no more than warm. If it's hot to touch, or smells, pull the plug.\nOn a monitor, tilt the screen both ways by hand. The clock mustn't slip.\nHave someone qualified check the design and the wiring before daily use.",
+   "note": "Stay with it for the first two hours.\nThe back should get no more than warm. If it's hot to touch, or smells, pull the plug.\nHave someone qualified check the design and the wiring before daily use.",
    "show": [
     "led_left",
     "led_right"

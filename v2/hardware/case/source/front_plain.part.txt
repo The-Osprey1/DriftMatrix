@@ -1,0 +1,13 @@
+partdown 3
+part "Printed front, dark and plain" {
+  // The other front: one layer of black, then two light ones, and no walls. It looks black when the lamps are off and shows the softest picture.
+  // It swaps with the white one.
+  use s = part("front_sheet.part", thick: 0.6 mm, gap: 2 mm)
+  material "PETG"
+  color "#1b1a1c"
+  made by print(walls: 2, infill: 100)
+  whole = import(s)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Front on the bed, turned 45 degrees. Start in black and change to the light color at layer 2
+  frame print_bed = place(origin: [0, s.back - s.thick, 0], z: [0, -1, 0], x: [0.70711, 0, 0.70711])
+}

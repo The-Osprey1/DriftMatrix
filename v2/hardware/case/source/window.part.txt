@@ -1,6 +1,6 @@
 partdown 3
 part "Smoked window" {
-  // One plain rectangle of dark acrylic, taped to the front half, matte side out. Leave it out until everything else works.
+  // One plain rectangle of dark acrylic, held by a front frame printed 1.4 mm high, matte side out. Leave it out until everything else works.
   use f = part("front_tray.part")
   material "Acrylic" (density: 1190 kg/m3)
   // why: the real sheet is dark, so the picture floats out of it and the modules vanish when they're off

@@ -1,0 +1,24 @@
+partdown 3
+part "Light test, grid over the full width" {
+  // The same walls as the printed front, 128 lamps long but only 8 high. Lay it across both lit panels.
+  // why: a print this long comes out a little short. This shows whether the walls still miss the lamps at both ends and where the panels meet, before the whole front is printed.
+  material "PETG"
+  color "#f1efe9"
+  made by print(walls: 1, infill: 100)
+  param pitch = 2.5 mm in 2.48..2.53 mm "From lamp to lamp. A little more makes up for a print that comes out short"
+  param line = 0.42 mm in 0.2..0.6 mm "Walls: 0.42 for a 0.4 mm nozzle, 0.22 for a 0.2 mm one"
+  param skin = 0.6 mm in 0.4..2 mm "Face"
+  param wall_h = 0.8 mm in 0.4..2 mm "Height of the walls"
+  param clear = 0.4 mm in 0.2..1 mm "From the lamps to the walls"
+  let w = 128 * pitch + line
+  let h = 8 * pitch + line
+  sketch outline on xy { block = rect(w, h) }
+  block = extrude(outline, skin + wall_h + clear)
+  sketch room_plan on xy(skin + wall_h + clear) { room = rect(w - 2 * line, h - 2 * line) }
+  room = cut(room_plan, depth: clear)
+  sketch cell_plan on xy(skin + wall_h) { cells = repeat(rect(pitch - line, pitch - line), at: grid(center: [0, 0], count: [128, 8], step: [pitch, pitch])) }
+  cells = cut(cell_plan, depth: wall_h)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Face on the bed and turned 45 degrees like the real front, so it shrinks the same way
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [0.70711, 0.70711, 0])
+}

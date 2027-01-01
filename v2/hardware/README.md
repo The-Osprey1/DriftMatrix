@@ -26,34 +26,31 @@ that opens or plugs in can be changed later: see [Made to be changed](#made-to-b
 | 50 brass threads, M3 × 4 mm, 4.2 mm outside: Adafruit 4255 at [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4255/10244656), sold out at Adafruit itself | 17 are melted into the plastic, so that screws can come out and go back. Others of the same size fit too | $5.95 |
 | Cable with the small four-pin plug at both ends (sold as STEMMA QT or Qwiic), [30 cm](https://www.adafruit.com/product/5384) | Light sensor to knob | $1.25 |
 | 2 × [20 pan head screws, M3 × 12 mm](https://homedepot.com/p/Hillman-M3-0-5-x-12-mm-Phillips-Pan-Head-Machine-Screws-20-Pack-45292/204795015) | The case takes 23, all the same | $9.06 |
-| 350 g of PETG, black and one light color | The case and its front. Counted by weight, from [$22.99 a kilogram](https://shop3duniverse.com/products/bambu-lab-petg-basic-1-75mm-1kg) | $8.10 |
+| 350 g of PETG, black and white | The case and its front. Counted by weight, from [$22.99 a kilogram](https://shop3duniverse.com/products/bambu-lab-petg-basic-1-75mm-1kg) | $8.10 |
 | One M3 × 5 mm set screw and an M3 tap | The machined knob | not priced |
 
 That is about **$141**, before shipping from the small shops and before whole spools of plastic.
 
 Already there: [Adafruit 4162](https://www.adafruit.com/product/4162), the light sensor
 (VEML7700), a 5 V, 3 A USB-C supply, and the metal for the knob. Out of a drawer: thin wire,
-four M3 ring terminals if the panels' leads have none, four cable ties or bits of string, thin
-foam tape for the dark front, and strips of rubber for under the brackets. On a monitor also
-removable foam tape and 2 m of strong cord. For the table test also a small USB-C power meter that shows amperes.
+four M3 ring terminals if the panels' leads have none, four cable ties or bits of string, and
+strips of rubber for under the brackets. For the table test also a small USB-C power meter that shows amperes.
 
 The sum leaves out sales tax, shipping, whole spools, the set screw and tap, the power meter, and whatever comes out of
 the monitor mounting. Keep $30 to $50 aside for those.
 
-**The dark front is printed.** It is a sheet 0.6 mm thick: one layer of black, so that it looks dark
-when the lamps are off, then two layers of a light color that carry it and soften the dots. Only one
-layer is black because black plastic stops nearly all light: Prusa lists its black PETG at
-[0.3 on the scale for this](https://help.prusa3d.com/article/hueforge-filament-transparency-values-and-hexcodes_762314),
-and its white at 3.4. Nobody has tried this front yet, so print the
-[test tiles](case/#the-printed-front) and choose by eye on a lit panel.
+**The front is printed, so no acrylic is needed.** It is one white piece with a low wall round every lamp, in the manner of
+a white 16 × 16 clock on MakerWorld, and a thin black frame holds it without tape or screws. Any other front swaps in the same
+way. Nobody has tried one on a lit panel yet, so print the six [soft tiles](case/#the-white-front) first and choose by eye.
+A dark printed front is there too, for a clock that looks black when it is off.
 
-**Or buy it.** [Black LED acrylic](https://www.tapplastics.com/product/plastics/cut_to_size_plastic/black_led_sheet/668),
-1/8 inch (3 mm) thick, cut to **12 7/8 × 3 7/16 inches** (327.0 × 87.3 mm), fits the same place. It is
-flatter and lets about 29% of the light through, but costs from $15 plus about $16 shipping. A cut
+**Or buy a dark sheet.** [Black LED acrylic](https://www.tapplastics.com/product/plastics/cut_to_size_plastic/black_led_sheet/668),
+1/8 inch (3 mm) thick, cut to **12 7/8 × 3 7/16 inches** (327.0 × 87.3 mm), fits the same place under the same frame, printed
+1.4 mm high. It lets about 29% of the light through, but costs from $15 plus about $16 shipping. A cut
 piece cannot be returned.
 
 **Without a part.** The firmware looks for each part when it starts and carries on without
-the ones that are missing. Everything runs without the knob, the dark front and the presence sensor.
+the ones that are missing. Everything runs without the knob, the white front and the presence sensor.
 
 ## Made to be changed
 
@@ -64,8 +61,8 @@ the ones that are missing. Everything runs without the knob, the dark front and 
 - **Brass threads** take every screw that opens the case, so it can be opened many times.
 - **One small plug system.** The knob board has two sockets, one in and one out. A later sensor
   joins the end of the chain, if its address is free. All of them share 3.3 V.
-- **The dark front** sits in a recess on thin foam tape and comes out again. The recess is
-  328.8 × 88.8 mm and takes the printed front or the bought sheet. The shop cuts to within 1/32 inch
+- **The front** comes out with a fingernail: pull the thin black frame, change the front, press the frame back. The recess is
+  328.8 × 88.8 mm and takes every printed front or the bought sheet. The shop cuts to within 1/32 inch
   (0.8 mm): the largest piece still has 0.35 mm of air on each side, and the smallest still covers the panels.
 - **The controller** lifts off the panel. One with the same socket needs a new opening in the front.
 - **The software** updates over Wi-Fi, and keeps the old version until the new one has started well.

@@ -1,6 +1,6 @@
 partdown 3
 assembly "On a monitor" {
-  // The same case and brackets on top of a monitor: the lips hook over its front edge, and the legs swing in until their foam presses on its back
+  // The same case and brackets on top of a monitor: the lips hook over its front edge, and the legs swing in until their rubber presses on its back
   param thick = 35 mm in 10..55 mm "Monitor's thickness near its top edge"
   let b_hub_y = 74 mm
   let reach = b_hub_y - (5.5 mm + thick + 10 mm)

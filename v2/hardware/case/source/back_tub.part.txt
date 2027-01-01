@@ -1,7 +1,7 @@
 partdown 3
 part "Back" {
   // The back of the case: a shallow tub that carries the light sensor, the speaker, the two brackets and two swappable plates in its top. Seven screws free it.
-  // why: one piece, as the user asked. Everything inside it has a printed place, so tape is only a spare. Print it with its back on the bed, turned 45 degrees.
+  // why: one piece, so nothing has to be lined up. Everything inside it has a printed place, so nothing hangs on tape. Print it with its back on the bed, turned 45 degrees.
   use f = part("front_tray.part")
   material "PETG"
   color "#e9e2d2"

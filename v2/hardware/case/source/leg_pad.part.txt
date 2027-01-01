@@ -1,11 +1,11 @@
 partdown 3
-part "Foam strip" {
-  // Soft foam round the front of the foot, so that it doesn't mark the monitor
+part "Rubber strip" {
+  // Soft rubber round the front of the foot, so that it doesn't mark the desk
   use b = part("bracket.part")
   use leg = part("leg.part")
   bought
-  designation "Self-adhesive foam rubber strip, 2 mm, cut to 11 x 22 mm"
-  material "Foam rubber" (density: 300 kg/m3)
+  designation "Rubber strip, 2 mm, cut to 11 x 22 mm, such as an old bicycle tube"
+  material "Rubber" (density: 1150 kg/m3)
   color "#3a3a3c"
   sketch plan on xy { half_ring = circle(d: 2 * leg.foot_r + 4 mm) - circle(d: 2 * leg.foot_r) - rect(40 mm, 40 mm, center: [23 mm, 0]) }
   strip = extrude(plan, b.width / 2 - 1 mm)

@@ -15,8 +15,8 @@
    "lip_pad_left",
    "leg_right",
    "leg_left",
-   "foam_right",
-   "foam_left"
+   "rubber_right",
+   "rubber_left"
   ]
  },
  "props": {

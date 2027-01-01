@@ -3,6 +3,9 @@
 Written on 31 December 2026, after an outside review. Sitting on the monitor stays a goal. **The desk clock comes first**, and
 nothing on this page is drawn yet. Do not use the present brackets on a monitor.
 
+**1 January 2027: foam tape is out of the whole design, by choice.** The present brackets relied on it, so they are for the desk only.
+That settles the first row of the second table, and makes the steel plate below the way to go.
+
 ## What the review found, checked against the drawings
 
 | Point | Result |
@@ -17,7 +20,7 @@ nothing on this page is drawn yet. Do not use the present brackets on a monitor.
 
 | | Holds the weight | What a knob press does | Problem |
 | --- | --- | --- | --- |
-| Present brackets with tape | Hooks and tape | Loads the legs | Everything in the table above |
+| Present brackets with tape (ruled out) | Hooks and tape | Loads the legs | Everything in the table above |
 | **Steel plate on the four screw holes behind the monitor (VESA)** | Steel | Pushes on steel | Needs the holes free, or an arm or stand that leaves room for a plate |
 | Clamp on the stand's post | Steel | Pushes on the post | The clock does not follow the screen when it moves up or tilts. Depends on the shape of the post |
 | A shelf that hooks on and leans on the back | Plastic and friction | Loads the back | The present problem in another shape |

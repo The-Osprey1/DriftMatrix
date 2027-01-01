@@ -1,0 +1,29 @@
+partdown 3
+part "Printed front with walls" {
+  // The front to print: the white face with a low white wall round all 128 by 32 lamps, like a small ice cube tray. One plastic, no color change.
+  // why: with a plain sheet most of a square's light comes from its neighbors. The walls keep colors apart, and white ones pass a little light, so squares stay soft.
+  use s = part("front_sheet.part")
+  material "PETG"
+  color "#f1efe9"
+  made by print(walls: 1, infill: 100)
+  // why: one line of a 0.4 mm nozzle, and about as wide as the space between two lamps
+  param line = 0.42 mm in 0.2..0.6 mm "Walls: 0.42 for a 0.4 mm nozzle, 0.22 for a 0.2 mm one"
+  param pitch = 2.5 mm in 2.48..2.53 mm "From lamp to lamp. A little more makes up for a print that comes out short"
+  // why: 0.4 mm of air, so the walls never press on the lamps
+  param wall_h = 0.8 mm in 0.4..2 mm "Height of the walls"
+  whole = import(s)
+  sketch wall_plan on xz(-s.back) { walls = rect(128 * pitch + line, 32 * pitch + line) }
+  walls = extrude(wall_plan, wall_h, down: true)
+  // One room for each lamp, in four groups of 32 by 32
+  sketch cell_plan_1 on xz(-s.back) { cells_1 = repeat(rect(pitch - line, pitch - line), at: grid(center: [-48 * pitch, 0], count: [32, 32], step: [pitch, pitch])) }
+  cells_1 = cut(cell_plan_1, depth: wall_h)
+  sketch cell_plan_2 on xz(-s.back) { cells_2 = repeat(rect(pitch - line, pitch - line), at: grid(center: [-16 * pitch, 0], count: [32, 32], step: [pitch, pitch])) }
+  cells_2 = cut(cell_plan_2, depth: wall_h)
+  sketch cell_plan_3 on xz(-s.back) { cells_3 = repeat(rect(pitch - line, pitch - line), at: grid(center: [16 * pitch, 0], count: [32, 32], step: [pitch, pitch])) }
+  cells_3 = cut(cell_plan_3, depth: wall_h)
+  sketch cell_plan_4 on xz(-s.back) { cells_4 = repeat(rect(pitch - line, pitch - line), at: grid(center: [48 * pitch, 0], count: [32, 32], step: [pitch, pitch])) }
+  cells_4 = cut(cell_plan_4, depth: wall_h)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Face on the bed, turned 45 degrees
+  frame print_bed = place(origin: [0, s.back - s.thick, 0], z: [0, -1, 0], x: [0.70711, 0, 0.70711])
+}

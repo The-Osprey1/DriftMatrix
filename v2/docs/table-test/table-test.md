@@ -123,22 +123,20 @@ go to **Set up the panels** near the end of the page:
 | Missing columns, or a panel that stays dark | Chip on the panels: try the others one by one |
 | Nothing at all | Pull the plug. Check that the board is on IN and that the power lead is pushed in all the way |
 
-### Choose the printed front
+### Choose the white front
 
-Only if you have printed `test-tiles.stl` twice: once all in the light color, and once with the first
-layer in black and the rest in the light color. This is easier after step 7, with both panels.
+Only if you have printed `soft-tiles.stl`, once, in white. One panel is enough.
 
-Each print gives four frames. Every window is 100 mm wide, so the whole time fits, and hangs 2 mm in front
-of the lamps, as in the case. The holes in the tab count its layers, from one to four.
+Each of the six tiles covers 24 by 16 lamps and has a low wall round every lamp. The holes in its tab give its number.
+One to three have faces of 0.4, 0.6 and 0.8 mm. Four to six have the same faces, 0.8 mm farther from the lamps.
 
-1. Lay the panels face up. Put a frame on them, rim down, without pressing. It has to lie flat.
-2. Look at the same four things through every frame: the time, the forecast with its small letters, the
+1. Lay the panel face up. Put a tile on it, walls down, and slide it until the walls drop between the lamps. Do not press.
+2. Look at the same four things through every tile: the time, the forecast with its small letters, the
    Deep at its darkest, and a bright day in the Sky.
-3. Look from your chair, by day and in the dark.
-4. Pull the plug and look again: can you still see the lamps?
-5. If you also printed `grid-tile.stl`, slide it until its walls sit between the lamps, and compare.
-6. Pick the frame where the time and the small letters are easy to read, dark scenes keep their shapes, and the
-   lamps are hidden when it is off. Send me which print and how many holes.
+3. Look from your chair, by day and in the dark. In a bright room a white front makes black look light gray.
+4. Send me the number of holes that looks best, or what you would like softer or sharper. I will set the real front to it.
+
+If the walls do not fit between the lamps, stop and measure one lamp: its width decides how thick a wall can be.
 
 ## Step 6: Wi-Fi with the lamps on and off
 
