@@ -37,8 +37,8 @@ four M3 ring terminals if the panels' leads have none, four cable ties or bits o
 foam tape for the dark front, and strips of rubber for under the brackets. On a monitor also
 removable foam tape and 2 m of strong cord. For the table test also a small USB-C power meter that shows amperes.
 
-The sum leaves out sales tax, shipping, whole spools, the set screw and tap, the power meter, and whatever comes out of the
-[power protection](power-protection.md) and the monitor mounting. Keep $30 to $50 aside for those.
+The sum leaves out sales tax, shipping, whole spools, the set screw and tap, the power meter, and whatever comes out of
+the monitor mounting. Keep $30 to $50 aside for those.
 
 **The dark front is printed.** It is a sheet 0.6 mm thick: one layer of black, so that it looks dark
 when the lamps are off, then two layers of a light color that carry it and soften the dots. Only one
@@ -132,9 +132,9 @@ and minus is marked **GND**. Check it with a meter, as the
 [table test](../docs/table-test/table-test.md) shows. The nuts are bare metal, and live
 whenever the clock is plugged in, so keep loose wires and tools away from them.
 
-- **There is no fuse or limiter between the supply and the panels,** on the board or in the wires. Whether to add one is
-  being decided: [what is there, and what is recommended](power-protection.md). Until then use a supply of 5 V and 3 A from a maker whose
-  name is on it, and pull the plug when nobody is near.
+- **There is no fuse or limiter between the supply and the panels,** on the board or in the wires. That is the
+  owner's choice: [what was compared, and what it asks for](power-protection.md). The supply is the only protection, so read its
+  label first. It should say 5 V and 3 A, not more, with the name of its maker and safety marks. Stay near the clock while you test it.
 - **Use one supply at a time.** The USB-C port marked **POWER** and the two power
   screws are the same wire, with nothing in between. In the closed case only that
   port can be reached. The other one, marked **USB**, is for loading the first software.

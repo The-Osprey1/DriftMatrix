@@ -24,10 +24,10 @@ can come later. Both panels are needed, because one panel says little about the 
 Nobody has run this on a real board yet. Ask someone who knows electronics to look at
 your wiring before you leave the clock on by itself.
 
-**Decide on the power protection first.** The board has no fuse or limiter of its own
-between the supply and the panels. The choices are in
-[power-protection.md](../../hardware/power-protection.md). If something is added, add it
-before step 8: the three days only count for the wiring that the clock keeps.
+**Read the label on the power supply first.** The board has no fuse or limiter between the
+supply and the panels, and none is added, so the supply is the only protection. Its label
+should say 5 volts and 3 amperes, not more, and name a maker. If it says something else, do not connect a panel
+to it. Stay near the clock whenever it is on, and pull the plug when you leave, up to the three days in step 9.
 
 ## Step 1: load the software
 
@@ -180,11 +180,13 @@ do not skip this step.
 
 ## Step 9: three days on, without a break
 
-1. Put the clock where it will stand, with both panels on. Leave the plug in for three whole days: 72 hours.
-2. Stay near it for the first two hours, and feel the wires, screws and plugs again.
-3. On the second day, turn the Wi-Fi router off for about five minutes, then on again. The clock should come
+1. Have someone who knows electronics look at the wiring, because the clock now also runs while you sleep.
+   Do not start if step 8 was not good.
+2. Put the clock where it will stand, with both panels on. Leave the plug in for three whole days: 72 hours.
+3. Stay near it for the first two hours, and feel the wires, screws and plugs again.
+4. On the second day, turn the Wi-Fi router off for about five minutes, then on again. The clock should come
    back by itself.
-4. Once a day, start **Table test.bat** and type `5`. It fetches the notes and shows the report. The PC does not
+5. Once a day, start **Table test.bat** and type `5`. It fetches the notes and shows the report. The PC does not
    have to stay on: the clock keeps a note of itself every minute, for up to a week.
 
 If the clock starts again for any reason, the three days begin again at zero. The report says so. The earlier

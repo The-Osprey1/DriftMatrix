@@ -1,10 +1,29 @@
-# Power protection: what is there, and what I recommend
+# Power protection: what was compared, and what was chosen
 
 Written on 31 December 2026, after an outside review asked for the "no fuse" decision to be looked at again.
-**This is a recommendation. Nothing in the hardware design has been changed.** Nothing here has been measured on a real
-clock either. Have someone who knows electronics check it before you build it.
+Nothing here has been measured on a real clock. Have someone who knows electronics check it before you build it.
 
-## The recommendation
+## The choice: the power supply alone
+
+Chosen by the owner on 31 December 2026 (Los Angeles time). No limiter and no fuse is added, so the hardware design stays as it was. **The supply is now the
+only protection**, which makes four things necessary:
+
+1. **Read the supply's label before you connect a panel.** It should say 5 V and 3 A for plain 5 V, name its maker, and carry safety
+   marks. Do not use a supply that gives more than 3 A at 5 V. This choice was made for a 3 A one.
+2. **Read the thickness printed on the panels' leads.** Replace anything thinner than 22 gauge.
+3. **Do step 8 of the [table test](../docs/table-test/table-test.md) completely.** A fault that draws less than about 3 A, or a hot screw, is
+   not noticed by anything but the meter and your fingers.
+4. **Stay near the clock whenever it is on during the tests.** Pull the plug when you leave. Before the three days, which
+   include nights, have someone who knows electronics look at the wiring.
+
+If the clock goes dark and starts again over and over, the supply may be shutting off. Pull the plug and look for a short.
+
+**Look at this choice again** if the supply gives more than 3 A, if the measured current is over 2.6 A, or if anything gets too
+hot to touch. The limiter below can still be added in the same wire. The three days then begin again.
+
+## What was recommended
+
+The comparison below is kept as it was written, before the choice.
 
 1. **Keep the one USB-C cable** and a supply of 5 V and 3 A from a maker whose name is on the label.
 2. **Add an electronic limiter of about 2.5 A in the panels' plus wire**, between the nut marked 5V and both panels'
@@ -12,8 +31,6 @@ clock either. Have someone who knows electronics check it before you build it.
 3. **Do not rely on a 3 A fuse.** With a 3 A supply it may never open.
 4. **Measure, whichever way you choose.** Step 8 of the [table test](../docs/table-test/table-test.md) reads the current and
    the voltage with both panels white, and has you feel for hot spots. No fuse and no limiter can find a loose, hot contact.
-
-The attended part of the table test, steps 1 to 7, can start with the supply alone. Stay beside it and pull the plug when you leave.
 
 ## The path of the current
 
@@ -56,7 +73,7 @@ fuse would sit at its limit in normal use, and a 2.5 A one leaves the same gap i
 
 A fuse is still right for a supply that can push 5 A or more through this path. The design does not use one.
 
-## The limiter I would use
+## The limiter that was recommended
 
 The [adjustable short-circuit protector](https://www.tindie.com/products/light655/tps25200-efuse-module/) by Elekchick Studio, $5.99
 before shipping when I looked, from Taiwan. It is the only ready-made board I found that fits. It is a small seller, so test it before you trust it.
@@ -84,7 +101,7 @@ Instruments' own test boards cost over $100, and Pololu's stops at 2 A.
 
 ## The other two choices
 
-- **Stay with the supply alone.** The simplest, and how the first DriftMatrix runs. It depends completely on a good supply, and a
+- **Stay with the supply alone. This is the one that was chosen.** The simplest, and how the first DriftMatrix runs. It depends completely on a good supply, and a
   fault in a panel takes the whole clock down over and over. Then the supply's label and step 8 matter even more.
 - **A 3 A fuse as well.** Adds a part that will probably never act with a 3 A supply. It only makes sense if a stronger supply is used.
 
