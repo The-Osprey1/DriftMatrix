@@ -1,0 +1,28 @@
+partdown 3
+part "Your monitor" {
+  // Only a stand-in, so that you can see how the mount fits. Its sizes are one maker's figures for a 27 inch monitor.
+  // rough: measure yours. The mount needs four M4 holes in a square in the back, 100 mm apart.
+  bought
+  designation "27 inch monitor on its own stand, {wide:mm} x {tall:mm} x {deep:mm} mm without the stand"
+  material "ABS"
+  mass 6.6 kg
+  color "#2b2c30"
+  param wide = 615 mm in 400..900 mm "Width"
+  param tall = 367 mm in 250..500 mm "Height"
+  param deep = 51 mm in 20..90 mm "Depth, without the stand"
+  param hole = 100 mm in 75..100 mm "Between the four holes"
+  param desk = 365 mm in 250..450 mm "Middle of the four holes above the desk"
+  let h = hole / 2
+  sketch screen_plan on xz(0 mm) { screen = rect(wide, tall, corner: 6 mm) }
+  screen = extrude(screen_plan, deep)
+  sketch arm_plan on xz(-45 mm) { hinge = rect(60 mm, 76 mm, corner: 6 mm) }
+  hinge = extrude(arm_plan, 46 mm)
+  sketch post_plan on xy(5 mm - desk) { post = rect(60 mm, 26 mm, corner: 6 mm, center: [0, 52 mm]) }
+  post = extrude(post_plan, desk - 5 mm + 38 mm)
+  sketch foot_plan on xy(-desk) { foot = rect(260 mm, 211 mm, corner: 20 mm, center: [0, -10 mm]) }
+  foot = extrude(foot_plan, 12 mm)
+  sketch hole_plan on xz(10 mm) { bores = repeat(circle(d: 4 mm), at: [[h, h], [-h, h], [h, -h], [-h, -h]]) }
+  bores = cut(hole_plan, depth: 11 mm)
+  frame holes_middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame desk_line = place(origin: [0, 0, -desk], z: [0, 0, 1], x: [1, 0, 0])
+}

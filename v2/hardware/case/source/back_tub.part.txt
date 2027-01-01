@@ -1,6 +1,6 @@
 partdown 3
 part "Back" {
-  // The back of the case: a shallow tub that carries the light sensor, the speaker, the two brackets and two swappable plates in its top. Seven screws free it.
+  // The back of the case: a shallow tub that carries the light sensor, the speaker, the two feet and two swappable plates in its top. Seven screws free it.
   // why: one piece, so nothing has to be lined up. Everything inside it has a printed place, so nothing hangs on tape. Print it with its back on the bed, turned 45 degrees.
   use f = part("front_tray.part")
   material "PETG"
@@ -64,28 +64,49 @@ part "Back" {
     down = slot(from: [0, -36 mm], to: [0, -8 mm], width: slot_w)
     one = up + down
     left_end = repeat(one, at: row(from: [-17 * pitch, 0], to: [-14 * pitch, 0], count: 4))
-    left = repeat(one, at: row(from: [-12 * pitch, 0], to: [-8 * pitch, 0], count: 5))
+    left = repeat(one, at: row(from: [-11 * pitch, 0], to: [-8 * pitch, 0], count: 4)) + repeat(up, at: [[-12 * pitch, 0]])
     middle = repeat(one, at: row(from: [-6 * pitch, 0], to: [6 * pitch, 0], count: 13))
-    right = repeat(one, at: row(from: [8 * pitch, 0], to: [12 * pitch, 0], count: 5))
+    right = repeat(one, at: row(from: [8 * pitch, 0], to: [11 * pitch, 0], count: 4)) + repeat(up, at: [[12 * pitch, 0]])
     right_end = repeat(one, at: row(from: [14 * pitch, 0], to: [17 * pitch, 0], count: 4))
   }
   air_slots = cut(slot_plan)
-  // The brackets underneath screw up into these two blocks. Each reaches over to a closing screw, and two ribs spread its load over the back.
+  // The feet underneath screw up into these two blocks. Each wraps round a closing screw, and two ribs spread its load over the back.
   let foot_x = 100 mm
   let foot_y = [33 mm, 47 mm]
   let b0 = f.back + 0.3 mm
   let low = 0.8 mm - f.case_z
-  sketch block_plan on xy(low) { block = rect(38 mm, y0 + 1 mm - b0, center: [108 mm, (y0 + 1 mm + b0) / 2]) }
-  block = extrude(block_plan, 10.7 mm)
-  sketch rib_plan on yz(90.8 mm) { rib = polygon([[b0, low + 8 mm], [y0 + 1 mm, low + 8 mm], [y0 + 1 mm, -18 mm], [y0 - 4 mm, -18 mm], [b0, low + 11.5 mm]]) }
+  sketch block_plan on xy(low) { block = rect(45 mm, y0 + 1 mm - b0, center: [111.5 mm, (y0 + 1 mm + b0) / 2]) }
+  block = extrude(block_plan, 19 mm)
+  sketch rib_plan on yz(90.8 mm) { rib = polygon([[b0, low + 8 mm], [y0 + 1 mm, low + 8 mm], [y0 + 1 mm, -16 mm], [y0 - 2.4 mm, -16 mm], [y0 - 6 mm, -24 mm], [b0, low + 11.5 mm]]) }
   rib = extrude(rib_plan, 2.4 mm)
+  // why: the feet pull on the back here when somebody shoves the clock. So it's twice as thick, and has no air slot.
+  sketch plate_plan on xz(-(y0 + 0.5 mm)) { thick_plate = rect(20.5 mm, 31 mm, center: [99 mm, low + 15.5 mm]) }
+  thick_plate = extrude(plate_plan, 3 mm)
   outer_rib = repeat(rib, at: [[0, 0, 0], [16 mm, 0, 0]])
-  far_block = mirror(block + rib + outer_rib, across: yz)
-  sketch foot_plan on xy(9.8 mm - f.case_z) { foot_holes = repeat(circle(d: f.through), at: [[foot_x, foot_y[0]], [foot_x, foot_y[1]], [-foot_x, foot_y[0]], [-foot_x, foot_y[1]]]) }
-  foot_bores = cut(foot_plan, depth: 11 mm)
-  // Brass threads go in here from below
-  sketch foot_insert_plan on xy(f.insert_l + 0.5 mm - f.case_z) { foot_inserts = repeat(circle(d: f.insert_d), at: [[foot_x, foot_y[0]], [foot_x, foot_y[1]], [-foot_x, foot_y[0]], [-foot_x, foot_y[1]]]) }
-  foot_insert_bores = cut(foot_insert_plan, depth: 6 mm)
+  // A low pad under the case, below the closing screw next to the foot
+  // why: only 0.9 mm of plastic is left under that screw's head, and a hard shove on the clock pulls right there
+  sketch pad_plan on xz(-(f.back + 0.8 mm)) { pad = polygon([[120 mm, 0.5 mm - f.case_z], [122.5 mm, -2 mm - f.case_z], [135.5 mm, -2 mm - f.case_z], [138 mm, 0.5 mm - f.case_z]]) }
+  pad = extrude(pad_plan, y1 - f.back - 0.8 mm, down: true)
+  far_block = mirror(block + rib + outer_rib + thick_plate + pad, across: yz)
+  // The brass threads go in here from the inside, 6.5 mm above the foot, so the usual 12 mm screws reach them
+  // why: from there a pull on a foot presses the brass into the plastic, and can't pull it out
+  let feet_at = [[foot_x, foot_y[0]], [foot_x, foot_y[1]], [-foot_x, foot_y[0]], [-foot_x, foot_y[1]]]
+  let brass_top = 6.5 mm - f.case_z
+  sketch foot_plan on xy(brass_top + 1 mm) { foot_holes = repeat(circle(d: 3.4 mm), at: feet_at) }
+  foot_bores = cut(foot_plan, depth: 10 mm)
+  sketch foot_insert_plan on xy(brass_top + 1 mm) { foot_inserts = repeat(circle(d: f.insert_d), at: feet_at) }
+  foot_insert_bores = cut(foot_insert_plan, depth: f.insert_l + 1.5 mm)
+  sketch foot_access_plan on xy(low + 20 mm) { foot_access = repeat(circle(d: 6.5 mm), at: feet_at) }
+  foot_access = cut(foot_access_plan, depth: low + 20 mm - brass_top)
+
+  // A tunnel over one of the right panel's screws. For a monitor, that screw gives way to a metal post that reaches out of the back, and a safety cord goes round its end.
+  // why: the cord then holds the heavy LED panel itself, and the panel pushes the case along. No printed layer is pulled apart. It doesn't depend on the feet, the mount or any of their screws.
+  let post_x = f.hole_x[1]
+  let post_z = f.hole_z
+  sketch cord_tunnel_plan on xz(-y1) { cord_tunnel = circle(d: 11 mm, center: [post_x, post_z]) & rect(20 mm, 20 mm, center: [post_x, post_z - 5.6 mm]) }
+  cord_tunnel = extrude(cord_tunnel_plan, y1 - f.back - 3.2 mm)
+  sketch cord_bore_plan on xz(-f.back) { cord_bore = circle(d: 7 mm, center: [post_x, post_z]) }
+  cord_bore = cut(cord_bore_plan, depth: y1 - f.back + 1 mm)
 
   // The main board's two small buttons, BOOT and RESET, are behind these holes. A thin wooden stick reaches them.
   sketch button_plan on xz(1 mm - y0) { button_holes = circle(d: 4.2 mm, center: [f.board_l + 22.3 mm, f.header_up - 7.1 mm]) + circle(d: 4.2 mm, center: [f.board_l + 27.4 mm, f.header_up - 7.1 mm]) }
@@ -166,7 +187,7 @@ part "Back" {
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(origin: [0, y1, 0], z: [0, 1, 0], x: [0.70711, 0, 0.70711])
   frame screw_seats = place(screw_bores[0].counterbore_floor, at: f.closing)
-  frame foot_mouths = place(shell.near([100 mm, 40 mm, -f.case_z]), at: [[foot_x, foot_y[0], -f.case_z], [foot_x, foot_y[1], -f.case_z], [-foot_x, foot_y[0], -f.case_z], [-foot_x, foot_y[1], -f.case_z]])
+  frame foot_mouths = place(foot_access.floor, at: [[foot_x, foot_y[0], brass_top], [foot_x, foot_y[1], brass_top], [-foot_x, foot_y[0], brass_top], [-foot_x, foot_y[1], brass_top]])
   frame left_bay = place(origin: [f.bay_x[0], 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame right_bay = place(origin: [f.bay_x[1], 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame speaker_place = place(origin: [spk_x, y0, spk_z], z: [0, 0, 1], x: [1, 0, 0])

@@ -1,0 +1,13 @@
+partdown 3
+part "Cord post" {
+  // A metal spacer that stands on one of the LED panel's screw holes and reaches out of the clock's back. The safety cord goes round its end.
+  bought
+  designation "Hex spacer, M3 inside at both ends, {long:mm} mm long, brass"
+  material "360 brass"
+  color "#d4a04a"
+  param long = 40 mm in 35..45 mm "Length. 10 mm of it stay outside"
+  sketch plan on xy { post = ngon(6, across: 5.5 mm) - circle(d: 3 mm) }
+  post = extrude(plan, long)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame end = place(origin: [0, 0, long], z: [0, 0, 1], x: [1, 0, 0])
+}

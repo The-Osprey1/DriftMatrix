@@ -8,10 +8,8 @@
    "name": "{material} filament, black",
    "parts": [
     "front_tray.part",
-    "bracket.part",
-    "leg.part",
+    "foot.part",
     "washer.part",
-    "eye_plate.part",
     "front_frame.part"
    ],
    "note": "About {parts.mass as mass} in all.",
@@ -23,7 +21,8 @@
    "name": "{material} filament, any light color",
    "parts": [
     "back_tub.part",
-    "knob_plate.part"
+    "knob_plate.part",
+    "cover_plate.part"
    ],
    "note": "About {parts.mass as mass} in all. Black works too.",
    "inputs": [
@@ -66,10 +65,6 @@
   {
    "name": "Four cable ties or bits of string",
    "note": "To tie the long pair of power wires down"
-  },
-  {
-   "name": "Something soft and thin, such as an old bicycle tube",
-   "note": "Under the brackets. Rubber strips to stick on work too."
   }
  ],
  "tools": [
@@ -88,11 +83,11 @@
   },
   {
    "title": "Measure the real parts",
-   "note": "Panels: size, thickness, where their screw holes are and how deep, and where the input socket sits.\nBoard: how far off the panel it ends up when plugged in, and whether its two screws are M3 or M2.5.\nKnob board: how high the encoder's body is, and how long and thick its shaft is.\nLight sensor, presence sensor and speaker: width, height and thickness.\nPut those sizes into the design before you print."
+   "note": "Panels: size, thickness, where their screw holes are and how deep, and where the input socket sits.\nBoard: how far off the panel it ends up when plugged in, and whether its two screws are M3 or M2.5.\nKnob board: how high the encoder's body is, and how long and thick its shaft is.\nLight sensor and speaker: width, height and thickness.\nPut those sizes into the design before you print."
   },
   {
    "title": "Print the small pieces first",
-   "note": "The test file has the lower edge of the front over its full width, the left end of the front, the left end of the back and one bay of the back.\nLay both panels in the long piece. They should drop in and meet in the middle.\nTry the panel, the board and the plug in the front piece, and the light sensor in the back piece.\nMelt a brass thread into one. If it goes in crooked or loose, change the size of its hole.\nPrint the knob plate and the presence plate too. Slide them into the bay, and try their boards.\nOnly then start the two long prints."
+   "note": "The test file has the lower edge of the front over its full width, the left end of the front, the left end of the back and one bay of the back.\nLay both panels in the long piece. They should drop in and meet in the middle.\nTry the panel, the board and the plug in the front piece, and the light sensor in the back piece.\nMelt a brass thread into one. If it goes in crooked or loose, change the size of its hole.\nPrint the knob plate too. Slide it into the bay, and try its board.\nOnly then start the two long prints."
   },
   {
    "title": "Use the board's own plastic knob at first",
@@ -100,7 +95,7 @@
   },
   {
    "title": "Stand it on the desk first",
-   "note": "Desk only for now. On a monitor these brackets could tip forward at a light pull, and nothing holds them yet.\nA steel plate screwed to the monitor's back is recommended instead."
+   "note": "The same two feet hook into the monitor mount later. The mount is a 3D Build of its own, with its own steps and its own test with a bag of sugar.\nLet the clock prove itself on the desk before it goes above a monitor."
   }
  ],
  "making": [
@@ -140,8 +135,7 @@
   },
   {
    "parts": [
-    "bracket.part",
-    "leg.part",
+    "foot.part",
     "washer.part"
    ],
    "inputs": [
@@ -149,8 +143,8 @@
    ],
    "steps": [
     {
-     "title": "Print two brackets, two legs and six washers",
-     "note": "On their sides, just as the file has them. That way the layers can't peel apart under load.\nBrackets: 4 walls, 60% infill. Legs and washers: solid. No supports.",
+     "title": "Print two feet and six washers",
+     "note": "The feet lie on their sides, just as the file has them. That way the layers can't peel apart under load.\nAll of them solid: 6 walls, 100% infill. No supports.",
      "do": {
       "tool": "printer_3d"
      }
@@ -176,15 +170,15 @@
   },
   {
    "parts": [
-    "eye_plate.part"
+    "cover_plate.part"
    ],
    "inputs": [
     "method = print"
    ],
    "steps": [
     {
-     "title": "Print the presence plate",
-     "note": "Lying on its thin front face. No supports.\n3 walls, 30% infill.",
+     "title": "Print the cover plate",
+     "note": "Lying on its smooth top face. No supports.\n4 walls, 30% infill.",
      "do": {
       "tool": "printer_3d"
      }
@@ -272,7 +266,7 @@
  "steps": [
   {
    "title": "Melt in the brass threads",
-   "note": "Seventeen: seven in the front, four under the back, one in each leg, four in the knob plate.\nSet the iron to about 230 C. Let its weight do the work, and stop when the brass is level with the plastic.\nIn the legs they go in from the far side, down to the step inside.\nWork in fresh air, and let each one cool before you touch it.",
+   "note": "Seventeen: seven in the front, four under the back, four in the knob plate, one in the heel of each foot.\nSet the iron to about 230 C. Let its weight do the work, and stop when the brass is level with the plastic.\nWork in fresh air, and let each one cool before you touch it.",
    "moves": [
     {
      "add": "inserts_front",
@@ -308,16 +302,24 @@
      "with": "hand"
     },
     {
-     "add": "insert_right",
-     "on": "leg_right",
-     "from": "+x",
+     "add": "heel_insert_right",
+     "on": "foot_right",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ],
      "by": "press",
      "with": "hand"
     },
     {
-     "add": "insert_left",
-     "on": "leg_left",
-     "from": "+x",
+     "add": "heel_insert_left",
+     "on": "foot_left",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ],
      "by": "press",
      "with": "hand"
     }
@@ -422,27 +424,8 @@
    ]
   },
   {
-   "title": "Put the presence sensor in its plate",
-   "note": "Bend the springy strip forward a little, slide the sensor up from below until it clicks, chips to the front.\nOnce the case is closed, the front keeps the strip from bending.",
-   "moves": [
-    {
-     "add": "presence",
-     "on": "eye_plate",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "by": "snap",
-     "past": [
-      "eye_plate"
-     ]
-    }
-   ]
-  },
-  {
    "title": "Slide both plates into the top",
-   "note": "From the open edge, back to the stop. The knob goes to the right, seen from the front.\nThey can't lift out, and the front locks them once the case is closed.\nTo change one later, undo the seven screws in the back and slide it out.",
+   "note": "From the open edge, back to the stop. The knob goes to the right, seen from the front, and the plain plate to the middle.\nThey can't lift out, and the front locks them once the case is closed.\nTo add something later, undo the seven screws in the back and slide the plain plate out.",
    "moves": [
     {
      "add": "knob_plate",
@@ -454,7 +437,7 @@
      ]
     },
     {
-     "add": "eye_plate",
+     "add": "cover_plate",
      "on": "back_part",
      "from": [
       0,
@@ -465,8 +448,8 @@
    ]
   },
   {
-   "title": "Plug in the two sensor cables",
-   "note": "The long cable runs from the light sensor to the knob board's outer socket, through the clips.\nThe second one runs from the knob board's inner socket to the presence sensor. Join the sensor's own cable to one half of the short cable that comes with the knob board: red to plus, black to minus, blue to D, yellow to C.\nThe two plugs have their wires in a different order, so go by the names and check with a meter.",
+   "title": "Plug in the knob's cable",
+   "note": "It runs from the light sensor to either socket of the knob board, through the clips.",
    "moves": [
     {
      "add": "knob_lead",
@@ -481,37 +464,59 @@
       "back_part",
       "knob_board",
       "knob_plate",
-      "eye_plate",
-      "presence"
-     ]
-    },
-    {
-     "add": "presence_lead",
-     "on": "back_part",
-     "from": [
-      0,
-      -0.9962,
-      0.0872
-     ],
-     "by": "snap",
-     "past": [
-      "back_part",
-      "knob_board",
-      "knob_lead",
-      "eye_plate",
-      "presence"
+      "cover_plate"
      ]
     }
    ]
   },
   {
-   "title": "Screw the two brackets on",
-   "note": "Two M3 x 12 mm screws each, up into the brass threads.\nThe hooks go to the front, and the ears both to the left.",
+   "title": "Press the rubber in, and screw the feet on",
+   "note": "Cut four pieces of 3 mm round rubber cord, 22 mm long. They snap into the grooves under the feet, without glue.\nTwo M3 x 12 mm screws for each foot, up into the brass threads. The long noses go to the front.",
    "moves": [
     {
+     "add": "front_cord_right",
+     "on": "foot_right",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "by": "snap"
+    },
+    {
+     "add": "rear_cord_right",
+     "on": "foot_right",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "by": "snap"
+    },
+    {
+     "add": "front_cord_left",
+     "on": "foot_left",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "by": "snap"
+    },
+    {
+     "add": "rear_cord_left",
+     "on": "foot_left",
+     "from": [
+      0,
+      -0.0872,
+      -0.9962
+     ],
+     "by": "snap"
+    },
+    {
      "add": [
-      "bracket_right",
-      "bracket_left"
+      "foot_right",
+      "foot_left"
      ],
      "on": "back_part",
      "from": [
@@ -521,8 +526,8 @@
      ]
     },
     {
-     "add": "bracket_screws_right",
-     "on": "bracket_right",
+     "add": "foot_screws_right",
+     "on": "foot_right",
      "from": [
       0,
       -0.0872,
@@ -532,8 +537,8 @@
      "with": "screwdriver"
     },
     {
-     "add": "bracket_screws_left",
-     "on": "bracket_left",
+     "add": "foot_screws_left",
+     "on": "foot_left",
      "from": [
       0,
       -0.0872,
@@ -578,6 +583,17 @@
     {
      "add": "module_screws",
      "on": "led_left",
+     "from": [
+      0,
+      0.9962,
+      -0.0872
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "cord_screw",
+     "on": "led_right",
      "from": [
       0,
       0.9962,
@@ -718,102 +734,6 @@
    ]
   },
   {
-   "title": "Stick on something soft",
-   "note": "One strip under each plate, down inside the hook and round under it.\nOne small piece under each heel.",
-   "moves": [
-    {
-     "add": [
-      "lip_pad_right"
-     ],
-     "on": "bracket_right",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "glue": true
-    },
-    {
-     "add": [
-      "lip_pad_left"
-     ],
-     "on": "bracket_left",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "glue": true
-    },
-    {
-     "add": [
-      "heel_pad_right"
-     ],
-     "on": "bracket_right",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "glue": true
-    },
-    {
-     "add": [
-      "heel_pad_left"
-     ],
-     "on": "bracket_left",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "glue": true
-    }
-   ]
-  },
-  {
-   "title": "Screw the two legs on",
-   "note": "One M3 x 12 mm screw each, through the bracket's ear and into the leg.\nSet the leg first, then tighten.\nRubber round the leg's foot.",
-   "moves": [
-    {
-     "add": "leg_right",
-     "on": "bracket_right",
-     "from": "+x"
-    },
-    {
-     "add": "leg_left",
-     "on": "bracket_left",
-     "from": "+x"
-    },
-    {
-     "add": "bolt_right",
-     "on": "bracket_right",
-     "from": "-x",
-     "by": "screw",
-     "with": "screwdriver"
-    },
-    {
-     "add": "bolt_left",
-     "on": "bracket_left",
-     "from": "-x",
-     "by": "screw",
-     "with": "screwdriver"
-    },
-    {
-     "add": "rubber_right",
-     "on": "leg_right",
-     "from": "-x",
-     "glue": true
-    },
-    {
-     "add": "rubber_left",
-     "on": "leg_left",
-     "from": "-x",
-     "glue": true
-    }
-   ]
-  },
-  {
    "title": "Plug in the power",
    "note": "The supply's own plug goes straight in through the left end.\nIt fits only the port marked POWER. The other one, marked USB, stays hidden behind the case.\nA hard tug pulls the plug out and leaves the clock where it is.",
    "moves": [
@@ -825,23 +745,13 @@
    ]
   },
   {
-   "title": "To stand it on a desk",
-   "note": "Swing both legs back until their feet touch the desk, then tighten their screws.\nThey help it stay up if it's knocked from the front.\nWith no room behind, fold them up against the back.",
+   "title": "To move it onto a monitor",
+   "note": "The feet stay on. Their noses go under the hooks of the monitor mount, and one screw from behind locks each heel.\nThe single round hole in the back leads to one of the panel's screws. Up there a metal post takes that screw's place, and the safety cord goes round it. Always use the cord.\nThe mount is a 3D Build of its own.",
    "show": [
-    "leg_right",
-    "leg_left",
-    "bolt_right",
-    "bolt_left"
-   ]
-  },
-  {
-   "title": "Not on a monitor yet",
-   "note": "These brackets hook over a top edge, but nothing keeps the clock from tipping forward there.\nWait for the mount that screws to the four holes in a monitor's back.",
-   "show": [
-    "bracket_right",
-    "bracket_left",
-    "leg_right",
-    "leg_left"
+    "foot_right",
+    "foot_left",
+    "heel_insert_right",
+    "heel_insert_left"
    ]
   },
   {

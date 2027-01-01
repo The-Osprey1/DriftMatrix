@@ -1,0 +1,11 @@
+partdown 3
+part "Cord washer" {
+  // Keeps the cord from slipping off the end of the post
+  bought
+  designation "M3 wide washer, 12 mm outside, 1 mm thick"
+  material "304 stainless"
+  color "#b9bcc0"
+  sketch plan on xy { ring = circle(d: 12 mm) - circle(d: 3.2 mm) }
+  ring = extrude(plan, 1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

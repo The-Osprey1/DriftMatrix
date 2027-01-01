@@ -1,0 +1,77 @@
+partdown 3
+assembly "DriftMatrix V2 monitor mount" {
+  // A printed bracket that carries the desk clock above a monitor. It screws to the four standard holes in the monitor's back.
+  // The clock hooks into it on its own desk feet, and two screws lock it. Without them it lifts out and stands on a desk.
+  // x runs to the viewer's right, y to the back, z up. The desk is z = 0.
+
+  // Only a stand-in for your monitor
+  use monitor = part("monitor.part")
+  joint monitor_place = fixed(world, monitor.desk_line, same_way: true)
+
+  use mast = part("mast.part")
+  joint mast_place = fixed(monitor.holes_middle, mast.base, same_way: true)
+  // Metal stands between the monitor and the screws' heads, so plastic is never squeezed
+  use sleeves = part("sleeve.part", copies: 4)
+  joint sleeve_places = fixed(mast.sleeve_mouths, sleeves.seat, same_way: true)
+  use washers = part("wide_washer.part", copies: 4)
+  joint washer_places = fixed(mast.washer_mouths, washers.seat, same_way: true)
+  use monitor_screws = part("vesa_screw.part", copies: 3)
+  joint monitor_screw_places = fixed(mast.plain_mouths, monitor_screws.seat, same_way: true, offset_a: place(origin: [0, 0, 1 mm], z: [0, 0, 1]))
+
+  // The fourth screw is longer, and carries a second sleeve for the safety cord
+  use cord_sleeve = part("sleeve.part")
+  joint cord_sleeve_place = fixed(mast.cord_mouth, cord_sleeve.start, same_way: true, offset_a: place(origin: [0, 0, 1 mm], z: [0, 0, 1]))
+  use cord_end_washer = part("wide_washer.part")
+  joint cord_end_washer_place = fixed(mast.cord_mouth, cord_end_washer.seat, same_way: true, offset_a: place(origin: [0, 0, 9 mm], z: [0, 0, 1]))
+  use long_screw = part("vesa_screw.part", length: 25 mm)
+  joint long_screw_place = fixed(mast.cord_mouth, long_screw.seat, same_way: true, offset_a: place(origin: [0, 0, 10 mm], z: [0, 0, 1]))
+
+  // Two arms, each on four screws from the monitor's side
+  use right_arm = part("arm.part")
+  use left_arm = part("arm.part", left: 1)
+  joint right_arm_place = fixed(mast.right_arm, right_arm.mast_side, same_way: true)
+  joint left_arm_place = fixed(mast.left_arm, left_arm.mast_side, same_way: true)
+  use right_arm_screws = part("screw.part", copies: 4, length: 20 mm)
+  use left_arm_screws = part("screw.part", copies: 4, length: 20 mm)
+  joint right_arm_screw_places = fixed(mast.right_screws, right_arm_screws.seat, same_way: true)
+  joint left_arm_screw_places = fixed(mast.left_screws, left_arm_screws.seat, same_way: true)
+  use right_threads = part("insert.part", copies: 4)
+  use left_threads = part("insert.part", copies: 4)
+  joint right_thread_places = fixed(right_arm.insert_mouths, right_threads.seat, same_way: true)
+  joint left_thread_places = fixed(left_arm.insert_mouths, left_threads.seat, same_way: true)
+
+  // The whole clock, standing on its own feet in the two arms
+  use clock = assembly("clock.asm")
+  joint clock_place = fixed(right_arm.base, clock.foot_right.base, same_way: true)
+  // These two lock its heels
+  use right_lock = part("screw.part")
+  use left_lock = part("screw.part")
+  joint right_lock_place = fixed(right_arm.lock_seat, right_lock.seat, same_way: true)
+  joint left_lock_place = fixed(left_arm.lock_seat, left_lock.seat, same_way: true)
+
+  // The metal post takes the place of one of the LED panel's screws
+  use cord_stud = part("cord_stud.part")
+  joint cord_stud_place = fixed(clock.front_part.cord_slot, cord_stud.seat, same_way: true, offset_a: place(origin: [0, 0, 3 mm], z: [0, 0, 1]))
+  use cord_post = part("cord_post.part")
+  joint cord_post_place = fixed(clock.front_part.cord_slot, cord_post.seat, same_way: true, offset_a: place(origin: [0, 0, 3 mm], z: [0, 0, 1]))
+  use cord_washer = part("cord_washer.part")
+  joint cord_washer_place = fixed(cord_post.end, cord_washer.seat, same_way: true)
+  use cord_end_screw = part("screw.part")
+  joint cord_end_screw_place = fixed(cord_washer.seat, cord_end_screw.seat, same_way: true, offset_a: place(origin: [0, 0, 1 mm], z: [0, 0, 1]))
+  // The cord hangs a little loose. It only does something if everything else lets go.
+  use safety_cord = part("safety_cord.part")
+  joint safety_cord_place = fixed(mast.base, safety_cord.base, same_way: true)
+
+  fit long_screw_thread = threaded(long_screw, monitor)
+  fit stud_in_panel = threaded(cord_stud, clock.led_right)
+  fit stud_in_post = threaded(cord_stud, cord_post)
+  fit end_in_post = threaded(cord_end_screw, cord_post)
+  fit monitor_threads = threaded(monitor_screws, monitor)
+  fit right_arm_bite = threaded(right_arm_screws, right_threads)
+  fit left_arm_bite = threaded(left_arm_screws, left_threads)
+  fit right_lock_bite = threaded(right_lock, clock.heel_insert_right)
+  fit left_lock_bite = threaded(left_lock, clock.heel_insert_left)
+  // The bumps are meant to be squashed
+  fit bumps = pinched(washers, mast, by: 0.4 mm)
+  check no_collisions(sweep: [])
+}

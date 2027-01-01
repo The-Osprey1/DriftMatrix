@@ -1,0 +1,58 @@
+partdown 3
+part "Foot" {
+  // One of two identical feet under the case. On a desk they stand on round rubber cords and lean the clock back.
+  // On the monitor mount the same foot hooks in: its nose goes under the arm's hook, and one screw from behind holds its heel. The feet never come off the clock.
+  // Print it lying on its side, so that its layers run along the nose and can't peel off.
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#1b1816"
+  made by print(walls: 6, infill: 100)
+  or made by machine, material "6061-T6"
+  or made by print(process: "SLS"), material "PA12"
+
+  param width = 24 mm in 22..30 mm "Width"
+  // why: the further forward it reaches, the harder the clock is to tip over toward you
+  param nose = 16 mm in 10..24 mm "Nose, in front of the case"
+  // why: the same for a bump from the front, which tips it backward
+  param heel = 105 mm in 84..120 mm "Heel, back from the front edge"
+  param cord = 3 mm in 2.5..4 mm "Rubber cord, thickness"
+  let screw_y = [33 mm, 47 mm]
+  let zt = -f.case_z
+  // The desk, as a line seen from the case. The plastic stays 0.7 mm above it, and the rubber touches it.
+  let slope = tan(f.lean)
+  let desk_a = f.heel_z - f.heel_y * slope
+  let up = 0.7 mm
+  let y0 = -nose
+  let y1 = heel
+  let nose_z = desk_a + 6 mm
+  let heel_z = -45 mm
+  let grip = 5.5 mm
+  let cord_y = [-7 mm, y1 - 8 mm]
+  let groove = cord + 0.1 mm
+
+  sketch side on yz {
+    body = polygon([[y0 + 1.2 mm, desk_a + y0 * slope + up], [y1, desk_a + y1 * slope + up], [y1, -38 mm], [60.5 mm, -38 mm], [60.5 mm, zt], [4 mm, zt], [4 mm, -49 mm], [y0 + 5.5 mm, nose_z], [y0, nose_z], [y0, desk_a + y0 * slope + up + 1.2 mm]])
+    grooves = circle(d: groove, center: [cord_y[0], desk_a + cord_y[0] * slope + cord / 2]) + circle(d: groove, center: [cord_y[1], desk_a + cord_y[1] * slope + cord / 2])
+    outline = body - grooves
+  }
+  foot = extrude(side, width, both: true)
+  // why: a sharp corner here would be where the heel breaks off
+  heel_corner = fillet(edges(foot.near([0, 60.5 mm, -43 mm]), foot.near([0, 40 mm, zt])), 3 mm)
+  // Two M3 x 12 mm screws go up into the brass threads under the case
+  sketch bore_plan on xy(zt + 1 mm) { bores = repeat(circle(d: 3.4 mm), at: [[0, screw_y[0]], [0, screw_y[1]]]) }
+  screw_bores = cut(bore_plan, depth: 30 mm)
+  sketch head_plan on xy(zt - grip) { heads = repeat(circle(d: 6.4 mm), at: [[0, screw_y[0]], [0, screw_y[1]]]) }
+  head_pockets = cut(head_plan, depth: 30 mm)
+  // A brass thread in the heel takes the screw that locks the clock to the monitor mount
+  sketch lock_plan on xz(f.insert_l + 0.5 mm - y1) { lock_bore = circle(d: f.insert_d, center: [0, heel_z]) }
+  lock_bore = cut(lock_plan, depth: f.insert_l + 1.5 mm)
+  sketch reach_plan on xz(10 mm - y1) { lock_reach = circle(d: f.through, center: [0, heel_z]) }
+  lock_reach = cut(reach_plan, depth: 11 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [-width / 2, 40 mm, zt - 5 mm], z: [-1, 0, 0])
+  frame screw_mouths = place(head_pockets.start, at: [[0, screw_y[0], zt - grip], [0, screw_y[1], zt - grip]])
+  frame lock_mouth = place(origin: [0, y1, heel_z], z: [0, 1, 0], x: [1, 0, 0])
+  frame cords = place(origin: [0, cord_y[0], desk_a + cord_y[0] * slope + cord / 2], z: [1, 0, 0], x: [0, 1, 0])
+  frame rear_cord = place(origin: [0, cord_y[1], desk_a + cord_y[1] * slope + cord / 2], z: [1, 0, 0], x: [0, 1, 0])
+}

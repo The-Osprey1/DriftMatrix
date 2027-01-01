@@ -1,0 +1,12 @@
+partdown 3
+part "Cord stud" {
+  // Joins the cord post to the LED panel: 8 mm in the post, 7 mm through the clock's front half, 5 mm in the panel
+  bought
+  designation "M3 x {long:mm} mm set screw, stainless"
+  material "304 stainless"
+  color "#b9bcc0"
+  param long = 20 mm in 18..22 mm "Length"
+  sketch plan on xy(8 mm) { stud = circle(d: 3 mm) }
+  stud = extrude(plan, long, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

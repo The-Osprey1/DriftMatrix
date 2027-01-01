@@ -1,0 +1,12 @@
+partdown 3
+part "Rubber cord" {
+  // Pressed into a groove across the foot. No glue.
+  use b = part("foot.part")
+  bought
+  designation "Round rubber cord, 3 mm thick, cut to 22 mm"
+  material "Silicone rubber" (density: 1150 kg/m3)
+  color "#3a3a3c"
+  sketch plan on xy { cord = circle(d: b.cord) }
+  cord = extrude(plan, b.width - 2 mm, both: true)
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

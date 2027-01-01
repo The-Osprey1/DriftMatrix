@@ -1,0 +1,309 @@
+{
+ "title": "Build it",
+ "about": "What to buy and print, how it goes onto the monitor, and how to test it before you trust the clock to it",
+ "show": "build",
+ "format": "4.163",
+ "buy": [
+  {
+   "name": "{material} filament, black",
+   "parts": [
+    "mast.part",
+    "arm.part"
+   ],
+   "note": "About {parts.mass as mass} in all. Not PLA: it softens in the warm air above a monitor.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "M4 screws in a few more lengths",
+   "note": "12, 20, 25 and 30 mm, until you know how deep your monitor's holes are"
+  }
+ ],
+ "tools": [
+  "Filament printer with a bed of 240 x 250 mm or larger",
+  "Phillips screwdriver with a shaft of 40 mm or longer, 6 mm across or less",
+  "Soldering iron, with a tip for brass threads if you have one",
+  "5.5 mm spanner, for the cord post",
+  "Calipers",
+  "Kitchen scale",
+  "Two bags of sugar or rice, 1 kg each",
+  "A thick pillow"
+ ],
+ "before": [
+  {
+   "title": "Look at your monitor first",
+   "note": "Find the four screw holes in its back. They should be 100 mm apart, both ways. Some hide under rubber plugs.\nIf its own stand covers them, this mount won't fit.\nOn a monitor arm, the arm's plate goes on top of the mount, with longer screws."
+  },
+  {
+   "title": "Measure it, and put the sizes in",
+   "note": "From the middle of the four holes up to the top edge: {mast.up as length} here.\nFrom the front of the screen back to the flat part with the holes: 51 mm here. Take 20 mm off for the arm's reach.\nIf the holes sit in a dent, make the metal sleeves longer by its depth."
+  },
+  {
+   "title": "Find out how deep the holes are",
+   "note": "Push a toothpick in, mark it, and measure.\nThe screws should go in 6 mm or more, and must never touch the bottom. That could push into the screen."
+  },
+  {
+   "title": "Check what may hang on it",
+   "note": "The monitor arm or the stand carries about 1.5 kg more. Look up what yours may hold."
+  },
+  {
+   "title": "Let the clock run on the desk first",
+   "note": "Only move it once it has stood there for a few weeks without trouble."
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "mast.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the mast",
+     "note": "Flat, the monitor's side on the bed. No supports.\n5 walls, 40% infill. Dry filament matters here, since damp PETG is much weaker between its layers.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "arm.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the two arms",
+     "note": "Each lies on its side wall, just as the file has it. They are a left and a right one.\n5 walls, 60% infill. That way the layers run along the arm, and can't peel apart under the clock's weight.\nBend each one by hand. If it cracks or creaks, print it again.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Melt in the brass threads",
+   "note": "Four in each arm, from the back of the plate that screws to the mast.\nSet the iron to about 230 C. Stop when the brass is level with the plastic.\nWork in fresh air, and let each one cool before you touch it.",
+   "moves": [
+    {
+     "add": "right_threads",
+     "on": "right_arm",
+     "from": "+y",
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "left_threads",
+     "on": "left_arm",
+     "from": "+y",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Screw the arms to the mast",
+   "note": "Four M3 x 20 mm screws for each, from the monitor's side. Their heads must sit below the surface.\nUse the second and the sixth row of holes. One row up or down moves the clock 10 mm.",
+   "moves": [
+    {
+     "add": [
+      "right_arm"
+     ],
+     "on": "mast",
+     "from": "+y"
+    },
+    {
+     "add": [
+      "left_arm"
+     ],
+     "on": "mast",
+     "from": "+y"
+    },
+    {
+     "add": "right_arm_screws",
+     "on": "mast",
+     "from": "-y",
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "left_arm_screws",
+     "on": "mast",
+     "from": "-y",
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Screw the mast to the monitor",
+   "note": "Lay the monitor on its face on a towel.\nA metal sleeve goes into each of the four holes, then the mast, then a wide washer and an M4 screw.\nThe washers press on metal, not on plastic, so the screws can be tight.\nThe upper screw on the cord's side is 25 mm long, and carries a second sleeve and washer for the cord.",
+   "moves": [
+    {
+     "add": "sleeves",
+     "on": "mast",
+     "from": "-y"
+    },
+    {
+     "add": "mast",
+     "on": "monitor",
+     "from": "+y"
+    },
+    {
+     "add": "washers",
+     "on": "mast",
+     "from": "+y"
+    },
+    {
+     "add": "monitor_screws",
+     "on": "monitor",
+     "from": "+y",
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "cord_sleeve",
+     "on": "mast",
+     "from": "+y"
+    },
+    {
+     "add": "cord_end_washer",
+     "on": "cord_sleeve",
+     "from": "+y"
+    },
+    {
+     "add": "long_screw",
+     "on": "monitor",
+     "from": "+y",
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Hang a bag on it for a day",
+   "note": "Before the clock: put 2 kg of sugar or rice in a bag, hang it over both arms, and leave it there for a day. That's twice the clock's weight.\nThe monitor must not sink, tilt or sway. The arms must not creak, and nothing may have moved by the next day.\nIf something does, stop here and keep the clock on the desk.",
+   "show": [
+    "mast",
+    "right_arm",
+    "left_arm"
+   ]
+  },
+  {
+   "title": "Put the metal post in the clock",
+   "note": "Through the round hole in the clock's back, take out the one screw that you see there.\nScrew the 20 mm set screw 8 mm into the brass post. Put the post in the hole, and turn it until it's snug.\nIt can stay there for good, on the desk too.",
+   "show": [
+    "cord_post",
+    "cord_stud"
+   ]
+  },
+  {
+   "title": "Hook the clock in",
+   "note": "The feet stay on it. Hold it with its back a little up, slide both noses under the hooks in front, then lower the back until both heels sit in front of the tabs.\nHold it until the next step is done.",
+   "moves": [
+    {
+     "add": "clock",
+     "on": "right_arm",
+     "from": "-y",
+     "past": [
+      "right_arm",
+      "left_arm",
+      "mast",
+      "monitor"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lock it with two screws",
+   "note": "One M3 x 12 mm screw from behind into each heel. Snug is enough.\nNever leave them out. Without them, a light pull at the top of the clock tips it off.",
+   "moves": [
+    {
+     "add": "right_lock",
+     "on": "right_arm",
+     "from": "+y",
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "left_lock",
+     "on": "left_arm",
+     "from": "+y",
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Tie the safety cord",
+   "note": "Put one loop round the metal post, then the washer and the screw that you took out of the clock.\nThe other loop goes round the second sleeve on the monitor. Both loops should tighten when you pull.\nLeave about 20 mm of slack. A long cord lets the clock fall further, and then pulls much harder.",
+   "moves": [
+    {
+     "add": "cord_stud",
+     "on": "clock.led_right",
+     "from": "+y"
+    },
+    {
+     "add": "cord_post",
+     "on": "cord_stud",
+     "from": "+y"
+    },
+    {
+     "add": "safety_cord",
+     "past": [
+      "cord_end_washer",
+      "long_screw"
+     ],
+     "on": "cord_post",
+     "from": "+y"
+    },
+    {
+     "add": "cord_washer",
+     "on": "cord_post",
+     "from": "+y"
+    },
+    {
+     "add": "cord_end_screw",
+     "on": "cord_post",
+     "from": "+y",
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Test it over a pillow",
+   "note": "Put a thick pillow under it, and keep a hand near the clock.\nPress the knob hard twenty times. Turn the knob, tug the power cable, and push the monitor as you would every day.\nThen take both locking screws out and tip the clock off by hand, so that the cord alone holds it. Nothing should bend or come loose.\nPut the screws back.",
+   "show": [
+    "clock",
+    "safety_cord",
+    "right_lock",
+    "left_lock"
+   ]
+  },
+  {
+   "title": "Look again later",
+   "note": "Look at every screw after a day, after a week, and after a month. Look for white lines or cracks in the arms and the mast.\nTake the clock off before you turn the monitor upright or carry it.\nHave someone qualified check the design before you rely on it.",
+   "show": [
+    "mast",
+    "right_arm",
+    "left_arm"
+   ]
+  },
+  {
+   "title": "Back to the desk",
+   "note": "Undo the screw at the end of the metal post and take the cord off. Undo the two locking screws. Lift the back of the clock, and slide it out.\nIt stands on the same two feet. Nothing else changes.",
+   "show": [
+    "clock"
+   ]
+  }
+ ]
+}

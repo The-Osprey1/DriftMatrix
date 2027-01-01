@@ -95,8 +95,8 @@ overruled.
  "frames":{"rate":40.1,"slowest_ms":19.2},
  "wifi":{"signal":-61,"joins":1},
  "memory":{"free":143000,"least":121000,"largest":65000,"outside":14000000},
- "room":{"temp":71.2,"humidity":41,"light":180,"someone":true},
- "senses":{"knob":true,"light":true,"presence":true,"climate":true,"clock":true},
+ "room":{"temp":71.2,"humidity":41,"light":180},
+ "senses":{"knob":true,"light":true,"presence":false,"climate":true,"clock":true},
  "feeds":{"weather":{"age":412,"tries":0,"error":""}}}
 ```
 

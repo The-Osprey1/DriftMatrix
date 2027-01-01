@@ -1,0 +1,126 @@
+partdown 3
+assembly "Desk clock" {
+  // An LED desk clock in a printed case, with a machined metal knob on top.
+  // It stands on a desk on two feet. The same two feet hook into the monitor mount, which is a 3D Build of its own.
+  // x runs to the viewer's right, y from the window to the back, z up. The desk is z = 0.
+
+  // The front, in one piece
+  use front_part = part("front_tray.part")
+  joint stand = fixed(world, front_part.desk, same_way: true)
+
+  // The printed front, a white sheet that the lamps shine through, and the thin black frame that holds it. Another front swaps in without tools. The bought window in window.part fits the same place.
+  use front_sheet = part("front_sheet.part")
+  joint sheet_place = fixed(front_part.base, front_sheet.base, same_way: true)
+  // Its springs are drawn as printed, so they reach 0.4 mm into the walls that push them in
+  use front_frame = part("front_frame.part")
+  joint frame_place = fixed(front_part.base, front_frame.base, same_way: true)
+
+  // Two LED modules, each held by three screws into its own threads
+  use led_left = part("module.part")
+  use led_right = part("module.part")
+  joint led_left_place = fixed(front_part.left_module, led_left.face, same_way: true)
+  joint led_right_place = fixed(front_part.right_module, led_right.face, same_way: true)
+  use washers = part("washer.part", copies: 6)
+  joint washer_places = fixed(front_part.panel_slots, washers.seat, same_way: true)
+  use module_screws = part("screw.part", copies: 5)
+  joint module_screw_places = fixed(front_part.panel_screw_places, module_screws.seat, same_way: true, offset_a: place(origin: [0, 0, 3 mm], z: [0, 0, 1]))
+
+  // The board plugs onto the first module. Its USB ports look out of the left end, and its two screws are at the top.
+  use display_board = part("board.part")
+  joint board_place = fixed(led_left.first_header, display_board.module_side, same_way: true)
+  // These two carry plus and minus to the modules. Short ones, so that they end before the module's back.
+  use power_screws = part("screw.part", copies: 2, length: 6 mm)
+  joint power_screw_places = fixed(display_board.lugs, power_screws.seat, same_way: true, offset_a: place(origin: [0, 0, 1.6 mm], z: [0, 0, 1]))
+
+  // The back carries the light sensor, the speaker and the feet
+  use back_part = part("back_tub.part")
+  joint back_place = fixed(front_part.base, back_part.base, same_way: true)
+
+  // The light sensor looks up through its hole in the top
+  use light_sensor = part("light_sensor.part")
+  joint light_place = fixed(back_part.light_seat, light_sensor.foot, same_way: true)
+
+  // Seven screws from behind close the case
+  use back_screws = part("screw.part", copies: 7)
+  joint back_screw_places = fixed(back_part.screw_seats, back_screws.seat, same_way: true)
+  // Brass threads, melted into the front, the back, the knob plate and the feet
+  use inserts_front = part("insert.part", copies: 7)
+  joint insert_front_places = fixed(front_part.closing_mouths, inserts_front.seat, same_way: true)
+  use inserts_back = part("insert.part", copies: 4)
+  joint insert_back_places = fixed(back_part.foot_mouths, inserts_back.seat, same_way: true)
+
+  // Two plates slide into the top from the seam, and the front keeps them there. Swap them for others later.
+  // The right one carries the knob: turn it, or press it
+  use knob_plate = part("knob_plate.part")
+  joint knob_plate_place = fixed(back_part.right_bay, knob_plate.base, same_way: true)
+  use knob_board = part("knob_board.part")
+  use knob_shaft = part("shaft.part")
+  use knob = part("knob.part")
+  use set_screw = part("set_screw.part")
+  joint knob_board_place = fixed(knob_plate.shoulder, knob_board.shoulder, same_way: true)
+  use inserts_knob = part("insert.part", copies: 4)
+  joint insert_knob_places = fixed(knob_plate.insert_mouths, inserts_knob.seat, same_way: true)
+  use knob_screws = part("screw.part", copies: 4)
+  joint knob_screw_places = fixed(knob_board.below, knob_screws.seat, same_way: true)
+  joint knob_turn = cylindrical(knob_board.shoulder, knob_shaft.base, same_way: true, limit_z: -0.8..0 mm)
+  joint knob_grip = fixed(knob_shaft.base, knob.underside, same_way: true, offset_a: place(origin: [0, 0, 6.5 mm], z: [0, 0, 1]))
+  joint set_place = fixed(knob.set_seat, set_screw.seat, same_way: true)
+  // Nothing uses the middle one. A plain plate closes it.
+  use cover_plate = part("cover_plate.part")
+  joint cover_plate_place = fixed(back_part.left_bay, cover_plate.base, same_way: true)
+
+  use speaker = part("speaker.part")
+  joint speaker_place = fixed(back_part.speaker_place, speaker.back, same_way: true)
+
+  // The wires. Their ends are as sure as the sockets they go to, so measure those on the real boards.
+  use ribbon = part("ribbon.part")
+  joint ribbon_place = fixed(front_part.base, ribbon.base, same_way: true)
+  use power_left = part("power_left.part")
+  joint power_left_place = fixed(front_part.base, power_left.base, same_way: true)
+  use power_right = part("power_right.part")
+  joint power_right_place = fixed(front_part.base, power_right.base, same_way: true)
+  use sensor_lead = part("sensor_lead.part")
+  joint sensor_lead_place = fixed(front_part.base, sensor_lead.base, same_way: true)
+  use knob_lead = part("knob_lead.part")
+  joint knob_lead_place = fixed(front_part.base, knob_lead.base, same_way: true)
+  use speaker_lead = part("speaker_lead.part")
+  joint speaker_lead_place = fixed(front_part.base, speaker_lead.base, same_way: true)
+  use supply_cable = part("supply_cable.part")
+  joint supply_cable_place = fixed(front_part.base, supply_cable.base, same_way: true)
+
+  // Two feet underneath. Two screws each, and a brass thread in the heel for the monitor mount.
+  use foot_right = part("foot.part")
+  joint foot_right_place = fixed(front_part.base, foot_right.base, same_way: true, offset_a: place(origin: [100 mm, 0, 0], z: [0, 0, 1]))
+  use foot_screws_right = part("screw.part", copies: 2)
+  joint foot_screws_right_place = fixed(foot_right.screw_mouths, foot_screws_right.seat, same_way: true)
+  use heel_insert_right = part("insert.part")
+  joint heel_insert_right_place = fixed(foot_right.lock_mouth, heel_insert_right.seat, same_way: true)
+  use front_cord_right = part("rubber_cord.part")
+  joint front_cord_right_place = fixed(foot_right.cords, front_cord_right.middle, same_way: true)
+  use rear_cord_right = part("rubber_cord.part")
+  joint rear_cord_right_place = fixed(foot_right.rear_cord, rear_cord_right.middle, same_way: true)
+  use foot_left = part("foot.part")
+  joint foot_left_place = fixed(front_part.base, foot_left.base, same_way: true, offset_a: place(origin: [-100 mm, 0, 0], z: [0, 0, 1]))
+  use foot_screws_left = part("screw.part", copies: 2)
+  joint foot_screws_left_place = fixed(foot_left.screw_mouths, foot_screws_left.seat, same_way: true)
+  use heel_insert_left = part("insert.part")
+  joint heel_insert_left_place = fixed(foot_left.lock_mouth, heel_insert_left.seat, same_way: true)
+  use front_cord_left = part("rubber_cord.part")
+  joint front_cord_left_place = fixed(foot_left.cords, front_cord_left.middle, same_way: true)
+  use rear_cord_left = part("rubber_cord.part")
+  joint rear_cord_left_place = fixed(foot_left.rear_cord, rear_cord_left.middle, same_way: true)
+
+  // Threads that are meant to bite
+  fit module_threads_left = threaded(module_screws, led_left)
+  fit module_threads_right = threaded(module_screws, led_right)
+  fit power_threads = threaded(power_screws, display_board)
+  fit back_threads = threaded(back_screws, inserts_front)
+  fit foot_threads_1 = threaded(foot_screws_right, inserts_back)
+  fit foot_threads_2 = threaded(foot_screws_left, inserts_back)
+  fit knob_threads = threaded(knob_screws, inserts_knob)
+  fit set_threads = threaded(set_screw, knob)
+
+  // The frame's springs are pushed in by the recess
+  fit frame_springs = pinched(front_frame, front_part, by: 0.4 mm)
+  check no_collisions(sweep: [])
+}

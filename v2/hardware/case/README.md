@@ -1,7 +1,7 @@
 # The case
 
-An enclosure for the LED desk clock, with two brackets that hold it on a desk. It is
-[not for a monitor yet](../monitor-mounting.md). Everything is 3D printed: the front and the back are one piece
+An enclosure for the LED desk clock, on two feet. The same feet hook into the
+[monitor mount](../mount/). Everything is 3D printed: the front and the back are one piece
 each, and every part has a printed place. No foam tape is used anywhere.
 The white front that softens the lamps comes out with a fingernail, so it is easy to try another.
 Two spaces in the top take plates that slide out, and every screw that opens the case goes
@@ -11,7 +11,7 @@ into brass, so parts can be swapped later.
 ![Swapping the front](front-swap.jpg)
 
 The case is 334 mm wide, 94 mm high and 56 mm deep. On a desk it stands about
-105 mm high with its brackets, and 120 mm with the knob. It weighs about 950 g.
+107 mm high, and 121 mm with the knob. It weighs about 950 g.
 
 **Nobody has built this yet.** Its fit, strength and balance are calculated, not
 tried. Have someone qualified check the design and the wiring before you make it.
@@ -20,7 +20,7 @@ tried. Have someone qualified check the design and the wiring before you make it
 | --- | --- |
 | `*.jpg` | Pictures drawn from the model |
 | `whole-clock.step` | Everything, for CAD software. The front is drawn there without its small walls |
-| `print/` | One STL for each printed part, already lying the right way, and the same parts laid out on three plates (3MF), with the white front apart. `test-pieces-plate-1.3mf` and `test-pieces-plate-2.3mf` hold four pieces to try first. `blank-cover-plate.stl` closes a space in the top that nothing uses |
+| `print/` | One STL for each printed part, already lying the right way, and the same parts laid out on three plates (3MF), with the white front apart. `test-pieces.3mf` holds four pieces to try first |
 | `knob/` | The machined knob: its shape, a printed block that holds it, and the [set-up sheet](knob/README.md) |
 | `source/` | The Partdown files that the shapes come from |
 
@@ -28,11 +28,13 @@ tried. Have someone qualified check the design and the wiring before you make it
 
 ![The parts, pulled apart](exploded.jpg)
 
+*The second foot is partly hidden behind the front.*
+
 The front of the case holds the white front with its thin frame, the LED panels and the electronics. The back carries the knob, the
-light and presence sensors, the speaker and the brackets. Pull out the supply's plug, undo seven screws, and
-the back lifts off, even with the brackets in place. Two small plugs inside, the sensor's and
-the speaker's, then set it free. With the back off, the knob's plate and the presence
-sensor's plate slide out of the top.
+light sensor, the speaker and the feet. Pull out the supply's plug, undo seven screws, and
+the back lifts off, feet and all. Two small plugs inside, the sensor's and
+the speaker's, then set it free. With the back off, the knob's plate and the plain
+plate beside it slide out of the top.
 
 ## What holds what
 
@@ -42,7 +44,6 @@ sensor's plate slide out of the top.
 | Main board | An opening in the front with the board's shape | Its socket on the panel's pins, and two hollow posts on the back that stand over the heads of its two power screws |
 | Light sensor | A shelf with rails, two lips and a springy tongue that clicks up in front of it | The same |
 | Knob board | A plate with four posts, which slides into the right space on top | Four screws into brass threads, close to the shaft, so that a press does not bend the board |
-| Presence sensor | Its black plate, which slides into the middle space on top | A springy strip that clicks in behind it. The front keeps the strip from bending |
 | Both plates | V-shaped grooves in the top | The front, once the case is closed. They cannot lift out |
 | White printed front, 328.2 × 88.2 mm | Its own walls, which sit between the lamps. It lies in a recess of 328.8 × 88.8 mm, on the ledge round the panels | The front frame |
 | Front frame | The same recess | Ten thin springs along its edge, which press on the sides of the recess |
@@ -50,16 +51,19 @@ sensor's plate slide out of the top.
 | Speaker's wires | Three clips along the back | The same |
 | Long pair of power wires | Slots in the front | Four small cable ties or bits of string |
 | Front and back | Ten tongues and pockets | Seven screws from behind, into brass threads |
-| Brackets | Their hooks and screws | Two screws each, from below, into brass threads in thick blocks in the back |
-| Legs | The ears on the brackets | One screw each, into a brass thread |
+| Feet | A flat seat under the back | Two screws each, from below, into brass threads in thick blocks in the back. These threads go in from the inside, so that a pull cannot draw them out |
+| Rubber under the feet | Two grooves in each foot | 3 mm rubber cord, 22 mm long, pressed in without glue |
 | Supply's plug | An opening in the left end | The board's own USB-C port. A hard tug pulls it out and leaves the clock where it is |
 
-All 23 of these screws are M3 × 12 mm with a pan head. The six for the panels go into the panels' own
-threads, and the other seventeen into brass. The board's two power screws come with the board.
+All 21 of these screws are M3 × 12 mm with a pan head. The six for the panels go into the panels' own
+threads, and the other fifteen into brass. The board's two power screws come with the board.
 
 The brass threads are M3, 4 mm long and 4.2 mm across, melted in with a soldering iron. Their holes are drawn at
 3.9 mm. If the maker of yours gives another size, set `insert_d` in `front_tray` first. Try
 one in the test piece.
+
+One of the panels' screws can be seen through a single round hole in the back. On a monitor, a metal post takes its place and holds the
+[safety cord](../mount/#how-it-holds).
 
 Each panel has more threads than are used here. One of the left panel's corners is under the main
 board, so that panel is held at three others.
@@ -85,7 +89,6 @@ panels are driven. Check it on the table with one panel before you close the cas
 | Power, board to right panel | 35 cm |
 | Four thin wires, board to light sensor | 10 cm on each side of a plug and socket, so that the back can be laid down |
 | Light sensor to knob board | 30 cm, ready-made with a small plug at both ends |
-| Knob board to presence sensor | 10 to 15 cm: the sensor's own cable joined to half of the short one that comes with the knob board. The two plugs have their wires in a different order, so go by the names: plus, minus, C to clock, D to data |
 | Speaker to board | 25 cm. Its own lead may be shorter, then lengthen it |
 
 The board has no screw terminals. The two threaded nuts near its edge are its plus
@@ -105,18 +108,17 @@ Where the input sits on the panel is still a guess, and the board follows it.
 
 ## Print
 
-About 350 g of PETG, 0.2 mm layers, no supports. The front and the back are 334 mm
+About 400 g of PETG, 0.2 mm layers, no supports. The front and the back are 334 mm
 long, so they lie at 45 degrees, where each takes 298 × 298 mm. They are laid out for a
 Bambu Lab H3C (330 × 320 mm); a smaller bed will not take them. Keep them at 45
 degrees in the slicer, and add a 5 mm brim, since such long parts can lift at the corners.
 
 | Plate | Holds |
 | --- | --- |
-| `test-pieces-plate-1.3mf` | The long strip: the lower edge of the front over its full width. Also as `full-width-strip.stl` |
-| `test-pieces-plate-2.3mf` | Three pieces cut from the real front, the real back and the space for the knob. All four together take about 125 g |
-| `clock-parts-plate-1.3mf` | The front of the case, one leg and one bracket |
-| `clock-parts-plate-2.3mf` | The back, one leg, the presence sensor's plate and two washers |
-| `clock-parts-plate-3.3mf` | The front frame, the knob's plate, one bracket and four washers |
+| `test-pieces.3mf` | Four pieces, about 130 g: the lower edge of the front over its full width (also as `full-width-strip.stl`), and three cut from the real front, the real back and the space for the knob |
+| `clock-parts-plate-1.3mf` | The front of the case, one foot and three washers |
+| `clock-parts-plate-2.3mf` | The back, one foot and three washers |
+| `clock-parts-plate-3.3mf` | The front frame, the knob's plate and the plain cover plate |
 | `soft-tiles.stl` | **Print this first for the look:** six small white fronts to hold on a lit panel, about 18 g |
 | `grid-strip.stl` | The white front's walls over the full width, but only 8 lamps high, about 7 g |
 | `front-soft.stl` | The white front, about 31 g |
@@ -138,15 +140,13 @@ The 3MF plates carry the walls and infill of each part. With the STL files, set 
 yourself:
 
 - front and back, flat on their backs: 3 walls, 15%
-- brackets, lying on their sides as the files have them: 4 walls, 60%
-- legs, on their sides: 4 walls, solid. Without that they are too weak round the brass thread
-- knob's plate, lying on its top face: 4 walls, 30%
-- presence sensor's plate, lying on the front of its hood: 3 walls, 30%
+- feet, lying on their sides as the file has them: 6 walls, solid. Anything less is too weak
+- knob's plate and cover plate, lying on their top faces: 4 walls, 30%
 - washers and front frame: solid
 - white front, soft tiles and strip: 1 wall, solid
 
-Print the front of the case, the front frame and the presence sensor's plate in black, and the front in white. The back can be any
-color, and the knob's plate looks best in the same one.
+Print the front of the case, the front frame and the feet in black, and the front in white. The back can be any
+color, and the two plates on top look best in the same one.
 
 ### The white front
 
@@ -223,7 +223,6 @@ Each is a size at the top of the file named here, in `source/`.
 | Knob board: height of the round part's body above the board, and its collar | `knob_plate`: `body_h`, `collar` | 7 mm and 9 mm, a guess |
 | Knob board: length of the bare shaft, and of its flat side | `shaft`, `knob` | 15 mm and 7 mm, read from the maker's drawing |
 | Knob board: where its two sockets sit | `knob_board` | at the two short ends, from photos |
-| Presence sensor board | `eye_plate`: `board_w`, `board_h`, `board_t` | 22 × 30 × 1.6 mm. The thickness is a guess |
 | Brass threads | `front_tray`: `insert_d`, `insert_l` | 3.9 mm hole for a 4.2 mm thread, 4 mm long |
 | Speaker | `back_tub`: `spk_w`, `spk_h`, `spk_d` | 40 × 20 × 6 mm, a guess |
 
@@ -234,17 +233,17 @@ Waveshare links a drawing of its panel from
 
 1. Run everything on the table first, with no case: follow the
    [table test](../../docs/table-test/table-test.md).
-2. Melt in the seventeen brass threads: seven in the front, four under the back, one in each leg and four
-   in the knob's plate. Set the iron to about 230 °C, let its weight do the work, and stop when
+2. Melt in the seventeen brass threads: seven in the front, four in the back's thick blocks (from the inside), one in the heel of each foot
+   and four in the knob's plate. Set the iron to about 230 °C, let its weight do the work, and stop when
    the brass is level. Work in fresh air.
 3. Slide the light sensor onto its shelf until the tongue clicks. Press the speaker
    into its frame until both hooks snap, and lay its wires in their clips.
 4. Pull the white knob off the knob board. Screw the board under its plate, shaft up. Push the metal
    knob on, 1.5 mm clear of the plate, and tighten its set screw on the flat of the shaft.
-5. Slide the presence sensor up into its plate until the strip clicks, chips to the front.
-6. Slide both plates into the top, the knob to the right as seen from the front. Plug in the two cables and
-   press them into the clips.
-7. Screw the two brackets onto the back from below.
+5. Slide both plates into the top, the knob to the right as seen from the front and the plain one in the middle. Plug in the cable and
+   press it into the clips.
+6. Cut four pieces of rubber cord, 22 mm long, and press them into the grooves under the feet.
+7. Screw the two feet onto the back from below, two screws each, the long noses to the front.
 8. Lay in the two panels, input side to the left as seen from the front. Screw them on
    from behind, with a printed washer under each head. The screws must not reach the
    bottom of the holes in the panels: print a thicker washer if they do.
@@ -256,8 +255,7 @@ Waveshare links a drawing of its panel from
     not close by hand, stop and look.
 12. Once everything works, lay the white front in, walls inward, and slide it until they sit between the lamps. Do not
     force it. Press the black frame in over it, evenly all round, until it touches the front.
-13. Stick rubber under the brackets, and screw on the legs.
-14. Put the supply's plug in at the left end.
+13. Put the supply's plug in at the left end.
 
 Two air slots near the left end are a little wider at the top. A thin wooden stick
 reaches the board's **BOOT** and **RESET** buttons through them. BOOT works like the knob's push:
@@ -270,37 +268,37 @@ step (private until shared). `source/build_it.tab.txt` has the full text.
 
 The white front comes out from the outside: see [swap it](#the-white-front). For everything else, open the case.
 
-Undo the seven screws, pull the two small plugs apart, and lay the back down. The plate for the knob or the
-presence sensor slides out towards the front. To put something new on top, start from `cover_plate` in
+Undo the seven screws, pull the two small plugs apart, and lay the back down. The plate for the knob and the
+plain plate slide out towards the front. To put something new on top, start from `cover_plate` in
 `source/`: it is the plain plate, 43.8 mm wide with a V down each side. A new sensor plugs into
 the free end of the chain. Check first that its address is not taken: see
 [the list](../README.md#wiring).
 
 ## On a desk
 
-Swing both legs back until their feet touch the desk, and tighten their screws.
-The clock leans back 5 degrees. A forward pull of about 150 g at the top could tip
-it over, so keep it out of reach of small children. With no room behind, fold the legs up against the
-back; it is then easier to push over from the front.
+It stands on its two feet and leans back 5 degrees. By calculation a steady forward pull of about 3 newtons, 310 g, at the top edge tips it
+over, twice as much as before the feet were changed. From the front it takes about 5.7 newtons. Keep it out of reach of small children.
 
 ## On a monitor
 
-**Not yet.** The brackets hook over a monitor's top edge, but nothing there keeps the clock from tipping forward: about 100 g of pull is
-enough. Only tape could have held it, and that is out. Keep the clock on the desk until
-[a mount that screws to the back of the monitor](../monitor-mounting.md) is drawn.
+Use the [monitor mount](../mount/), a print of its own. The feet stay on, and the whole change takes three screws. Let the clock prove
+itself on the desk first. The feet alone do not hold it on a monitor.
 
 ## What was calculated
 
-Rough estimates by the CAD tool, with printed layers counted as weaker. The second number is the margin aimed for.
+Rough estimates by the CAD tool, with printed layers counted as weaker. The second number is the margin aimed for. 10 newtons are about the
+weight of 1 kg.
 
 | Load | Margin | Aim |
 | --- | --- | --- |
-| A leg pushed against the monitor with 1 kg for a week | 3.3 | 3 |
-| The hooks over the monitor's edge | 6.6 | 3 |
-| A hand pressing on the closed case with 5 kg | 3.0 | 2 |
-| Pulling the case up by its brackets | 4.6 | 2 |
-| 5 kg pressed on the knob, felt by the back | 2.4 | 2 |
-| 5 kg pressed on the knob, felt by its plate | 7.6 | 2 |
+| 50 newtons on a foot's nose and heel, for an hour | 2.7 | 2.5 |
+| A hand pressing on the closed case with 50 newtons | 2.6 | 2 |
+| Pulling the case up by its feet | 4.4 | 2 |
+| 50 newtons pressed on the knob, felt by the back | 2.6 | 2 |
+| 50 newtons pressed on the knob, felt by its plate | 7.6 | 2 |
+| On the monitor mount, the clock pushed back with 40 newtons at its top | 2.2 | 2 |
+
+The last one is close. With layers that stick badly it falls to 0.8, and the back would break. Dry the filament first.
 
 ## The first two hours
 

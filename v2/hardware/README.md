@@ -1,7 +1,7 @@
 # The object
 
-A 3D printed case, 334 mm wide, 94 mm high and 56 mm deep, with one power cable. It stands on a desk. A way to put it on a monitor is
-[still being worked out](monitor-mounting.md).
+A 3D printed case, 334 mm wide, 94 mm high and 56 mm deep, with one power cable. It stands on a desk on two feet, and the
+same two feet hook into a printed [monitor mount](mount/).
 
 ![The finished clock, drawn from the model](case/front.jpg)
 
@@ -22,22 +22,21 @@ that opens or plugs in can be changed later: see [Made to be changed](#made-to-b
 | 2 × [Waveshare RGB-Matrix-P2.5-64x32](https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm), Standard | The lamps: 160 × 80 mm each, side by side. Each comes with its ribbon cable and power lead | with the next line |
 | [Waveshare ESP32-S3-RGB-Matrix](https://www.waveshare.com/esp32-s3-rgb-matrix.htm) | The controller. It also has a clock chip, a temperature and humidity sensor, and comes with a speaker. **No battery is included**: its maker lists only a plug for one. The clock gets the time over Wi-Fi, so it does not need one | $92.13 for all three at Amazon |
 | [Arduino Modulino Knob](https://store-usa.arduino.cc/products/modulino-knob), ABX00107 | Turn, press, hold. It has a 15 mm metal shaft for the [machined knob](case/knob/), four screw holes and two small sockets, so nothing has to be soldered to it | $8.00 at Amazon |
-| [DFRobot SEN0610](https://www.dfrobot.com/product-2795.html) | Presence sensor: a small radar with no camera | $12.90 at DFRobot, $16.28 at [RobotShop](https://www.robotshop.com/products/dfrobot-gravity-c4001-24ghz-mmwave-human-presence-detection-sensor-12m-i2c-uart) |
 | 50 brass threads, M3 × 4 mm, 4.2 mm outside: Adafruit 4255 at [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4255/10244656), sold out at Adafruit itself | 17 are melted into the plastic, so that screws can come out and go back. Others of the same size fit too | $5.95 |
 | Cable with the small four-pin plug at both ends (sold as STEMMA QT or Qwiic), [30 cm](https://www.adafruit.com/product/5384) | Light sensor to knob | $1.25 |
-| 2 × [20 pan head screws, M3 × 12 mm](https://homedepot.com/p/Hillman-M3-0-5-x-12-mm-Phillips-Pan-Head-Machine-Screws-20-Pack-45292/204795015) | The case takes 23, all the same | $9.06 |
-| 350 g of PETG, black and white | The case and its front. Counted by weight, from [$22.99 a kilogram](https://shop3duniverse.com/products/bambu-lab-petg-basic-1-75mm-1kg) | $8.10 |
+| 2 × [20 pan head screws, M3 × 12 mm](https://homedepot.com/p/Hillman-M3-0-5-x-12-mm-Phillips-Pan-Head-Machine-Screws-20-Pack-45292/204795015) | The case takes 21, all the same. The monitor mount takes two more | $9.06 |
+| 400 g of PETG, black and white | The case and its front. Counted by weight, from [$22.99 a kilogram](https://shop3duniverse.com/products/bambu-lab-petg-basic-1-75mm-1kg) | $9.20 |
 | One M3 × 5 mm set screw and an M3 tap | The machined knob | not priced |
+| Rubber cord, 3 mm round, 10 cm | Snaps into the grooves under the feet | not priced |
 
-That is about **$141**, before shipping from the small shops and before whole spools of plastic.
+That is about **$126**, before shipping from the small shops and before whole spools of plastic.
 
 Already there: [Adafruit 4162](https://www.adafruit.com/product/4162), the light sensor
 (VEML7700), a 5 V, 3 A USB-C supply, and the metal for the knob. Out of a drawer: thin wire,
-four M3 ring terminals if the panels' leads have none, four cable ties or bits of string, and
-strips of rubber for under the brackets. For the table test also a small USB-C power meter that shows amperes.
+four M3 ring terminals if the panels' leads have none, and four cable ties or bits of string. For the table test also a small USB-C power meter that shows amperes.
 
-The sum leaves out sales tax, shipping, whole spools, the set screw and tap, the power meter, and whatever comes out of
-the monitor mounting. Keep $30 to $50 aside for those.
+The sum leaves out sales tax, shipping, whole spools, the set screw and tap, the rubber, the power meter, and the
+[monitor mount](mount/#what-to-buy), which takes about 520 g more plastic and a handful of screws. Keep $30 to $50 aside for those.
 
 **The front is printed, so no acrylic is needed.** It is one white piece with a low wall round every lamp, in the manner of
 a white 16 × 16 clock on MakerWorld, and a thin black frame holds it without tape or screws. Any other front swaps in the same
@@ -50,14 +49,18 @@ A dark printed front is there too, for a clock that looks black when it is off.
 piece cannot be returned.
 
 **Without a part.** The firmware looks for each part when it starts and carries on without
-the ones that are missing. Everything runs without the knob, the white front and the presence sensor.
+the ones that are missing. Everything runs without the knob and the white front.
+
+**No presence sensor.** It left the design on 1 January 2027. The clock no longer greets you or reads its note when you come back, and it does not
+brighten at night when you walk up. A press on the shore still reads the note. The software still knows the DFRobot SEN0610, so one could
+be added later.
 
 ## Made to be changed
 
 - **Two spaces in the top**, each 44 mm wide between its grooves, take a plate that slides in from the
-  front edge. One holds the knob and the other holds the presence sensor. A plate that you draw yourself
-  can hold something else, and `blank-cover-plate.stl` closes a space that is not used. The
-  front locks both plates in.
+  front edge. The right one holds the knob. The middle one is empty, and a plain plate closes it (`cover-plate.stl`).
+  A plate that you draw yourself can hold something else. The front locks both plates in.
+- **Desk or monitor:** the same two feet do both. Two screws and the end of the safety cord come off to change over.
 - **Brass threads** take every screw that opens the case, so it can be opened many times.
 - **One small plug system.** The knob board has two sockets, one in and one out. A later sensor
   joins the end of the chain, if its address is free. All of them share 3.3 V.
@@ -92,7 +95,7 @@ next to the supply's plug. The firmware turns the picture round
 (`DRIFT_PANEL_INPUT_ON_LEFT`, on by default). Turn it off if you stand the panels the
 other way.
 
-Light sensor, knob and presence sensor share four wires, one after the other:
+The light sensor and the knob share four wires, one after the other:
 
 | Wire | On the Waveshare board | On the Matrix Portal S3 |
 | --- | --- | --- |
@@ -108,15 +111,12 @@ The [case notes](case/README.md#the-wires) have the lengths and pictures.
 [the maker's circuit diagram](https://github.com/waveshareteam/ESP32-S3-RGB-Matrix/tree/main/hardware/schematics).
 The pads of GPIO 47 and 48 themselves run at 1.8 V and must not be touched.
 
-From the light sensor on, ready-made cables with the small plug go to the knob. The presence
-sensor has a larger plug with its wires in another order: plus, minus, C, D. Join its own cable to half of the
-short cable that comes with the Arduino knob: plus to plus, minus to minus, **C to clock and D to data**.
-Go by the names, not the colors, and check with a meter before you plug it in.
+From the light sensor on, a ready-made cable with the small plug goes to the knob.
 
 ⚠ The board's own four-pin plug looks like Adafruit's but has its wires in the
 opposite order. Never join the two with a ready-made cable.
 
-Addresses, none of which clash: light 0x10, sound 0x18, presence 0x2A, the Arduino knob
+Addresses, none of which clash: light 0x10, sound 0x18, the Arduino knob
 0x3A or 0x3B, microphones 0x40, clock 0x51, motion 0x6B, climate 0x70.
 
 ## Power
@@ -146,8 +146,6 @@ whenever the clock is plugged in, so keep loose wires and tools away from them.
 
 ## Where things may sit
 
-- **Presence sensor:** in the black hood on top, looking forward over the panels. Metal blocks
-  it, so it cannot sit behind them. ⚠ How well it sees through 1.2 mm of plastic is not tried.
 - **Light sensor:** under a small hole in the top, not behind a dark front.
 - **Controller:** keep its antenna out from behind the panels where possible.
   Its module is rated for air up to 65 °C, so the case needs openings below and
@@ -170,6 +168,7 @@ whenever the clock is plugged in, so keep loose wires and tools away from them.
    white, so the reading is not what full white draws. The panels should read 2.0 A or less. If they
    draw more, raise `DRIFT_PANEL_WHITE_MA` by the same ratio: at 2.5 A, from 8,000 to 10,000. If they draw
    less, leave it alone. The build refuses anything under 5,000, the two panels' own rating.
-3. Add the light sensor, the knob and the presence sensor, one at a time.
+3. Add the light sensor and the knob, one at a time.
 4. Measure the panels and the knob board, set the sizes in the case, and only then print.
-5. **Desk first.** The monitor comes after the clock has proved itself on the desk.
+5. **Desk first.** The monitor comes after the clock has proved itself on the desk, and after the
+   [test with a bag of sugar](mount/#test-it-before-you-trust-it).

@@ -1,0 +1,16 @@
+partdown 3
+part "Metal sleeve" {
+  // Stands between the monitor and the washer, so that the screw presses on metal. The mast only hangs on it.
+  // why: plastic under a tight screw gives way slowly, and the screw comes loose. Metal doesn't.
+  bought
+  designation "Spacer for M4, {od:mm} mm outside, {long:mm} mm long, aluminum"
+  material "6061-T6"
+  color "#c9ccd0"
+  // rough: longer if the holes sit in a dent in the monitor's back
+  param long = 8 mm in 8..40 mm "Length"
+  param od = 8 mm in 7..10 mm "Outside"
+  sketch plan on xy { ring = circle(d: od) - circle(d: 4.3 mm) }
+  ring = extrude(plan, long)
+  frame start = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

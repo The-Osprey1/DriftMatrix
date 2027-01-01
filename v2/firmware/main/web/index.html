@@ -403,7 +403,8 @@ function show(state) {
  $('dive').textContent = $('hold').textContent = diving ? 'Come up now' : 'Focus dive';
  if (!diving) $('dive').textContent = 'Start the dive';
  const add = (name, words) => words && rows.push(make('div', {}, make('dt', {textContent: name}), make('dd', {textContent: words})));
- const senses = on => Object.keys(SENSES).filter(s => state.senses?.[s] === on).map(s => SENSES[s]).join(', ');
+ // The design has no presence sensor, so one that is missing is no fault
+ const senses = on => Object.keys(SENSES).filter(s => state.senses?.[s] === on && (on || s !== 'presence')).map(s => SENSES[s]).join(', ');
  add('Wi-Fi', signal && (signal >= -60 ? 'Strong' : signal >= -70 ? 'Good' : signal >= -80 ? 'Weak, but working' : 'Very weak. Move the display or the router closer.'));
  for (const [name, f] of Object.entries(state.feeds || {})) add(FEEDS[name] || name, f.error ? `Still trying: ${f.error}` : f.age == null ? 'Not yet' : `Checked ${span(f.age)} ago`);
  add('Room', room.temp != null && `${Math.round(room.temp)}°` + (room.humidity != null ? `, ${Math.round(room.humidity)}% humidity` : ''));

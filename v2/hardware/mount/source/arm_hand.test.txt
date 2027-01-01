@@ -1,0 +1,76 @@
+{
+ "title": "Arm, a hand leans on it",
+ "format": "5.163",
+ "target": 2.5,
+ "maxDeflection": "3 mm",
+ "body": "right_arm",
+ "inputs": [
+  "right_arm.floor",
+  "right_arm.wall",
+  "right_arm.flange",
+  "right_arm.reach",
+  "clock.foot_right.width",
+  "clock.foot_right.nose",
+  "clock.foot_right.heel"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d1ymkumz2166136261;axis=z;parts=0e734,2,1 2hyzw,1,0 4iv5w,6,0 50ba1,1,0 87kg4,1,1 97019,1,1 9cv73,1,0 bnryu,5,0 cie9w,2,1 czyni,33,7 e1mm9,1,0 ey1ki,4,0 f6h1g,1,0 fnqmr,1,0 i5k1j,1,1 itcjr,1,0 izweb,4,2 j5mpc,1,1 jm7ji,1,0 kbgw5,1,0 kp6z4,5,0 nkvge,1,0 ojlhd,1,0 oocf5,1,1 qo38y,1,0 qusya,1,0 r4li1,1,0 rvaqr,1,0 u03b7,1,0 v43g3,1,1 v46oo,1,0 wg9s1,1,0 wi3sj,25,7 x5hev,1,0 xjvis,1,0 yzpqx,1,0;0e734:contact=-20,13.5,-20,13.5 -20.5,110.6,5.8,23.3 -146,-39,-40,-39;87kg4:contact=-20,13.5,-20,13.5 -20.5,110.6,-20.5,110.6 -146,-39,-146,-72.5;97019:contact=-20,13.5,-20,13.5 -20.5,110.6,1.5,4 -146,-39,-44.8,-39;cie9w:contact=-20,13.5,-12,12 -20.5,110.6,-16,105 -146,-39,-60.7,-39;czyni:contact=-20,13.5,-10.3,-10.3,-2.8,-2.8,-2.8,4.7,4.7,-4.7,-4.7,2.8,2.8,2.8,10.3,10.3 -20.5,110.6,30.2,36.4,36.4,36.4,36.4,44.2,98.6,35.8,49.8,58,58,58,58,110.6 -146,-39,-138.8,-138.8,-98.8,-98.8,-54.1,-54.1,-47.8,-133.2,-133.2,-93.2,-93.2,-42.2,-40.5,-40.5;i5k1j:contact=-20,13.5,-20,13.5 -20.5,110.6,31,63 -146,-39,-146,-78;izweb:contact=-20,13.5,-11,-11,11,11 -20.5,110.6,-8.5,95.5,-5.5,98.5 -146,-39,-60.6,-51.5,-57.6,-48.5;j5mpc:contact=-20,13.5,-20,13.5 -20.5,110.6,0,24.3 -146,-39,-47,-39;oocf5:contact=-20,13.5,-20,13.5 -20.5,110.6,21.3,56.7 -146,-39,-49,-39;v43g3:contact=-20,13.5,-20,13.5 -20.5,110.6,4,4.8 -146,-39,-44.1,-39;wi3sj:contact=-20,13.5,-9.5,-9.5,-1.9,-1.9,-1.9,5.5,5.5,-5.6,-5.6,2,2,2,9.4,9.4 -20.5,110.6,31.1,45.1,54,54,54,54,101,34.9,48.9,58,58,58,58,105 -146,-39,-137.9,-137.9,-97.9,-97.9,-46.9,-44.5,-44.5,-134.1,-134.1,-94.1,-94.1,-43.1,-40.5,-40.5;87kg4:material=ABS;i5k1j:material=PETG;czyni:material=304 stainless;wi3sj:material=360 brass;right_arm.floor @ right_arm.floor:mm1:8 @ right_arm.floor=8;right_arm.wall @ right_arm.wall:mm1:7 @ right_arm.wall=7;right_arm.flange @ right_arm.flange:mm1:15 @ right_arm.flange=15;right_arm.reach @ right_arm.reach:mm1:31 @ right_arm.reach=31;clock.foot_right.width @ clock.foot_right.width:mm1:24 @ clock.foot_right.width=24;clock.foot_right.nose @ clock.foot_right.nose:mm1:16 @ clock.foot_right.nose=16;clock.foot_right.heel @ clock.foot_right.heel:mm1:105 @ clock.foot_right.heel=105;cie9w:layout=5810,100,-100,44.5,-49.3,33.5,131.1,107;izweb:layout=264,112.8,-100,45,-54.6,33.5,131.1,107;#=11tfci2",
+  "touches": "0=1;0:87kg4=1;0:i5k1j=1;0:czyni=1;0:wi3sj=1;1=1;1:87kg4=1;1:i5k1j=1;1:czyni=1;1:wi3sj=1;2=1;2:87kg4=1;2:i5k1j=1;2:czyni=1;2:wi3sj=1;3=1;3:87kg4=1;3:i5k1j=1;3:czyni=1;3:wi3sj=1;4=0.91;4:87kg4=0.91;4:i5k1j=0.84;5=1;5:cie9w=1;5:izweb=1",
+  "strength": "formed=",
+  "answer": "source=d1ymkumz2166136261;axis=z;solid=3168419;strength=1996010810;up=[0,0,1];asked=1332949179;seconds=14",
+  "edges": "629qaf=x 0~0 -11~13.5 near min:-11 max:13.5,y -7~-7 -16.7~105.6 near min0:-11 max:105.6,z -60.61~-60.61 -61.46~-50.76 near min:-61.46 min1:-53.6|shelf flat [0,1,0] from [-13,-11,-55.11] to [13.5,-11,-50] 0t7z-fyrk-61-1q8a-b1ug-@7ohg|shelf flat [0,0.09,-1] from [-11,-16.7,-53.6] to [13.5,-11,-53.1] 0t7z-10xk-100-1r82-@td0r"
+ },
+ "partBox": [
+  [-20,-20.5,-146],
+  [13.5,110.6,-39]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": "3600 s",
+ "temperature": "40 °C",
+ "clamps": [
+  {
+   "name": "Screw 1",
+   "faces": [
+    "insert_bores hole [0,1,0] from [5.55,53.5,-97.95] to [9.45,58,-94.05] 0t7z-nsam-314-tghf-2f9r-@uf3s"
+   ]
+  },
+  {
+   "name": "Screw 2",
+   "faces": [
+    "insert_bores hole [0,1,0] from [-9.45,53.5,-97.95] to [-5.55,58,-94.05] 0t7z-c520-314-52ko-81q8-@4um7"
+   ]
+  },
+  {
+   "name": "Screw 3",
+   "faces": [
+    "insert_bores hole [0,1,0] from [5.55,53.5,-137.95] to [9.45,58,-134.05] 0t7z-em1k-314-81q8-52ko-@vyhq"
+   ]
+  },
+  {
+   "name": "Screw 4",
+   "faces": [
+    "insert_bores hole [0,1,0] from [-9.45,53.5,-137.95] to [-5.55,58,-134.05] 0t7z-lbb2-314-2f9r-tghf-@ckcd"
+   ]
+  },
+  {
+   "name": "Mast",
+   "faces": [
+    "side flat [0,-1,0] from [-20,43,-146] to [13.5,43,-64.24] 0t7z-9ak9-99-695m-2yf3-@sr8z"
+   ],
+   "rests": true
+  }
+ ],
+ "forces": [
+  {
+   "name": "Front of the foot",
+   "faces": [
+    "shelf flat [0,-0.09,1] from [-11,-16.7,-61.46] to [13.5,105.6,-50.76] 0t7z-lpm3-100-@y5u1"
+   ],
+   "spot": [0,"-7 mm","-60.61 mm"],
+   "force": [0,0,"-50 N"],
+   "supports": false
+  }
+ ]
+}

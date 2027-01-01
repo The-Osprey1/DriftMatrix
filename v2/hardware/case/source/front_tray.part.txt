@@ -61,7 +61,7 @@ part "Front" {
   let lug_z = board_t - 3.45 mm
   let usb_y = board_back + 1.6 mm
   let usb_z = header_up + [-0.6 mm, 12.3 mm][port]
-  // Where the brackets' heels touch the desk, seen from the case
+  // Where the feet's heels touch the desk, seen from the case
   let heel_y = 80 mm
   let heel_z = -case_z - 6 mm
   // rough: where the modules' M3 threads are, on Adafruit's module. The slots leave 3 to 5 mm each way for others.
@@ -93,7 +93,7 @@ part "Front" {
   param insert_d = 3.9 mm in 3.8..4.4 mm "Holes for the brass threads. Take the size that their maker gives"
   param insert_l = 4 mm in 3..5 mm "Brass threads, length"
   param through = 3.3 mm in 3.2..3.6 mm "Room for a screw's end behind the brass"
-  // The lower ones sit next to the brackets, which carry the clock
+  // The lower ones sit next to the feet, which carry the clock
   let close_x = [156 mm, 52 mm, -52 mm, -156 mm]
   let close_low = [129 mm, 0 mm, -129 mm]
   let close_z = case_z - 4.1 mm
@@ -153,6 +153,9 @@ part "Front" {
   frame left_module = place(origin: [-screen_w / 4 - 0.15 mm, module_front, 0], z: [0, 1, 0], x: [1, 0, 0])
   frame right_module = place(origin: [screen_w / 4 + 0.15 mm, module_front, 0], z: [0, 1, 0], x: [1, 0, 0])
 // Three screws hold each module. The other slots stay open, in case a module has its threads elsewhere.
+  frame panel_screw_places = place(tray.end, at: [[hole_x[0], 0, hole_z], [hole_x[0], 0, -hole_z], [-hole_x[1], 0, hole_z], [-hole_x[1], 0, -hole_z], [-hole_x[0], 0, -hole_z]])
+  // This one can make way for the post of the safety cord
+  frame cord_slot = place(tray.end, at: [[hole_x[1], 0, hole_z]])
   frame panel_slots = place(tray.end, at: [[hole_x[0], 0, hole_z], [hole_x[0], 0, -hole_z], [hole_x[1], 0, hole_z], [-hole_x[1], 0, hole_z], [-hole_x[1], 0, -hole_z], [-hole_x[0], 0, -hole_z]])
   frame closing_mouths = place(tray.end, at: closing)
   frame desk = place(origin: [0, heel_y, heel_z], z: [0, -sin(lean), cos(lean)], x: [1, 0, 0])

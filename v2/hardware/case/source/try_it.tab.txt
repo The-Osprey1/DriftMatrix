@@ -1,22 +1,16 @@
 {
  "title": "Try it",
- "about": "On a desk, then on top of a monitor",
+ "about": "Bump it, pull it and press its knob, on a desk",
  "show": "world",
- "format": "4.161",
+ "format": "4.163",
  "physics": 8,
  "result": "simulated",
  "place": "desk",
  "scaleProp": false,
  "design": {
   "hollow": [
-   "bracket_right",
-   "bracket_left",
-   "lip_pad_right",
-   "lip_pad_left",
-   "leg_right",
-   "leg_left",
-   "rubber_right",
-   "rubber_left"
+   "foot_right",
+   "foot_left"
   ]
  },
  "props": {
@@ -9956,15 +9950,7 @@
  "scenes": [
   {
    "title": "On a desk",
-   "duration": "5 s",
-   "joints": {
-    "leg_right_turn": {
-     "friction": "0.6 N\u00b7m"
-    },
-    "leg_left_turn": {
-     "friction": "0.6 N\u00b7m"
-    }
-   },
+   "duration": "9 s",
    "expect": [
     "design stays upright"
    ],
@@ -9993,7 +9979,7 @@
    },
    "steps": [
     {
-     "t": "3 s",
+     "t": "2 s",
      "for": "0.3 s",
      "push": [
       "design",
@@ -10006,159 +9992,39 @@
       "6 N",
       0
      ],
-     "button": "Bump it"
-    }
-   ]
-  },
-  {
-   "title": "On a monitor",
-   "duration": "6 s",
-   "joints": {
-    "leg_right_turn": {
-     "friction": "0.6 N\u00b7m",
-     "start": "11.0 deg",
-     "sound": "plain"
+     "button": "Bump it from the front"
     },
-    "leg_left_turn": {
-     "friction": "0.6 N\u00b7m",
-     "start": "11.0 deg",
-     "sound": "plain"
-    }
-   },
-   "design": {
-    "at": [
-     0,
-     "54.50 mm",
-     "470.15 mm"
-    ],
-    "turn": [
-     "5 deg",
-     0,
-     0
-    ]
-   },
-   "expect": [
-    "design stays upright",
-    "monitor stays upright"
-   ],
-   "props": {
-    "monitor": {
-     "material": "ABS",
-     "mass": "6.5 kg",
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "shapes": [
-      {
-       "box": [
-        "614 mm",
-        "35 mm",
-        "366 mm"
-       ],
-       "round": "4 mm",
-       "at": [
-        0,
-        "-2.5 mm",
-        "287.0 mm"
-       ],
-       "color": "#1d1e21"
-      },
-      {
-       "box": [
-        "598 mm",
-        "0.6 mm",
-        "340 mm"
-       ],
-       "at": [
-        0,
-        "-20.4 mm",
-        "289.0 mm"
-       ],
-       "color": "#1c3a4a",
-       "finish": "gloss",
-       "ghost": true
-      },
-      {
-       "box": [
-        "70 mm",
-        "24 mm",
-        "330 mm"
-       ],
-       "at": [
-        0,
-        "52 mm",
-        "175 mm"
-       ],
-       "color": "#1d1e21"
-      },
-      {
-       "box": [
-        "90 mm",
-        "60 mm",
-        "90 mm"
-       ],
-       "at": [
-        0,
-        "30 mm",
-        "290 mm"
-       ],
-       "color": "#1d1e21"
-      },
-      {
-       "box": [
-        "260 mm",
-        "210 mm",
-        "12 mm"
-       ],
-       "round": "4 mm",
-       "at": [
-        0,
-        "30 mm",
-        "6 mm"
-       ],
-       "color": "#1d1e21"
-      }
-     ]
-    },
-    "keyboard": {
-     "model": "keyboard",
-     "at": [
-      0,
-      "-260 mm",
-      0
-     ]
-    }
-   },
-   "camera": {
-    "from": [
-     "24 deg",
-     "9 deg"
-    ],
-    "at": [
-     0,
-     0,
-     "400 mm"
-    ],
-    "span": "900 mm"
-   },
-   "steps": [
     {
-     "t": "3 s",
+     "t": "4.5 s",
      "for": "0.3 s",
      "push": [
-      "monitor",
+      "design",
       0,
-      "-20 mm",
-      "420 mm"
+      "-15 mm",
+      "100 mm"
      ],
      "force": [
       0,
-      "12 N",
+      "-2 N",
       0
      ],
-     "button": "Bump the monitor"
+     "button": "Nudge it from behind"
+    },
+    {
+     "t": "7 s",
+     "for": "0.5 s",
+     "push": [
+      "design",
+      "108 mm",
+      "-35 mm",
+      "118 mm"
+     ],
+     "force": [
+      0,
+      0,
+      "-20 N"
+     ],
+     "button": "Press the knob hard"
     }
    ]
   }

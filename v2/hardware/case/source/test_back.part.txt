@@ -6,7 +6,7 @@ part "Test piece, back" {
   color "#e9e2d2"
   made by print(walls: 3, infill: 15)
   whole = import("back_tub.part")
-  rest = cut(above: yz(-97 mm))
+  rest = cut(above: yz(-92 mm))
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(origin: [-132 mm, f.panel_seat + 2.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
 }

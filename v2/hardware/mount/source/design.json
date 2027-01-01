@@ -1,0 +1,17 @@
+{
+ "v": 1,
+ "title": "DriftMatrix V2 monitor mount",
+ "units": "metric",
+ "couldInjure": true,
+ "risks": [],
+ "suggest": [
+  {
+   "title": "Simulate shaking",
+   "about": "Typing and bumps on the desk"
+  },
+  {
+   "title": "Simulate sinking",
+   "about": "Estimate how far your stand sinks"
+  }
+ ]
+}

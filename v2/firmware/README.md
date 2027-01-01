@@ -68,7 +68,7 @@ Held while the power comes on, that button makes the board wait for new software
 | `main/feeds.cpp` | Weather, air, warnings, earthquakes and tides |
 | `main/web.cpp`, `main/web/index.html` | The requests in `../docs/protocol.md`, and the settings page |
 | `main/wifi.cpp`, `main/names.cpp` | Joining, setup, and the name on the network |
-| `main/senses.cpp` | Knob, light, presence, temperature and the clock chip |
+| `main/senses.cpp` | Knob, light, temperature and the clock chip. It also knows a presence sensor, which the design no longer has |
 | `main/wall_clock.cpp` | The time, from the network or the clock chip |
 | `main/config.cpp` | Settings that survive a power cut |
 | `main/device.cpp` | Restarts and their count, updates, and a plain clock after repeated crashes |

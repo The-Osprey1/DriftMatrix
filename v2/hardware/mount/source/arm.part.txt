@@ -1,0 +1,67 @@
+partdown 3
+part "Mount arm" {
+  // Carries one foot of the desk clock above a monitor. The foot's nose goes under the hook in front, its heel comes down in front of the tab behind, and one screw locks it.
+  // why: front lip, hook, side wall and tab carry the clock by their shape. The screw stops the heel from lifting. It is needed: without it, a light pull on the clock's top is enough to tip it out.
+  // Print it lying on its side wall. All the bending then runs along the layers.
+  use f = part("front_tray.part")
+  use b = part("foot.part")
+  material "PETG"
+  color "#1b1816"
+  made by print(walls: 5, infill: 60)
+  or made by machine, material "6061-T6"
+  or made by print(process: "SLS"), material "PA12"
+
+  param left: count = 0 in 0..1 "0 is the right arm, 1 the left"
+  // rough: from the monitor's front to the plate behind it is 51 mm on one 27 inch monitor, by its maker. Measure yours, and take 20 mm off.
+  param reach = 31 mm in 12..60 mm "From the clock's front back to the mast"
+  param wall = 7 mm in 5..9 mm "Side wall"
+  param floor = 8 mm in 6..10 mm "Floor under the foot"
+  param mast_t = 12 mm in 10..14 mm "Mast, thickness where the arms sit"
+  param flange = 15 mm in 8..18 mm "Plate that screws to the mast"
+  let s = [1, -1][left]
+  // why: 1 mm of room on each side, since two long prints never shrink alike
+  let half = b.width / 2 + 1 mm
+  // The line that the foot's rubber stands on, seen from the clock. It rises to the back, so the clock stands upright here.
+  let a = b.desk_a
+  let m = b.slope
+  let yf = -b.nose - 4.5 mm
+  let yl = -b.nose - 0.7 mm
+  let yt = b.y1 + 0.6 mm
+  let yr = yt + 5 mm
+  let ys = reach + mast_t
+  let low = -146 mm
+  let top = -39 mm
+  let hook = b.nose_z + 4 mm
+  let row = [-96 mm, -136 mm]
+  let col = 7.5 mm
+
+  sketch wall_plan on yz([-half - wall, half][left]) {
+    side = polygon([[yf, a + yf * m - floor], [ys, a + ys * m - floor], [ys, low], [ys + flange + 5 mm, low], [ys + flange + 23 mm, -98 mm], [yr, a + yr * m - floor - 2 mm], [yr, top], [58.5 mm, top], [58.5 mm, -48.5 mm], [1 mm, -48.5 mm], [-8 mm, hook], [yf, hook]])
+  }
+  side = extrude(wall_plan, wall)
+  sketch floor_plan on yz([-half - 0.5 mm, -half - 0.5 mm][left]) {
+    bed = polygon([[yf, a + yf * m - floor], [yr, a + yr * m - floor], [yr, a + yr * m], [yf, a + yf * m]])
+    lip = polygon([[yf, a + yf * m - 1 mm], [yl, a + yl * m - 1 mm], [yl, b.nose_z + 0.4 mm], [5 mm - b.nose, b.nose_z + 0.9 mm], [5 mm - b.nose, hook], [yf, hook]])
+    tab = polygon([[yt, a + yt * m - 1 mm], [yr, a + yr * m - 1 mm], [yr, top], [yt, top]])
+    plate = polygon([[ys, low], [ys + flange, low], [ys + flange, a + ys * m - 1 mm], [ys, a + ys * m - 1 mm]])
+    shelf = bed + lip + tab + plate
+  }
+  shelf = extrude(floor_plan, 2 * half + 1 mm)
+  // why: the floor hangs off the side wall, so that corner carries everything
+  inner_corner = fillet(edges(side.start + side.end, shelf.side(edge[2])), 2 mm)
+  // Four M3 x 20 mm screws come through the mast from the monitor's side. Their brass threads go in from the back.
+  // why: from there a pull on the screw presses the brass into the plastic, and can't pull it out
+  sketch through_plan on xz(1 mm - ys) { through_bores = repeat(circle(d: 3.4 mm), at: [[col, row[0]], [-col, row[0]], [col, row[1]], [-col, row[1]]]) }
+  through_bores = cut(through_plan, depth: flange + 2 mm)
+  sketch insert_plan on xz(f.insert_l + 0.5 mm - ys - flange) { insert_bores = repeat(circle(d: f.insert_d), at: [[col, row[0]], [-col, row[0]], [col, row[1]], [-col, row[1]]]) }
+  insert_bores = cut(insert_plan, depth: f.insert_l + 1.5 mm)
+  // The locking screw goes in here, from behind
+  sketch lock_plan on xz(1 mm - yt) { lock_bore = slot(from: [-0.8 mm, b.heel_z], to: [0.8 mm, b.heel_z], width: 3.6 mm) }
+  lock_bore = cut(lock_plan, depth: 8 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [-s * (half + wall), 30 mm, -80 mm], z: [-s, 0, 0], x: [0, 1, 0])
+  frame mast_side = place(origin: [0, ys, row[0]], z: [0, 0, 1], x: [1, 0, 0])
+  frame insert_mouths = place(shelf.near([0, ys + flange, -116 mm]), at: [[col, ys + flange, row[0]], [-col, ys + flange, row[0]], [col, ys + flange, row[1]], [-col, ys + flange, row[1]]])
+  frame lock_seat = place(origin: [0, yr, b.heel_z], z: [0, 1, 0], x: [1, 0, 0])
+}

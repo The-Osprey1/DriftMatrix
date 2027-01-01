@@ -1,0 +1,98 @@
+partdown 3
+part "Mount mast" {
+  // A flat plate behind the monitor, on its four screw holes. It carries the two arms above the monitor's top edge.
+  // why: it is open at the bottom, so that it goes round the neck of a stand, or under the plate of a monitor arm.
+  // The monitor never hangs on this plastic: a metal sleeve goes through each of its four holes, and the screws clamp on that.
+  // Print it flat, the monitor's side on the bed, no supports.
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#1b1816"
+  made by print(walls: 5, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: measure your monitor. 183 mm is half the height of one 27 inch monitor.
+  param up = 183 mm in 110..250 mm "Middle of the four holes to the monitor's top edge"
+  param hole = 100 mm in 75..100 mm "Between the four holes"
+  param thick = 8 mm in 6..10 mm "Thickness"
+  param strong = 12 mm in 10..14 mm "Thickness above the holes, where the arms sit"
+  param sleeve = 8.3 mm in 7..10.3 mm "Holes for the metal sleeves"
+  param rib = 24 mm in 14..34 mm "Two long ribs, height"
+  let h = hole / 2
+  let in_x = h - 15 mm
+  let out_x = h + 20 mm
+  let end_x = 117 mm
+  let top = up - 5 mm
+  let band = 76 mm
+  let low = -h - 13 mm
+  let step = h + 14 mm
+  let arm_x = 100 mm
+  let col = 7.5 mm
+  let row0 = top - 8 mm
+  let pitch = 10 mm
+
+  // Drawn from behind the clock's front: x to the viewer's right, z up, and the monitor at y = 0
+  sketch plan on xz(-thick) {
+    outline = polygon([[-out_x, low], [-in_x, low], [-in_x, top - band], [in_x, top - band], [in_x, low], [out_x, low], [out_x, top - band - 34 mm], [end_x, top - band + 4 mm], [end_x, top - 5 mm], [end_x - 5 mm, top], [5 mm - end_x, top], [-end_x, top - 5 mm], [-end_x, top - band + 4 mm], [-out_x, top - band - 34 mm]])
+    window = rect(2 * in_x - 20 mm, band - 32 mm, corner: 6 mm, center: [0, top - band / 2])
+    body = outline - window
+  }
+  plate = extrude(plan, thick)
+  // why: thicker above the holes, since each arm pulls on the plate beside the ribs
+  sketch strong_plan on xz(-strong) { above = polygon([[-out_x, step], [-in_x, step], [-in_x, top - band], [in_x, top - band], [in_x, step], [out_x, step], [out_x, top - band - 34 mm], [end_x, top - band + 4 mm], [end_x, top - 5 mm], [end_x - 5 mm, top], [5 mm - end_x, top], [-end_x, top - 5 mm], [-end_x, top - band + 4 mm], [-out_x, top - band - 34 mm]]) - rect(2 * in_x - 20 mm, band - 32 mm, corner: 6 mm, center: [0, top - band / 2]) }
+  above = extrude(strong_plan, strong - thick + 0.5 mm)
+  // Two deep ribs run down the outer edges, past all four holes. They do most of the work.
+  // why: they stand 12 mm out from the holes, so that the 120 mm plate of a monitor arm still fits between them
+  sketch rib_plan on xz(-(thick + rib)) { ribs = rect(8 mm, top - low, center: [out_x - 4 mm, (top + low) / 2]) + rect(8 mm, top - low, center: [4 mm - out_x, (top + low) / 2]) }
+  ribs = extrude(rib_plan, rib + 0.5 mm)
+  // Lower ribs join them across the band
+  sketch frame_plan on xz(-(thick + 14 mm)) {
+    upper = rect(2 * out_x - 4 mm, 6 mm, center: [0, top - 3 mm])
+    lower = rect(2 * out_x - 4 mm, 6 mm, center: [0, top - band + 3 mm])
+    beams = upper + lower
+  }
+  beams = extrude(frame_plan, 14.5 mm)
+  sketch sleeve_plan on xz(1 mm) { sleeves = repeat(circle(d: sleeve), at: [[h, h], [-h, h], [h, -h], [-h, -h]]) }
+  sleeve_holes = cut(sleeve_plan, depth: strong + 2 mm)
+  // Three small bumps round each hole. The washer squashes them until it sits on the metal sleeve, and then the mast can't rattle.
+  let bx = [0 mm, 5.2 mm, -5.2 mm]
+  let bz = [6 mm, -3 mm, -3 mm]
+  sketch bump_plan on xz(-(thick + 0.4 mm)) { bumps = repeat(circle(d: 1.6 mm), at: [[h + bx[0], h + bz[0]], [h + bx[1], h + bz[1]], [h + bx[2], h + bz[2]], [-h + bx[0], h + bz[0]], [-h + bx[1], h + bz[1]], [-h + bx[2], h + bz[2]], [h + bx[0], -h + bz[0]], [h + bx[1], -h + bz[1]], [h + bx[2], -h + bz[2]], [-h + bx[0], -h + bz[0]], [-h + bx[1], -h + bz[1]], [-h + bx[2], -h + bz[2]]]) }
+  bumps = extrude(bump_plan, 1 mm)
+  // Seven rows of holes, 10 mm apart. Each arm uses two rows, 40 mm apart, so the clock can go 10 mm lower or 10 mm higher.
+  sketch screw_plan on xz(1 mm) {
+    one = circle(d: 3.4 mm)
+    right_in = repeat(one, at: row(from: [arm_x - col, row0], to: [arm_x - col, row0 - 6 * pitch], count: 7))
+    right_out = repeat(one, at: row(from: [arm_x + col, row0], to: [arm_x + col, row0 - 6 * pitch], count: 7))
+    left_in = repeat(one, at: row(from: [col - arm_x, row0], to: [col - arm_x, row0 - 6 * pitch], count: 7))
+    left_out = repeat(one, at: row(from: [-col - arm_x, row0], to: [-col - arm_x, row0 - 6 * pitch], count: 7))
+  }
+  screw_holes = cut(screw_plan, depth: strong + 2 mm)
+  // The heads sink into the monitor's side
+  sketch head_plan on xz(1 mm) {
+    head = circle(d: 6.4 mm)
+    heads_ri = repeat(head, at: row(from: [arm_x - col, row0], to: [arm_x - col, row0 - 6 * pitch], count: 7))
+    heads_ro = repeat(head, at: row(from: [arm_x + col, row0], to: [arm_x + col, row0 - 6 * pitch], count: 7))
+    heads_li = repeat(head, at: row(from: [col - arm_x, row0], to: [col - arm_x, row0 - 6 * pitch], count: 7))
+    heads_lo = repeat(head, at: row(from: [-col - arm_x, row0], to: [-col - arm_x, row0 - 6 * pitch], count: 7))
+  }
+  head_pockets = cut(head_plan, depth: strong - 5 mm + 1 mm)
+  // For a cable tie round the supply's cable, on either side
+  sketch tie_plan on xz(1 mm) { ties = repeat(rect(4.5 mm, 2.5 mm), at: [[h - 5 mm, h + 28 mm], [h + 5 mm, h + 28 mm], [-h - 5 mm, h + 28 mm], [5 mm - h, h + 28 mm]]) }
+  tie_slots = cut(tie_plan, depth: strong + 2 mm)
+
+  // The monitor's side of the four holes, and the other side
+  frame sleeve_mouths = place(plate.end, at: [[h, 0, h], [-h, 0, h], [h, 0, -h], [-h, 0, -h]])
+  frame washer_mouths = place(plate.start, at: [[h, thick, h], [-h, thick, h], [h, thick, -h], [-h, thick, -h]])
+  // One upper screw also holds the safety cord, on a second sleeve behind its washer. So the cord is tied to the monitor itself, and not to printed plastic.
+  frame plain_mouths = place(plate.start, at: [[-h, thick, h], [h, thick, -h], [-h, thick, -h]])
+  frame cord_mouth = place(plate.start, at: [[h, thick, h]])
+  // The screws that hold each arm, in the two rows that it uses
+  let r1 = row0 - pitch
+  let r2 = row0 - 5 * pitch
+  frame right_screws = place(head_pockets.floor, at: [[arm_x - col, 7 mm, r1], [arm_x + col, 7 mm, r1], [arm_x - col, 7 mm, r2], [arm_x + col, 7 mm, r2]])
+  frame left_screws = place(head_pockets.floor, at: [[-arm_x - col, 7 mm, r1], [col - arm_x, 7 mm, r1], [-arm_x - col, 7 mm, r2], [col - arm_x, 7 mm, r2]])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 40 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame right_arm = place(origin: [arm_x, strong, r1], z: [0, 0, 1], x: [1, 0, 0])
+  frame left_arm = place(origin: [-arm_x, strong, r1], z: [0, 0, 1], x: [1, 0, 0])
+}

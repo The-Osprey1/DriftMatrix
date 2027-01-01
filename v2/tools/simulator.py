@@ -424,8 +424,8 @@ class Simulator:
                 "frames": {"rate": round(self.rate, 1), "slowest_ms": round(self.slowest, 1)},
                 "wifi": {"signal": -61, "joins": 1},
                 "memory": {"free": 143000, "least": 121000, "largest": 65000, "outside": 14_000_000},
-                "room": {"temp": 21.8 if self.settings["metric"] else 71.2, "humidity": 41, "light": round(self.lux), "someone": True},
-                "senses": {"knob": True, "light": True, "presence": True, "climate": True, "clock": True},
+                "room": {"temp": 21.8 if self.settings["metric"] else 71.2, "humidity": 41, "light": round(self.lux)},
+                "senses": {"knob": True, "light": True, "presence": False, "climate": True, "clock": True},
                 "feeds": {name: {**answered, "tries": 0, "error": ""} for name in feeds},
             }
 
