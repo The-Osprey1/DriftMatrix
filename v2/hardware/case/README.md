@@ -285,7 +285,7 @@ Base in, stand folded: it stands on the lip of the base and two short feet at th
 
 **Being this compact has a price: it tips more easily than before.** By calculation a steady pull of about 2 newtons, 200 g, at the top edge
 tips it toward you, and about 2.6 newtons, 260 g, tips it backward. With the old feet it took 290 g. In the simulation a quick bump
-of 3 newtons rocks it and it settles again, and a firm shove of 6 newtons knocks it over. Pull the base out and it takes about 450 g
+of 3 newtons rocks it and it settles again, and a firm shove of 6 newtons knocks it over. Pull the base out and it takes about 420 g
 toward you. Keep it out of reach of small children.
 
 ## On a monitor
@@ -300,25 +300,31 @@ toward you. Keep it out of reach of small children.
 
 For the desk: lift it off, squeeze the stand's two arms, fold it up, and push the base in.
 
-**It rests by its own weight. It is not locked.** Calculated with a physics simulation, with ten shapes of monitor, nine of which are in reach:
+**It rests by its own weight. It is not locked.** Calculated with a physics simulation, [with twelve shapes of monitor](stability_simulation.py):
 
 | Steady pull that takes it off | At the top | At the knob |
 | --- | --- | --- |
-| Flat monitor, toward you | 260 to 390 g | 210 to 290 g |
-| Curved monitor (radius 1000 and 1500 mm), toward you | 190 to 390 g | 130 to 290 g |
-| Little grip and a monitor that leans forward 5 degrees | 170 to 310 g | 110 to 240 g |
-| Sideways | | 670 g or more |
+| Flat monitor, toward you | 260 to 410 g | 210 to 340 g |
+| Curved monitor (radius 1000 and 1500 mm), toward you | 190 to 380 g | 130 to 280 g |
+| Little grip and a monitor that leans forward 5 degrees | 150 to 360 g | 90 to 280 g |
+| Sideways | | 660 g or more, but 340 g on the 1000 mm curve |
 
-A push from the front with 24 newtons, or the same on the knob from above, did not move it. Quick shaking of the monitor moved it by less than 1 mm.
-This is less than the 480 g that the first sketch promised, because the real lip sits closer to the clock.
+On flat monitors a push from the front with 24 newtons, or the same on the knob from above, did not move it. On the 1000 mm curve, about 8 to 10 newtons
+from the front take it off, and quick shaking moves it by 2 mm. This is less than the 480 g that the first sketch promised, because the real lip sits closer to the clock.
+
+**Corrected on 2 January 2027.** The first simulation had rounded off the lower edge of the stand. With its real, square edge, two things are different, and neither is
+fixed in the drawing yet:
+
+- **The stand's rubber touches only on monitors about 50 mm thick or more.** On thinner ones the hard plastic edge touches first. It could scratch the monitor's back.
+- A strongly curved monitor holds the clock less well than this page said.
 
 **What it fits**
 
 | Thickness at the top edge | |
 | --- | --- |
-| 8 to 52 mm | Yes, as built |
-| 15 to 65 mm | Yes, after moving the two stop screws to the front pair of threads, which lets the base out 6 mm further. Not on a strongly curved monitor with a thin edge: there it can lean far forward and slide when shaken |
-| About 5 mm | No. The stand does not reach |
+| 10 to 55 mm | Yes, as built |
+| 6 to 10 mm | It stays on, but the plastic is loaded a little more than planned: see [the table below](#what-was-calculated) |
+| 15 to 62 mm | Yes, after moving the two stop screws to the front pair of threads, which lets the base out 6 mm further. Not on a strongly curved monitor with a thin edge: there it can lean far forward and slide when shaken |
 
 Not for a rounded or slanted top edge, or for a frame round the picture of less than about 4 mm, since the lip covers 3.4 mm of it.
 
@@ -345,6 +351,9 @@ calculation. 10 newtons are about the weight of 1 kg.
 | A hand pressing on the closed case with 50 newtons | 2.6 | 2 |
 | 50 newtons pressed on the knob, felt by the back | 2.8 | 2 |
 | 50 newtons pressed on the knob, felt by its plate | 7.6 | 2 |
+
+These hold for monitors 10 mm thick or more. On a thinner edge, with the stand one click further, the steady squeeze is a third higher. Calculated again with that, its
+margin is 1.9, just under the aim of 2. By proportion the lip and the rails fall to about 2.1 there, under the aim of 2.5.
 
 The rails are the closest. With layers that stick badly they would break under that push, so dry the filament first. How hard the stand's arms must be squeezed, and how
 the teeth wear, was not calculated: that is what the hinge test piece is for.
