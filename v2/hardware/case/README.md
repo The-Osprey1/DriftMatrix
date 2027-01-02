@@ -23,7 +23,7 @@ tried. Have someone qualified check the design and the wiring before you make it
 | `*.jpg` | Pictures drawn from the model |
 | `whole-clock.step` | Everything, for CAD software. The front is drawn there without its small walls |
 | `print/` | One STL for each printed part, already lying the right way, and the same parts laid out on three plates (3MF), with the white front apart. `test-pieces.3mf` holds six pieces to try first |
-| `knob/` | The machined knob: its shape, a printed block that holds it, and the [set-up sheet](knob/README.md) |
+| `knob/` | The machined knob: its shape, two printed blocks that hold it, and the [set-up sheet](knob/README.md) |
 | `source/` | The Partdown files that the shapes come from |
 
 ## How it comes apart
@@ -107,7 +107,7 @@ Where the input sits on the panel is still a guess, and the board follows it.
 
 ## Print
 
-About 430 g of PETG, 0.2 mm layers. Only the folding stand's two pins and a few spots on the sliding base need supports. The front and the back are 334 mm
+About 430 g of PETG, 0.2 mm layers. Only the folding stand's two pins, a few spots on the sliding base and the round recess in the knob's plate need supports. The front and the back are 334 mm
 long, so they lie at 45 degrees, where each takes 298 × 298 mm. They are laid out for a
 Bambu Lab H3C (330 × 320 mm); a smaller bed will not take them. Keep them at 45
 degrees in the slicer, and add a 5 mm brim, since such long parts can lift at the corners.
@@ -144,7 +144,7 @@ yourself:
 - front, flat on its back: 4 walls, 15%. The base hangs on it
 - sliding base, upside down: 4 walls, 60%
 - folding stand, flat on its back: 6 walls, solid. Anything less is too weak
-- knob's plate and cover plate, lying on their top faces: 4 walls, 30%
+- knob's plate and cover plate, lying on their top faces: 4 walls, 30%. The knob's plate needs support, only inside its round recess. The knob hides that face
 - washers and front frame: solid
 - white front, soft tiles and strip: 1 wall, solid
 
@@ -242,7 +242,8 @@ Waveshare links a drawing of its panel from
 3. Slide the light sensor onto its shelf until the tongue clicks. Press the speaker
    into its frame until both hooks snap, and lay its wires in their clips.
 4. Pull the white knob off the knob board. Screw the board under its plate, shaft up. Push the metal
-   knob on, 1.5 mm clear of the plate, and tighten its set screw on the flat of the shaft.
+   knob on until its top stands 16.5 mm above the plate, and tighten its set screw on the flat of the shaft. Its foot
+   then hangs 1.5 mm over the floor of the round recess, so that it can be pressed.
 5. Slide both plates into the top, the knob to the right as seen from the front and the plain one in the middle. Plug in the cable and
    press it into the clips.
 6. Cut rubber cord: two pieces of 13 mm for the short feet under the back and 98 mm for the bar of the stand. Press them into their grooves.
@@ -350,7 +351,7 @@ calculation. 10 newtons are about the weight of 1 kg.
 | On a desk, 50 newtons down on the clock: the base | 3.5 | 2.5 |
 | A hand pressing on the closed case with 50 newtons | 2.6 | 2 |
 | 50 newtons pressed on the knob, felt by the back | 2.8 | 2 |
-| 50 newtons pressed on the knob, felt by its plate | 7.6 | 2 |
+| 50 newtons pressed on the knob, felt by its plate | 8.5 | 2 |
 
 These hold for monitors 10 mm thick or more. On a thinner edge, with the stand one click further, the steady squeeze is a third higher. Calculated again with that, its
 margin is 1.9, just under the aim of 2. By proportion the lip and the rails fall to about 2.1 there, under the aim of 2.5.

@@ -1,0 +1,7 @@
+partdown 3
+assembly "Knob, third setup" {
+  // The knob right way up in its block, ready for the dial and the engraving. The vise squeezes the block's two long sides across the slit.
+  use block = part("knob_engraving_block.part")
+  use knob = part("knob.part")
+  joint rest = fixed(block.seat, knob.underside, same_way: true)
+}

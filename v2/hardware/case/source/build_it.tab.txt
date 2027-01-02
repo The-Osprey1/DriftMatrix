@@ -195,7 +195,7 @@
    "steps": [
     {
      "title": "Print the knob plate",
-     "note": "Lying on its smooth top face. No supports.\n4 walls, 30% infill.",
+     "note": "Lying on its smooth top face.\nSupport only inside the round recess. The knob hides that face.\n4 walls, 30% infill.",
      "do": {
       "tool": "printer_3d"
      }
@@ -232,25 +232,16 @@
      "note": "About 35 mm sticks out of the chuck. Check first that your chuck takes a 30 mm bar.\nThe pictures show a plain vise, but yours turns the bar.\nGlasses on, lid closed."
     },
     {
-     "title": "Mill the outside and the dome",
-     "note": "Flat 1/8 inch cutter, bar turning: 30 mm down to {knob.d as length}, over a length of 22 mm.\nThen the ball nose for the dome and its soft edge.\nAluminum: 0.2 mm deep. Brass: 0.1 mm.",
+     "title": "Mill the outside",
+     "note": "Flat 1/8 inch cutter, bar turning, over a length of 24 mm.\nFirst all of it down to {knob.d as length}, then the foot and the cap down to 25 mm.\nAluminum: 0.2 mm deep. Brass: 0.1 mm.",
      "do": {
       "tool": "cnc_mill",
       "from": "z"
      }
     },
     {
-     "title": "Mill the ring under the knurl",
-     "note": "Flat 2 mm cutter, bar turning: 2 mm wide and 0.8 mm deep, just above the plain foot.\nThe V-shaped bit ends its lines in this ring.",
-     "do": {
-      "tool": "cnc_mill",
-      "from": "x",
-      "on": "relief"
-     }
-    },
-    {
-     "title": "Engrave the knurl",
-     "note": "V-shaped 90 degree bit, pointing at the bar's axis while the bar turns.\n48 lines one way, then 48 the other way.\n0.6 mm deep. Aluminum: 3 passes. Brass: 6 passes.\nThen go over it with a brass brush.",
+     "title": "Engrave the groove and the knurl",
+     "note": "V-shaped 90 degree bit, pointing at the bar's axis while the bar turns.\nFirst the groove under the cap, 1.15 mm deep.\nThen 64 lines one way and 64 the other way, 0.35 mm deep. Aluminum: 2 passes. Brass: 4 passes.\nThen go over it with a brass brush.",
      "do": {
       "tool": "cnc_mill",
       "from": "x",
@@ -262,7 +253,7 @@
     },
     {
      "title": "Mill the set screw's hole",
-     "note": "Flat 2 mm cutter, in circles: 4.2 mm wide for the first 5.5 mm, so that its thicker shank has room, then 2.5 mm wide down to 11.5 mm.",
+     "note": "Flat 2 mm cutter, in circles: 4.2 mm wide for the first 4 mm, so that its thicker shank has room, then 2.5 mm wide down to 10 mm.",
      "do": {
       "tool": "cnc_mill",
       "from": "x",
@@ -284,6 +275,18 @@
       "tool": "cnc_mill",
       "from": "-z",
       "on": "shaft_bore"
+     }
+    },
+    {
+     "title": "Face, ring and engrave the top",
+     "note": "Right way up in the printed engraving block. Find the middle on the plain foot.\nMill the top flat, down to {knob.h as length}.\nV-shaped 90 degree bit: 34 fine rings, 0.08 mm deep, one pass each.\n30 degree bit with the 0.2 mm tip: the O and the D, 0.4 mm deep in two passes.\nAll without unclamping.",
+     "do": {
+      "tool": "cnc_mill",
+      "from": "z",
+      "on": [
+       "rings",
+       "letters"
+      ]
      }
     },
     {
@@ -384,7 +387,7 @@
   },
   {
    "title": "Put the knob on its plate",
-   "note": "Pull the white plastic knob off its shaft. Don't twist it.\nThe shaft goes up through the plate. Four M3 x 12 mm screws hold the board from below.\nSlide the metal knob on, 1.5 mm clear of the plate, so it can be pressed. Its set screw presses on the shaft's flat side.\nIt should turn and press freely.",
+   "note": "Pull the white plastic knob off its shaft. Don't twist it.\nThe shaft goes up through the plate. Four M3 x 12 mm screws hold the board from below.\nSlide the metal knob on until its top stands 16.5 mm over the plate. Its foot then hangs 1.5 mm over the floor of the recess, so it can be pressed. Its set screw presses on the shaft's flat side.\nIt should turn and press freely.",
    "moves": [
     {
      "add": "knob_shaft",

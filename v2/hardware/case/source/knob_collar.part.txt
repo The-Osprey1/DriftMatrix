@@ -1,20 +1,19 @@
 partdown 3
 part "Holding collar" {
   // A split block that holds the knob upside down in the vise while the bore is cut. It isn't part of the clock.
-  // A narrow band grips the plain foot, and the rim of a hole holds the dome in the middle. The knurl touches nothing.
+  // A band 4.1 mm wide grips the plain foot, and the sawn top, with 0.3 mm still to come off, stands on the floor. The knurl touches nothing.
   use k = part("knob.part")
   material "PETG"
   color "#6c8f86"
   made by print(walls: 6, infill: 100)
   param size = 48 mm in 44..60 mm "Block"
   // rough: tune it with one test print until the knob slides in by hand
-  param pocket_d = 28.1 mm in 28..28.4 mm "Band round the foot"
-  param clear_d = 29 mm in 28.4..30 mm "Room round the knurl"
-  // The dome rests on a ring, and the foot stands 1.2 mm above the block, where the probe can touch it
-  let rest = 15.21 mm
-  let deep = rest - 1.2 mm
-  // The foot is plain up to 3.4 mm, where the ring under the knurl starts
-  let band = rest - 3.4 mm
+  param pocket_d = 25.1 mm in 25..25.4 mm "Band round the foot"
+  param clear_d = 27 mm in 26.4..28 mm "Room round the knurl"
+  // The top stands on the floor, and the foot ends 1.2 mm above the block, where the probe can touch it
+  let extra = 0.3 mm
+  let deep = k.h + extra - 1.2 mm
+  let band = k.h + extra - k.foot + 0.5 mm
   let floor = 5 mm
   sketch plan on xy(-floor) { block = rect(size, size, corner: 2 mm) }
   block = extrude(plan, floor + deep)
@@ -23,13 +22,14 @@ part "Holding collar" {
   // The wider room ends in a slope, so that it prints without support
   sketch clear_plan on xz { clear = polygon([[0, 0], [clear_d / 2, 0], [clear_d / 2, band - (clear_d - pocket_d) / 2], [pocket_d / 2, band], [0, band]]) }
   knurl_room = cut(clear_plan, axis: y)
-  sketch dome_plan on xy(1 mm) { dome_room = circle(d: 20 mm) }
-  dome_room = cut(dome_plan, depth: 4 mm)
+  // A hole to push the knob out through
+  sketch push_plan on xy(1 mm) { push = circle(d: 12 mm) }
+  push_hole = cut(push_plan)
   // The vise closes the slit. The groove opposite is the hinge.
   sketch slit_plan on xy(deep + 1 mm) { 
     slit = rect(size, 2 mm, center: [size / 2, 0])
     hinge = rect(6 mm, 2 mm, center: [-pocket_d / 2 - 2 mm, 0])
   }
   slit = cut(slit_plan)
-  frame ring = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame ring = place(origin: [0, 0, extra], z: [0, 0, 1], x: [1, 0, 0])
 }

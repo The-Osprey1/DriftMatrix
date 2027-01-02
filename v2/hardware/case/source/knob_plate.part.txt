@@ -1,7 +1,8 @@
 partdown 3
 part "Knob plate" {
-  // Slides into the right bay in the top. The knob board is screwed to it from below, and the knob turns above it.
+  // Slides into the right bay in the top. The knob board is screwed to it from below, and the foot of the knob turns in its round recess.
   use f = part("front_tray.part")
+  use k = part("knob.part")
   material "PETG"
   color "#e9e2d2"
   made by print(walls: 4, infill: 30)
@@ -9,28 +10,39 @@ part "Knob plate" {
   // rough: the height of the encoder's body, a guess. Measure it from the board to the shoulder under its collar.
   param body_h = 7 mm in 5..9 mm "Encoder's body, height"
   param collar = 9 mm in 7.4..11 mm "Hole for the encoder's collar"
-  let ky = f.plate_y
-  let shoulder_z = f.case_z - 5 mm
+  // In the middle of the plate, so that the recess has the same wall in front and behind
+  let ky = (f.bay_y[0] + f.bay_y[1]) / 2
+  // The knob's foot sits 1.5 mm below the top of the case, and 1.5 mm over the floor, so that a press of 0.8 mm leaves 0.7 mm
+  let sunk = 1.5 mm
+  let recess = sunk + 1.5 mm
+  let recess_d = k.d - 1 mm + 1.4 mm
+  let shoulder_z = f.case_z - recess - 5 mm
   let board_z = shoulder_z - body_h
   // A V down each side, 0.15 mm clear of the groove. It can't lift out, only slide.
   sketch profile on xz(-f.bay_y[1]) { plate = polygon([[-f.bay_half, f.case_z], [-f.bay_half - 2.5 mm, f.case_z - 2.5 mm], [-f.bay_half, f.case_z - 5 mm], [f.bay_half, f.case_z - 5 mm], [f.bay_half + 2.5 mm, f.case_z - 2.5 mm], [f.bay_half, f.case_z]]) }
   plate = extrude(profile, f.bay_y[1] - f.bay_y[0])
+  // Thicker in the middle, under the recess
+  sketch boss_plan on xy(f.case_z - 4 mm) { boss = rect(40 mm, f.bay_y[1] - f.bay_y[0], center: [0, ky]) }
+  boss = extrude(boss_plan, 1 mm + recess, down: true)
+  sketch recess_plan on xy(f.case_z + 1 mm) { recess_hole = circle(d: recess_d, center: [0, ky]) }
+  recess_cut = cut(recess_plan, depth: recess + 1 mm)
+  recess_edge = chamfer(edges(near: [0, ky + recess_d / 2, f.case_z]), 0.5 mm)
   // Four posts carry the board
   let px = 16 mm
   let py = [ky - 8 mm, ky + 8 mm]
   let feet = [[px, py[0]], [px, py[1]], [-px, py[0]], [-px, py[1]]]
   sketch post_plan on xy(f.case_z - 4 mm) { posts = repeat(rect(8 mm, 8 mm, corner: 1.5 mm), at: feet) }
-  posts = extrude(post_plan, 1 mm + body_h, down: true)
+  posts = extrude(post_plan, 1 mm + recess + body_h, down: true)
   sketch bore_plan on xy(f.case_z + 1 mm) { bore = circle(d: collar, center: [0, ky]) }
-  collar_bore = cut(bore_plan, depth: 8 mm)
+  collar_bore = cut(bore_plan, depth: recess + 8 mm)
   // Brass threads go in from below. The holes stop 1 mm under the top.
   sketch insert_plan on xy(board_z + f.insert_l + 0.5 mm) { inserts = repeat(circle(d: f.insert_d), at: feet) }
   insert_bores = cut(insert_plan, depth: 8 mm)
   sketch end_plan on xy(f.case_z - 1 mm) { ends = repeat(circle(d: f.through), at: feet) }
-  end_bores = cut(end_plan, depth: 14 mm)
+  end_bores = cut(end_plan, depth: recess + 14 mm)
   frame shoulder = place(origin: [0, ky, shoulder_z], z: [0, 0, 1], x: [1, 0, 0])
   frame insert_mouths = place(posts.end, at: [[px, py[0], board_z], [px, py[1], board_z], [-px, py[0], board_z], [-px, py[1], board_z]])
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  // Lying on its top face, which comes out smooth. The V's sides slope at 45 degrees, so nothing needs support
+  // Lying on its top face, which comes out smooth. Only the round recess needs support, and the knob hides its floor
   frame print_bed = place(origin: [0, f.plate_y, f.case_z], z: [0, 0, 1], x: [1, 0, 0])
 }
