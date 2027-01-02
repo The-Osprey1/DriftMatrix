@@ -1,7 +1,7 @@
 partdown 3
 assembly "DriftMatrix V2 case" {
   // An LED desk clock in a printed case, with a machined metal knob on top.
-  // It stands on a desk on two feet. The same two feet hook into the monitor mount, which is a 3D Build of its own.
+  // It stands on a desk on two feet. The same two feet slide into the monitor mount, which is a 3D Build of its own.
   // x runs to the viewer's right, y from the window to the back, z up. The desk is z = 0.
 
   // The front, in one piece
@@ -22,12 +22,8 @@ assembly "DriftMatrix V2 case" {
   joint led_right_place = fixed(front_part.right_module, led_right.face, same_way: true)
   use washers = part("washer.part", copies: 6)
   joint washer_places = fixed(front_part.panel_slots, washers.seat, same_way: true)
-  use module_screws = part("screw.part", copies: 5)
+  use module_screws = part("screw.part", copies: 6)
   joint module_screw_places = fixed(front_part.panel_screw_places, module_screws.seat, same_way: true, offset_a: place(origin: [0, 0, 3 mm], z: [0, 0, 1]))
-
-  // On a monitor, this screw makes way for the metal post that the safety cord holds. It comes out through the hole in the back.
-  use cord_screw = part("screw.part")
-  joint cord_screw_place = fixed(front_part.cord_slot, cord_screw.seat, same_way: true, offset_a: place(origin: [0, 0, 3 mm], z: [0, 0, 1]))
 
   // The board plugs onto the first module. Its USB ports look out of the left end, and its two screws are at the top.
   use display_board = part("board.part")
@@ -47,7 +43,7 @@ assembly "DriftMatrix V2 case" {
   // Seven screws from behind close the case
   use back_screws = part("screw.part", copies: 7)
   joint back_screw_places = fixed(back_part.screw_seats, back_screws.seat, same_way: true)
-  // Brass threads, melted into the front, the back, the knob plate and the feet
+  // Brass threads, melted into the front, the back and the knob plate
   use inserts_front = part("insert.part", copies: 7)
   joint insert_front_places = fixed(front_part.closing_mouths, inserts_front.seat, same_way: true)
   use inserts_back = part("insert.part", copies: 4)
@@ -92,13 +88,11 @@ assembly "DriftMatrix V2 case" {
   use supply_cable = part("supply_cable.part")
   joint supply_cable_place = fixed(front_part.base, supply_cable.base, same_way: true)
 
-  // Two feet underneath. Two screws each, and a brass thread in the heel for the monitor mount.
+  // Two feet underneath. Two screws each. The same feet slide into the monitor mount.
   use foot_right = part("foot.part")
   joint foot_right_place = fixed(front_part.base, foot_right.base, same_way: true, offset_a: place(origin: [100 mm, 0, 0], z: [0, 0, 1]))
   use foot_screws_right = part("screw.part", copies: 2)
   joint foot_screws_right_place = fixed(foot_right.screw_mouths, foot_screws_right.seat, same_way: true)
-  use heel_insert_right = part("insert.part")
-  joint heel_insert_right_place = fixed(foot_right.lock_mouth, heel_insert_right.seat, same_way: true)
   use front_cord_right = part("rubber_cord.part")
   joint front_cord_right_place = fixed(foot_right.cords, front_cord_right.middle, same_way: true)
   use rear_cord_right = part("rubber_cord.part")
@@ -107,8 +101,6 @@ assembly "DriftMatrix V2 case" {
   joint foot_left_place = fixed(front_part.base, foot_left.base, same_way: true, offset_a: place(origin: [-100 mm, 0, 0], z: [0, 0, 1]))
   use foot_screws_left = part("screw.part", copies: 2)
   joint foot_screws_left_place = fixed(foot_left.screw_mouths, foot_screws_left.seat, same_way: true)
-  use heel_insert_left = part("insert.part")
-  joint heel_insert_left_place = fixed(foot_left.lock_mouth, heel_insert_left.seat, same_way: true)
   use front_cord_left = part("rubber_cord.part")
   joint front_cord_left_place = fixed(foot_left.cords, front_cord_left.middle, same_way: true)
   use rear_cord_left = part("rubber_cord.part")
@@ -117,7 +109,6 @@ assembly "DriftMatrix V2 case" {
   // Threads that are meant to bite
   fit module_threads_left = threaded(module_screws, led_left)
   fit module_threads_right = threaded(module_screws, led_right)
-  fit cord_screw_thread = threaded(cord_screw, led_right)
   fit power_threads = threaded(power_screws, display_board)
   fit back_threads = threaded(back_screws, inserts_front)
   fit foot_threads_1 = threaded(foot_screws_right, inserts_back)

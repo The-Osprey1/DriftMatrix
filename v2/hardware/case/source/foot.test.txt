@@ -11,14 +11,14 @@
  ],
  "partMaterial": "PETG",
  "madeFor": {
-  "loads": "source=d1j8bg7m2166136261;axis=z;parts=0e734,2,1 2hyzw,1,0 4iv5w,6,0 50ba1,1,0 97019,1,1 cie9w,1,0 czyni,23,2 e1mm9,1,0 f6h1g,1,0 fnqmr,1,0 izweb,4,2 j5mpc,1,1 jm7ji,1,0 kbgw5,1,0 nkvge,1,0 ojlhd,1,0 oocf5,1,1 qo38y,1,0 qusya,1,0 rvaqr,1,0 u03b7,1,0 v43g3,1,1 wg9s1,1,0 wi3sj,17,3 xjvis,1,0 yzpqx,1,0;0e734:contact=-12,12,-12,12 -16,105,5.8,23.3 -60.7,-38,-40,-38;97019:contact=-12,12,-12,12 -16,105,1.5,4 -60.7,-38,-44.8,-38;czyni:contact=-12,12,-2.8,-2.8,2.8,2.8 -16,105,30.2,44.2,35.8,49.8 -60.7,-38,-54.1,-54.1,-40.5,-40.5;izweb:contact=-12,12,-11,-11,11,11 -16,105,-8.5,95.5,-5.5,98.5 -60.7,-38,-60.6,-51.5,-57.6,-48.5;j5mpc:contact=-12,12,-12,12 -16,105,0,24.3 -60.7,-38,-47,-38;oocf5:contact=-12,12,-12,12 -16,105,21.3,56.7 -60.7,-38,-49,-38;v43g3:contact=-12,12,-12,12 -16,105,4,4.8 -60.7,-38,-44.1,-38;wi3sj:contact=-12,12,-1.9,-1.9,-1.9,2,2,2 -16,105,31.1,45.1,101,34.9,48.9,105 -60.7,-38,-46.9,-44.5,-44.5,-43.1,-40.5,-40.5;czyni:material=304 stainless;oocf5:material=PETG;j5mpc:material=PETG;foot_right.nose @ foot_right.nose:mm1:16 @ foot_right.nose=16;foot_right.heel @ foot_right.heel:mm1:105 @ foot_right.heel=105;foot_right.width @ foot_right.width:mm1:24 @ foot_right.width=24;#=sx3dz6",
-  "touches": "0=1;0:czyni=1;0:oocf5=0.52;1=1;1:czyni=1;1:oocf5=0.52;2=1;2:j5mpc=0.41;2:oocf5=0.69;3=0;4=0",
+  "loads": "source=dg8r6wd2166136261;axis=z;parts=0e734,2,1 2hyzw,1,0 4iv5w,6,0 50ba1,1,0 97019,1,1 cie9w,1,0 czyni,23,2 e1mm9,1,0 f6h1g,1,0 fnqmr,1,0 izweb,4,2 j5mpc,1,1 jm7ji,1,0 kbgw5,1,0 nkvge,1,0 ojlhd,1,0 oocf5,1,1 qo38y,1,0 qusya,1,0 rvaqr,1,0 u03b7,1,0 v43g3,1,1 wg9s1,1,0 wi3sj,15,2 xjvis,1,0 yzpqx,1,0;0e734:contact=-12,12,-12,12 -20,105,5.8,23.3 -64,-38,-40,-38;97019:contact=-12,12,-12,12 -20,105,1.5,4 -64,-38,-44.8,-38;czyni:contact=-12,12,-2.8,-2.8,2.8,2.8 -20,105,30.2,44.2,35.8,49.8 -64,-38,-54.1,-54.1,-40.5,-40.5;izweb:contact=-12,12,-11,-11,11,11 -20,105,-6,95.5,-3,98.5 -64,-38,-63.4,-54.5,-60.4,-51.5;j5mpc:contact=-12,12,-12,12 -20,105,0,24.3 -64,-38,-47,-38;oocf5:contact=-12,12,-12,12 -20,105,21.3,56.7 -64,-38,-49,-38;v43g3:contact=-12,12,-12,12 -20,105,4,4.8 -64,-38,-44.1,-38;wi3sj:contact=-12,12,-1.9,-1.9,2,2 -20,105,31.1,45.1,34.9,48.9 -64,-38,-44.5,-44.5,-40.5,-40.5;czyni:material=304 stainless;j5mpc:material=PETG;oocf5:material=PETG;foot_right.nose @ foot_right.nose:mm1:20 @ foot_right.nose=20;foot_right.heel @ foot_right.heel:mm1:105 @ foot_right.heel=105;foot_right.width @ foot_right.width:mm1:24 @ foot_right.width=24;#=11h4az9",
+  "touches": "0=1;0:czyni=1;1=1;1:czyni=1;2=1;2:j5mpc=0.4;2:oocf5=0.69;3=0;4=0",
   "strength": "formed=",
-  "answer": "source=d1j8bg7m2166136261;axis=z;solid=3816875484;strength=189764388;up=[0,-0.087,0.996];asked=2485509027;seconds=9",
-  "edges": "1etnris=x 0~0 -12~12 middle min:-12 max:12,y -11.99~-11.99 -14.8~-8.18 near min:-14.8 max:-8.18,z -60.45~-60.45 -60.7~-60.11 near min:-60.7 max:-60.11;1da4fbu=x 0~0 -12~12 middle min:-12 max:12,y 90~90 -5.66~95.75 near max:95.75 max0:50.2,z -51.43~-51.43 -59.89~-50.93 near max:-50.93 min:-59.89|head_pockets hole [0,0,-1] from [-3.2,43.8,-55.52] to [3.2,50.2,-52.5] 0t7z-n300-134-bgdx-@cpco"
+  "answer": "source=dg8r6wd2166136261;axis=z;solid=3721831880;strength=189764388;up=[0,-0.087,0.996];asked=2730143799;seconds=12",
+  "edges": "17freqg=x 0~0 -12~12 middle min:-12 max:12,y -17~-17 -20~-14 near max0:-18.68 max:-14,z -63.79~-63.79 -64.05~-63.52 middle min:-64.05 max:-63.52|foot flat [0,-0.98,0.17] from [-12,-20,-64.05] to [12,-18.68,-56.55] 0t7z-b0ih-102-txyd-9xje-@m2on;184ow4r=x 0~0 -12~12 middle min:-12 max:12,y 92.7~92.7 -3.11~95.75 near max:95.75 max0:50.2,z -54.19~-54.19 -62.57~-53.92 near max:-53.92 min:-62.57|head_pockets hole [0,0,-1] from [-3.2,43.8,-58.47] to [3.2,50.2,-52.5] 0t7z-n300-279-bgdx-@cpco"
  },
  "partBox": [
-  [-12,-16,-60.7],
+  [-12,-20,-64.05],
   [12,105,-38]
  ],
  "partUp": [0,-0.087,0.996],
@@ -29,19 +29,19 @@
   {
    "name": "Front screw",
    "faces": [
-    "screw_bores hole [0,0,-1] from [-1.7,31.3,-52.5] to [1.7,34.7,-47] 0t7z-m3x4-314-kp7k-@a01f"
+    "head_pockets flat [0,0,-1] from [-3.2,29.8,-52.5] to [3.2,36.2,-52.5] 0t7z-m3x4-56-atq1-@cq3t"
    ]
   },
   {
    "name": "Rear screw",
    "faces": [
-    "screw_bores hole [0,0,-1] from [-1.7,45.3,-52.5] to [1.7,48.7,-47] 0t7z-o4ff-314-bgdx-@pc3g"
+    "head_pockets flat [0,0,-1] from [-3.2,43.8,-52.5] to [3.2,50.2,-52.5] 0t7z-o4ff-56-uq12-@cq3t"
    ]
   },
   {
    "name": "Case above",
    "faces": [
-    "foot flat [0,0,1] from [-12,4,-47] to [12,57.5,-47] 0t7z-lw2x-99-6kjx-ntmi-@4bh8"
+    "foot flat [0,0,1] from [-12,4,-47] to [12,57.5,-47] 0t7z-mady-99-yys3-ycfh-@bldp"
    ],
    "rests": true
   }
@@ -50,18 +50,18 @@
   {
    "name": "Nose",
    "faces": [
-    "foot flat [0,0.09,-1] from [-12,-14.8,-60.7] to [12,-8.18,-60.11] 0t7z-kx01-100-o0zu-vp02-@1xtk"
+    "foot flat [0,0.09,-1] from [-12,-20,-64.05] to [12,-14,-63.52] 0t7z-k4dz-100-mao4-vm5g-@1xtk"
    ],
-   "spot": [0,"-11.99 mm","-60.45 mm"],
+   "spot": [0,"-17 mm","-63.79 mm"],
    "force": [0,0,"50 N"],
    "supports": false
   },
   {
    "name": "Heel",
    "faces": [
-    "foot flat [0,0.09,-1] from [-12,-5.66,-59.89] to [12,95.75,-50.93] 0t7z-lw2x-98-vp02-hmsf-@1xtk"
+    "foot flat [0,0.09,-1] from [-12,-3.11,-62.57] to [12,95.75,-53.92] 0t7z-i1if-90-vm5g-6raw-@1xtk"
    ],
-   "spot": [0,"90 mm","-51.43 mm"],
+   "spot": [0,"92.7 mm","-54.19 mm"],
    "force": [0,0,"50 N"],
    "supports": false
   }

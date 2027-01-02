@@ -1,6 +1,6 @@
 # The case
 
-An enclosure for the LED desk clock, on two feet. The same feet hook into the
+An enclosure for the LED desk clock, on two feet. The same feet click into the
 [monitor mount](../mount/). Everything is 3D printed: the front and the back are one piece
 each, and every part has a printed place. No foam tape is used anywhere.
 The white front that softens the lamps comes out with a fingernail, so it is easy to try another.
@@ -11,7 +11,7 @@ into brass, so parts can be swapped later.
 ![Swapping the front](front-swap.jpg)
 
 The case is 334 mm wide, 94 mm high and 56 mm deep. On a desk it stands about
-107 mm high, and 121 mm with the knob. It weighs about 950 g.
+110 mm high, and 124 mm with the knob. It weighs about 950 g.
 
 **Nobody has built this yet.** Its fit, strength and balance are calculated, not
 tried. Have someone qualified check the design and the wiring before you make it.
@@ -61,9 +61,6 @@ threads, and the other fifteen into brass. The board's two power screws come wit
 The brass threads are M3, 4 mm long and 4.2 mm across, melted in with a soldering iron. Their holes are drawn at
 3.9 mm. If the maker of yours gives another size, set `insert_d` in `front_tray` first. Try
 one in the test piece.
-
-One of the panels' screws can be seen through a single round hole in the back. On a monitor, a metal post takes its place and holds the
-[safety cord](../mount/#how-it-holds).
 
 Each panel has more threads than are used here. One of the left panel's corners is under the main
 board, so that panel is held at three others.
@@ -233,7 +230,7 @@ Waveshare links a drawing of its panel from
 
 1. Run everything on the table first, with no case: follow the
    [table test](../../docs/table-test/table-test.md).
-2. Melt in the seventeen brass threads: seven in the front, four in the back's thick blocks (from the inside), one in the heel of each foot
+2. Melt in the fifteen brass threads: seven in the front, four in the back's thick blocks (from the inside)
    and four in the knob's plate. Set the iron to about 230 °C, let its weight do the work, and stop when
    the brass is level. Work in fresh air.
 3. Slide the light sensor onto its shelf until the tongue clicks. Press the speaker
@@ -276,12 +273,12 @@ the free end of the chain. Check first that its address is not taken: see
 
 ## On a desk
 
-It stands on its two feet and leans back 5 degrees. By calculation a steady forward pull of about 3 newtons, 310 g, at the top edge tips it
-over, twice as much as before the feet were changed. From the front it takes about 5.7 newtons. Keep it out of reach of small children.
+It stands on its two feet and leans back 5 degrees. By calculation a steady forward pull of about 2.8 newtons, 290 g, at the top edge tips it
+over, nearly twice as much as with the first brackets. From the front it takes about 5.5 newtons. Keep it out of reach of small children.
 
 ## On a monitor
 
-Use the [monitor mount](../mount/), a print of its own. The feet stay on, and the whole change takes three screws. Let the clock prove
+Use the [monitor mount](../mount/), a print of its own. The feet stay on, and the clock goes on and off by hand. Let the clock prove
 itself on the desk first. The feet alone do not hold it on a monitor.
 
 ## What was calculated
@@ -291,14 +288,14 @@ weight of 1 kg.
 
 | Load | Margin | Aim |
 | --- | --- | --- |
-| 50 newtons on a foot's nose and heel, for an hour | 2.7 | 2.5 |
-| A hand pressing on the closed case with 50 newtons | 2.6 | 2 |
-| Pulling the case up by its feet | 4.4 | 2 |
+| 50 newtons on a foot's nose and heel, for an hour | 3.0 | 2.5 |
+| A hand pressing on the closed case with 50 newtons | 3.5 | 2 |
+| Pulling the case up by its feet | 4.2 | 2 |
 | 50 newtons pressed on the knob, felt by the back | 2.6 | 2 |
 | 50 newtons pressed on the knob, felt by its plate | 7.6 | 2 |
 | On the monitor mount, the clock pushed back with 40 newtons at its top | 2.2 | 2 |
 
-The last one is close. With layers that stick badly it falls to 0.8, and the back would break. Dry the filament first.
+The last one is close. With layers that stick badly it falls below 1, and the back would break. Dry the filament first.
 
 ## The first two hours
 

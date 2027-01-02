@@ -63,7 +63,7 @@ part "Front" {
   let usb_z = header_up + [-0.6 mm, 12.3 mm][port]
   // Where the feet's heels touch the desk, seen from the case
   let heel_y = 80 mm
-  let heel_z = -case_z - 6 mm
+  let heel_z = -case_z - 9 mm
   // rough: where the modules' M3 threads are, on Adafruit's module. The slots leave 3 to 5 mm each way for others.
   let hole_x = [screen_w / 2 + 0.15 mm - 16.7 mm, 16.85 mm]
   let hole_z = screen_h / 2 - 7.7 mm
@@ -153,9 +153,7 @@ part "Front" {
   frame left_module = place(origin: [-screen_w / 4 - 0.15 mm, module_front, 0], z: [0, 1, 0], x: [1, 0, 0])
   frame right_module = place(origin: [screen_w / 4 + 0.15 mm, module_front, 0], z: [0, 1, 0], x: [1, 0, 0])
 // Three screws hold each module. The other slots stay open, in case a module has its threads elsewhere.
-  frame panel_screw_places = place(tray.end, at: [[hole_x[0], 0, hole_z], [hole_x[0], 0, -hole_z], [-hole_x[1], 0, hole_z], [-hole_x[1], 0, -hole_z], [-hole_x[0], 0, -hole_z]])
-  // This one can make way for the post of the safety cord
-  frame cord_slot = place(tray.end, at: [[hole_x[1], 0, hole_z]])
+  frame panel_screw_places = place(tray.end, at: [[hole_x[0], 0, hole_z], [hole_x[0], 0, -hole_z], [hole_x[1], 0, hole_z], [-hole_x[1], 0, hole_z], [-hole_x[1], 0, -hole_z], [-hole_x[0], 0, -hole_z]])
   frame panel_slots = place(tray.end, at: [[hole_x[0], 0, hole_z], [hole_x[0], 0, -hole_z], [hole_x[1], 0, hole_z], [-hole_x[1], 0, hole_z], [-hole_x[1], 0, -hole_z], [-hole_x[0], 0, -hole_z]])
   frame closing_mouths = place(tray.end, at: closing)
   frame desk = place(origin: [0, heel_y, heel_z], z: [0, -sin(lean), cos(lean)], x: [1, 0, 0])

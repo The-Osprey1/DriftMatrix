@@ -3,10 +3,11 @@
 Written on 31 December 2026, after an outside review. Sitting on the monitor stays a goal. **The desk clock comes first**, and
 nothing on this page was drawn when it was written.
 
-**1 January 2027: this is settled, and drawn.** The result is the [printed mount](mount/) on the monitor's four screw holes. It follows the
-recommendation below, with two changes: the plate is printed instead of bought, since everything else is, and the cord is tied to a
-monitor screw instead of the stand's post, so that it also works on an arm. The old brackets and the foam tape are gone. This page stays as the record
-of how the choice was made.
+**2 January 2027: this is settled, and drawn.** The result is the [printed mount](mount/) on the monitor's four screw holes. The plate is printed
+instead of bought, since everything else is. The owner decided against the safety cord recommended below, and wants to change between the
+monitor and the desk by hand, with no screws. So the cord and the two locking screws of 1 January are gone. Fixed hooks carry the clock, two
+spring catches keep it from sliding out, and the mount was [checked with one catch open](mount/#when-something-goes-wrong). This page stays as
+the record of how the choice was made.
 
 ## What the review found, checked against the drawings
 

@@ -1,7 +1,7 @@
 # The object
 
 A 3D printed case, 334 mm wide, 94 mm high and 56 mm deep, with one power cable. It stands on a desk on two feet, and the
-same two feet hook into a printed [monitor mount](mount/).
+same two feet click into a printed [monitor mount](mount/).
 
 ![The finished clock, drawn from the model](case/front.jpg)
 
@@ -22,12 +22,12 @@ that opens or plugs in can be changed later: see [Made to be changed](#made-to-b
 | 2 × [Waveshare RGB-Matrix-P2.5-64x32](https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm), Standard | The lamps: 160 × 80 mm each, side by side. Each comes with its ribbon cable and power lead | with the next line |
 | [Waveshare ESP32-S3-RGB-Matrix](https://www.waveshare.com/esp32-s3-rgb-matrix.htm) | The controller. It also has a clock chip, a temperature and humidity sensor, and comes with a speaker. **No battery is included**: its maker lists only a plug for one. The clock gets the time over Wi-Fi, so it does not need one | $92.13 for all three at Amazon |
 | [Arduino Modulino Knob](https://store-usa.arduino.cc/products/modulino-knob), ABX00107 | Turn, press, hold. It has a 15 mm metal shaft for the [machined knob](case/knob/), four screw holes and two small sockets, so nothing has to be soldered to it | $8.00 at Amazon |
-| 50 brass threads, M3 × 4 mm, 4.2 mm outside: Adafruit 4255 at [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4255/10244656), sold out at Adafruit itself | 17 are melted into the plastic, so that screws can come out and go back. Others of the same size fit too | $5.95 |
+| 50 brass threads, M3 × 4 mm, 4.2 mm outside: Adafruit 4255 at [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4255/10244656), sold out at Adafruit itself | 15 are melted into the plastic, so that screws can come out and go back. Others of the same size fit too | $5.95 |
 | Cable with the small four-pin plug at both ends (sold as STEMMA QT or Qwiic), [30 cm](https://www.adafruit.com/product/5384) | Light sensor to knob | $1.25 |
-| 2 × [20 pan head screws, M3 × 12 mm](https://homedepot.com/p/Hillman-M3-0-5-x-12-mm-Phillips-Pan-Head-Machine-Screws-20-Pack-45292/204795015) | The case takes 21, all the same. The monitor mount takes two more | $9.06 |
+| 2 × [20 pan head screws, M3 × 12 mm](https://homedepot.com/p/Hillman-M3-0-5-x-12-mm-Phillips-Pan-Head-Machine-Screws-20-Pack-45292/204795015) | The case takes 21, all the same | $9.06 |
 | 400 g of PETG, black and white | The case and its front. Counted by weight, from [$22.99 a kilogram](https://shop3duniverse.com/products/bambu-lab-petg-basic-1-75mm-1kg) | $9.20 |
 | One M3 × 5 mm set screw and an M3 tap | The machined knob | not priced |
-| Rubber cord, 3 mm round, 10 cm | Snaps into the grooves under the feet | not priced |
+| Rubber cord, 3 mm round, 15 cm | Snaps into the grooves under the feet, and into the monitor mount | not priced |
 
 That is about **$126**, before shipping from the small shops and before whole spools of plastic.
 
@@ -36,7 +36,7 @@ Already there: [Adafruit 4162](https://www.adafruit.com/product/4162), the light
 four M3 ring terminals if the panels' leads have none, and four cable ties or bits of string. For the table test also a small USB-C power meter that shows amperes.
 
 The sum leaves out sales tax, shipping, whole spools, the set screw and tap, the rubber, the power meter, and the
-[monitor mount](mount/#what-to-buy), which takes about 520 g more plastic and a handful of screws. Keep $30 to $50 aside for those.
+[monitor mount](mount/#what-to-buy), which takes about 500 g more plastic and a handful of screws. Keep $30 to $50 aside for those.
 
 **The front is printed, so no acrylic is needed.** It is one white piece with a low wall round every lamp, in the manner of
 a white 16 × 16 clock on MakerWorld, and a thin black frame holds it without tape or screws. Any other front swaps in the same
@@ -60,7 +60,7 @@ be added later.
 - **Two spaces in the top**, each 44 mm wide between its grooves, take a plate that slides in from the
   front edge. The right one holds the knob. The middle one is empty, and a plain plate closes it (`cover-plate.stl`).
   A plate that you draw yourself can hold something else. The front locks both plates in.
-- **Desk or monitor:** the same two feet do both. Two screws and the end of the safety cord come off to change over.
+- **Desk or monitor:** the same two feet do both. Set it down, push it back, click. No screws and no tools.
 - **Brass threads** take every screw that opens the case, so it can be opened many times.
 - **One small plug system.** The knob board has two sockets, one in and one out. A later sensor
   joins the end of the chain, if its address is free. All of them share 3.3 V.

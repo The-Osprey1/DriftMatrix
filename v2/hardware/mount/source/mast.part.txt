@@ -1,6 +1,6 @@
 partdown 3
 part "Mount mast" {
-  // A flat plate behind the monitor, on its four screw holes. It carries the two arms above the monitor's top edge.
+  // A flat plate behind the monitor, on its four screw holes. It stays there, and carries the two arms above the monitor's top edge.
   // why: it is open at the bottom, so that it goes round the neck of a stand, or under the plate of a monitor arm.
   // The monitor never hangs on this plastic: a metal sleeve goes through each of its four holes, and the screws clamp on that.
   // Print it flat, the monitor's side on the bed, no supports.
@@ -76,16 +76,21 @@ part "Mount mast" {
     heads_lo = repeat(head, at: row(from: [-col - arm_x, row0], to: [-col - arm_x, row0 - 6 * pitch], count: 7))
   }
   head_pockets = cut(head_plan, depth: strong - 5 mm + 1 mm)
-  // For a cable tie round the supply's cable, on either side
-  sketch tie_plan on xz(1 mm) { ties = repeat(rect(4.5 mm, 2.5 mm), at: [[h - 5 mm, h + 28 mm], [h + 5 mm, h + 28 mm], [-h - 5 mm, h + 28 mm], [5 mm - h, h + 28 mm]]) }
-  tie_slots = cut(tie_plan, depth: strong + 2 mm)
+  // Two open clips on either side hold the supply's cable. It pushes in and pulls out by hand, so the clock can go to the desk with it.
+  param cable = 4 mm in 3..6 mm "Power cable, thickness"
+  let clip_z = [h + 30 mm, h + 48 mm]
+  let ring = cable + 0.6 mm
+  sketch clip_plan on xz(-(strong + 9 mm)) {
+    rings = repeat(circle(d: ring + 4 mm), at: [[h, clip_z[0]], [h, clip_z[1]], [-h, clip_z[0]], [-h, clip_z[1]]])
+    bores = repeat(circle(d: ring), at: [[h, clip_z[0]], [h, clip_z[1]], [-h, clip_z[0]], [-h, clip_z[1]]])
+    mouths = repeat(rect(cable - 0.8 mm, ring), at: [[h, clip_z[0] + ring / 2 + 1 mm], [h, clip_z[1] + ring / 2 + 1 mm], [-h, clip_z[0] + ring / 2 + 1 mm], [-h, clip_z[1] + ring / 2 + 1 mm]])
+    clips = rings - bores - mouths
+  }
+  clips = extrude(clip_plan, 9.5 mm)
 
   // The monitor's side of the four holes, and the other side
   frame sleeve_mouths = place(plate.end, at: [[h, 0, h], [-h, 0, h], [h, 0, -h], [-h, 0, -h]])
   frame washer_mouths = place(plate.start, at: [[h, thick, h], [-h, thick, h], [h, thick, -h], [-h, thick, -h]])
-  // One upper screw also holds the safety cord, on a second sleeve behind its washer. So the cord is tied to the monitor itself, and not to printed plastic.
-  frame plain_mouths = place(plate.start, at: [[-h, thick, h], [h, thick, -h], [-h, thick, -h]])
-  frame cord_mouth = place(plate.start, at: [[h, thick, h]])
   // The screws that hold each arm, in the two rows that it uses
   let r1 = row0 - pitch
   let r2 = row0 - 5 * pitch

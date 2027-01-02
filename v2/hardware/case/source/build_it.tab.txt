@@ -95,7 +95,7 @@
   },
   {
    "title": "Stand it on the desk first",
-   "note": "The same two feet hook into the monitor mount later. The mount is a 3D Build of its own, with its own steps and its own test with a bag of sugar.\nLet the clock prove itself on the desk before it goes above a monitor."
+   "note": "The same two feet slide into the monitor mount later, without screws. The mount is a 3D Build of its own, with its own steps and its own test with a bag of sugar.\nLet the clock prove itself on the desk before it goes above a monitor."
   }
  ],
  "making": [
@@ -266,7 +266,7 @@
  "steps": [
   {
    "title": "Melt in the brass threads",
-   "note": "Seventeen: seven in the front, four under the back, four in the knob plate, one in the heel of each foot.\nSet the iron to about 230 C. Let its weight do the work, and stop when the brass is level with the plastic.\nWork in fresh air, and let each one cool before you touch it.",
+   "note": "Fifteen: seven in the front, four under the back, four in the knob plate.\nSet the iron to about 230 C. Let its weight do the work, and stop when the brass is level with the plastic.\nWork in fresh air, and let each one cool before you touch it.",
    "moves": [
     {
      "add": "inserts_front",
@@ -297,28 +297,6 @@
       0,
       -0.0872,
       -0.9962
-     ],
-     "by": "press",
-     "with": "hand"
-    },
-    {
-     "add": "heel_insert_right",
-     "on": "foot_right",
-     "from": [
-      0,
-      0.9962,
-      -0.0872
-     ],
-     "by": "press",
-     "with": "hand"
-    },
-    {
-     "add": "heel_insert_left",
-     "on": "foot_left",
-     "from": [
-      0,
-      0.9962,
-      -0.0872
      ],
      "by": "press",
      "with": "hand"
@@ -590,17 +568,6 @@
      ],
      "by": "screw",
      "with": "screwdriver"
-    },
-    {
-     "add": "cord_screw",
-     "on": "led_right",
-     "from": [
-      0,
-      0.9962,
-      -0.0872
-     ],
-     "by": "screw",
-     "with": "screwdriver"
     }
    ]
   },
@@ -746,12 +713,10 @@
   },
   {
    "title": "To move it onto a monitor",
-   "note": "The feet stay on. Their noses go under the hooks of the monitor mount, and one screw from behind locks each heel.\nThe single round hole in the back leads to one of the panel's screws. Up there a metal post takes that screw's place, and the safety cord goes round it. Always use the cord.\nThe mount is a 3D Build of its own.",
+   "note": "The feet stay on. Set the clock down on the monitor mount, push it back until both sides click, and pull lightly to check. No screws and no tools.\nTo take it off, press both thumb tabs down, pull it toward you and lift.\nThe mount is a 3D Build of its own.",
    "show": [
     "foot_right",
-    "foot_left",
-    "heel_insert_right",
-    "heel_insert_left"
+    "foot_left"
    ]
   },
   {

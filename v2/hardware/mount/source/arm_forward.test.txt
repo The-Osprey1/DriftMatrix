@@ -1,5 +1,5 @@
 {
- "title": "Arm, clock pulled forward",
+ "title": "Pulled forward, one arm",
  "format": "5.163",
  "target": 2.5,
  "maxDeflection": "3 mm",
@@ -15,15 +15,15 @@
  ],
  "partMaterial": "PETG",
  "madeFor": {
-  "loads": "source=d1ymkumz2166136261;axis=z;parts=0e734,2,1 2hyzw,1,0 4iv5w,6,0 50ba1,1,0 87kg4,1,1 97019,1,1 9cv73,1,0 bnryu,5,0 cie9w,2,1 czyni,33,7 e1mm9,1,0 ey1ki,4,0 f6h1g,1,0 fnqmr,1,0 i5k1j,1,1 itcjr,1,0 izweb,4,2 j5mpc,1,1 jm7ji,1,0 kbgw5,1,0 kp6z4,5,0 nkvge,1,0 ojlhd,1,0 oocf5,1,1 qo38y,1,0 qusya,1,0 r4li1,1,0 rvaqr,1,0 u03b7,1,0 v43g3,1,1 v46oo,1,0 wg9s1,1,0 wi3sj,25,7 x5hev,1,0 xjvis,1,0 yzpqx,1,0;0e734:contact=-20,13.5,-20,13.5 -20.5,110.6,5.8,23.3 -146,-39,-40,-39;87kg4:contact=-20,13.5,-20,13.5 -20.5,110.6,-20.5,110.6 -146,-39,-146,-72.5;97019:contact=-20,13.5,-20,13.5 -20.5,110.6,1.5,4 -146,-39,-44.8,-39;cie9w:contact=-20,13.5,-12,12 -20.5,110.6,-16,105 -146,-39,-60.7,-39;czyni:contact=-20,13.5,-10.3,-10.3,-2.8,-2.8,-2.8,4.7,4.7,-4.7,-4.7,2.8,2.8,2.8,10.3,10.3 -20.5,110.6,30.2,36.4,36.4,36.4,36.4,44.2,98.6,35.8,49.8,58,58,58,58,110.6 -146,-39,-138.8,-138.8,-98.8,-98.8,-54.1,-54.1,-47.8,-133.2,-133.2,-93.2,-93.2,-42.2,-40.5,-40.5;i5k1j:contact=-20,13.5,-20,13.5 -20.5,110.6,31,63 -146,-39,-146,-78;izweb:contact=-20,13.5,-11,-11,11,11 -20.5,110.6,-8.5,95.5,-5.5,98.5 -146,-39,-60.6,-51.5,-57.6,-48.5;j5mpc:contact=-20,13.5,-20,13.5 -20.5,110.6,0,24.3 -146,-39,-47,-39;oocf5:contact=-20,13.5,-20,13.5 -20.5,110.6,21.3,56.7 -146,-39,-49,-39;v43g3:contact=-20,13.5,-20,13.5 -20.5,110.6,4,4.8 -146,-39,-44.1,-39;wi3sj:contact=-20,13.5,-9.5,-9.5,-1.9,-1.9,-1.9,5.5,5.5,-5.6,-5.6,2,2,2,9.4,9.4 -20.5,110.6,31.1,45.1,54,54,54,54,101,34.9,48.9,58,58,58,58,105 -146,-39,-137.9,-137.9,-97.9,-97.9,-46.9,-44.5,-44.5,-134.1,-134.1,-94.1,-94.1,-43.1,-40.5,-40.5;87kg4:material=ABS;i5k1j:material=PETG;czyni:material=304 stainless;wi3sj:material=360 brass;right_arm.floor @ right_arm.floor:mm1:8 @ right_arm.floor=8;right_arm.wall @ right_arm.wall:mm1:7 @ right_arm.wall=7;right_arm.flange @ right_arm.flange:mm1:15 @ right_arm.flange=15;right_arm.reach @ right_arm.reach:mm1:31 @ right_arm.reach=31;clock.foot_right.width @ clock.foot_right.width:mm1:24 @ clock.foot_right.width=24;clock.foot_right.nose @ clock.foot_right.nose:mm1:16 @ clock.foot_right.nose=16;clock.foot_right.heel @ clock.foot_right.heel:mm1:105 @ clock.foot_right.heel=105;czyni:layout=2860,118.4,-90.6,39.4,-28.9,33.5,131.1,107;cie9w:layout=5810,100,-100,44.5,-49.3,33.5,131.1,107;#=1m2p7ev",
-  "touches": "0=1;0:87kg4=1;0:i5k1j=1;0:czyni=1;0:wi3sj=1;1=1;1:87kg4=1;1:i5k1j=1;1:czyni=1;1:wi3sj=1;2=1;2:87kg4=1;2:i5k1j=1;2:czyni=1;2:wi3sj=1;3=1;3:87kg4=1;3:i5k1j=1;3:czyni=1;3:wi3sj=1;4=0.91;4:87kg4=0.91;4:i5k1j=0.84;5=0.98;5:cie9w=0.98;6=1;6:czyni=1;7=1;7:cie9w=1",
+  "loads": "source=dnnevfp2166136261;axis=z;parts=0e734,2,1 2hyzw,1,0 4iv5w,6,0 50ba1,1,0 87kg4,1,1 97019,1,1 bnryu,4,0 cie9w,2,1 czyni,31,6 e1mm9,1,0 ey1ki,4,0 f6h1g,1,0 fnqmr,1,0 i5k1j,1,1 izweb,6,3 j5mpc,1,1 jm7ji,1,0 kbgw5,1,0 kp6z4,4,0 nkvge,1,0 ojlhd,1,0 oocf5,1,1 qo38y,1,0 qusya,1,0 rvaqr,1,0 u03b7,1,0 v43g3,1,1 v46oo,1,0 wg9s1,1,0 wi3sj,23,6 xjvis,1,0 yzpqx,1,0;0e734:contact=-20,13.5,-20,13.5 -36.3,111.3,5.8,23.3 -151,-40.1,-40.1,-40.1;87kg4:contact=-20,13.5,-20,13.5 -36.3,111.3,-36.3,111.3 -151,-40.1,-151,-77.5;97019:contact=-20,13.5,-20,13.5 -36.3,111.3,1.5,4 -151,-40.1,-44.8,-40.1;cie9w:contact=-20,13.5,-12,12 -36.3,111.3,-20,105 -151,-40.1,-64,-40.1;czyni:contact=-20,13.5,-10.3,-10.3,-2.8,-2.8,4.7,4.7,-4.7,-4.7,2.8,2.8,10.3,10.3 -36.3,111.3,27.4,27.4,27.4,27.4,30.2,44.2,35.8,49,49,49,49,49.8 -151,-40.1,-143.8,-143.8,-103.8,-103.8,-54.1,-54.1,-138.2,-138.2,-98.2,-98.2,-40.5,-40.5;i5k1j:contact=-20,13.5,-20,13.5 -36.3,111.3,22,54 -151,-40.1,-151,-83;izweb:contact=-20,13.5,-11,-11,-11,11,11,11 -36.3,111.3,-6,12.5,95.5,-3,15.5,98.5 -151,-40.1,-63.8,-63.4,-54.5,-60.8,-60.4,-51.5;j5mpc:contact=-20,13.5,-20,13.5 -36.3,111.3,0,24.3 -151,-40.1,-47,-40.1;oocf5:contact=-20,13.5,-20,13.5 -36.3,111.3,21.3,56.7 -151,-40.1,-49,-40.1;v43g3:contact=-20,13.5,-20,13.5 -36.3,111.3,4,4.8 -151,-40.1,-44.1,-40.1;wi3sj:contact=-20,13.5,-9.5,-9.5,-1.9,-1.9,5.5,5.5,-5.6,-5.6,2,2,9.4,9.4 -36.3,111.3,31.1,45,45,45,45,45.1,34.9,48.9,49,49,49,49 -151,-40.1,-142.9,-142.9,-102.9,-102.9,-44.5,-44.5,-139.1,-139.1,-99.1,-99.1,-40.5,-40.5;87kg4:material=ABS;i5k1j:material=PETG;czyni:material=304 stainless;wi3sj:material=360 brass;right_arm.floor @ right_arm.floor:mm1:8 @ right_arm.floor=8;right_arm.wall @ right_arm.wall:mm1:7 @ right_arm.wall=7;right_arm.flange @ right_arm.flange:mm1:15 @ right_arm.flange=15;right_arm.reach @ right_arm.reach:mm1:22 @ right_arm.reach=22;clock.foot_right.width @ clock.foot_right.width:mm1:24 @ clock.foot_right.width=24;clock.foot_right.nose @ clock.foot_right.nose:mm1:20 @ clock.foot_right.nose=20;clock.foot_right.heel @ clock.foot_right.heel:mm1:105 @ clock.foot_right.heel=105;izweb:layout=396,109.2,-100,35.5,-59.1,33.5,147.6,110.9;cie9w:layout=6510,100,-100,42.5,-51,33.5,147.6,110.9;#=xadral",
+  "touches": "0=1;0:87kg4=1;0:i5k1j=1;0:czyni=1;0:wi3sj=1;1=1;1:87kg4=1;1:i5k1j=1;1:czyni=1;1:wi3sj=1;2=1;2:87kg4=1;2:i5k1j=1;2:czyni=1;2:wi3sj=1;3=1;3:87kg4=1;3:i5k1j=1;3:czyni=1;3:wi3sj=1;4=0.91;4:87kg4=0.91;4:i5k1j=0.83;5=0.79;5:cie9w=0.79;6=1;6:izweb=1;6:cie9w=1",
   "strength": "formed=",
-  "answer": "source=d1ymkumz2166136261;axis=z;solid=3168419;strength=1197411383;up=[0,0,1];asked=2724913589;seconds=14",
-  "edges": "1ovzrjj=x 0~0 -11~13.5 near min:-11 max:13.5,y -10~-10 -16.7~105.6 near min0:-11 max:105.6,z -60.87~-60.87 -61.46~-50.76 near min:-61.46 min1:-53.6|shelf flat [0,1,0] from [-13,-11,-55.11] to [13.5,-11,-50] 0t7z-fyrk-61-1q8a-b1ug-@7ohg|shelf flat [0,0.09,-1] from [-11,-16.7,-53.6] to [13.5,-11,-53.1] 0t7z-10xk-100-1r82-@td0r"
+  "answer": "source=dnnevfp2166136261;axis=z;solid=1467389966;strength=1197411383;up=[0,0,1];asked=1483123574;seconds=29",
+  "edges": "1er8u9n=x 0~0 -11.2~13.5 middle min:-11.2 max:13.5,y 15.52~15.52 12.45~15.55 near max:15.55 min:12.45,z -61.97~-61.97 -63.82~-61.94 near max:-61.94 min0:-62.42|side flat [0,-0.09,1] from [-20,10,-62.42] to [13.5,111.3,-53.56] 0t7z-ahhc-71-hb11-@10sq"
  },
  "partBox": [
-  [-20,-20.5,-146],
-  [13.5,110.6,-39]
+  [-20,-36.3,-151],
+  [13.5,111.3,-40.06]
  ],
  "partUp": [0,0,1],
  "down": [0,0,-1],
@@ -33,59 +33,51 @@
   {
    "name": "Screw 1",
    "faces": [
-    "insert_bores hole [0,1,0] from [5.55,53.5,-97.95] to [9.45,58,-94.05] 0t7z-nsam-314-tghf-2f9r-@uf3s"
+    "insert_bores hole [0,1,0] from [5.55,44.5,-102.95] to [9.45,49,-99.05] 0t7z-nsam-314-6ctv-h6zw-@uf3s"
    ]
   },
   {
    "name": "Screw 2",
    "faces": [
-    "insert_bores hole [0,1,0] from [-9.45,53.5,-97.95] to [-5.55,58,-94.05] 0t7z-c520-314-52ko-81q8-@4um7"
+    "insert_bores hole [0,1,0] from [-9.45,44.5,-102.95] to [-5.55,49,-99.05] 0t7z-c520-314-29p0-rfiz-@4um7"
    ]
   },
   {
    "name": "Screw 3",
    "faces": [
-    "insert_bores hole [0,1,0] from [5.55,53.5,-137.95] to [9.45,58,-134.05] 0t7z-em1k-314-81q8-52ko-@vyhq"
+    "insert_bores hole [0,1,0] from [5.55,44.5,-142.95] to [9.45,49,-139.05] 0t7z-em1k-314-rfiz-29p0-@vyhq"
    ]
   },
   {
    "name": "Screw 4",
    "faces": [
-    "insert_bores hole [0,1,0] from [-9.45,53.5,-137.95] to [-5.55,58,-134.05] 0t7z-lbb2-314-2f9r-tghf-@ckcd"
+    "insert_bores hole [0,1,0] from [-9.45,44.5,-142.95] to [-5.55,49,-139.05] 0t7z-lbb2-314-h6zw-6ctv-@ckcd"
    ]
   },
   {
    "name": "Mast",
    "faces": [
-    "side flat [0,-1,0] from [-20,43,-146] to [13.5,43,-64.24] 0t7z-9ak9-99-695m-2yf3-@sr8z"
+    "side flat [0,-1,0] from [-20,34,-151] to [13.5,34,-68.32] 0t7z-s09d-99-0rqi-ua76-@sr8z"
    ],
    "rests": true
   }
  ],
  "forces": [
   {
-   "name": "Front stop",
+   "name": "Heel hook",
    "faces": [
-    "shelf flat [0,1,0] from [-13,-16.7,-61.46] to [13.5,-16.7,-53.6] 0t7z-beti-99-xuw7-b1ug-@0mra"
+    "hooks flat [0,0.09,-1] from [-20,97,-46.1] to [13,104,-45.5] 0t7z-lpm3-100-@uhhx"
    ],
-   "force": [0,"-30 N",0],
+   "force": [0,0,"40 N"],
    "supports": false
   },
   {
-   "name": "Lock screw",
+   "name": "Front edge",
    "faces": [
-    "lock_bore flat [0,0,-1] from [-0.8,105.6,-43.2] to [0.8,110.6,-43.2] 0t7z-lpm3-100-@2ywd"
+    "cord_groove concave [-1,0,0] from [-11.2,12.45,-63.82] to [13.5,15.55,-61.94] 0t7z-lpm3-170-@mzkm"
    ],
-   "force": [0,0,"30 N"],
-   "supports": false
-  },
-  {
-   "name": "Nose",
-   "faces": [
-    "shelf flat [0,-0.09,1] from [-11,-16.7,-61.46] to [13.5,105.6,-50.76] 0t7z-lpm3-100-@y5u1"
-   ],
-   "spot": [0,"-10 mm","-60.87 mm"],
-   "force": [0,0,"-40 N"],
+   "spot": [0,"15.52 mm","-61.97 mm"],
+   "force": [0,0,"-45 N"],
    "supports": false
   }
  ]
