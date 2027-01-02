@@ -1,0 +1,748 @@
+{
+ "title": "Build it",
+ "about": "What to buy and print, and how it goes together",
+ "show": "build",
+ "format": "4.163",
+ "buy": [
+  {
+   "name": "{material} filament, black",
+   "parts": [
+    "front_tray.part",
+    "sliding_base.part",
+    "washer.part",
+    "front_frame.part"
+   ],
+   "note": "About {parts.mass as mass} in all.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, any light color",
+   "parts": [
+    "back_tub.part",
+    "stand.part",
+    "knob_plate.part",
+    "cover_plate.part"
+   ],
+   "note": "About {parts.mass as mass} in all. Black works too.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "Round bar, 30 mm across, 100 mm long",
+   "parts": [
+    "knob.part"
+   ],
+   "note": "Aluminum 6061 first. Brass is about three times as heavy, and cuts at half the depth.",
+   "inputs": [
+    "material = 6061-T6"
+   ]
+  },
+  {
+   "name": "M3 tap with its handle",
+   "note": "For the knob's set screw",
+   "count": 1
+  },
+  {
+   "name": "Four-pin sensor cable, 300 mm, a plug at each end",
+   "note": "Adafruit 5384. From the light sensor to the knob board. An older light sensor without sockets needs its wires soldered.",
+   "count": 1
+  },
+  {
+   "name": "White PETG filament",
+   "note": "About 31 g for the front, 18 g for its six test tiles and 7 g for the long test strip"
+  },
+  {
+   "name": "5 V, 3 A USB-C power supply from a known brand, with its safety marks",
+   "note": "Any one that you own. Its own cable goes into the case.",
+   "count": 1
+  },
+  {
+   "name": "Thin wire, four colors",
+   "note": "20 cm of each, from the board to the light sensor. A plug in the middle is handy, but it works without."
+  },
+  {
+   "name": "Four cable ties or bits of string",
+   "note": "To tie the long pair of power wires down"
+  }
+ ],
+ "tools": [
+  "Filament printer with a bed of 330 x 320 mm, such as a Bambu Lab H3C",
+  "Phillips screwdriver with a shaft of 40 mm or longer, 6 mm across or less",
+  "Soldering iron, with a tip for brass threads if you have one",
+  "1.5 mm hex key",
+  "Calipers",
+  "Multimeter",
+  "Safety glasses"
+ ],
+ "before": [
+  {
+   "title": "Try the electronics on the table",
+   "note": "Run the board and both panels with no case, for three days without a break.\nCheck the Wi-Fi signal with the panels lit.\nMeasure the current with both panels white: 2.6 A or less through the supply's plug. Feel the screws and plugs for heat."
+  },
+  {
+   "title": "Measure the real parts",
+   "note": "Panels: size, thickness, where their screw holes are and how deep, and where the input socket sits.\nBoard: how far off the panel it ends up when plugged in, and whether its two screws are M3 or M2.5.\nKnob board: how high the encoder's body is, and how long and thick its shaft is.\nLight sensor and speaker: width, height and thickness.\nPut those sizes into the design before you print."
+  },
+  {
+   "title": "Print the small pieces first",
+   "note": "The test file has the lower edge of the front over its full width, the left end of the front, the left end of the back and one bay of the back.\nLay both panels in the long piece. They should drop in and meet in the middle.\nTry the panel, the board and the plug in the front piece, and the light sensor in the back piece.\nMelt a brass thread into one. If it goes in crooked or loose, change the size of its hole.\nPrint the knob plate too. Slide it into the bay, and try its board.\nPrint the small hinge too: one arm of the stand and its piece of the back. Squeeze the arm in and feel it click.\nOnly then start the two long prints."
+  },
+  {
+   "title": "Use the board's own plastic knob at first",
+   "note": "So the metal one never holds up the rest."
+  },
+  {
+   "title": "Stand it on the desk first",
+   "note": "Let the clock prove itself on the desk before it goes above a monitor.\nThe base and the stand are in it from the start, so nothing has to be added later."
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "front_tray.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the front",
+     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n4 walls, 15% infill, and a 5 mm brim, since such a long part can lift at its corners.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "back_tub.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the back",
+     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n3 walls, 15% infill, with a 5 mm brim.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "sliding_base.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the sliding base",
+     "note": "Upside down, just as the file has it, so that the flat top lies on the bed. Small supports under its lip, as the file has them switched on.\n4 walls, 60% infill.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "stand.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the folding stand",
+     "note": "Lying on its back, just as the file has it, so that its arms bend along the layers. Small supports under the two pins, as the file has them switched on.\nSolid: 6 walls, 100% infill.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "washer.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print six washers",
+     "note": "Solid: 6 walls, 100% infill. No supports.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "knob_plate.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the knob plate",
+     "note": "Lying on its smooth top face.\nSupport only inside the round recess. The knob hides that face.\n4 walls, 30% infill.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "cover_plate.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the cover plate",
+     "note": "Lying on its smooth top face. No supports.\n4 walls, 30% infill.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "knob.part"
+   ],
+   "inputs": [
+    "method = machine"
+   ],
+   "steps": [
+    {
+     "title": "Clamp the bar in the 4th axis",
+     "note": "About 35 mm sticks out of the chuck. Check first that your chuck takes a 30 mm bar.\nThe pictures show a plain vise, but yours turns the bar.\nGlasses on, lid closed."
+    },
+    {
+     "title": "Mill the outside",
+     "note": "Flat 1/8 inch cutter, bar turning, over a length of 24 mm.\nFirst all of it down to {knob.d as length}, then the foot and the cap down to 25 mm.\nAluminum: 0.2 mm deep. Brass: 0.1 mm.",
+     "do": {
+      "tool": "cnc_mill",
+      "from": "z"
+     }
+    },
+    {
+     "title": "Engrave the groove and the knurl",
+     "note": "V-shaped 90 degree bit, pointing at the bar's axis while the bar turns.\nFirst the groove under the cap, 1.15 mm deep.\nThen 64 lines one way and 64 the other way, 0.35 mm deep. Aluminum: 2 passes. Brass: 4 passes.\nThen go over it with a brass brush.",
+     "do": {
+      "tool": "cnc_mill",
+      "from": "x",
+      "on": [
+       "right_lines",
+       "left_lines"
+      ]
+     }
+    },
+    {
+     "title": "Mill the set screw's hole",
+     "note": "Flat 2 mm cutter, in circles: 4.2 mm wide for the first 4 mm, so that its thicker shank has room, then 2.5 mm wide down to 10 mm.",
+     "do": {
+      "tool": "cnc_mill",
+      "from": "x",
+      "on": "screw_access"
+     }
+    },
+    {
+     "title": "Neck it down, then saw it off",
+     "note": "Behind the knob, mill a groove 4.5 mm wide until about 8 mm is left in the middle. Leave 0.3 mm on the knob's underside.\nStop the machine, take the bar out, and saw through the neck by hand.\nNever let the cutter part it off, since the knob would fly.",
+     "do": {
+      "tool": "hacksaw",
+      "on": "body.bottom"
+     }
+    },
+    {
+     "title": "Mill the underside and the bore",
+     "note": "Upside down in the printed holding collar, in the vise. Squeeze it across the slit.\nFind the middle with the probe on the plain foot.\nMill the underside flat, then the bore, {knob.bore as length} wide and 10 mm deep.\nMeasure your shaft first, and try the fit before you unclamp.",
+     "do": {
+      "tool": "cnc_mill",
+      "from": "-z",
+      "on": "shaft_bore"
+     }
+    },
+    {
+     "title": "Face, ring and engrave the top",
+     "note": "Right way up in the printed engraving block. Find the middle on the plain foot.\nMill the top flat, down to {knob.h as length}.\nV-shaped 90 degree bit: 34 fine rings, 0.08 mm deep, one pass each.\n30 degree bit with the 0.2 mm tip: the O and the D, 0.4 mm deep in two passes.\nAll without unclamping.",
+     "do": {
+      "tool": "cnc_mill",
+      "from": "z",
+      "on": [
+       "rings",
+       "letters"
+      ]
+     }
+    },
+    {
+     "title": "Tap the thread and clean it up",
+     "note": "M3, by hand, with a drop of oil.\nTake the sharp edges off with a fine file and a cloth.",
+     "do": {
+      "tool": "tap",
+      "on": "screw_access"
+     }
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Melt in the brass threads",
+   "note": "Seventeen: nine in the back edge of the front, four in the two rails underneath it, four in the knob plate.\nSet the iron to about 230 C. Let its weight do the work, and stop when the brass is level with the plastic.\nWork in fresh air, and let each one cool before you touch it.",
+   "moves": [
+    {
+     "add": "inserts_front",
+     "on": "front_part",
+     "from": [
+      0,
+      1,
+      0
+     ],
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "inserts_stop",
+     "on": "front_part",
+     "from": [
+      0,
+      0,
+      -1
+     ],
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "inserts_knob",
+     "on": "knob_plate",
+     "from": [
+      0,
+      0,
+      -1
+     ],
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Click in the light sensor and the speaker",
+   "note": "The light sensor slides onto its shelf, face up, between the rails and under the two lips, until the little tongue clicks up in front of it.\nThe speaker drops into its frame until both hooks snap over its ends. Lay its wires in the three clips.",
+   "moves": [
+    {
+     "add": "light_sensor",
+     "on": "back_part",
+     "from": [
+      0,
+      -1,
+      0
+     ],
+     "by": "snap",
+     "past": [
+      "back_part"
+     ]
+    },
+    {
+     "add": "speaker",
+     "on": "back_part",
+     "from": [
+      0,
+      -1,
+      0
+     ],
+     "by": "snap",
+     "past": [
+      "back_part"
+     ]
+    },
+    {
+     "add": "speaker_lead",
+     "on": "back_part",
+     "from": [
+      0,
+      -1,
+      0
+     ],
+     "by": "snap",
+     "past": [
+      "back_part"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Put the knob on its plate",
+   "note": "Pull the white plastic knob off its shaft. Don't twist it.\nThe shaft goes up through the plate. Four M3 x 12 mm screws hold the board from below.\nSlide the metal knob on until its top stands 16.5 mm over the plate. Its foot then hangs 1.5 mm over the floor of the recess, so it can be pressed. Its set screw presses on the shaft's flat side.\nIt should turn and press freely.",
+   "moves": [
+    {
+     "add": "knob_shaft",
+     "on": "knob_board",
+     "from": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "add": "knob_board",
+     "on": "knob_plate",
+     "from": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "add": "knob_screws",
+     "on": "knob_board",
+     "from": [
+      0,
+      0,
+      -1
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "knob",
+     "on": "knob_shaft",
+     "from": [
+      0,
+      0,
+      1
+     ],
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "set_screw",
+     "on": "knob",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Slide both plates into the top",
+   "note": "From the open edge, back to the stop. The knob goes to the right, seen from the front, and the plain plate to the middle.\nThey can't lift out, and the front locks them once the case is closed.\nTo add something later, undo the nine screws in the back and slide the plain plate out.",
+   "moves": [
+    {
+     "add": "knob_plate",
+     "on": "back_part",
+     "from": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "add": "cover_plate",
+     "on": "back_part",
+     "from": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Plug in the knob's cable",
+   "note": "It runs from the light sensor to either socket of the knob board, through the clips.",
+   "moves": [
+    {
+     "add": "knob_lead",
+     "on": "back_part",
+     "from": [
+      0,
+      -1,
+      0
+     ],
+     "by": "snap",
+     "past": [
+      "back_part",
+      "knob_board",
+      "knob_plate",
+      "cover_plate"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Snap the folding stand in",
+   "note": "Cut 3 mm round rubber cord: two pieces of 13 mm for the short feet under the back, and 98 mm for the bar of the stand. They snap into their grooves without glue.\nSqueeze the two arms together and push the stand up into the back from below. Both pins snap into their holes.\nIt should click as it swings down. Squeeze the arms to fold it up again.",
+   "moves": [
+    {
+     "add": [
+      "foot_cord_right",
+      "foot_cord_left"
+     ],
+     "on": "back_part",
+     "from": "-z",
+     "by": "snap"
+    },
+    {
+     "add": "stand_cord",
+     "on": "folding_stand",
+     "from": "+y",
+     "by": "snap"
+    },
+    {
+     "add": "folding_stand",
+     "on": "back_part",
+     "from": "+y",
+     "by": "snap",
+     "past": [
+      "back_part"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lay in the two LED panels",
+   "note": "From the front, side by side with no gap. Thin ribs center them.\nThe input side of each goes to the left, seen from the front. The print on their backs is then most likely upside down, and that's right: the software turns the picture round.",
+   "moves": [
+    {
+     "add": [
+      "led_left",
+      "led_right"
+     ],
+     "on": "front_part",
+     "from": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Screw the panels on from behind",
+   "note": "Three M3 x 12 mm screws each, with a printed washer under every head.\nCheck first that a screw can't reach the bottom of the panel's hole. Print a thicker washer if it does.\nSquare the panels up from the front, then tighten.",
+   "moves": [
+    {
+     "add": "washers",
+     "on": "front_part",
+     "from": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "add": "module_screws",
+     "on": "led_left",
+     "from": [
+      0,
+      1,
+      0
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Plug in the board and the ribbon",
+   "note": "The opening has the board's shape, so it goes in straight. Its two USB ports look out of the left end, and its two screws are at the top.\nThe ribbon joins that panel's output to the next one's input.",
+   "moves": [
+    {
+     "add": "display_board",
+     "on": "led_left",
+     "from": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "add": "ribbon",
+     "on": "led_left",
+     "from": [
+      0,
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Wire the power",
+   "note": "The board's two screws are its plus and minus. Plus is marked 5V and sits next to the USB ports. Minus is marked GND. Check it with a meter first.\nTrim the panels' leads to 20 cm (left) and 35 cm (right), and keep the ends that fit under the screws. Plain ends need M3 ring terminals.\nBoth red rings go under 5V, both black ones under GND, pointing up. Use the short screws from the board's box. A 12 mm one would reach the panel.\nTie the long pair down with four cable ties, through the slots in the front.\nCheck plus and minus with a meter before the first start.\nIf your supply can give much more than 3 A, put a 3 A fuse in the plus wire.",
+   "moves": [
+    {
+     "add": "power_left",
+     "on": "led_left",
+     "from": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "add": "power_right",
+     "on": "led_right",
+     "from": [
+      0,
+      1,
+      0
+     ],
+     "past": [
+      "front_part",
+      "power_left"
+     ]
+    },
+    {
+     "add": "power_screws",
+     "on": "display_board",
+     "from": [
+      0,
+      1,
+      0
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Solder the sensor lead",
+   "note": "Four wires feed the light sensor: 3.3 V, ground, data and clock.\nSolder data and clock to the 3.3 V side of the board's bus.\nA plug and socket in the middle lets the back come off. With plain wires, leave them 20 cm long, so that the back can lie beside the front.\nThe board's own four-pin plug has another order, so don't use a ready-made cable.",
+   "moves": [
+    {
+     "add": "sensor_lead",
+     "on": "display_board",
+     "from": [
+      0,
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Close the case",
+   "note": "Connect the sensor lead and the speaker. Slide the back straight on. Its tongues go into the front's pockets, and its two hollow posts go over the heads of the board's screws, which keeps the board on its socket.\nIf it doesn't close by hand, stop and look. Don't pull it shut with the screws.\nNine M3 x 12 mm screws, deep down in the nine holes.",
+   "moves": [
+    {
+     "add": "back_part",
+     "on": "front_part",
+     "from": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "add": "back_screws",
+     "on": "back_part",
+     "from": [
+      0,
+      1,
+      0
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Slide the base on",
+   "note": "Cut two more pieces of rubber cord: 228 mm for the lip and 150 mm for the groove on top of the base.\nTurn the clock upside down on a towel. Slide the base onto its two rails from the front, lip last.\nPut two M3 x 6 mm screws through its slots into the rear pair of brass threads. They stop the base, so don't clamp it: tighten until they just touch the bottom.\nIt should slide by hand and click at both ends.",
+   "moves": [
+    {
+     "add": "lip_cord",
+     "on": "sliding_base",
+     "from": "-z",
+     "by": "snap"
+    },
+    {
+     "add": "top_cord",
+     "on": "sliding_base",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "sliding_base",
+     "on": "front_part",
+     "from": "-y"
+    },
+    {
+     "add": "stop_screws",
+     "on": "front_part",
+     "from": "-z",
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Put the front in",
+   "note": "Do this last, once everything works.\nLay the white front on the ledge round the panels, walls inward. Slide it until every wall sits between two lamps.\nPress the black frame in over it. Its springs hold it, with no tape.\nTo swap the front, pull the frame out with a fingernail in the two notches at the bottom.",
+   "moves": [
+    {
+     "add": "front_sheet",
+     "on": "front_part",
+     "from": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "add": "front_frame",
+     "on": "front_part",
+     "from": [
+      0,
+      -1,
+      0
+     ],
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Plug in the power",
+   "note": "The supply's own plug goes straight in through the left end.\nIt fits only the port marked POWER. The other one, marked USB, stays hidden behind the case.\nA hard tug pulls the plug out and leaves the clock where it is.",
+   "moves": [
+    {
+     "add": "supply_cable",
+     "on": "display_board",
+     "from": "-x"
+    }
+   ]
+  },
+  {
+   "title": "To put it on a monitor",
+   "note": "Pull the base forward until it stops. Swing the stand straight down.\nHook the lip over the monitor's front edge, and let the base rest on top.\nLift the back of the clock a little and push the stand in until it touches the monitor's back, then one click more. Let go.\nIt rests by its own weight and isn't locked, so hold it with one hand when you turn or press the knob hard.\nFor the desk: lift it off, squeeze the arms, fold the stand up and push the base in.",
+   "show": [
+    "sliding_base",
+    "folding_stand"
+   ]
+  },
+  {
+   "title": "Start it and watch it",
+   "note": "Stay with it for the first two hours.\nThe back should get no more than warm. If it's hot to touch, or smells, pull the plug.\nHave someone qualified check the design and the wiring before daily use.",
+   "show": [
+    "led_left",
+    "led_right"
+   ]
+  }
+ ]
+}

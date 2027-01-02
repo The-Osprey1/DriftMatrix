@@ -1,0 +1,33 @@
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP32_HUB75_USE_GFX=n
+
+# Two firmware slots, and the old one comes back if the new one fails.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# A task that stops for this long restarts the display.
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+CONFIG_ESP_TASK_WDT_PANIC=y
+
+# External memory holds what is large and slow. The panel's buffers, the
+# engine and the task stacks stay in the fast internal memory.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=2048
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+
+# Secure connections: memory outside, dates checked, every common authority.
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+CONFIG_MBEDTLS_HAVE_TIME_DATE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+
+# The web server takes up to 10 connections, the name on the network 2, and the
+# public services 1. Without room for all, idle visitors would lock them out.
+CONFIG_LWIP_MAX_SOCKETS=16
+
+CONFIG_LWIP_SNTP_MAX_SERVERS=2
+CONFIG_LWIP_LOCAL_HOSTNAME="driftmatrix"
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048

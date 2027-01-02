@@ -87,8 +87,8 @@ class CommuteRadarTests(unittest.TestCase):
         clock = MagicMock()
         clock.monotonic.return_value = 100.0
 
-        # Create a window that always matches by setting 0..24
-        open_window = cr.CommuteWindow(0, 0, 23, 59, "WORK", days=tuple(range(7)))
+        # A window that matches at every minute of every day, 23:59 included
+        open_window = cr.CommuteWindow(0, 0, 24, 0, "WORK", days=tuple(range(7)))
         config = cr.CommuteConfig(enabled=True, windows=(open_window,), refresh_seconds=30.0)
 
         controller = cr.CommuteRadarController(

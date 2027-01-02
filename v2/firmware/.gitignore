@@ -1,0 +1,4 @@
+build/
+sdkconfig.old
+dependencies.lock
+components/ESP32-HUB75-MatrixPanel-DMA/

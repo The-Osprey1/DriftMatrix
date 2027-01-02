@@ -1,0 +1,27 @@
+partdown 3
+part "Knob board" {
+  // rough: a stand-in for the Arduino Modulino Knob, a rotary encoder with a push switch on a small board. The outline, the holes and the shaft's length come from the makers. The rest is a guess: measure the real one.
+  bought
+  designation "Arduino Modulino Knob, ABX00107. Its white plastic knob pulls off"
+  mass 14 g
+  color "#1d5a86"
+  param body_h = 7 mm in 5..9 mm "Encoder's body, board to shoulder"
+
+  // Drawn with the encoder's shoulder on xy and its shaft up
+  let hole_x = 16 mm
+  let hole_y = 8 mm
+  sketch board_plan on xy(-body_h - 1.6 mm) { board = rect(41 mm, 25.36 mm, corner: 4 mm) - repeat(circle(d: 3.2 mm), at: grid(center: [0, 0], count: [2, 2], step: [2 * hole_x, 2 * hole_y])) }
+  board = extrude(board_plan, 1.6 mm)
+  sketch can_plan on xy(-body_h) { can = rect(11.7 mm, 14.2 mm) }
+  can = extrude(can_plan, body_h)
+  sketch bush_plan on can.top { bush = circle(d: 7 mm) }
+  bush = extrude(bush_plan, 5 mm)
+  sketch plug_plan on xy(-body_h) { plugs = rect(4.5 mm, 6 mm, center: [18.2 mm, 0]) + rect(4.5 mm, 6 mm, center: [-18.2 mm, 0]) }
+  plugs = extrude(plug_plan, 3 mm)
+  color can "#9aa0a6"
+  color bush "#9aa0a6"
+  color plugs "#efece4"
+
+  frame shoulder = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame below = place(board.bottom, at: grid(center: [0, 0], count: [2, 2], step: [2 * hole_x, 2 * hole_y]))
+}

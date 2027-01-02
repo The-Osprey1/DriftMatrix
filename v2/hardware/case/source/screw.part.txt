@@ -1,0 +1,19 @@
+partdown 3
+part "M3 screw" {
+  bought
+  designation "M3 x {length:mm} pan head screw, stainless"
+  material "304 stainless"
+  color "#b9bcc0"
+  param length = 12 mm in 4..30 mm "Length"
+  // Drawn head up. The seat is under the head.
+  sketch shank_plan on xy { shank = circle(d: 3 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  sketch head_plan on xy { head = circle(d: 5.7 mm) }
+  head = extrude(head_plan, 1.65 mm)
+  crown = fillet(edges(head.top, head.sides), 1 mm)
+  sketch key_plan on head.top { key = ngon(6, across: 2 mm) }
+  key = cut(key_plan, depth: 1 mm)
+  // how far the part under the head reaches before the face that the joint names
+  param under = 0 mm in 0..10 mm "Clamped before the joint's face"
+  frame seat = place(origin: [0, 0, -under], z: [0, 0, 1], x: [1, 0, 0])
+}

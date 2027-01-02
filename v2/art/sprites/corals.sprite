@@ -1,0 +1,483 @@
+// The reef garden. Everything here stands on rock or sand; the anchor is the
+// bottom middle. Light falls from above and a little to the left.
+//
+// Brain coral: a low dome with deep grooves that wind across it.
+sprite coral_brain
+anchor 7 8
+ink a F6EE98
+ink b C8C44C
+ink c 979E3A
+ink d 577A38
+ink e 2C5648
+frame
+.....aaaaa.....
+...aaaabbdbb...
+..aadddbbdbbb..
+.aadbbbdbbddbb.
+.adbbdabdbbbdbc
+aadbddabddbbdbc
+abbbbdbbbbdbbcd
+bddbbcddbcddccd
+.cddcccceccccd.
+
+// Staghorn coral: forked antlers, purple at the root, pale growing tips that
+// shine softly in the dark.
+sprite coral_stag
+anchor 8 12
+ink a ECD0FF glow
+ink b CE9CF0
+ink c A768D8
+ink d 7440B0
+frame
+.......a.........
+.a.....a...a.....
+.a..a..b...a.a...
+.b..a..bc.ab.a..a
+abb.b...b.b..b..a
+a.bbbc..bcb..bc.b
+bb.bcc...cc.bc.bb
+.bccbcc..cd.bcbc.
+...ccccc.cdccdd..
+.....dcccccddd...
+......dcccdd.....
+.......ccd.......
+......bccdd......
+
+// Table coral: a flat plate of short branches with a gold growing edge, its
+// shaded underside and a short stem.
+sprite coral_table
+anchor 7 9
+ink a FFF0A8
+ink b 86EC9A
+ink c 40C084
+ink d 258A78
+ink e 1D5C70
+ink f F0BC5C
+frame
+...aa.aa.aa.aa....
+.aabbabbabbabbff..
+abbbbbbbbbbbbbbbf.
+.cdccdccdccdccdc..
+...e.dddde..aa.aa.
+.....cdde.aabbabbf
+.....cdde.cbbbbbbf
+.....bcdddedccdcc.
+....bccddde.e.e...
+....ccdddee.......
+
+// Sea fan: ribs that spread from one foot, tied together into lace.
+sprite coral_fan
+anchor 6 13
+ink a FFB49C
+ink b FF7068
+ink c E8406E
+ink d B02A72
+ink e 741F66
+frame
+....aaa.aa...
+..ab.b.ab.aa.
+.a.bb.bb.bb.b
+ab.b.bb.b.b.b
+b.bb.b.bb.bbc
+bb.b.bb.b.b.c
+b.bb.b.bc.cbc
+bb.bc.cc.cc.c
+.bc.c.cc.c.cd
+..cc.ccc.ccd.
+...cc.c.ccd..
+....ccccd....
+.....ccd.....
+....ccdde....
+
+// Tube sponges: three chimneys with a pale lip and a dark mouth.
+sprite coral_tube
+anchor 5 11
+ink a FFF0A0
+ink b F7C548
+ink c D08A32
+ink d 95543C
+ink k 4A2440
+frame
+.aaa......
+akkkb.....
+baaab.....
+abbbc..aa.
+abbbc.akkb
+abbbc.baab
+abbbcdabbc
+abbaaabbbc
+abakkkcbbc
+cbbaabcbcd
+cbabbbcccd
+.cbbbccdd.
+
+// Soft coral: three pink puffs on a pale, branching stalk.
+sprite coral_soft
+anchor 5 9
+ink a FFD9E4
+ink b FF9CC0
+ink c EE5E9A
+ink d B23C86
+ink s FBE3C8
+ink t D49A9C
+frame
+....aab....
+.aa.bbbc...
+abbabbcc.aa
+bbccbccdabb
+bccd.cd.bbc
+.cd.s..bccd
+..dsst.scd.
+....sstt...
+....sst....
+...sssttt..
+
+// Anemone, a clownfish home. Fat tentacles lean right in frame 1 and left in
+// frame 3; 0 and 2 are the way through.
+sprite anemone
+anchor 6 6
+ink g F2E68A
+ink h BCCB52
+ink j 7E9E44
+ink k 3F6E50
+ink p FFA6CC glow
+ink q EA6CA6
+ink r B8487E
+ink s D98AA4
+ink t A4587E
+ink u 6E3C6C
+frame
+.....pq......
+..pq.gh.r.pq.
+..ghr.ghj.gh.
+pq.ghjghjgh.p
+ghjghjghjghgh
+..jkhkjhkjhk.
+...ssttuuu...
+frame
+......pq.....
+...pq.gh.rpq.
+pq.ghrgh.jgh.
+gh.ghjghjgh..
+.hgghjghjghpq
+..jkhkjhkjhk.
+...ssttuuu...
+frame
+.....pq......
+..pq.gh.r.pq.
+pq.ghrgh.jgh.
+gh.ghjghjgh.p
+.hgghjghjghgh
+..jkhkjhkjhk.
+...ssttuuu...
+frame
+....pq.......
+.pq.gh.r.pq..
+.ghr.ghj.gh.p
+pqgh.ghjgh.gh
+ghjghjghjghh.
+..jkhkjhkjhk.
+...ssttuuu...
+
+// Giant kelp. A bend one dot deep climbs the stalk, a quarter of a wave per
+// frame, and the blades lift and dip as it passes. Gold dots are the floats.
+sprite kelp_a
+anchor 4 29
+ink a ECE272
+ink b BBB940
+ink c 7F9A3C
+ink s A08832
+ink t 6E6A34
+ink u 48503C
+ink f FFD25A
+frame
+....a....
+....ab...
+...abb...
+...abc.a.
+....bcab.
+....sbbc.
+....sbc..
+a...sf...
+ab..s.a..
+bbc.sab..
+..fs.bc..
+a..sbc...
+ab.sf....
+bc.s.....
+.bcs...a.
+..fs..ab.
+.a..sabc.
+.ab.sf...
+.bc.s....
+..bcs...a
+...fs..ab
+.....sabc
+.a...sf..
+.ab..s.a.
+.bbcs.ab.
+...fs.bc.
+....sbc..
+....tf...
+....t....
+...ttu...
+frame
+...a.....
+...ab....
+..abb....
+..abc....
+...bc.a..
+...sbab..
+.a.sabc..
+.absf....
+.bcs.....
+..bc...a.
+...fs.ab.
+.a..sabc.
+.ab.sf...
+.bc.s....
+..bcs...a
+...fs..ab
+.....sabc
+..a..sf..
+..ab.s.a.
+..bbcsab.
+....fsbc.
+....sbc..
+.a..sf...
+.ab.s..a.
+.bbcs.ab.
+...fs.bc.
+....sbc..
+....tf...
+....t....
+...ttu...
+frame
+....a....
+....ab...
+...abb...
+...abc...
+....bc.a.
+....sbab.
+..a.sabc.
+..absf...
+..bcs....
+...bc...a
+....fs.ab
+.....sabc
+..a..sf..
+..ab.s.a.
+..bbcsab.
+....fsbc.
+....sbc..
+.a..sf...
+.ab.s.a..
+.bbcsab..
+...fsbc..
+.a.sbc...
+.absf....
+.bcs.....
+..bcs..a.
+...fs.ab.
+....sabc.
+....tf...
+....t....
+...ttu...
+frame
+.....a...
+.....ab..
+....abb..
+....abc.a
+.....bcab
+.....sbbc
+.....sbc.
+.a...sf..
+.ab..s.a.
+.bbc.sab.
+...fs.bc.
+....sbc..
+.a..sf...
+.ab.s.a..
+.bbcsab..
+...fsbc..
+a..sbc...
+ab.sf....
+bc.s.....
+.bcs...a.
+..fs..ab.
+.a..sabc.
+.ab.sf...
+.bc.s....
+..bcs..a.
+...fs.ab.
+....sabc.
+....tf...
+....t....
+...ttu...
+
+// A younger, greener kelp for the space behind or beside the tall one.
+sprite kelp_b
+anchor 3 20
+ink a E2E47A
+ink b A8B443
+ink c 6E9442
+ink s 978430
+ink t 666638
+ink u 44503E
+ink f FBCB58
+frame
+...a...
+...ab..
+..abb..
+..abc..
+...sb..
+..sbc..
+.asf...
+.ab....
+.bc....
+..fs.a.
+...sab.
+...sbc.
+.a.sf..
+.abs...
+.bcs...
+..fs.a.
+...sab.
+...sbc.
+...tf..
+...t...
+..ttu..
+frame
+..a....
+..ab...
+.abb...
+.abc.a.
+..s.ab.
+...sbc.
+..asf..
+..ab...
+..bc...
+...fs.a
+....sab
+....sbc
+.a..sf.
+.abs...
+.bcs...
+..fs.a.
+...sab.
+...sbc.
+...tf..
+...t...
+..ttu..
+frame
+...a...
+...ab..
+..abb..
+..abc.a
+...s.ab
+....sbc
+.a..sf.
+.ab.s..
+.bc.s..
+..fs.a.
+...sab.
+...sbc.
+.a.sf..
+.abs...
+.bcs...
+..fs.a.
+...sab.
+...sbc.
+...tf..
+...t...
+..ttu..
+frame
+....a..
+....ab.
+...abb.
+...abc.
+....sb.
+...sbc.
+a..sf..
+ab.s...
+bc.s...
+.fs.a..
+..sab..
+..sbc..
+.asf...
+.abs...
+.bcs...
+..fs.a.
+...sab.
+...sbc.
+...tf..
+...t...
+..ttu..
+
+// Sea grass. The blades move one after another, never all at once.
+sprite grass_a
+anchor 3 5
+ink a D2E878
+ink b 8CC050
+ink c 4E8C4A
+ink d 2E6250
+frame
+.a.....
+.a..a..
+.ab.a..
+a.b.b.a
+b.bcb.b
+.bcdcc.
+frame
+..a....
+..a.a..
+..b.a..
+a.b.b.a
+b.bcb.b
+.bcdcc.
+frame
+..a....
+..a..a.
+..b..a.
+a.b.b.a
+.bbcb.b
+.bcdcc.
+
+// Boulders with a lit top, a shaded foot and a cap of moss.
+sprite rock_a
+anchor 8 7
+ink a D2E2E6
+ink b 94B2C8
+ink c 6385A8
+ink d 42608A
+ink e 2C4068
+ink g A6CC62
+ink h 5E9A52
+ink i 3A6E56
+frame
+.....gghh........
+...gghhhhiaa.....
+..aahihhbbbbc....
+.aabbibbbbccdaab.
+.abbbbbccccdabbbc
+abbbbcccccdebbccd
+bbcccccdddeecccdd
+cdddddddeeeedddee
+
+sprite rock_b
+anchor 5 5
+ink a D2E2E6
+ink b 94B2C8
+ink c 6385A8
+ink d 42608A
+ink e 2C4068
+ink g A6CC62
+ink h 5E9A52
+ink i 3A6E56
+frame
+.....aagg..
+..aaabghhi.
+.aabbbbhicc
+abbbbbccccd
+bbccccccdde
+cddddddeeee

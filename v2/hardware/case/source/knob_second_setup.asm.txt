@@ -1,0 +1,7 @@
+partdown 3
+assembly "Knob, second setup" {
+  // The knob upside down in its collar, ready for the bore. The vise squeezes the block's two long sides across the slit.
+  use collar = part("knob_collar.part")
+  use knob = part("knob.part")
+  joint rest = fixed(collar.ring, knob.top)
+}

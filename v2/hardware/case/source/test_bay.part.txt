@@ -1,0 +1,13 @@
+partdown 3
+part "Test piece, bay" {
+  // The right bay in the top, cut from the real back. Slide the knob plate into it.
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#e9e2d2"
+  made by print(walls: 3, infill: 15)
+  whole = import("back_tub.part")
+  sketch box_plan on xz { box = rect(66 mm, 24 mm, center: [f.bay_x[1], 36 mm]) }
+  around = cut(box_plan, outside: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [f.bay_x[1], f.panel_seat + 2.4 mm, 36 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

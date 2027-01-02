@@ -1,0 +1,65 @@
+partdown 3
+part "Sliding base" {
+  // A flat base under the clock. On a desk it stays in, and the clock stands on its lip and on two short feet at the back.
+  // For a monitor, pull it out to the stop. The lip then hangs over the screen's front edge, and the clock sits behind it.
+  // Two dovetail rails of the front carry it. Two screws in the rails stop it at both ends. Print it upside down, without supports.
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#1b1a1c"
+  made by print(walls: 4, infill: 60)
+  param gap = 0.25 mm in 0.15..0.4 mm "Room round the rails"
+  param lip = 4.5 mm in 4..6 mm "Lip, thickness"
+  let front = 3 mm
+  let end = 55.5 mm
+  let half = 118 mm
+  let back_half = 103.6 mm
+  let top = -f.case_z - 0.25 mm
+  let under = -f.case_z - 6 mm
+  let cord = 3 mm
+  let lip_y = front + lip / 2
+  let lip_z = f.desk_z + cord / 2
+  sketch side on yz(-half) { side = polygon([[front, lip_z - 0.9 mm], [front, top], [43 mm, top], [43 mm, under], [front + lip, under], [front + lip, lip_z - 0.9 mm]]) }
+  body = extrude(side, 2 * half)
+  sketch tail_plan on xy(under) { tail = rect(2 * back_half, end - 40 mm, center: [0, (end + 40 mm) / 2]) }
+  tail = extrude(tail_plan, top - under)
+  corners = fillet(edges(near: [half, front, -50 mm]) + edges(near: [-half, front, -50 mm]), 2 mm)
+  edge = chamfer(edges(near: [0, front, top]), 0.8 mm)
+  // The rails run in these
+  let g = gap * 1.22
+  sketch dovetail_from on xz(-(f.rail_start - 0.3 mm)) {
+way = polygon([[f.rail_x - f.rail_root - g, 1 mm - f.case_z], [f.rail_x - f.rail_root - g, -f.case_z], [f.rail_x - f.rail_neck - g, -f.case_z - 1 mm], [f.rail_x - f.rail_foot - g, -f.case_z - f.rail_h], [f.rail_x - f.rail_foot - g, -f.case_z - f.rail_h - 0.3 mm], [f.rail_x + f.rail_foot + g, -f.case_z - f.rail_h - 0.3 mm], [f.rail_x + f.rail_foot + g, -f.case_z - f.rail_h], [f.rail_x + f.rail_neck + g, -f.case_z - 1 mm], [f.rail_x + f.rail_root + g, -f.case_z], [f.rail_x + f.rail_root + g, 1 mm - f.case_z]])
+    ways = way + mirror(way, across: y)
+  }
+  // why: not through the lip, so that nothing shows from the front
+  ways = cut(dovetail_from, depth: end)
+  way_corners = fillet(edges(near: [f.rail_x - f.rail_foot - g, 30 mm, -f.case_z - f.rail_h - 0.3 mm]) + edges(near: [f.rail_x + f.rail_foot + g, 30 mm, -f.case_z - f.rail_h - 0.3 mm]) + edges(near: [-f.rail_x - f.rail_foot - g, 30 mm, -f.case_z - f.rail_h - 0.3 mm]) + edges(near: [-f.rail_x + f.rail_foot + g, 30 mm, -f.case_z - f.rail_h - 0.3 mm]), 0.25 mm)
+  way_lips = chamfer(edges(near: [f.rail_x + f.rail_neck + g, 30 mm, -f.case_z - 1 mm]) + edges(near: [f.rail_x - f.rail_neck - g, 30 mm, -f.case_z - 1 mm]) + edges(near: [-f.rail_x + f.rail_neck + g, 30 mm, -f.case_z - 1 mm]) + edges(near: [-f.rail_x - f.rail_neck - g, 30 mm, -f.case_z - 1 mm]), 0.5 mm)
+  // Long slots for the heads of the two stop screws. Thin springy strips beside them narrow each slot near both ends, so the base clicks when it's in and when it's out.
+  let slot_w = 6.2 mm
+  // why: on a desk the base stays 3 mm out, level with the front, so the clock is harder to tip forward
+  let out = 3 mm
+  let s0 = f.stop_y[1] + out - 3.05 mm
+  let s1 = f.stop_y[0] + f.travel + 3.05 mm
+  let bump_y = [f.stop_y[1] + out + 3.35 mm, f.stop_y[0] + out + 3.35 mm, f.stop_y[0] + f.travel - 3.35 mm]
+  sketch slot_plan on xy(under + 3 mm) {
+    long = rect(slot_w, s1 - s0, corner: 2.9 mm, center: [f.stop_x, (s0 + s1) / 2])
+    bump = polygon([[slot_w / 2 + 0.1 mm, -1.4 mm], [slot_w / 2 - 0.45 mm, -0.35 mm], [slot_w / 2 - 0.45 mm, 0.35 mm], [slot_w / 2 + 0.1 mm, 1.4 mm]])
+    bumps = bump + mirror(bump, across: y)
+    relief = rect(1 mm, 19 mm, corner: 0.45 mm, center: [slot_w / 2 + 1.7 mm, 0]) + rect(1 mm, 19 mm, corner: 0.45 mm, center: [-slot_w / 2 - 1.7 mm, 0])
+    right = long - repeat(bumps, at: [[f.stop_x, bump_y[0]], [f.stop_x, bump_y[1]], [f.stop_x, bump_y[2]]]) + repeat(relief, at: [[f.stop_x, 19 mm], [f.stop_x, 40.5 mm]])
+    slots = right + mirror(right, across: y)
+  }
+  slots = cut(slot_plan, depth: 4 mm)
+  // Room for the stand's arms
+  sketch arm_plan on xy(0) { arms = rect(f.arm_out - f.arm_in + 9.5 mm, 30 mm, corner: 3 mm, center: [(f.arm_out + f.arm_in) / 2 - 0.3 mm, 47 mm]) + rect(f.arm_out - f.arm_in + 9.5 mm, 30 mm, corner: 3 mm, center: [0.3 mm - (f.arm_out + f.arm_in) / 2, 47 mm]) }
+  arm_rooms = cut(arm_plan, depth: 80 mm)
+  // Rubber cord under the lip, for the desk, and behind it, for the monitor's top edge
+  sketch lip_cord_plan on yz(half - 3 mm) { lip_groove = circle(d: cord + 0.1 mm, center: [lip_y, lip_z]) }
+  lip_groove = cut(lip_cord_plan, depth: 2 * half - 6 mm)
+  sketch top_cord_plan on yz(76 mm) { top_groove = circle(d: cord + 0.1 mm, center: [10.5 mm, under + 0.9 mm]) }
+  top_groove = cut(top_cord_plan, depth: 152 mm)
+  frame slide = place(origin: [0, 0, -f.case_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame lip_cord_at = place(origin: [0, lip_y, lip_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame top_cord_at = place(origin: [0, 10.5 mm, under + 0.9 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [0, 0, top], z: [0, 0, 1], x: [1, 0, 0])
+}

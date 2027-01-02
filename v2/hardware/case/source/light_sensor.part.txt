@@ -1,0 +1,17 @@
+partdown 3
+part "Light sensor" {
+  // rough: sized as Adafruit 4162 (25.5 x 17.7 mm), with the sensor taken to be in its middle and a four-pin socket at each end. Measure it.
+  bought
+  designation "Adafruit 4162 VEML7700 light sensor board"
+  mass 2 g
+  color "#1d3a5f"
+  sketch board_plan on xy { board = rect(25.4 mm, 17.7 mm, corner: 2 mm) }
+  board = extrude(board_plan, 1.6 mm)
+  sketch chip_plan on board.top { chip = rect(6.8 mm, 2.4 mm) }
+  chip = extrude(chip_plan, 1.8 mm)
+  sketch plug_plan on board.top { sockets = rect(4 mm, 6 mm, center: [10.7 mm, 0]) + rect(4 mm, 6 mm, center: [-10.7 mm, 0]) }
+  sockets = extrude(plug_plan, 2.9 mm)
+  color chip "#e8e4da"
+  color sockets "#1a1a1a"
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

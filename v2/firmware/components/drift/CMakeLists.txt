@@ -1,0 +1,13 @@
+# The display engine, the same code the simulator and the tests are built from.
+set(CORE "${CMAKE_CURRENT_LIST_DIR}/../../../core")
+if(DEFINED ENV{DRIFT_ART})
+  set(ART "$ENV{DRIFT_ART}")
+else()
+  set(ART "${CORE}/gen")
+endif()
+if(NOT CMAKE_BUILD_EARLY_EXPANSION AND NOT EXISTS "${ART}/art.cpp")
+  message(FATAL_ERROR "The art has not been compiled yet. Run: python3 tools/build_art.py")
+endif()
+file(GLOB SOURCES "${CORE}/src/*.cpp")
+idf_component_register(SRCS ${SOURCES} "${ART}/art.cpp" INCLUDE_DIRS "${CORE}/include" "${ART}")
+target_compile_options(${COMPONENT_LIB} PRIVATE -O2 -Wall -Wextra)

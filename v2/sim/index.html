@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriftMatrix V2</title>
+<meta name="claude:search" content="A working simulator and design page for DriftMatrix V2, a wide pixel display for a desk that shows one living sea world. Turn the knob, change the hour and the weather, and send it messages, music or a storm warning. Deep teal page with a black LED clock at the top; also a smart clock concept, a pixel art aquarium and a parts list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--wall:#0f5a5e;--wall2:#0b4549;--reef:#0a3a5c;--deep:#061626;--foam:#eafff6;--soft:#a9d6d2;--coral:#ff8266;--line:#ffffff2b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--deep);color:var(--foam);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans","Atkinson Hyperlegible",monospace;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:22px}
+p{margin:0;max-width:66ch}a{color:var(--foam)}
+section{padding:clamp(36px,6vw,80px) max(5vw,16px)}
+.in{max-width:1180px;margin-inline:auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+
+/* the room */
+#stage{background:var(--wall);padding-block:clamp(22px,3.4vw,44px) 0;position:relative;overflow:hidden}
+#stage .in{position:relative}
+.head{display:flex;flex-wrap:wrap;gap:6px 40px;align-items:end;justify-content:space-between;margin-bottom:clamp(40px,5vw,64px)}
+.head p{color:var(--foam);max-width:52ch}
+#glow{position:absolute;left:-8%;width:116%;top:0;height:100%;opacity:.38;pointer-events:none}
+.unit{position:relative;z-index:1}
+.knob{position:absolute;right:9.9%;bottom:calc(100% + 1px);width:8.4%;height:auto;aspect-ratio:28/16;border:0;padding:0;cursor:ns-resize;touch-action:none;border-radius:22% 22% 2px 2px/16% 16% 2px 2px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='40' viewBox='0 0 8 40' preserveAspectRatio='none'%3E%3CclipPath id='k'%3E%3Cpath d='M0 5H8V26.5H0z'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23k)' fill='none'%3E%3Cpath d='M0 -1.167L8 6M8 -1.167L0 6M0 6L8 13.17M8 6L0 13.17M0 13.17L8 20.33M8 13.17L0 20.33M0 20.33L8 27.5M8 20.33L0 27.5M0 27.5L8 34.67M8 27.5L0 34.67' stroke='%23fff' stroke-opacity='.7' stroke-width='1'/%3E%3Cpath d='M0 -2.167L8 5M8 -2.167L0 5M0 5L8 12.17M8 5L0 12.17M0 12.17L8 19.33M8 12.17L0 19.33M0 19.33L8 26.5M8 19.33L0 26.5M0 26.5L8 33.67M8 26.5L0 33.67' stroke='%231d2225' stroke-opacity='.72' stroke-width='1.6'/%3E%3C/g%3E%3Cpath d='M0 26.5H8V31.5H0z' fill='%2314181a' fill-opacity='.5'/%3E%3Cpath d='M0 31.5H8V32.3H0z' fill='%23fff' fill-opacity='.6'/%3E%3C/svg%3E") var(--turn,0) 0/7px 100%,linear-gradient(90deg,#6c7378,#c9ced1 18%,#fbfcfc 34%,#aab1b5 62%,#5c6368)}
+.knob::before{content:"";position:absolute;inset:auto 38% -3px;height:4px;background:#3b4043}
+.knob.down{transform:translateY(3px)}
+.case{background:linear-gradient(#34343a,#1f1f23 6%,#19191c 90%,#0f0f11);border-radius:clamp(6px,1.6vw,20px);padding:2.1%;box-shadow:inset 0 1px 0 #ffffff24,0 -4px 0 -1px #e3dac6,0 26px 34px -18px #001a1cbf;position:relative}
+.glass{position:relative;background:#050608;border-radius:clamp(3px,.5vw,6px);padding:.55%;box-shadow:inset 0 0 0 1px #000,0 1px 0 #ffffff1f}
+#lamps{display:block;width:100%;aspect-ratio:4;border-radius:2px}
+.desk{background:linear-gradient(#3a2415,#23150b);margin:0 calc(-1*max(5vw,16px));margin-inline:calc(50% - 50vw);height:clamp(54px,8vw,104px);margin-top:-1px;position:relative;overflow:hidden}
+#mirror{position:absolute;left:50%;transform:translateX(-50%) scaleY(-1);top:0;width:min(1180px,90vw);height:100%;opacity:.42;-webkit-mask:linear-gradient(#0000,#000);mask:linear-gradient(#0000,#000)}
+
+/* the display again, small, while its controls are in sight and it is not */
+#mini{position:fixed;z-index:5;top:10px;left:50%;width:min(92vw,560px);transform:translate(-50%,-130%);transition:transform .25s;border:7px solid #1f1f23;border-radius:9px;background:#050608;box-shadow:0 12px 26px -8px #000a;pointer-events:none;box-sizing:content-box}
+#mini.on{transform:translate(-50%,0)}
+
+/* controls */
+#controls{background:var(--wall2);padding-block:clamp(22px,3vw,36px)}
+.grid{display:grid;gap:28px 56px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+fieldset{border:0;margin:0;padding:0}legend,.lab{font-weight:700;padding:0;margin-bottom:8px;display:flex;justify-content:space-between;gap:12px;width:100%}
+.lab b{font-weight:400;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{min-height:44px;padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:#ffffff12;cursor:pointer}
+.row button:hover{background:#ffffff24}.row button[aria-pressed=true]{background:var(--foam);color:#07302f;border-color:var(--foam)}
+.row .act{background:var(--coral);border-color:var(--coral);color:#2a0d06;font-weight:700}
+.row .act:hover{background:#ff9b84}
+input[type=range]{width:100%;height:44px;accent-color:var(--coral);margin:0}
+#sent{margin-top:18px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--soft);overflow-wrap:anywhere;min-height:3em}
+
+/* the world */
+#world{background:linear-gradient(var(--reef),#07243c)}
+.tall{display:grid;grid-template-columns:minmax(0,384px) minmax(0,1fr);gap:clamp(24px,5vw,72px);margin-top:34px;align-items:stretch}
+#map{width:100%;aspect-ratio:128/237;display:block;border-radius:6px;image-rendering:pixelated;background:#02040a}
+.tall ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.tall li{border-top:1px solid var(--line);padding-top:14px}.tall li button{all:unset;cursor:pointer;font:600 24px/1.1 "Pixelify Sans",monospace;color:var(--foam);min-height:32px;text-decoration:underline;text-decoration-color:var(--coral);text-underline-offset:5px}
+.tall li button:focus-visible{outline:3px solid var(--coral);outline-offset:4px}
+.tall li p{color:#cfe6ee}
+#facts{background:#07243c}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 48px;margin:30px 0 0}
+dl div{border-top:1px solid var(--line);padding:14px 0 18px}dt{font-weight:700;color:var(--coral)}dd{margin:2px 0 0}
+
+/* the object */
+#object{background:#e9d6b6;color:#2b1a10}
+#object a{color:#7c2a14}#object .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:18px 34px;margin:28px 0 34px}
+.big b{display:block;font-size:clamp(28px,3.4vw,38px);line-height:1.1;color:#a4361d}
+table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:start}th,td{padding:11px 14px 11px 0;border-bottom:1px solid #2b1a1033;vertical-align:top}td:last-child,th:last-child{text-align:end;padding-right:0;white-space:nowrap}
+.scroll{overflow-x:auto}
+.photo{display:block;width:100%;height:auto;margin-top:28px;border-radius:clamp(6px,1vw,12px)}
+#then{background:var(--deep)}
+.bars{margin-top:28px;display:grid;gap:22px}.bars h3{font:700 17px/1.3 "Atkinson Hyperlegible",sans-serif;margin-bottom:6px}
+.bar{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:center;font-size:15px}
+.bar i{display:block;height:22px;border-radius:3px;background:#2f6f8f}.bar i.new{background:var(--coral)}.bar span{display:flex;gap:10px;align-items:center}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px 56px;margin-top:28px}
+.two ul{margin:10px 0 0;padding-left:20px}.two li{margin-bottom:8px}
+.small{font-size:14px;color:var(--soft);margin-top:16px}#object .small{color:#6a4f3a}
+@media(max-width:700px){.tall{grid-template-columns:minmax(0,1fr)}#map{max-width:320px}.case{padding:2.4%}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid #2b1a1033}.stack td,.stack td:last-child{border:0;padding:1px 0;text-align:start;white-space:normal}.stack td:first-child{font-weight:700}}
+</style>
+</head>
+<body>
+<section id="stage"><canvas id="glow" width="16" height="4" aria-hidden="true"></canvas>
+<div class="in">
+  <div class="head"><h1>DriftMatrix V2</h1><p>One living world, from the Moon to the sea floor, in a box on your desk. This is the real engine running. Turn the metal knob.</p></div>
+  <div class="unit">
+    <button class="knob" id="knob" aria-label="Knob. Arrow up rises, arrow down dives, Enter presses it"></button>
+    <div class="case"><div class="glass"><canvas id="lamps" width="1024" height="256" role="img" aria-label="The display"></canvas></div></div>
+  </div>
+</div>
+<div class="desk"><canvas id="mirror" width="64" height="16" aria-hidden="true"></canvas></div>
+</section>
+<canvas id="mini" width="512" height="128" aria-hidden="true"></canvas>
+
+<section id="controls"><div class="in"><div class="grid">
+  <fieldset><legend>The knob</legend><div class="row" id="turns">
+    <button id="rise">Rise</button><button id="dive">Dive</button><button id="press">Press: tell me more</button><button id="hold">Hold: focus dive</button></div></fieldset>
+  <fieldset><legend>Send it something</legend><div class="row" id="signals"></div></fieldset>
+  <div><label class="lab" for="hour">Time of day <b id="clock"></b></label><input type="range" id="hour" min="0" max="1439" step="1"><div class="row"><button id="live" aria-pressed="false">Now</button><button id="lapse" aria-pressed="false">Run a day in a minute</button><button id="look" aria-pressed="true">Diffuser</button><button id="dark" aria-pressed="false">Quiet hours</button></div></div>
+  <fieldset><legend>Weather</legend><div class="row" id="skies"></div></fieldset>
+</div><p id="sent" aria-live="polite"></p></div></section>
+
+<section id="world"><div class="in">
+  <h2>Five heights, one column of world</h2>
+  <p style="margin-top:12px">The window is 128 by 32 dots. The world behind it is 237 dots tall, and the display travels through it instead of flipping pages. The time stays in the same corner the whole way.</p>
+  <div class="tall"><canvas id="map" width="128" height="237" role="img" aria-label="The whole world from the Moon at the top to the sea floor"></canvas><ol id="places"></ol></div>
+</div></section>
+
+<section id="facts"><div class="in"><h2>Facts become things you can see</h2><dl id="things"></dl></div></section>
+
+<section id="object"><div class="in"><h2>The object</h2>
+  <p style="margin-top:12px" id="objecttext"></p>
+  <img class="photo" src="data:image/jpeg;base64,PICTURE_GOES_HERE" width="1920" height="1200" alt="A drawing of the finished clock on a desk: a black and cream printed case with a machined aluminum knob on top, and the shore at sunset on the display">
+  <img class="photo" src="data:image/jpeg;base64,MONITOR_GOES_HERE" width="1920" height="1200" loading="lazy" alt="A drawing of the same clock on the top edge of a monitor. Its dark base has slid out and hooks over the front edge">
+  <img class="photo" src="data:image/jpeg;base64,SWAP_GOES_HERE" width="1600" height="1000" loading="lazy" alt="A drawing of the same clock with its white front and a thin black frame pulled out in front of it">
+  <div class="big" id="numbers"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Why this one</th><th>About</th></tr></thead><tbody id="parts"></tbody></table></div>
+  <p class="small" id="partsnote"></p>
+</div></section>
+
+<section id="then"><div class="in"><h2>Against the clock on your desk today</h2><div class="bars" id="bars"></div>
+  <div class="two"><div><h3>Checked</h3><ul id="checked"></ul></div><div><h3>Not checked yet</h3><ul id="unchecked"></ul></div></div>
+  <p class="small">The weather, tide, songs and messages above are samples. The Sun and Moon are calculated, for Monterey Bay, California.</p>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PLACES=[
+ ['The Moon','Tonight\u2019s real phase, on a face drawn crater by crater. Moonrise, moonset and the next full moon. Lunar eclipses turn it red at the right minute.'],
+ ['The sky','The next 24 hours as a ribbon. Its height is the temperature and its colour is the light that hour will have. Rain falls where rain is likely.'],
+ ['The shore','Home. The Sun, the Moon, the weather and the tide are where they really are. The lighthouse is the one thing that asks for you.'],
+ ['The reef','Clownfish, a shoal, a turtle, sometimes a sea lion or a manta. Next tide and sunset.'],
+ ['The deep','Jellyfish, an anglerfish behind its lamp, and Bobbin, who looks round the rock when it is quiet. The vents smoke harder when your computer works harder.']];
+const THINGS=[
+ ['Something needs you','The lighthouse changes colour: yellow for advice, amber for a warning, red for danger.'],
+ ['A message','An osprey flies in with a letter and drops it in the bay. The words appear on the water.'],
+ ['Music','The record rises as a second sun in the colours of the cover. It crosses the sky as the song plays.'],
+ ['Your next meeting','A small sailing boat comes in over the last half hour. It arrives when you should.'],
+ ['A focus session','The display dives. Reef after ten minutes, sea floor at the end, then straight back up for air.'],
+ ['Where you left off','Pin a line of text. It floats as a bottle. Press on the shore to read it.'],
+ ['High and low tide','The waterline rises and falls with the real tide.'],
+ ['Smoke in the air','The horizon goes brown and soft.'],
+ ['An earthquake you felt','The water jolts, then says how strong and where.'],
+ ['Night','Dark by default. A touch shows only the time, in deep orange.']];
+/*OBJECT*/
+const OBJECT={
+text:'A low, fully 3D printed case with one machined metal knob on top. The knob has diamond knurling, engraved line by line on a small milling machine that turns the bar. The back comes off with nine screws, and two plates in the top slide out, so parts can be swapped or added later. The white front softens the lamps. A thin frame holds it without tape or screws, so it swaps with a fingernail. On a desk it is a plain box. For the top of a monitor its base slides out and a stand folds down from its back, without screws. These pictures are drawn from the 3D model.',
+numbers:[['33 × 9 cm','wide and high, and 5.7 cm deep, without base and knob'],['4,096','dots, sixteen times as many as the clock you have'],['27 mm','tall clock digits, meant to be read from across the room'],['About $122','in parts and plastic, before shipping, with the light sensor, the supply and the knob\u2019s metal already there']],
+parts:[
+['Two 64 × 32 LED panels, 2.5 mm pitch','Side by side they make one 128 by 32 window.','$36 to $44','https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm'],
+['Waveshare ESP32-S3-RGB-Matrix','Drives the panels and has a clock chip, a temperature sensor and a speaker amplifier on board.','$25','https://www.waveshare.com/esp32-s3-rgb-matrix.htm'],
+['Arduino Modulino Knob','Turn, press, hold. Nothing else to learn. The machined knob goes on its metal shaft.','$8','https://store-usa.arduino.cc/products/modulino-knob'],
+['Light sensor','Matches the lamps to the room.','$5','https://www.adafruit.com/product/4162'],
+['5 volt, 3 amp USB-C supply','One cable. The display is meant to keep its lamps within what this can give.','$9','https://www.adafruit.com/products/4298'],
+['Brass threads, screws and a cable','The brass lets the case be opened as often as you like.','about $16'],
+['Black LED acrylic, cut to size','Turns dots into soft light and looks black when they are off. Add it last, since the clock runs without it.','from $15','https://www.tapplastics.com/product/plastics/cut_to_size_plastic/black_led_sheet/668'],
+['Case','About 430 g of printed plastic and a short metal bar for the knob. The Arduino board\u2019s own white knob works until yours is cut.','about $10']],
+note:'Prices from the sellers\u2019 pages, some as saved between October and December 2026. Check stock and shipping before you order.',
+bars:[['Dots to draw with',6.25,'256',100,'4,096'],['Time on the screen during a quiet minute',28,'28%',100,'always']],
+checked:['This page runs the same code that the device will run.','The device\u2019s own software starts in an emulator of its chip, fetches its weather, tides and warnings, takes commands, and keeps its settings through a restart.','Weather, tides, warnings, earthquakes, Sun and Moon need no computer. Music, calendar and notifications come from your PC when it is on.'],
+unchecked:['Nothing has been built yet, neither the electronics nor the case. Have someone qualified check the case and the wiring first.','The sliding base and the folding stand are drawn and calculated, but nobody has printed them. On a monitor the clock rests by its own weight and is not locked.','Wi-Fi with the antenna behind two LED panels. This is the biggest open question and the first thing to test.','Colour and softness through the white front. In a bright room it will make black look light gray.','Speed, power use and warmth on the real parts.']};
+/*END*/
+$('places').innerHTML=PLACES.map((p,i)=>`<li><button data-p="${i}">${p[0]}</button><p>${p[1]}</p></li>`).join('');
+$('things').innerHTML=THINGS.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('');
+$('objecttext').textContent=OBJECT.text;
+$('numbers').innerHTML=OBJECT.numbers.map(n=>`<div><b>${n[0]}</b>${n[1]}</div>`).join('');
+$('parts').innerHTML=OBJECT.parts.map(p=>`<tr><td>${p[3]?`<a href="${p[3]}">${p[0]}</a>`:p[0]}</td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join('');
+$('partsnote').textContent=OBJECT.note;
+$('bars').innerHTML=OBJECT.bars.map(b=>`<div><h3>${b[0]}</h3><div class="bar">V1<span><i style="width:${b[1]}%"></i>${b[2]}</span>V2<span><i class="new" style="width:${b[3]}%"></i>${b[4]}</span></div></div>`).join('');
+for(const k of['checked','unchecked'])$(k).innerHTML=OBJECT[k].map(t=>`<li>${t}</li>`).join('');
+
+const bytes=Uint8Array.from(atob('ENGINE_GOES_HERE'),c=>c.charCodeAt(0));
+const none={wasi_snapshot_preview1:new Proxy({},{get:()=>()=>0})};
+const OFFSET=-8*3600, LAT=36.62, LON=-121.90;
+const TEMPS=[52,51,51,50,50,49,50,52,55,59,62,64,66,67,66,64,61,58,56,55,54,53,53,52];
+const SKIES={Clear:{sky:'clear',cloud:.12,wind:7},Broken:{sky:'clear',cloud:.42,wind:10},Overcast:{sky:'cloudy',cloud:.95,wind:9},Rain:{sky:'rain',cloud:1,rain:.7,wind:14},Storm:{sky:'storm',cloud:1,rain:1,wind:32},Snow:{sky:'snow',cloud:1,rain:.6,wind:6},Fog:{sky:'fog',cloud:.6,wind:3}};
+const make=async()=>{const {instance}=await WebAssembly.instantiate(bytes,none),x=instance.exports;x._initialize?.();
+ return{x,send(o,now){const b=new TextEncoder().encode(JSON.stringify(o));new Uint8Array(x.memory.buffer,x.drift_words(),b.length).set(b);return x.drift_signal(b.length,now)},
+ pixels(p){return new Uint8Array(x.memory.buffer,p,128*32*3)}}};
+const midnight=()=>{const l=Date.now()/1000+OFFSET;return l-l%86400-OFFSET};
+const dots=document.createElement('canvas');dots.width=128;dots.height=32;const dctx=dots.getContext('2d',{willReadFrequently:true}),img=dctx.createImageData(128,32);img.data.fill(255);
+const ctx=$('lamps').getContext('2d'),glow=$('glow').getContext('2d'),mirror=$('mirror').getContext('2d'),mini=$('mini').getContext('2d');
+const tile=document.createElement('canvas');tile.width=tile.height=8;{const t=tile.getContext('2d');t.fillStyle='#000';t.globalAlpha=.42;t.fillRect(7,0,1,8);t.fillRect(0,7,7,1);t.globalAlpha=.3;t.fillRect(0,0,1,1);t.fillRect(6,0,1,1);t.fillRect(0,6,1,1);t.fillRect(6,6,1,1)}
+const mesh=ctx.createPattern(tile,'repeat');
+let now,shift=0,lapse=false,live=false,sky='Broken',soft=true,last=0,turn=0,engine,atlas,mapAt=0;
+const show=p=>{const s=engine.pixels(p),d=img.data,b=Math.min(1,.12+engine.x.drift_brightness()*1.5);for(let i=0,j=0;i<s.length;i+=3,j+=4){d[j]=s[i]*b;d[j+1]=s[i+1]*b;d[j+2]=s[i+2]*b}
+ dctx.putImageData(img,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;ctx.drawImage(dots,0,0,1024,256);ctx.fillStyle=mesh;ctx.fillRect(0,0,1024,256);
+ if(soft){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22;ctx.imageSmoothingEnabled=true;ctx.drawImage(dots,0,0,1024,256)}
+ glow.drawImage(dots,0,0,16,4);mirror.drawImage(dots,0,0,64,16);
+ const on=$('lamps').getBoundingClientRect().bottom<60&&$('controls').getBoundingClientRect().bottom>220;$('mini').classList.toggle('on',on);if(on)mini.drawImage($('lamps'),0,0,512,128)};
+const weather=()=>{const l=((now+OFFSET)%86400)/3600|0,o={type:'weather',temp:TEMPS[l],temps:TEMPS.map((_,i)=>TEMPS[(l+i)%24]),rains:TEMPS.map((_,i)=>sky=='Rain'||sky=='Storm'?[80,75,60,45,30,20][i]??8:i==9?55:i==10?70:i==11?50:4),...SKIES[sky]};for(const e of[engine,atlas])e?.send(o,now)};
+const tide=()=>{const p=now/22350*Math.PI,l=Math.sin(p);const quarter=Math.PI/2,next=(Math.ceil((p-quarter)/Math.PI)*Math.PI+quarter)/Math.PI*22350,o={type:'tide',level:l,rising:Math.cos(p)>0,next,next_high:Math.sin(next/22350*Math.PI)>0};for(const e of[engine,atlas])e?.send(o,now)};
+const send=o=>{const ok=engine.send(o,now);$('sent').textContent=(ok?'Sent: ':'Refused: ')+JSON.stringify(o)};
+const SIGNALS={
+ 'Message':()=>send({type:'message',from:'Ana',text:'Dinner at seven? Bring the big pan.',colour:'#7CE0FF'}),
+ 'Song':()=>send({type:'media',title:'Harbour Lights',artist:'The Low Tide',position:62,length:214,colours:['#E0407A','#5A46D0']}),
+ 'Meeting in 6 min':()=>send({type:'event',title:'Design review',minutes:6}),
+ 'Storm warning':()=>{send({type:'alert',level:'warning',text:'High wind warning',minutes:240})},
+ 'Earthquake':()=>send({type:'quake',magnitude:4.4,away:21,place:'Hollister'}),
+ 'Two minute dive':()=>send({type:'focus',minutes:2}),
+ 'Pin a note':()=>send({type:'note',text:'Finish the tide table, then call the framer'}),
+ 'Busy computer':()=>send({type:'computer',cpu:91,gpu:97,gpu_temp:74,memory:63}),
+ 'Clear all':()=>{for(const w of['message','media','event','alert','quake','focus','note','computer'])engine.send({type:'clear',what:w},now);$('sent').textContent='Everything cleared.'}};
+const press=(id,on)=>$(id).setAttribute('aria-pressed',on);
+const drawSkies=()=>{$('skies').innerHTML=Object.keys(SKIES).map(k=>`<button id="sky-${k}" aria-pressed="${k==sky}">${k}</button>`).join('')};
+$('signals').innerHTML=Object.keys(SIGNALS).map((k,i)=>`<button id="sig-${i}" class="${i<5?'act':''}" data-s="${k}">${k}</button>`).join('');
+drawSkies();
+const draw=()=>{const s=document.createElement('canvas');s.width=128;s.height=32;const c=s.getContext('2d'),m=$('map').getContext('2d'),d=c.createImageData(128,32);d.data.fill(255);
+ for(const top of[-128,-96,-64,-32,0,32,64,77]){const p=atlas.pixels(atlas.x.drift_view(now,top));for(let i=0,j=0;i<p.length;i+=3,j+=4){d.data[j]=p[i];d.data[j+1]=p[i+1];d.data[j+2]=p[i+2]}c.putImageData(d,0,0);m.drawImage(s,0,top+128)}};
+const spin=n=>{engine.x.drift_turn(n);turn+=n*11;$('knob').style.setProperty('--turn',turn+'px')};
+const knobPress=()=>{engine.x.drift_press();$('knob').classList.add('down');setTimeout(()=>$('knob').classList.remove('down'),140)};
+const bind=()=>{
+ $('rise').onclick=()=>spin(-1);$('dive').onclick=()=>spin(1);$('press').onclick=knobPress;$('hold').onclick=()=>engine.x.drift_hold();
+ const k=$('knob');let y0=0,moved=false,timer=0,held=false;
+ k.onpointerdown=e=>{k.setPointerCapture(e.pointerId);y0=e.clientY;moved=held=false;k.classList.add('down');timer=setTimeout(()=>{held=true;engine.x.drift_hold();k.classList.remove('down')},650)};
+ k.onpointermove=e=>{if(!k.hasPointerCapture(e.pointerId))return;const d=e.clientY-y0;if(Math.abs(d)>18){clearTimeout(timer);moved=true;k.classList.remove('down');spin(d>0?1:-1);y0=e.clientY}};
+ k.onpointerup=()=>{clearTimeout(timer);k.classList.remove('down');if(!moved&&!held)engine.x.drift_press()};
+ let wheel=0;k.addEventListener('wheel',e=>{e.preventDefault();wheel+=e.deltaY;if(Math.abs(wheel)>60){spin(wheel>0?1:-1);wheel=0}},{passive:false});
+ k.onkeydown=e=>{const n={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];if(n){e.preventDefault();spin(n)}else if(e.key=='Enter'||e.key==' '){e.preventDefault();knobPress()}};
+ $('hour').oninput=()=>{now=midnight()+$('hour').value*60;live=false;press('live',false);weather();tide();mapAt=0};
+ $('live').onclick=()=>{live=!live;press('live',live);if(live){lapse=false;press('lapse',false);now=Date.now()/1000;weather();tide();mapAt=0}};
+ $('lapse').onclick=()=>{lapse=!lapse;press('lapse',lapse);if(lapse){live=false;press('live',false)}};
+ $('dark').onclick=()=>{const on=$('dark').getAttribute('aria-pressed')!='true';press('dark',on);engine.x.drift_set(7,on);$('sent').textContent=on?'Quiet hours are on, from 9:30 PM to 7 AM. Set the time to night, then turn the knob.':'Quiet hours are off, so you can see the world at night.'};
+ $('look').onclick=()=>{soft=!soft;press('look',soft)};
+ $('skies').onclick=e=>{const b=e.target.closest('button');if(!b)return;sky=b.textContent;drawSkies();$('sky-'+sky).focus();weather();mapAt=0;$('sent').textContent='Weather set to '+sky.toLowerCase()+'.'};
+ $('signals').onclick=e=>{const b=e.target.closest('button');if(b)SIGNALS[b.dataset.s]()};
+ $('places').onclick=e=>{const b=e.target.closest('button');if(!b)return;engine.x.drift_turn(-9);spin(+b.dataset.p);$('stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+};
+let fed=0;
+const step=ms=>{const dt=Math.min(.1,(ms-last)/1000||0);last=ms;
+ now=live?Date.now()/1000:now+(lapse?dt*1440:dt);
+ if(Math.abs(now-fed)>600){fed=now;weather();tide()}
+ show(engine.x.drift_frame(now,dt));
+ const l=now+OFFSET,m=((l%86400)/60|0);if(document.activeElement!==$('hour')||lapse||live)$('hour').value=m;
+ $('clock').textContent=((m/60|0)%12||12)+':'+String(m%60).padStart(2,'0')+(m<720?' AM':' PM');
+ if(ms-mapAt>(lapse?250:1500)&&$('map').getBoundingClientRect().top<innerHeight&&$('map').getBoundingClientRect().bottom>0||!mapAt){mapAt=ms||1;draw()}
+ requestAnimationFrame(step)};
+(async()=>{[engine,atlas]=[await make(),await make()];
+ now=midnight()+16*3600+18*60;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ for(const e of[engine,atlas]){const s=e.x.drift_set;s(0,LAT);s(1,LON);s(2,OFFSET);s(5,still);s(6,0);s(7,0);e.x.drift_begin(now);e.x.drift_lux(400);for(let i=0;i<40;i++)e.x.drift_lux(400)}
+ engine.x.drift_near(1);weather();tide();fed=now;for(let i=0;i<60;i++)engine.x.drift_frame(now+=.05,.05);
+ bind();requestAnimationFrame(step)})();
+}
+</script>
+</body>
+</html>

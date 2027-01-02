@@ -1,0 +1,27 @@
+partdown 3
+part "Engraving block" {
+  // A split block that holds the knob right way up in the vise while its top is milled and engraved. It isn't part of the clock.
+  // It grips the plain foot, and the underside stands flat on its floor. The knurl and the ring under it stay free.
+  use k = part("knob.part")
+  use c = part("knob_collar.part")
+  material "PETG"
+  color "#6c8f86"
+  made by print(walls: 6, infill: 100)
+  let size = c.size
+  let pocket_d = c.pocket_d
+  let deep = k.foot - 1.2 mm
+  let floor = 7 mm
+  sketch plan on xy(-floor) { block = rect(size, size, corner: 2 mm) }
+  block = extrude(plan, floor + deep)
+  sketch pocket_plan on xy(deep + 1 mm) { pocket = circle(d: pocket_d) }
+  pocket = cut(pocket_plan, depth: deep + 1 mm)
+  sketch push_plan on xy(1 mm) { push = circle(d: 12 mm) }
+  push_hole = cut(push_plan)
+  // The vise closes the slit. The groove opposite is the hinge.
+  sketch slit_plan on xy(deep + 1 mm) { 
+    slit = rect(size, 2 mm, center: [size / 2, 0])
+    hinge = rect(6 mm, 2 mm, center: [-pocket_d / 2 - 2 mm, 0])
+  }
+  slit = cut(slit_plan)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

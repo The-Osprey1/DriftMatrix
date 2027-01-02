@@ -1,0 +1,74 @@
+menu "DriftMatrix"
+
+    choice DRIFT_BOARD
+        prompt "Controller board"
+        default DRIFT_BOARD_WAVESHARE
+        config DRIFT_BOARD_WAVESHARE
+            bool "Waveshare ESP32-S3-RGB-Matrix"
+        config DRIFT_BOARD_MATRIXPORTAL
+            bool "Adafruit Matrix Portal S3"
+    endchoice
+
+    choice DRIFT_PANEL_CHIP
+        prompt "Driver chip on the panels"
+        default DRIFT_PANEL_CHIP_PLAIN
+        help
+            Most panels work with the first choice. Try the others when a panel
+            stays dark or shows the wrong columns.
+        config DRIFT_PANEL_CHIP_PLAIN
+            bool "Plain shift registers (ICN2037, SM16208, DP5125D and most others)"
+        config DRIFT_PANEL_CHIP_FM6126A
+            bool "FM6126A or FM6124"
+        config DRIFT_PANEL_CHIP_ICN2038S
+            bool "ICN2038S"
+        config DRIFT_PANEL_CHIP_MBI5124
+            bool "MBI5124"
+        config DRIFT_PANEL_CHIP_DP3246
+            bool "DP3246"
+    endchoice
+
+    config DRIFT_PANEL_SWAP_GREEN_BLUE
+        bool "Green and blue are swapped on these panels"
+        default n
+
+    config DRIFT_PANEL_INPUT_ON_LEFT
+        bool "The first panel's input is on the left, seen from the front"
+        default y
+        help
+            Panels expect their input on the right, seen from the front. The V2
+            case has it on the left, so both panels are upside down and the
+            picture is turned round to match. If the whole picture is upside
+            down on yours, change this.
+
+    config DRIFT_PANEL_WHITE_MA
+        int "What both panels draw at full white, in mA at 5 V"
+        range 5000 20000
+        default 8000
+        help
+            The highest figure a maker gives, for both panels together. Makers
+            say 2,500 to 4,000 a panel. The current limit is worked out from this
+            number: too high is only a little dim, and too low lets the panels
+            draw more than the limit.
+
+            NEVER put the reading of the white test picture here. That picture is
+            already dimmed by the limit, to about a quarter of full white with
+            these numbers. If it draws more than DRIFT_PANEL_LIMIT_MA, raise this
+            number by the same ratio. If it draws less, leave this number alone.
+
+    config DRIFT_PANEL_LIMIT_MA
+        int "The most both panels may draw, in mA at 5 V"
+        range 500 20000
+        default 2000
+        help
+            Pictures that would need more are dimmed. A 3 amp supply also has
+            to feed the controller, the sensors and the speaker.
+
+    config DRIFT_QEMU
+        bool "Build for the emulator"
+        default n
+        help
+            Draws without a panel, uses the emulated network cable instead of
+            Wi-Fi, runs the self test at start and fetches public facts from
+            qemu/services.py on the computer. Never for a real display.
+
+endmenu

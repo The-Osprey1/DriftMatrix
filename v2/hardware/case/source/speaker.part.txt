@@ -1,0 +1,13 @@
+partdown 3
+part "Small speaker" {
+  // rough: comes with the display board. Its size isn't published, so this is a guess. It snaps into a frame on the back's slots.
+  bought
+  designation "8 ohm speaker, supplied with the display board"
+  mass 8 g
+  color "#2a2a2d"
+  sketch plan on xz { case = rect(40 mm, 20 mm, corner: 3 mm) }
+  case = extrude(plan, 6 mm)
+  sketch cone_plan on case.end { cone = slot(from: [-10 mm, 0], to: [10 mm, 0], width: 14 mm) }
+  cone = cut(cone_plan, depth: 1 mm)
+  frame back = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

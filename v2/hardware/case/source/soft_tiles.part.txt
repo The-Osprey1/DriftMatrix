@@ -1,0 +1,65 @@
+partdown 3
+part "Light test, six soft tiles" {
+  // Six small fronts of 24 by 16 lamps, to lay on a lit panel and choose how soft the real one should be.
+  // Tiles 1 to 3 have faces of 0.4, 0.6 and 0.8 mm, close to the lamps. Tiles 4 to 6 are the same three, 0.8 mm farther away. The holes in the tab give the tile's number.
+  // why: a longer outer wall holds each tile at exactly its own distance, so what you see is what the same numbers give in the case.
+  material "PETG"
+  color "#f1efe9"
+  made by print(walls: 1, infill: 100)
+  param pitch = 2.5 mm in 2.4..2.6 mm "From lamp to lamp"
+  param line = 0.42 mm in 0.2..0.6 mm "Walls: 0.42 for a 0.4 mm nozzle, 0.22 for a 0.2 mm one"
+  param wall_h = 0.8 mm in 0.4..2 mm "Height of the walls"
+  let w = 24 * pitch + line
+  let h = 16 * pitch + line
+  sketch plan_1 on xy { block_1 = rect(w, h, center: [-66 mm, 28 mm]) }
+  tile_1 = extrude(plan_1, 0.4 mm + wall_h + 0.4 mm)
+  sketch tab_plan_1 on xy { tab_1 = rect(40 mm, 9 mm, corner: 1 mm, center: [-66 mm, 52.2 mm]) - repeat(circle(d: 3 mm), at: [[-66 mm, 52.5 mm]]) }
+  tab_1 = extrude(tab_plan_1, 0.8 mm)
+  sketch rim_plan_1 on xy(0.4 mm + wall_h + 0.4 mm) { rim_1 = rect(w - 2 * line, h - 2 * line, center: [-66 mm, 28 mm]) }
+  rim_1 = cut(rim_plan_1, depth: 0.4 mm)
+  sketch cell_plan_1 on xy(0.4 mm + wall_h) { cells_1 = repeat(rect(pitch - line, pitch - line), at: grid(center: [-66 mm, 28 mm], count: [24, 16], step: [pitch, pitch])) }
+  cells_1 = cut(cell_plan_1, depth: wall_h)
+  sketch plan_2 on xy { block_2 = rect(w, h, center: [0 mm, 28 mm]) }
+  tile_2 = extrude(plan_2, 0.6 mm + wall_h + 0.4 mm)
+  sketch tab_plan_2 on xy { tab_2 = rect(40 mm, 9 mm, corner: 1 mm, center: [0 mm, 52.2 mm]) - repeat(circle(d: 3 mm), at: [[-3 mm, 52.5 mm], [3 mm, 52.5 mm]]) }
+  tab_2 = extrude(tab_plan_2, 0.8 mm)
+  sketch rim_plan_2 on xy(0.6 mm + wall_h + 0.4 mm) { rim_2 = rect(w - 2 * line, h - 2 * line, center: [0 mm, 28 mm]) }
+  rim_2 = cut(rim_plan_2, depth: 0.4 mm)
+  sketch cell_plan_2 on xy(0.6 mm + wall_h) { cells_2 = repeat(rect(pitch - line, pitch - line), at: grid(center: [0 mm, 28 mm], count: [24, 16], step: [pitch, pitch])) }
+  cells_2 = cut(cell_plan_2, depth: wall_h)
+  sketch plan_3 on xy { block_3 = rect(w, h, center: [66 mm, 28 mm]) }
+  tile_3 = extrude(plan_3, 0.8 mm + wall_h + 0.4 mm)
+  sketch tab_plan_3 on xy { tab_3 = rect(40 mm, 9 mm, corner: 1 mm, center: [66 mm, 52.2 mm]) - repeat(circle(d: 3 mm), at: [[60 mm, 52.5 mm], [66 mm, 52.5 mm], [72 mm, 52.5 mm]]) }
+  tab_3 = extrude(tab_plan_3, 0.8 mm)
+  sketch rim_plan_3 on xy(0.8 mm + wall_h + 0.4 mm) { rim_3 = rect(w - 2 * line, h - 2 * line, center: [66 mm, 28 mm]) }
+  rim_3 = cut(rim_plan_3, depth: 0.4 mm)
+  sketch cell_plan_3 on xy(0.8 mm + wall_h) { cells_3 = repeat(rect(pitch - line, pitch - line), at: grid(center: [66 mm, 28 mm], count: [24, 16], step: [pitch, pitch])) }
+  cells_3 = cut(cell_plan_3, depth: wall_h)
+  sketch plan_4 on xy { block_4 = rect(w, h, center: [-66 mm, -28 mm]) }
+  tile_4 = extrude(plan_4, 0.4 mm + wall_h + 1.2 mm)
+  sketch tab_plan_4 on xy { tab_4 = rect(40 mm, 9 mm, corner: 1 mm, center: [-66 mm, -3.8 mm]) - repeat(circle(d: 3 mm), at: [[-75 mm, -3.5 mm], [-69 mm, -3.5 mm], [-63 mm, -3.5 mm], [-57 mm, -3.5 mm]]) }
+  tab_4 = extrude(tab_plan_4, 0.8 mm)
+  sketch rim_plan_4 on xy(0.4 mm + wall_h + 1.2 mm) { rim_4 = rect(w - 2 * line, h - 2 * line, center: [-66 mm, -28 mm]) }
+  rim_4 = cut(rim_plan_4, depth: 1.2 mm)
+  sketch cell_plan_4 on xy(0.4 mm + wall_h) { cells_4 = repeat(rect(pitch - line, pitch - line), at: grid(center: [-66 mm, -28 mm], count: [24, 16], step: [pitch, pitch])) }
+  cells_4 = cut(cell_plan_4, depth: wall_h)
+  sketch plan_5 on xy { block_5 = rect(w, h, center: [0 mm, -28 mm]) }
+  tile_5 = extrude(plan_5, 0.6 mm + wall_h + 1.2 mm)
+  sketch tab_plan_5 on xy { tab_5 = rect(40 mm, 9 mm, corner: 1 mm, center: [0 mm, -3.8 mm]) - repeat(circle(d: 3 mm), at: [[-12 mm, -3.5 mm], [-6 mm, -3.5 mm], [0 mm, -3.5 mm], [6 mm, -3.5 mm], [12 mm, -3.5 mm]]) }
+  tab_5 = extrude(tab_plan_5, 0.8 mm)
+  sketch rim_plan_5 on xy(0.6 mm + wall_h + 1.2 mm) { rim_5 = rect(w - 2 * line, h - 2 * line, center: [0 mm, -28 mm]) }
+  rim_5 = cut(rim_plan_5, depth: 1.2 mm)
+  sketch cell_plan_5 on xy(0.6 mm + wall_h) { cells_5 = repeat(rect(pitch - line, pitch - line), at: grid(center: [0 mm, -28 mm], count: [24, 16], step: [pitch, pitch])) }
+  cells_5 = cut(cell_plan_5, depth: wall_h)
+  sketch plan_6 on xy { block_6 = rect(w, h, center: [66 mm, -28 mm]) }
+  tile_6 = extrude(plan_6, 0.8 mm + wall_h + 1.2 mm)
+  sketch tab_plan_6 on xy { tab_6 = rect(40 mm, 9 mm, corner: 1 mm, center: [66 mm, -3.8 mm]) - repeat(circle(d: 3 mm), at: [[51 mm, -3.5 mm], [57 mm, -3.5 mm], [63 mm, -3.5 mm], [69 mm, -3.5 mm], [75 mm, -3.5 mm], [81 mm, -3.5 mm]]) }
+  tab_6 = extrude(tab_plan_6, 0.8 mm)
+  sketch rim_plan_6 on xy(0.8 mm + wall_h + 1.2 mm) { rim_6 = rect(w - 2 * line, h - 2 * line, center: [66 mm, -28 mm]) }
+  rim_6 = cut(rim_plan_6, depth: 1.2 mm)
+  sketch cell_plan_6 on xy(0.8 mm + wall_h) { cells_6 = repeat(rect(pitch - line, pitch - line), at: grid(center: [66 mm, -28 mm], count: [24, 16], step: [pitch, pitch])) }
+  cells_6 = cut(cell_plan_6, depth: wall_h)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Faces on the bed
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

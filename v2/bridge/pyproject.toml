@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drift-bridge"
+version = "2.0.0"
+description = "Tells a DriftMatrix display what only your computer knows"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+song = [
+    "winrt-Windows.Media.Control[all]>=3.2,<4; sys_platform == 'win32'",
+    "pillow>=11",
+]
+computer = ["psutil>=6"]
+calendar = ["icalendar>=6.1", "recurring-ical-events>=3.8,<4"]
+notifications = ["winrt-Windows.UI.Notifications.Management[all]>=3.2,<4; sys_platform == 'win32'"]
+all = ["drift-bridge[song,computer,calendar,notifications]"]
+test = ["pytest>=8", "drift-bridge[all]"]
+
+[project.scripts]
+drift-bridge = "drift_bridge.cli:main"
+
+[project.gui-scripts]
+# The same as "drift-bridge run", without a window. For starting with Windows.
+drift-bridge-background = "drift_bridge.cli:background"
+
+[tool.setuptools]
+packages = ["drift_bridge"]
+
+[tool.setuptools.package-data]
+drift_bridge = ["starter.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

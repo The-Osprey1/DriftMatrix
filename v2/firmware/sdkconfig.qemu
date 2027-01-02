@@ -1,0 +1,8 @@
+# The primary board in the emulator, which has no panel, no Wi-Fi and no
+# sensors: frames are drawn but not shown, and the network is a cable.
+CONFIG_DRIFT_BOARD_WAVESHARE=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_16mb.csv"
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_DRIFT_QEMU=y
+CONFIG_ETH_USE_OPENETH=y

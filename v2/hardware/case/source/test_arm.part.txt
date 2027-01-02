@@ -1,0 +1,13 @@
+partdown 3
+part "Test piece, arm" {
+  // One arm of the folding stand, cut from the real part: its pin, its teeth and some arm to hold it by.
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#e9e2d2"
+  made by print(walls: 6, infill: 100)
+  whole = import("stand.part")
+  sketch box_plan on xz { box = rect(25 mm, 64 mm, center: [63.5 mm, -20 mm]) }
+  around = cut(box_plan, outside: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [61 mm, f.arm_back, -20 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

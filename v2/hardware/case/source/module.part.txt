@@ -1,0 +1,39 @@
+partdown 3
+part "LED module 64 x 32" {
+  // rough: a stand-in. The threaded holes and pins are from Adafruit's drawing of its 160 x 80 mm module (product 5036).
+  // Waveshare gives none for its own, and the sockets' places are a guess. Measure the real module first.
+  use body = part("front_tray.part")
+  bought
+  designation "64 x 32 LED matrix module, 2.5 mm pitch, 160 x 80 mm"
+  mass 176 g
+  color "#25262a"
+  param hole_x = 16.7 mm in 5..30 mm "Threaded holes, in from the ends"
+  param hole_z = 7.7 mm in 4..12 mm "Threaded holes, in from top and bottom"
+  param pin_l = 3 mm in 0..5 mm "Locating pins stick out"
+
+  let w = body.screen_w / 2
+  let h = body.screen_h
+  let t = body.module_thick
+  let hx = body.header_in
+  let hy = -body.header_up
+  // Drawn with its LEDs on xy and its back toward +z. x runs to the viewer's right, y down.
+  sketch frame_plan on xy { outline = rect(w, h) }
+  block = extrude(frame_plan, t, draft: 2.7 deg)
+  sketch socket_plan on block.top { wells = rect(13 mm, 32 mm, center: [hx - w / 2, hy]) + rect(13 mm, 32 mm, center: [w / 2 - hx, hy]) + rect(26 mm, 14 mm) }
+  socket_wells = cut(socket_plan, depth: 9 mm)
+  sketch header_plan on xy(t - 9.5 mm) {
+    shroud = rect(8.5 mm, 28 mm) - rect(6.7 mm, 25.8 mm)
+    headers = repeat(shroud, at: [[hx - w / 2, hy], [w / 2 - hx, hy]])
+    power = rect(17 mm, 9 mm)
+  }
+  headers = extrude(header_plan, 9 mm)
+  threads = hole(block.top, at: grid(center: [0, 0], count: [2, 2], step: [w - 2 * hole_x, h - 2 * hole_z]), thread: "M3", depth: 7 mm)
+  middle_threads = hole(block.top, at: [[w / 2 - 66.7 mm, h / 2 - hole_z], [66.7 mm - w / 2, hole_z - h / 2]], thread: "M3", depth: 7 mm)
+  sketch pin_plan on block.top { pins = circle(d: 2.5 mm, center: [72.9 mm, 15 mm]) + circle(d: 2.5 mm, center: [-72.9 mm, -15 mm]) }
+  pins = extrude(pin_plan, pin_l)
+  color block.bottom "#0b0b0d"
+  color headers "#d8d2c4"
+
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame first_header = place(origin: [hx - w / 2, hy, t], z: [0, 0, 1], x: [1, 0, 0])
+}

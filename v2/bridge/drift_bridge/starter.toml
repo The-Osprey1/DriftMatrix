@@ -1,0 +1,30 @@
+# What this computer tells your DriftMatrix display.
+# The changes you save here are picked up at once.
+
+# Where the display is. If the name does not work on your network, use the
+# number the display shows when its knob is pressed while it starts, such as
+# "http://192.168.1.50".
+address = "http://driftmatrix.local"
+
+# The key from the display's settings page.
+key = ""
+
+# The song that is playing, with two colours from its cover.
+media = true
+
+# How busy the processor, the graphics card and the memory are.
+computer = true
+
+# Your calendars: private links that end in .ics, or files. Put Windows paths
+# in 'single quotes'.
+calendars = []
+
+# Apps whose notifications may appear on the display, with their words, for
+# anyone in the room to read. None until you name them:
+# notifications = ["Teams", "Phone Link"]
+notifications = []
+
+# Apps you work in. When you leave the computer, the display remembers what
+# was open, such as "Budget 2027". None until you name them:
+# work = ["Word", "Excel", "Visual Studio Code"]
+work = []

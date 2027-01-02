@@ -1,0 +1,26 @@
+partdown 3
+part "Printed front" {
+  // One white printed piece that the lamps shine through. It lies loose on the ledge and the frame in front of it holds it, so it swaps in seconds.
+  // This is the face with its margin. The file to print is `front_grid`, which adds low walls between the lamps. They are left out here to keep the model quick.
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#f1efe9"
+  bought
+  designation "Print the file front_grid for this. It is the same part with its walls, which are left out here"
+  // rough: worked out to come near the look of a white front with a 2 mm face on lamps four times as far apart. Pick it by eye with the soft tiles, on a lit panel
+  param thick = 0.6 mm in 0.4..2 mm "Face, in layers of 0.2 mm. Thicker is softer"
+  // why: the ledge is 1 mm in front of the lamps, and the margin behind the face makes up the rest. So every front keeps its own distance.
+  param gap = 1.2 mm in 1..3 mm "From the lamps to the face. More is softer"
+  param air = 0.3 mm in 0.2..0.8 mm "Air on each side"
+  let back = f.module_front - gap
+  let w = f.glass_room_w - 2 * air
+  let h = f.glass_room_h - 2 * air
+  sketch plan on xz(-(back - thick)) { sheet = rect(w, h, corner: 1.6 mm) }
+  sheet = extrude(plan, thick + f.front - back, down: true)
+  // The lamps' own field stays thin. Only the margin is thicker and rests on the ledge.
+  sketch field_plan on xz(-back) { field = rect(f.screen_w + 1 mm, f.screen_h + 1 mm) }
+  field = cut(field_plan, depth: 5 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Its front lies on the bed, so the bed's own fine texture is the face that you see. Turned 45 degrees, because it is longer than the bed
+  frame print_bed = place(origin: [0, back - thick, 0], z: [0, -1, 0], x: [0.70711, 0, 0.70711])
+}

@@ -1,0 +1,73 @@
+// The full Moon as the eye sees it from the northern hemisphere, north up.
+// Down the left: Procellarum with Kepler and Aristarchus shining in it, little
+// Grimaldi on the edge, round Humorum below. Imbrium upper left behind the
+// bright Apennines, Copernicus under it. Serenitatis, Tranquillitatis, then
+// Nectaris and Fecunditatis upper right to right; Crisium alone by the edge.
+// Tycho low centre, with a long ray to the right and short ones left.
+sprite moon_face
+anchor 15 15
+ink a F6F2E4
+ink b E2DDD0
+ink c CBC8C4
+ink d ABAEB8
+ink e A3A9B8
+ink f 8E97AC
+ink g 79839E
+ink h 7E869C
+frame
+............bbbbbcc............
+.........bbbbbbbbccccd.........
+.......bbcceeeeeeeecccdd.......
+......beeecbbebbbcceeecdd......
+.....beebffffffbcccccbbcdd.....
+....beffffgggfffbbcccbbccdd....
+...beffefgggggffbbfffeccccdd...
+..befffffgggggffffffffeccccdd..
+..bffffffgggggffbfffffecbbbcd..
+.beffabeffgggffbaefffffcbbbffc.
+.bffgbfeffffffbabcefffggfbbggc.
+.cfggfffeebbffbceeccfggggfaggc.
+befgggffebabeecceecegggggfbffcd
+bfgggfbefebbeecccccefggggfbcccd
+bfggffefffeecceeecbcefgggfffecd
+befgggffffecccceecbbceffebfgfcd
+bgcfgggffffecccccbbbcceecbfgfcd
+bgbefgfffggfecccbbbbcceecbffbcd
+bbbbeffefgggfeccbbbccccffbeeccd
+.bbbceccefgggfeccccccceffcedcd.
+.bbbbcffbefgggfeccccccceeccccd.
+.bbbbfgfbefgffecccccbbccccccdh.
+..bbbfgfbbeffeccccaacccccccdh..
+..bbbcfebbbcccccaacccbbbcabdh..
+...bbbbbbbbaccaaccccbbbcccdh...
+....bbccbccbaabcbbccccccddh....
+.....bbbccbbaabbbbcccccddh.....
+......bbbbcabcccbbcccddhh......
+.......cbbabbccccccdddhh.......
+.........cbbbcccddddhh.........
+............cdddddh............
+
+// A sparkle, for gold and wet things. Play 0 1 2 once.
+sprite glint
+anchor 2 2
+ink w FFFFFF glow
+ink y FFEBA6 glow
+ink b 8FC4FF glow
+frame
+.....
+..b..
+.bwb.
+..b..
+.....
+frame
+..b..
+..y..
+bywyb
+..y..
+..b..
+frame
+.....
+..y..
+.ywy.
+..y..
+.....

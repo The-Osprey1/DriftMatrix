@@ -1,0 +1,17 @@
+DriftMatrix table test
+
+Before you print the case, try the electronics on a table.
+
+1. Unpack this whole zip file into a folder, for example on the Desktop.
+2. Follow the guide. The easy way to read it, with pictures, is
+   https://claude.ai/artifact/73oTteDqXwdeNWGKKamAKH
+   The same text is in this folder: "table-test.md", "meter.png", "wiring.png".
+3. Double-click "Table test.bat" when the guide says so.
+
+The first time, Windows may say that it protected your PC, because the file
+is not from a store. Click "More info" and then "Run anyway".
+
+Everything the program writes is in this folder. Paste the line into the
+address bar of the File Explorer to open it:
+
+    %LOCALAPPDATA%\DriftMatrix\table-test

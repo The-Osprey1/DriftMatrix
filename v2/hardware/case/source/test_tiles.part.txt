@@ -1,0 +1,38 @@
+partdown 3
+part "Light test, four sheets" {
+  // Four frames, each with a window 100 mm wide, wide enough for the whole time. The windows are 0.2, 0.4, 0.6 and 0.8 mm thick.
+  // why: every frame is as much taller as its window is thicker, so each window hangs exactly 2 mm in front of the lamps, as in the case. Only the thickness differs.
+  // Print them twice: once with only the first layer black and the rest in a light color, and once all in the light color.
+  material "PETG"
+  color "#e9e2d2"
+  made by print(walls: 2, infill: 100)
+  param air = 2 mm in 1..4 mm "From the lamps to the window"
+  let wide = 100 mm
+  let high = 40 mm
+  let rim = 1.2 mm
+  let layer = 0.2 mm
+  let step = 52 mm
+  let out_w = wide + 2 * rim
+  let out_h = high + 2 * rim
+  let y = [-1.5 * step, -0.5 * step, 0.5 * step, 1.5 * step]
+  // A frame and a tab with as many holes as its window has layers
+  let tab = high / 2 + rim + 3.5 mm
+  sketch plan_1 on xy { frame_1 = rect(out_w, out_h, center: [0, y[0]]) + rect(48 mm, 9 mm, corner: 1 mm, center: [0, y[0] + tab - 0.5 mm]) - circle(d: 3 mm, center: [0, y[0] + tab]) }
+  sketch plan_2 on xy { frame_2 = rect(out_w, out_h, center: [0, y[1]]) + rect(48 mm, 9 mm, corner: 1 mm, center: [0, y[1] + tab - 0.5 mm]) - repeat(circle(d: 3 mm), at: [[-4 mm, y[1] + tab], [4 mm, y[1] + tab]]) }
+  sketch plan_3 on xy { frame_3 = rect(out_w, out_h, center: [0, y[2]]) + rect(48 mm, 9 mm, corner: 1 mm, center: [0, y[2] + tab - 0.5 mm]) - repeat(circle(d: 3 mm), at: [[-8 mm, y[2] + tab], [0, y[2] + tab], [8 mm, y[2] + tab]]) }
+  sketch plan_4 on xy { frame_4 = rect(out_w, out_h, center: [0, y[3]]) + rect(48 mm, 9 mm, corner: 1 mm, center: [0, y[3] + tab - 0.5 mm]) - repeat(circle(d: 3 mm), at: [[-12 mm, y[3] + tab], [-4 mm, y[3] + tab], [4 mm, y[3] + tab], [12 mm, y[3] + tab]]) }
+  one = extrude(plan_1, air + 1 * layer)
+  two = extrude(plan_2, air + 2 * layer)
+  three = extrude(plan_3, air + 3 * layer)
+  four = extrude(plan_4, air + 4 * layer)
+  sketch room_1 on xy(air + 1 * layer) { w1 = rect(wide, high, center: [0, y[0]]) }
+  sketch room_2 on xy(air + 2 * layer) { w2 = rect(wide, high, center: [0, y[1]]) }
+  sketch room_3 on xy(air + 3 * layer) { w3 = rect(wide, high, center: [0, y[2]]) }
+  sketch room_4 on xy(air + 4 * layer) { w4 = rect(wide, high, center: [0, y[3]]) }
+  cut_1 = cut(room_1, depth: air)
+  cut_2 = cut(room_2, depth: air)
+  cut_3 = cut(room_3, depth: air)
+  cut_4 = cut(room_4, depth: air)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

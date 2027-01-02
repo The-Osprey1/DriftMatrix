@@ -1,0 +1,114 @@
+{
+ "title": "Base, clock shoved back",
+ "format": "5.163",
+ "target": 2.5,
+ "maxDeflection": "3 mm",
+ "body": "sliding_base",
+ "inputs": [
+  "sliding_base.lip",
+  "sliding_base.gap",
+  "front_part.travel",
+  "front_part.rail_h",
+  "front_part.rail_end - front_part.rail_start"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d1jqza502166136261;axis=z;parts=0e734,2,0 2hyzw,1,0 4iv5w,6,0 50ba1,1,0 97019,1,0 czyni,23,2 e1mm9,1,0 f6h1g,1,0 fnqmr,1,0 izweb,5,4 j5mpc,1,1 jm7ji,1,0 k78i2,1,1 kbgw5,1,0 nkvge,1,0 ojlhd,1,0 oocf5,1,1 qo38y,1,0 qusya,1,0 rvaqr,1,0 u03b7,1,0 v43g3,1,0 wg9s1,1,0 wi3sj,17,4 xjvis,1,0 yzpqx,1,0;czyni:contact=-118,118,-92.8,87.2,-87.2,92.8 3,55.5,17.7,17.7,23.3,23.3 -56.4,-47.3,-51.6,-51.6,-47.3,-47.3;izweb:contact=-118,118,-118,-114,-75,105,-105,75,114,118 3,55.5,3.8,9,55.2,55.2,6.8,12,55.5,55.5 -56.4,-47.3,-56.4,-56.4,-56.4,-53.6,-54.1,-54,-54,-50.6;j5mpc:contact=-118,118,-118,118 3,55.5,3,27.3 -56.4,-47.3,-50,-47.3;k78i2:contact=-118,118,-71.2,71.2 3,55.5,35.8,55.5 -56.4,-47.3,-50.3,-47.3;oocf5:contact=-118,118,-118,118 3,55.5,24.3,55.5 -56.4,-47.3,-56.4,-47.3;wi3sj:contact=-118,118,-91.9,-91.9,88.1,88.1,-88,-88,92,92 3,55.5,12.6,12.6,18.6,18.6,16.4,16.4,22.4,22.4 -56.4,-47.3,-50,-50,-50,-50,-47.3,-47.3,-47.3,-47.3;oocf5:material=PETG;sliding_base.lip @ sliding_base.lip:mm1:4.5 @ sliding_base.lip=4.5;sliding_base.gap @ sliding_base.gap:mm1:0.25 @ sliding_base.gap=0.25;front_part.travel @ front_part.travel:mm1:29.5 @ front_part.travel=29.5;front_part.rail_h @ front_part.rail_h:mm1:3 @ front_part.rail_h=3;front_part.rail_end - front_part.rail_start @ front_part.rail_end:mm1:23.9 front_part.rail_start:mm1:5.2 @ front_part.rail_end-front_part.rail_start=18.7;j5mpc:layout=32400,0,0,15.1,-1.5,236,52.5,9.2;izweb:layout=1500,73.5,0,37.4,-37.6,236,52.5,9.2;#=d4656r",
+  "touches": "0=1;0:oocf5=1;1=1;1:oocf5=1;2=1;2:oocf5=1;3=1;3:oocf5=1;4=1;4:oocf5=1;5=1;5:oocf5=1;6=1;6:oocf5=1;7=0.97;7:izweb=0.97;8=1;8:j5mpc=0.42;8:izweb=1",
+  "strength": "formed=",
+  "answer": "source=d1jqza502166136261;axis=z;solid=4256823896;strength=805919815;up=[0,0,1];asked=917283158;seconds=56",
+  "edges": "7n1xw8=y 35~53 4.9~55.5 near max:55.5 min:4.9;1w6zbz0=y 35~53 4.9~55.5 near max:55.5 min:4.9;1vbpzdv=y 35~53 4.9~55.5 near max:55.5 min:4.9;bc8to9=y 35~53 4.9~55.5 near max:55.5 min:4.9;rzgvgw=y 30.5~34 3.8~55.5 near min0:32 max0:35|arm_rooms concave [0,0,-1] from [-71.75,32,-53] to [-68.75,35,-47.25] 0t7z-lbb2-157-p60u-tuu9-@w8da"
+ },
+ "partBox": [
+  [-118,3,-56.4],
+  [118,55.5,-47.25]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": "60 s",
+ "temperature": "40 °C",
+ "clamps": [
+  {
+   "name": "Right rail, outside",
+   "faces": [
+    "ways flat [-0.64,0,-0.77] from [97.79,4.9,-50] to [99.81,55.5,-48.32] 0t7z-s0yb-130-z0ti-@30oi"
+   ],
+   "rests": true,
+   "between": {
+    "y": ["35 mm","53 mm"]
+   }
+  },
+  {
+   "name": "Right rail, inside",
+   "faces": [
+    "ways flat [0.64,0,-0.77] from [80.19,4.9,-50] to [82.21,55.5,-48.32] 0t7z-s0yb-130-7mj4-@5juu"
+   ],
+   "rests": true,
+   "between": {
+    "y": ["35 mm","53 mm"]
+   }
+  },
+  {
+   "name": "Left rail, outside",
+   "faces": [
+    "ways flat [0.64,0,-0.77] from [-99.81,4.9,-50] to [-97.79,55.5,-48.32] 0t7z-m3x4-130-25lb-@663n"
+   ],
+   "rests": true,
+   "between": {
+    "y": ["35 mm","53 mm"]
+   }
+  },
+  {
+   "name": "Left rail, inside",
+   "faces": [
+    "ways flat [-0.64,0,-0.77] from [-82.21,4.9,-50] to [-80.19,55.5,-48.32] 0t7z-m3x4-130-xi6h-@ckdz"
+   ],
+   "rests": true,
+   "between": {
+    "y": ["35 mm","53 mm"]
+   }
+  },
+  {
+   "name": "Right stop screw",
+   "faces": [
+    "slots concave [0,0,-1] from [90.2,47.15,-53] to [93.1,50.05,-50.3] 0t7z-0jws-146-vou7-9121-@pmuu",
+    "slots concave [0,0,-1] from [86.9,47.15,-53] to [89.8,50.05,-50.3] 0t7z-2onx-146-cu9f-n8nd-@joad"
+   ]
+  },
+  {
+   "name": "Left stop screw",
+   "faces": [
+    "slots concave [0,0,-1] from [-89.8,47.15,-53] to [-86.9,50.05,-50.3] 0t7z-7x0y-146-sjpc-6hk2-@2i40",
+    "slots concave [0,0,-1] from [-93.1,47.15,-53] to [-90.2,50.05,-50.3] 0t7z-2kvh-146-jvpg-2h5u-@4eyv"
+   ]
+  },
+  {
+   "name": "Front's lower edge",
+   "faces": [
+    "tail flat [0,0,1] from [-117.2,3.8,-47.25] to [117.2,55.5,-47.25] 0t7z-lpm3-75-@dagi"
+   ],
+   "rests": true,
+   "between": {
+    "y": ["30.5 mm","34 mm"]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Lip",
+   "faces": [
+    "body flat [0,1,0] from [-118,7.5,-56.4] to [118,7.5,-53] 0t7z-rmna-100-u1s0-ivgz-@n3ut"
+   ],
+   "force": [0,"-74 N",0],
+   "supports": false
+  },
+  {
+   "name": "Rubber on the monitor",
+   "faces": [
+    "top_groove hole [-1,0,0] from [-76,8.95,-53] to [76,12.05,-50.55] 0t7z-lpm3-218-@guig"
+   ],
+   "force": [0,0,"40 N"],
+   "supports": false
+  }
+ ]
+}

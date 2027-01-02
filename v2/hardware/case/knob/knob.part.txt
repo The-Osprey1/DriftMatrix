@@ -1,0 +1,60 @@
+partdown 3
+part "Machined knob" {
+  // Cut from 30 mm round aluminum bar: the outside on a 4th axis, then the bore from below, then the top from above.
+  // Turn it to travel, press it, or hold it. Its foot sits in a round recess in the top of the case.
+  // Drawn with its underside on xy.
+  material "6061-T6"
+  or made by machine, material "360 brass"
+  made by machine
+  color "#cfd2d6"
+  param d = 26 mm in 24..27 mm "Width over the grip. A 30 mm bar leaves 2 mm to cut all round"
+  param h = 18 mm in 16..22 mm "Height"
+  // rough: 6 mm is the usual shaft. Measure yours, then bore 0.05 mm over it.
+  param bore = 6.05 mm in 5.9..6.4 mm "Bore"
+  // The plain foot: the probe, the two holding blocks and the set screw's hole all need it
+  param foot = 5.8 mm in 5.4..7 mm "Plain foot"
+  // why: the knurl's lines run out over the foot and the cap. The cutter's tip stays 12.65 mm from the middle, outside both.
+  let foot_r = d / 2 - 0.5 mm
+  let cap_r = d / 2 - 0.5 mm
+  // A V-shaped groove parts the grip from the cap. It is the knurl cutter's own shape, 1.15 mm deep.
+  let crease_r = d / 2 - 1.15 mm
+  let cap_lo = h - 1.3 mm
+  let crease = cap_lo - 0.65 mm
+  let grip_hi = crease - 1.25 mm
+  sketch half on xz {
+    side = polygon([[0, 0], [foot_r - 0.5 mm, 0], [foot_r, 0.5 mm], [foot_r, foot], [d / 2 - 0.3 mm, foot], [d / 2, foot + 0.3 mm], [d / 2, grip_hi], [crease_r, crease - 0.1 mm], [crease_r, crease], [cap_r, cap_lo], [cap_r, h - 0.3 mm], [cap_r - 0.3 mm, h], [0, h]])
+  }
+  body = revolve(half, axis: y)
+  // Diamond knurling: 64 grooves each way, 30 degrees off the axis, 0.35 mm deep, with a V-shaped 90 degree cutter that points at the axis.
+  // Neighbors are 1.1 mm apart and 0.8 mm wide, so each diamond keeps a flat top. The corners below are the cutter's shape, cut level.
+  sketch vee on xy(foot - 1 mm) { v = polygon([[d / 2 - 0.35 mm, -0.058 mm], [d / 2 + 0.4 mm, -0.924 mm], [d / 2 + 0.4 mm, 0.924 mm], [d / 2 - 0.35 mm, 0.058 mm]]) }
+  right_line = cut(vee, along: helix(pitch: 141.48 mm, turns: 0.073))
+  right_lines = spin(right_line, count: 64, about: z)
+  left_line = cut(vee, along: helix(pitch: 141.48 mm, turns: 0.073, hand: left))
+  left_lines = spin(left_line, count: 64, about: z)
+  // Fine rings over the whole top, 0.35 mm apart and 0.08 mm deep, with the same V-shaped cutter. Each is 0.26 mm wide.
+  sketch ring_plan on xz { rings = repeat(polygon([[-0.05 mm, h - 0.08 mm], [0.05 mm, h - 0.08 mm], [0.18 mm, h + 0.05 mm], [-0.18 mm, h + 0.05 mm]]), at: grid(center: [6.125 mm, 0], count: [34, 1], step: [0.35 mm, 1 mm])) }
+  rings = cut(ring_plan, axis: y)
+  // The rings stop 0.3 mm short of the letters, which leaves a smooth border round them
+  sketch border_plan on xy(h - 0.1 mm) { border = import("knob_od_border.svg", width: 15.64 mm, at: [0, 0]) }
+  border = extrude(border_plan, 0.1 mm)
+  // The O and the D are the capitals of the owner's own "Osprey Designs" lettering. Their thinnest stroke is 0.49 mm.
+  // Cut with the 30 degree bit with the 0.2 mm tip, which cuts 0.41 mm wide at this depth.
+  sketch letter_plan on xy(h) { letters = import("knob_od.svg", width: 15 mm, at: [0, 0]) }
+  letters = cut(letter_plan, depth: 0.4 mm)
+  color letters.floor "#26292e"
+  shaft_bore = hole(body.near([0, 0, 0]), at: [0, 0], d: bore, depth: 10 mm)
+  bore_lead = chamfer(edges(shaft_bore, body.near([10 mm, 0, 0])), 0.4 mm)
+  // why: the shaft reaches 8.5 mm into the knob, and its flat starts 1.5 mm up. The screw presses on that flat, and its key passes 1.7 mm over the case.
+  let set_z = 3.2 mm
+  // M3 set screw onto the shaft's flat, sunk into the plain foot, so the knurl stays whole
+  // why: the 2 mm cutter has a 3.175 mm shank that starts 8 mm up. Circling a 2.5 mm hole it sweeps 3.68 mm, so this has to be wider
+  sketch access_plan on yz(d / 2 + 1 mm) { access = circle(d: 4.2 mm, center: [0, set_z]) }
+  screw_access = cut(access_plan, depth: d / 2 + 1 mm - 8.5 mm)
+  sketch tap_plan on yz(9 mm) { tap = circle(d: 2.5 mm, center: [0, set_z]) }
+  // Through to the bore, and no farther
+  screw_thread = cut(tap_plan, depth: 6.5 mm)
+  frame underside = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame top = place(origin: [0, 0, h], z: [0, 0, 1], x: [1, 0, 0])
+  frame set_seat = place(origin: [2 mm, 0, set_z], z: [1, 0, 0], x: [0, 1, 0])
+}

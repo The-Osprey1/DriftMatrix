@@ -1,0 +1,15 @@
+partdown 3
+part "Encoder shaft" {
+  bought
+  designation "Part of the knob board"
+  material "Aluminum" (density: 2700 kg/m3)
+  color "#aeb3b8"
+  // rough: Bourns PEC11J-9215F: 15 mm long, 6 mm thick, 4.5 mm across its flat for the last 7 mm. Read from a drawing whose text came out garbled, so measure it.
+  param length = 15 mm in 12..25 mm "Shaft, from the encoder's shoulder"
+  // why: starts 0.6 mm over the collar, so that a press has room
+  sketch plan on xy(5.6 mm) { rod = circle(d: 6 mm) }
+  rod = extrude(plan, length - 5.6 mm)
+  sketch flat_plan on xy(length + 1 mm) { flat = rect(4 mm, 8 mm, center: [3.5 mm, 0]) }
+  flat = cut(flat_plan, depth: 8 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

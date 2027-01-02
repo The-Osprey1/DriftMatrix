@@ -55,6 +55,8 @@ weather = ["*.ax"]
 
 [tool.pytest.ini_options]
 testpaths = ["."]
+# Version 2 has its own suite: cd v2 && pytest
+norecursedirs = ["v2", "build", "dist", "venv", "node_modules", ".*", "*.egg"]
 pythonpath = ["."]
 markers = [
     "slow: tests that take more than 1 second",

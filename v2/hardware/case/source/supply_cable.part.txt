@@ -1,0 +1,13 @@
+partdown 3
+part "Power cable" {
+  // The supply's own cable. Its plug goes straight in through the left end.
+  // It is the port marked POWER, the lower one of the two in this case.
+  bought
+  designation "Comes with the power supply"
+  mass 8 g
+  color "#2b2b2f"
+  cable = tube(along: spline([[-170.10 mm, 25.95 mm, -0.60 mm], [-177.00 mm, 26.00 mm, -0.60 mm], [-185.50 mm, 28.00 mm, -5.00 mm], [-190.00 mm, 36.00 mm, -20.00 mm], [-191.00 mm, 48.00 mm, -38.00 mm], [-189.00 mm, 62.00 mm, -48.00 mm]]), d: 4 mm)
+  sketch plug_plan on yz(-150 mm) { plug = rect(6.4 mm, 11 mm, center: [25.95 mm, -0.6 mm], corner: 2.5 mm) }
+  plug = extrude(plug_plan, 20.2 mm, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+# Made by tools/build_art.py from art/
+core/gen/
+# Made by sim/build.sh and sim/page.py
+sim/*.wasm
+sim/page.html
+# Firmware builds
+firmware/build*/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+firmware/dependencies.lock
+__pycache__/
