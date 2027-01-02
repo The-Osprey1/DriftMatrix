@@ -1,7 +1,7 @@
 partdown 3
 assembly "DriftMatrix V2 case" {
   // An LED desk clock in a printed case, with a machined metal knob on top.
-  // It stands on a desk on two feet. The same two feet slide into the monitor mount, which is a 3D Build of its own.
+  // On a desk it's a plain box. For the top of a monitor, the base slides out and the stand in its back folds down. Nothing stays on the monitor.
   // x runs to the viewer's right, y from the window to the back, z up. The desk is z = 0.
 
   // The front, in one piece
@@ -32,7 +32,7 @@ assembly "DriftMatrix V2 case" {
   use power_screws = part("screw.part", copies: 2, length: 6 mm)
   joint power_screw_places = fixed(display_board.lugs, power_screws.seat, same_way: true, offset_a: place(origin: [0, 0, 1.6 mm], z: [0, 0, 1]))
 
-  // The back carries the light sensor, the speaker and the feet
+  // The back carries the light sensor, the speaker and the folding stand
   use back_part = part("back_tub.part")
   joint back_place = fixed(front_part.base, back_part.base, same_way: true)
 
@@ -40,14 +40,15 @@ assembly "DriftMatrix V2 case" {
   use light_sensor = part("light_sensor.part")
   joint light_place = fixed(back_part.light_seat, light_sensor.foot, same_way: true)
 
-  // Seven screws from behind close the case
-  use back_screws = part("screw.part", copies: 7)
+  // Nine screws from behind close the case
+  use back_screws = part("screw.part", copies: 9)
   joint back_screw_places = fixed(back_part.screw_seats, back_screws.seat, same_way: true)
   // Brass threads, melted into the front, the back and the knob plate
-  use inserts_front = part("insert.part", copies: 7)
+  use inserts_front = part("insert.part", copies: 9)
   joint insert_front_places = fixed(front_part.closing_mouths, inserts_front.seat, same_way: true)
-  use inserts_back = part("insert.part", copies: 4)
-  joint insert_back_places = fixed(back_part.foot_mouths, inserts_back.seat, same_way: true)
+  // Four more for the screws that stop the base. Two are spare places, for a thin monitor.
+  use inserts_stop = part("insert.part", copies: 4)
+  joint insert_stop_places = fixed(front_part.stop_mouths, inserts_stop.seat, same_way: true)
 
   // Two plates slide into the top from the seam, and the front keeps them there. Swap them for others later.
   // The right one carries the knob: turn it, or press it
@@ -88,35 +89,40 @@ assembly "DriftMatrix V2 case" {
   use supply_cable = part("supply_cable.part")
   joint supply_cable_place = fixed(front_part.base, supply_cable.base, same_way: true)
 
-  // Two feet underneath. Two screws each. The same feet slide into the monitor mount.
-  use foot_right = part("foot.part")
-  joint foot_right_place = fixed(front_part.base, foot_right.base, same_way: true, offset_a: place(origin: [100 mm, 0, 0], z: [0, 0, 1]))
-  use foot_screws_right = part("screw.part", copies: 2)
-  joint foot_screws_right_place = fixed(foot_right.screw_mouths, foot_screws_right.seat, same_way: true)
-  use front_cord_right = part("rubber_cord.part")
-  joint front_cord_right_place = fixed(foot_right.cords, front_cord_right.middle, same_way: true)
-  use rear_cord_right = part("rubber_cord.part")
-  joint rear_cord_right_place = fixed(foot_right.rear_cord, rear_cord_right.middle, same_way: true)
-  use foot_left = part("foot.part")
-  joint foot_left_place = fixed(front_part.base, foot_left.base, same_way: true, offset_a: place(origin: [-100 mm, 0, 0], z: [0, 0, 1]))
-  use foot_screws_left = part("screw.part", copies: 2)
-  joint foot_screws_left_place = fixed(foot_left.screw_mouths, foot_screws_left.seat, same_way: true)
-  use front_cord_left = part("rubber_cord.part")
-  joint front_cord_left_place = fixed(foot_left.cords, front_cord_left.middle, same_way: true)
-  use rear_cord_left = part("rubber_cord.part")
-  joint rear_cord_left_place = fixed(foot_left.rear_cord, rear_cord_left.middle, same_way: true)
+  // The base slides out from under the front, until two screws stop it
+  use sliding_base = part("sliding_base.part")
+  joint base_slide = prismatic(front_part.slide, sliding_base.slide, same_way: true, limit: 3..29.5 mm, at: 3 mm)
+  use stop_screws = part("screw.part", copies: 2, length: 6 mm)
+  joint stop_screw_places = fixed(front_part.stop_seats, stop_screws.seat, same_way: true)
+  // The stand swings down from the back. It clicks every 4.5 degrees.
+  use folding_stand = part("stand.part")
+  joint stand_swing = revolute(back_part.hinge, folding_stand.hinge, same_way: true, limit: 0..234 deg, at: 0 deg)
+  // Rubber cord, snapped into grooves: what the clock stands on, and what touches a monitor
+  use lip_cord = part("rubber_cord.part", length: 228 mm)
+  joint lip_cord_place = fixed(sliding_base.lip_cord_at, lip_cord.middle, same_way: true)
+  use top_cord = part("rubber_cord.part", length: 150 mm)
+  joint top_cord_place = fixed(sliding_base.top_cord_at, top_cord.middle, same_way: true)
+  use foot_cord_right = part("rubber_cord.part", length: 13 mm)
+  joint foot_cord_right_place = fixed(back_part.foot_cords_at, foot_cord_right.middle, same_way: true)
+  use foot_cord_left = part("rubber_cord.part", length: 13 mm)
+  joint foot_cord_left_place = fixed(back_part.far_foot_cords_at, foot_cord_left.middle, same_way: true)
+  use stand_cord = part("rubber_cord.part", length: 98 mm)
+  joint stand_cord_place = fixed(folding_stand.cord_at, stand_cord.middle, same_way: true)
+  pose on_a_desk = [base_slide: 3 mm, stand_swing: 0 deg]
+  pose on_a_monitor = [base_slide: 29.5 mm, stand_swing: 207 deg]
 
   // Threads that are meant to bite
   fit module_threads_left = threaded(module_screws, led_left)
   fit module_threads_right = threaded(module_screws, led_right)
   fit power_threads = threaded(power_screws, display_board)
   fit back_threads = threaded(back_screws, inserts_front)
-  fit foot_threads_1 = threaded(foot_screws_right, inserts_back)
-  fit foot_threads_2 = threaded(foot_screws_left, inserts_back)
+  fit stop_threads = threaded(stop_screws, inserts_stop)
   fit knob_threads = threaded(knob_screws, inserts_knob)
   fit set_threads = threaded(set_screw, knob)
 
   // The frame's springs are pushed in by the recess
   fit frame_springs = pinched(front_frame, front_part, by: 0.4 mm)
+  // The arms are a little wider than the groove, so they press their teeth home
+  fit hinge_teeth = pinched(folding_stand, back_part, by: 0.4 mm)
   check no_collisions(sweep: [])
 }

@@ -1,0 +1,38 @@
+partdown 3
+part "Folding stand" {
+  // A loop that lies level in the back of the case. Behind a monitor it swings down until its rubber touches, and clicks. It can't swing back until you squeeze its two arms together.
+  // Drawn folded, where it lies in the case. Print it on its back. Only the two pins need support.
+  use f = part("front_tray.part")
+  material "PETG"
+  color "#e9e2d2"
+  made by print(walls: 6, infill: 100)
+  let y0 = f.arm_front
+  let y1 = f.arm_back
+  param pin = 6.8 mm in 6.4..7 mm "Hinge pin, thickness"
+  param pin_l = 3.9 mm in 3..4 mm "Hinge pin, length"
+  let cord = 3 mm
+  let bar = (f.bar_z[0] + f.bar_z[1]) / 2
+  sketch plan on xz(-y1) { loop = rect(2 * f.arm_out - 0.8 mm, f.bar_z[1] - f.hinge_z, corner: [0, 0, 5.5 mm, 5.5 mm], center: [0, (f.bar_z[1] + f.hinge_z) / 2]) - rect(2 * f.arm_in, f.bar_z[0] - f.hinge_z + 10 mm, corner: [0, 0, 5 mm, 5 mm], center: [0, (f.bar_z[0] + f.hinge_z - 10 mm) / 2]) }
+  loop = extrude(plan, y1 - y0)
+  sketch hub_plan on yz(f.arm_in) { hub = circle(d: 2 * f.hub - 0.8 mm, center: [f.hinge_y, f.hinge_z]) - rect(10 mm, 60 mm, center: [y1 + 5 mm, f.hinge_z]) }
+  // why: wider than the groove, so that the arms press the teeth home
+  let press = 0.3 mm
+  hub = extrude(hub_plan, f.arm_out + press - f.arm_in)
+  // why: a slope in place of a sharp corner, where the arm bends most
+  sketch web_plan on yz(f.arm_in) { web = polygon([[y0 + 2 mm, f.web_z], [y0, f.web_z], [f.web_y, f.web_low], [f.hinge_y, f.hinge_z], [y0 + 2 mm, f.hinge_z]]) }
+  web = extrude(web_plan, f.arm_out - 0.4 mm - f.arm_in)
+  sketch pin_plan on yz(f.arm_out - 1 mm) { round = circle(d: pin, center: [f.hinge_y, f.hinge_z]) }
+  hinge_pin = extrude(pin_plan, pin_l + 1 mm)
+  pin_tip = chamfer(edges(hinge_pin.end, hinge_pin.sides), 0.8 mm)
+  far_side = mirror(hub + web + hinge_pin + pin_tip, across: yz)
+  use ring = part("teeth.part")
+  use far_ring = part("teeth.part", hand: -1)
+  teeth = import(ring, origin: place(origin: [-f.hinge_y, -f.hinge_z, -f.arm_out - press], z: [0, 1, 0], x: [0, 0, 1]))
+  far_teeth = import(far_ring, origin: place(origin: [-f.hinge_y, f.hinge_z, -f.arm_out - press], z: [0, -1, 0], x: [0, 0, -1]))
+  // Rubber cord along the bar. This is what touches the monitor.
+  sketch cord_plan on yz(50 mm) { groove = circle(d: cord + 0.1 mm, center: [y1 - 1 mm, bar]) }
+  cord_groove = cut(cord_plan, depth: 100 mm)
+  frame hinge = place(origin: [0, f.hinge_y, f.hinge_z], z: [-1, 0, 0], x: [0, 0, 1])
+  frame cord_at = place(origin: [0, y1 - 1 mm, bar], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [0, y1, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

@@ -8,7 +8,7 @@
    "name": "{material} filament, black",
    "parts": [
     "front_tray.part",
-    "foot.part",
+    "sliding_base.part",
     "washer.part",
     "front_frame.part"
    ],
@@ -21,6 +21,7 @@
    "name": "{material} filament, any light color",
    "parts": [
     "back_tub.part",
+    "stand.part",
     "knob_plate.part",
     "cover_plate.part"
    ],
@@ -87,7 +88,7 @@
   },
   {
    "title": "Print the small pieces first",
-   "note": "The test file has the lower edge of the front over its full width, the left end of the front, the left end of the back and one bay of the back.\nLay both panels in the long piece. They should drop in and meet in the middle.\nTry the panel, the board and the plug in the front piece, and the light sensor in the back piece.\nMelt a brass thread into one. If it goes in crooked or loose, change the size of its hole.\nPrint the knob plate too. Slide it into the bay, and try its board.\nOnly then start the two long prints."
+   "note": "The test file has the lower edge of the front over its full width, the left end of the front, the left end of the back and one bay of the back.\nLay both panels in the long piece. They should drop in and meet in the middle.\nTry the panel, the board and the plug in the front piece, and the light sensor in the back piece.\nMelt a brass thread into one. If it goes in crooked or loose, change the size of its hole.\nPrint the knob plate too. Slide it into the bay, and try its board.\nPrint the small hinge too: one arm of the stand and its piece of the back. Squeeze the arm in and feel it click.\nOnly then start the two long prints."
   },
   {
    "title": "Use the board's own plastic knob at first",
@@ -95,7 +96,7 @@
   },
   {
    "title": "Stand it on the desk first",
-   "note": "The same two feet slide into the monitor mount later, without screws. The mount is a 3D Build of its own, with its own steps and its own test with a bag of sugar.\nLet the clock prove itself on the desk before it goes above a monitor."
+   "note": "Let the clock prove itself on the desk before it goes above a monitor.\nThe base and the stand are in it from the start, so nothing has to be added later."
   }
  ],
  "making": [
@@ -109,7 +110,7 @@
    "steps": [
     {
      "title": "Print the front",
-     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n3 walls, 15% infill, and a 5 mm brim, since such a long part can lift at its corners.",
+     "note": "One piece, flat on its back and turned 45 degrees. No supports.\n4 walls, 15% infill, and a 5 mm brim, since such a long part can lift at its corners.",
      "do": {
       "tool": "printer_3d"
      }
@@ -135,7 +136,40 @@
   },
   {
    "parts": [
-    "foot.part",
+    "sliding_base.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the sliding base",
+     "note": "Upside down, just as the file has it, so that the flat top lies on the bed. Small supports under its lip, as the file has them switched on.\n4 walls, 60% infill.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "stand.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the folding stand",
+     "note": "Lying on its back, just as the file has it, so that its arms bend along the layers. Small supports under the two pins, as the file has them switched on.\nSolid: 6 walls, 100% infill.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
     "washer.part"
    ],
    "inputs": [
@@ -143,8 +177,8 @@
    ],
    "steps": [
     {
-     "title": "Print two feet and six washers",
-     "note": "The feet lie on their sides, just as the file has them. That way the layers can't peel apart under load.\nAll of them solid: 6 walls, 100% infill. No supports.",
+     "title": "Print six washers",
+     "note": "Solid: 6 walls, 100% infill. No supports.",
      "do": {
       "tool": "printer_3d"
      }
@@ -266,26 +300,26 @@
  "steps": [
   {
    "title": "Melt in the brass threads",
-   "note": "Fifteen: seven in the front, four under the back, four in the knob plate.\nSet the iron to about 230 C. Let its weight do the work, and stop when the brass is level with the plastic.\nWork in fresh air, and let each one cool before you touch it.",
+   "note": "Seventeen: nine in the back edge of the front, four in the two rails underneath it, four in the knob plate.\nSet the iron to about 230 C. Let its weight do the work, and stop when the brass is level with the plastic.\nWork in fresh air, and let each one cool before you touch it.",
    "moves": [
     {
      "add": "inserts_front",
      "on": "front_part",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      1,
+      0
      ],
      "by": "press",
      "with": "hand"
     },
     {
-     "add": "inserts_back",
-     "on": "back_part",
+     "add": "inserts_stop",
+     "on": "front_part",
      "from": [
       0,
-      -0.0872,
-      -0.9962
+      0,
+      -1
      ],
      "by": "press",
      "with": "hand"
@@ -295,8 +329,8 @@
      "on": "knob_plate",
      "from": [
       0,
-      -0.0872,
-      -0.9962
+      0,
+      -1
      ],
      "by": "press",
      "with": "hand"
@@ -312,8 +346,8 @@
      "on": "back_part",
      "from": [
       0,
-      -0.9962,
-      0.0872
+      -1,
+      0
      ],
      "by": "snap",
      "past": [
@@ -325,8 +359,8 @@
      "on": "back_part",
      "from": [
       0,
-      -0.9962,
-      0.0872
+      -1,
+      0
      ],
      "by": "snap",
      "past": [
@@ -338,8 +372,8 @@
      "on": "back_part",
      "from": [
       0,
-      -0.9962,
-      0.0872
+      -1,
+      0
      ],
      "by": "snap",
      "past": [
@@ -357,8 +391,8 @@
      "on": "knob_board",
      "from": [
       0,
-      0.0872,
-      0.9962
+      0,
+      1
      ]
     },
     {
@@ -366,8 +400,8 @@
      "on": "knob_plate",
      "from": [
       0,
-      -0.0872,
-      -0.9962
+      0,
+      -1
      ]
     },
     {
@@ -375,8 +409,8 @@
      "on": "knob_board",
      "from": [
       0,
-      -0.0872,
-      -0.9962
+      0,
+      -1
      ],
      "by": "screw",
      "with": "screwdriver"
@@ -386,8 +420,8 @@
      "on": "knob_shaft",
      "from": [
       0,
-      0.0872,
-      0.9962
+      0,
+      1
      ],
      "by": "press",
      "with": "hand"
@@ -403,15 +437,15 @@
   },
   {
    "title": "Slide both plates into the top",
-   "note": "From the open edge, back to the stop. The knob goes to the right, seen from the front, and the plain plate to the middle.\nThey can't lift out, and the front locks them once the case is closed.\nTo add something later, undo the seven screws in the back and slide the plain plate out.",
+   "note": "From the open edge, back to the stop. The knob goes to the right, seen from the front, and the plain plate to the middle.\nThey can't lift out, and the front locks them once the case is closed.\nTo add something later, undo the nine screws in the back and slide the plain plate out.",
    "moves": [
     {
      "add": "knob_plate",
      "on": "back_part",
      "from": [
       0,
-      -0.9962,
-      0.0872
+      -1,
+      0
      ]
     },
     {
@@ -419,8 +453,8 @@
      "on": "back_part",
      "from": [
       0,
-      -0.9962,
-      0.0872
+      -1,
+      0
      ]
     }
    ]
@@ -434,8 +468,8 @@
      "on": "back_part",
      "from": [
       0,
-      -0.9962,
-      0.0872
+      -1,
+      0
      ],
      "by": "snap",
      "past": [
@@ -448,82 +482,32 @@
    ]
   },
   {
-   "title": "Press the rubber in, and screw the feet on",
-   "note": "Cut four pieces of 3 mm round rubber cord, 22 mm long. They snap into the grooves under the feet, without glue.\nTwo M3 x 12 mm screws for each foot, up into the brass threads. The long noses go to the front.",
+   "title": "Snap the folding stand in",
+   "note": "Cut 3 mm round rubber cord: two pieces of 13 mm for the short feet under the back, and 98 mm for the bar of the stand. They snap into their grooves without glue.\nSqueeze the two arms together and push the stand up into the back from below. Both pins snap into their holes.\nIt should click as it swings down. Squeeze the arms to fold it up again.",
    "moves": [
     {
-     "add": "front_cord_right",
-     "on": "foot_right",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "by": "snap"
-    },
-    {
-     "add": "rear_cord_right",
-     "on": "foot_right",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "by": "snap"
-    },
-    {
-     "add": "front_cord_left",
-     "on": "foot_left",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "by": "snap"
-    },
-    {
-     "add": "rear_cord_left",
-     "on": "foot_left",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "by": "snap"
-    },
-    {
      "add": [
-      "foot_right",
-      "foot_left"
+      "foot_cord_right",
+      "foot_cord_left"
      ],
      "on": "back_part",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
+     "from": "-z",
+     "by": "snap"
+    },
+    {
+     "add": "stand_cord",
+     "on": "folding_stand",
+     "from": "+y",
+     "by": "snap"
+    },
+    {
+     "add": "folding_stand",
+     "on": "back_part",
+     "from": "+y",
+     "by": "snap",
+     "past": [
+      "back_part"
      ]
-    },
-    {
-     "add": "foot_screws_right",
-     "on": "foot_right",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "by": "screw",
-     "with": "screwdriver"
-    },
-    {
-     "add": "foot_screws_left",
-     "on": "foot_left",
-     "from": [
-      0,
-      -0.0872,
-      -0.9962
-     ],
-     "by": "screw",
-     "with": "screwdriver"
     }
    ]
   },
@@ -539,8 +523,8 @@
      "on": "front_part",
      "from": [
       0,
-      -0.9962,
-      0.0872
+      -1,
+      0
      ]
     }
    ]
@@ -554,8 +538,8 @@
      "on": "front_part",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      1,
+      0
      ]
     },
     {
@@ -563,8 +547,8 @@
      "on": "led_left",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      1,
+      0
      ],
      "by": "screw",
      "with": "screwdriver"
@@ -580,8 +564,8 @@
      "on": "led_left",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      1,
+      0
      ]
     },
     {
@@ -589,8 +573,8 @@
      "on": "led_left",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      1,
+      0
      ]
     }
    ]
@@ -604,8 +588,8 @@
      "on": "led_left",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      1,
+      0
      ]
     },
     {
@@ -613,8 +597,8 @@
      "on": "led_right",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      1,
+      0
      ],
      "past": [
       "front_part",
@@ -626,8 +610,8 @@
      "on": "display_board",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      1,
+      0
      ],
      "by": "screw",
      "with": "screwdriver"
@@ -643,23 +627,23 @@
      "on": "display_board",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      1,
+      0
      ]
     }
    ]
   },
   {
    "title": "Close the case",
-   "note": "Connect the sensor lead and the speaker. Slide the back straight on. Its tongues go into the front's pockets, and its two hollow posts go over the heads of the board's screws, which keeps the board on its socket.\nIf it doesn't close by hand, stop and look. Don't pull it shut with the screws.\nSeven M3 x 12 mm screws, deep down in the seven holes.",
+   "note": "Connect the sensor lead and the speaker. Slide the back straight on. Its tongues go into the front's pockets, and its two hollow posts go over the heads of the board's screws, which keeps the board on its socket.\nIf it doesn't close by hand, stop and look. Don't pull it shut with the screws.\nNine M3 x 12 mm screws, deep down in the nine holes.",
    "moves": [
     {
      "add": "back_part",
      "on": "front_part",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      1,
+      0
      ]
     },
     {
@@ -667,9 +651,39 @@
      "on": "back_part",
      "from": [
       0,
-      0.9962,
-      -0.0872
+      1,
+      0
      ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Slide the base on",
+   "note": "Cut two more pieces of rubber cord: 228 mm for the lip and 150 mm for the groove on top of the base.\nTurn the clock upside down on a towel. Slide the base onto its two rails from the front, lip last.\nPut two M3 x 6 mm screws through its slots into the rear pair of brass threads. They stop the base, so don't clamp it: tighten until they just touch the bottom.\nIt should slide by hand and click at both ends.",
+   "moves": [
+    {
+     "add": "lip_cord",
+     "on": "sliding_base",
+     "from": "-z",
+     "by": "snap"
+    },
+    {
+     "add": "top_cord",
+     "on": "sliding_base",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "sliding_base",
+     "on": "front_part",
+     "from": "-y"
+    },
+    {
+     "add": "stop_screws",
+     "on": "front_part",
+     "from": "-z",
      "by": "screw",
      "with": "screwdriver"
     }
@@ -684,8 +698,8 @@
      "on": "front_part",
      "from": [
       0,
-      -0.9962,
-      0.0872
+      -1,
+      0
      ]
     },
     {
@@ -693,8 +707,8 @@
      "on": "front_part",
      "from": [
       0,
-      -0.9962,
-      0.0872
+      -1,
+      0
      ],
      "by": "press"
     }
@@ -712,11 +726,11 @@
    ]
   },
   {
-   "title": "To move it onto a monitor",
-   "note": "The feet stay on. Set the clock down on the monitor mount, push it back until both sides click, and pull lightly to check. No screws and no tools.\nTo take it off, press both thumb tabs down, pull it toward you and lift.\nThe mount is a 3D Build of its own.",
+   "title": "To put it on a monitor",
+   "note": "Pull the base forward until it stops. Swing the stand straight down.\nHook the lip over the monitor's front edge, and let the base rest on top.\nLift the back of the clock a little and push the stand in until it touches the monitor's back, then one click more. Let go.\nIt rests by its own weight and isn't locked, so hold it with one hand when you turn or press the knob hard.\nFor the desk: lift it off, squeeze the arms, fold the stand up and push the base in.",
    "show": [
-    "foot_right",
-    "foot_left"
+    "sliding_base",
+    "folding_stand"
    ]
   },
   {

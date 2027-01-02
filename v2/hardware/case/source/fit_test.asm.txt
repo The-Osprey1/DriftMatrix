@@ -1,10 +1,14 @@
 partdown 3
 assembly "Test pieces" {
-  // Four prints cut from the real front and back. They try every guessed size before the two long prints.
+  // Six prints cut from the real front and back. They try every guessed size before the two long prints.
   use left_front = part("test_front.part")
   use left_back = part("test_back.part")
   use bay = part("test_bay.part")
   use strip = part("test_strip.part")
+  use hinge = part("test_hinge.part")
+  use arm = part("test_arm.part")
+  joint hinge_place = fixed(world, hinge.base, same_way: true, offset_a: place(origin: [60 mm, 40 mm, 0], z: [0, 0, 1]))
+  joint arm_place = fixed(world, arm.base, same_way: true, offset_a: place(origin: [100 mm, 40 mm, 0], z: [0, 0, 1]))
   joint strip_place = fixed(world, strip.base, same_way: true, offset_a: place(origin: [0, -40 mm, 0], z: [0, 0, 1]))
   joint bay_place = fixed(world, bay.base, same_way: true, offset_a: place(origin: [-160 mm, 40 mm, 0], z: [0, 0, 1]))
   joint front_place = fixed(world, left_front.base, same_way: true)

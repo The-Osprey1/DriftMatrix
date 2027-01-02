@@ -116,7 +116,8 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:start}th,
 <section id="object"><div class="in"><h2>The object</h2>
   <p style="margin-top:12px" id="objecttext"></p>
   <img class="photo" src="data:image/jpeg;base64,PICTURE_GOES_HERE" width="1920" height="1200" alt="A drawing of the finished clock on a desk: a black and cream printed case with a machined aluminum knob on top, and the shore at sunset on the display">
-  <img class="photo" src="data:image/jpeg;base64,SWAP_GOES_HERE" width="1600" height="1030" loading="lazy" alt="A drawing of the same clock with its white front and a thin black frame pulled out in front of it">
+  <img class="photo" src="data:image/jpeg;base64,MONITOR_GOES_HERE" width="1920" height="1200" loading="lazy" alt="A drawing of the same clock on the top edge of a monitor. Its dark base has slid out and hooks over the front edge">
+  <img class="photo" src="data:image/jpeg;base64,SWAP_GOES_HERE" width="1600" height="1000" loading="lazy" alt="A drawing of the same clock with its white front and a thin black frame pulled out in front of it">
   <div class="big" id="numbers"></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Why this one</th><th>About</th></tr></thead><tbody id="parts"></tbody></table></div>
   <p class="small" id="partsnote"></p>
@@ -149,8 +150,8 @@ const THINGS=[
  ['Night','Dark by default. A touch shows only the time, in deep orange.']];
 /*OBJECT*/
 const OBJECT={
-text:'A low, fully 3D printed case with one machined metal knob on top. The knob has diamond knurling, engraved line by line on a small milling machine that turns the bar. The back comes off with seven screws, and two plates in the top slide out, so parts can be swapped or added later. The white front softens the lamps. A thin frame holds it without tape or screws, so it swaps with a fingernail. The two feet stand on a desk. The same feet click into a printed mount behind a monitor, without screws. These pictures are drawn from the 3D model.',
-numbers:[['33 × 9 cm','wide and high, and 5.6 cm deep, without feet and knob'],['4,096','dots, sixteen times as many as the clock you have'],['27 mm','tall clock digits, meant to be read from across the room'],['About $126','in parts and plastic, before shipping, with the light sensor, the supply and the knob\u2019s metal already there']],
+text:'A low, fully 3D printed case with one machined metal knob on top. The knob has diamond knurling, engraved line by line on a small milling machine that turns the bar. The back comes off with nine screws, and two plates in the top slide out, so parts can be swapped or added later. The white front softens the lamps. A thin frame holds it without tape or screws, so it swaps with a fingernail. On a desk it is a plain box. For the top of a monitor its base slides out and a stand folds down from its back, without screws. These pictures are drawn from the 3D model.',
+numbers:[['33 × 9 cm','wide and high, and 5.7 cm deep, without base and knob'],['4,096','dots, sixteen times as many as the clock you have'],['27 mm','tall clock digits, meant to be read from across the room'],['About $122','in parts and plastic, before shipping, with the light sensor, the supply and the knob\u2019s metal already there']],
 parts:[
 ['Two 64 × 32 LED panels, 2.5 mm pitch','Side by side they make one 128 by 32 window.','$36 to $44','https://www.waveshare.com/rgb-matrix-p2.5-64x32.htm'],
 ['Waveshare ESP32-S3-RGB-Matrix','Drives the panels and has a clock chip, a temperature sensor and a speaker amplifier on board.','$25','https://www.waveshare.com/esp32-s3-rgb-matrix.htm'],
@@ -159,11 +160,11 @@ parts:[
 ['5 volt, 3 amp USB-C supply','One cable. The display is meant to keep its lamps within what this can give.','$9','https://www.adafruit.com/products/4298'],
 ['Brass threads, screws and a cable','The brass lets the case be opened as often as you like.','about $16'],
 ['Black LED acrylic, cut to size','Turns dots into soft light and looks black when they are off. Add it last, since the clock runs without it.','from $15','https://www.tapplastics.com/product/plastics/cut_to_size_plastic/black_led_sheet/668'],
-['Case','About 330 g of printed plastic and a short metal bar for the knob. The Arduino board\u2019s own white knob works until yours is cut.','about $8']],
+['Case','About 430 g of printed plastic and a short metal bar for the knob. The Arduino board\u2019s own white knob works until yours is cut.','about $10']],
 note:'Prices from the sellers\u2019 pages, some as saved between October and December 2026. Check stock and shipping before you order.',
 bars:[['Dots to draw with',6.25,'256',100,'4,096'],['Time on the screen during a quiet minute',28,'28%',100,'always']],
 checked:['This page runs the same code that the device will run.','The device\u2019s own software starts in an emulator of its chip, fetches its weather, tides and warnings, takes commands, and keeps its settings through a restart.','Weather, tides, warnings, earthquakes, Sun and Moon need no computer. Music, calendar and notifications come from your PC when it is on.'],
-unchecked:['Nothing has been built yet, neither the electronics nor the case. Have someone qualified check the case and the wiring first.','The monitor mount is drawn and calculated, but nobody has printed it. It has to pass a test with a bag of sugar before the clock goes on it.','Wi-Fi with the antenna behind two LED panels. This is the biggest open question and the first thing to test.','Colour and softness through the white front. In a bright room it will make black look light gray.','Speed, power use and warmth on the real parts.']};
+unchecked:['Nothing has been built yet, neither the electronics nor the case. Have someone qualified check the case and the wiring first.','The sliding base and the folding stand are drawn and calculated, but nobody has printed them. On a monitor the clock rests by its own weight and is not locked.','Wi-Fi with the antenna behind two LED panels. This is the biggest open question and the first thing to test.','Colour and softness through the white front. In a bright room it will make black look light gray.','Speed, power use and warmth on the real parts.']};
 /*END*/
 $('places').innerHTML=PLACES.map((p,i)=>`<li><button data-p="${i}">${p[0]}</button><p>${p[1]}</p></li>`).join('');
 $('things').innerHTML=THINGS.map(t=>`<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('');

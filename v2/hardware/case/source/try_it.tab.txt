@@ -9,8 +9,8 @@
  "scaleProp": false,
  "design": {
   "hollow": [
-   "foot_right",
-   "foot_left"
+   "sliding_base",
+   "folding_stand"
   ]
  },
  "props": {
@@ -9984,12 +9984,12 @@
      "push": [
       "design",
       0,
-      "-60 mm",
+      "-29 mm",
       "100 mm"
      ],
      "force": [
       0,
-      "6 N",
+      "3 N",
       0
      ],
      "button": "Bump it from the front"
@@ -10000,7 +10000,7 @@
      "push": [
       "design",
       0,
-      "-15 mm",
+      "26 mm",
       "100 mm"
      ],
      "force": [
@@ -10016,7 +10016,123 @@
      "push": [
       "design",
       "108 mm",
-      "-35 mm",
+      "9 mm",
+      "118 mm"
+     ],
+     "force": [
+      0,
+      0,
+      "-20 N"
+     ],
+     "button": "Press the knob hard"
+    }
+   ],
+   "joints": {
+    "base_slide": {
+     "friction": "8 N"
+    },
+    "stand_swing": {
+     "friction": "3.2 N*m"
+    }
+   }
+  },
+  {
+   "title": "On a monitor",
+   "duration": "9 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "inputs": [],
+   "props": {
+    "monitor": {
+     "shapes": [
+      {
+       "box": [
+        "620 mm",
+        "26.6 mm",
+        "330 mm"
+       ],
+       "at": [
+        0,
+        "-38.3 mm",
+        "135 mm"
+       ],
+       "color": "#17181a",
+       "material": "ABS"
+      }
+     ],
+     "fixed": true
+    }
+   },
+   "design": {
+    "at": [
+     0,
+     0,
+     "296.6 mm"
+    ]
+   },
+   "joints": {
+    "base_slide": {
+     "friction": "8 N",
+     "start": "29.5 mm"
+    },
+    "stand_swing": {
+     "friction": "3.2 N*m",
+     "start": "207 deg"
+    }
+   },
+   "camera": {
+    "from": [
+     "125 deg",
+     "12 deg"
+    ],
+    "at": [
+     0,
+     0,
+     "320 mm"
+    ],
+    "span": "620 mm"
+   },
+   "steps": [
+    {
+     "t": "2.5 s",
+     "for": "0.5 s",
+     "push": [
+      "design",
+      0,
+      "26 mm",
+      "97 mm"
+     ],
+     "force": [
+      0,
+      "-2 N",
+      0
+     ],
+     "button": "Pull it toward you"
+    },
+    {
+     "t": "5 s",
+     "for": "0.5 s",
+     "push": [
+      "design",
+      0,
+      "-29 mm",
+      "97 mm"
+     ],
+     "force": [
+      0,
+      "6 N",
+      0
+     ],
+     "button": "Push it back"
+    },
+    {
+     "t": "7 s",
+     "for": "0.5 s",
+     "push": [
+      "design",
+      "108 mm",
+      "9 mm",
       "118 mm"
      ],
      "force": [

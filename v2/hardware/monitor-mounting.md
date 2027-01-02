@@ -3,11 +3,11 @@
 Written on 31 December 2026, after an outside review. Sitting on the monitor stays a goal. **The desk clock comes first**, and
 nothing on this page was drawn when it was written.
 
-**2 January 2027: this is settled, and drawn.** The result is the [printed mount](mount/) on the monitor's four screw holes. The plate is printed
-instead of bought, since everything else is. The owner decided against the safety cord recommended below, and wants to change between the
-monitor and the desk by hand, with no screws. So the cord and the two locking screws of 1 January are gone. Fixed hooks carry the clock, two
-spring catches keep it from sliding out, and the mount was [checked with one catch open](mount/#when-something-goes-wrong). This page stays as
-the record of how the choice was made.
+**2 January 2027: this is settled, in another way.** A printed mount on the monitor's four screw holes was drawn first. The owner did not want
+bulky hardware on the monitor, or a clock that looks clumsy on a desk, and chose a case in which [everything folds away](case/#on-a-monitor): a base that slides out
+and hooks over the front edge, and a stand in the back that folds down. Nothing stays on the monitor. There is no safety cord and no tape, both by
+the owner's choice. It rests by its own weight, so the limits in the case guide matter. The screwed mount is in the history of this repository, at commit `3fec447`.
+This page stays as the record of how the choice was made.
 
 ## What the review found, checked against the drawings
 

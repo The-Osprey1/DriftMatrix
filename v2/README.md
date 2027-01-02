@@ -87,5 +87,5 @@ browser and in the tests.
    front.
 4. Power use. The firmware limits the current from an estimate, not a
    measurement.
-5. The case. Its warmth, balance and fit are calculated, not tried. The [monitor mount](hardware/mount/)
-   is drawn and calculated, and nobody has printed it.
+5. The case. Its warmth, balance and fit are calculated, not tried. Its sliding base and folding stand
+   for the [top of a monitor](hardware/case/#on-a-monitor) are drawn and calculated, and nobody has printed them.

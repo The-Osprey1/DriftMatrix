@@ -1,6 +1,6 @@
 partdown 3
 part "Back" {
-  // The back of the case: a shallow tub that carries the light sensor, the speaker, the two feet and two swappable plates in its top. Seven screws free it.
+  // The back of the case: a shallow tub that carries the light sensor, the speaker, the folding stand and two swappable plates in its top. Nine screws free it.
   // why: one piece, so nothing has to be lined up. Everything inside it has a printed place, so nothing hangs on tape. Print it with its back on the bed, turned 45 degrees.
   use f = part("front_tray.part")
   material "PETG"
@@ -58,46 +58,73 @@ part "Back" {
   low_tongues = repeat(low_tongue, at: [[f.tongue_low[0], 0, 0], [f.tongue_low[1], 0, 0], [f.tongue_low[2], 0, 0]])
 
   // Warm air leaves at the top, and cool air comes in at the bottom
-  // why: no slots at 104 and 144 mm, where the two hollow posts stand. The same on the other side, so the back looks even.
+  // why: no slots at 104 and 144 mm, where the two hollow posts stand, and none where the stand lies. The same on the other side, so the back looks even.
   sketch slot_plan on xz(-y1) {
     up = slot(from: [0, 8 mm], to: [0, 32 mm], width: slot_w)
     down = slot(from: [0, -36 mm], to: [0, -8 mm], width: slot_w)
     one = up + down
+    low_up = slot(from: [0, 2 mm], to: [0, 10.5 mm], width: slot_w)
+    mid = low_up + down
     left_end = repeat(one, at: row(from: [-17 * pitch, 0], to: [-14 * pitch, 0], count: 4))
-    left = repeat(one, at: row(from: [-11 * pitch, 0], to: [-8 * pitch, 0], count: 4)) + repeat(up, at: [[-12 * pitch, 0]])
-    middle = repeat(one, at: row(from: [-6 * pitch, 0], to: [6 * pitch, 0], count: 13))
-    right = repeat(one, at: row(from: [8 * pitch, 0], to: [11 * pitch, 0], count: 4)) + repeat(up, at: [[12 * pitch, 0]])
+    left = repeat(one, at: row(from: [-12 * pitch, 0], to: [-10 * pitch, 0], count: 3))
+    middle = repeat(mid, at: row(from: [-6 * pitch, 0], to: [6 * pitch, 0], count: 13))
+    right = repeat(one, at: row(from: [10 * pitch, 0], to: [12 * pitch, 0], count: 3))
     right_end = repeat(one, at: row(from: [14 * pitch, 0], to: [17 * pitch, 0], count: 4))
   }
   air_slots = cut(slot_plan)
-  // The feet underneath screw up into these two blocks. Each wraps round a closing screw, and two ribs spread its load over the back.
-  let foot_x = 100 mm
-  let foot_y = [33 mm, 47 mm]
-  let b0 = f.back + 0.3 mm
-  let low = 0.8 mm - f.case_z
-  sketch block_plan on xy(low) { block = rect(45 mm, y0 + 1 mm - b0, center: [111.5 mm, (y0 + 1 mm + b0) / 2]) }
-  block = extrude(block_plan, 19 mm)
-  sketch rib_plan on yz(90.8 mm) { rib = polygon([[b0, low + 8 mm], [y0 + 1 mm, low + 8 mm], [y0 + 1 mm, -16 mm], [y0 - 2.4 mm, -16 mm], [y0 - 6 mm, -24 mm], [b0, low + 11.5 mm]]) }
-  rib = extrude(rib_plan, 2.4 mm)
-  // why: the feet pull on the back here when somebody shoves the clock. So it's twice as thick, and has no air slot.
-  sketch plate_plan on xz(-(y0 + 0.5 mm)) { thick_plate = rect(20.5 mm, 31 mm, center: [99 mm, low + 15.5 mm]) }
-  thick_plate = extrude(plate_plan, 3 mm)
-  outer_rib = repeat(rib, at: [[0, 0, 0], [16 mm, 0, 0]])
-  // A low pad under the case, below the closing screw next to the foot
-  // why: only 0.9 mm of plastic is left under that screw's head, and a hard shove on the clock pulls right there
-  sketch pad_plan on xz(-(f.back + 0.8 mm)) { pad = polygon([[120 mm, 0.5 mm - f.case_z], [123.5 mm, -3 mm - f.case_z], [134.5 mm, -3 mm - f.case_z], [138 mm, 0.5 mm - f.case_z]]) }
-  pad = extrude(pad_plan, y1 - f.back - 0.8 mm, down: true)
-  far_block = mirror(block + rib + outer_rib + thick_plate + pad, across: yz)
-  // The brass threads go in here from the inside, 6.5 mm above the foot, so the usual 12 mm screws reach them
-  // why: from there a pull on a foot presses the brass into the plastic, and can't pull it out
-  let feet_at = [[foot_x, foot_y[0]], [foot_x, foot_y[1]], [-foot_x, foot_y[0]], [-foot_x, foot_y[1]]]
-  let brass_top = 6.5 mm - f.case_z
-  sketch foot_plan on xy(brass_top + 1 mm) { foot_holes = repeat(circle(d: 3.4 mm), at: feet_at) }
-  foot_bores = cut(foot_plan, depth: 10 mm)
-  sketch foot_insert_plan on xy(brass_top + 1 mm) { foot_inserts = repeat(circle(d: f.insert_d), at: feet_at) }
-  foot_insert_bores = cut(foot_insert_plan, depth: f.insert_l + 1.5 mm)
-  sketch foot_access_plan on xy(low + 20 mm) { foot_access = repeat(circle(d: 6.5 mm), at: feet_at) }
-  foot_access = cut(foot_access_plan, depth: low + 20 mm - brass_top)
+
+  // The folding stand lies in this groove, level with the back. Its two hubs sit in pockets at the bottom, which are open below, where the arms swing out.
+  let wall_t = 2.6 mm
+  let in_x = f.arm_in - 2.3 mm
+  let out_x = f.arm_out
+  let floor_y = f.arm_front - 0.5 mm
+  let top_z = f.bar_z[1] + 0.6 mm
+  let low_z = f.bar_z[0] - 0.4 mm
+  sketch groove_wall_plan on xz(-(y0 + 1 mm)) { groove_wall = rect(2 * (out_x + wall_t), top_z + wall_t + 30 mm, center: [0, (top_z + wall_t - 30 mm) / 2]) - rect(2 * (in_x - wall_t), low_z - wall_t + 40 mm, center: [0, (low_z - wall_t - 40 mm) / 2]) + rect(31 mm, 16 mm, center: [0, 18.5 mm]) }
+  groove_wall = extrude(groove_wall_plan, y0 + 1 mm - floor_y + wall_t)
+  let hood = f.out_z - 0.5 mm
+  sketch hub_wall_plan on yz(in_x - wall_t) { hub_wall = polygon([[f.back + 0.5 mm, -hood], [f.back + 0.5 mm, -36.9 mm], [33 mm, -25.4 mm], [43.6 mm, -13.4 mm], [y0 + 1 mm, -13.4 mm], [y0 + 1 mm, -hood]]) }
+  // why: thicker outside, where it holds the hinge pins and the teeth
+  hub_wall = extrude(hub_wall_plan, out_x + 5.9 mm - in_x + wall_t)
+  // why: these two fins press on the front, high above the screws, so a shove at the top can't twist the front's lower edge
+  sketch fin_plan on yz(out_x) { fin = polygon([[f.back + 0.1 mm, -hood], [f.back + 0.1 mm, -25.6 mm], [f.back + 3 mm, -25.6 mm], [36 mm, -21 mm], [45 mm, -hood]]) }
+  fin = extrude(fin_plan, 5.9 mm)
+  far_hub_wall = mirror(hub_wall + fin, across: yz)
+  // why: these ribs tie the groove's wall to the two upper screw columns, where a shove pulls hardest
+  sketch rib_plan on yz(f.close_x[1] - 5.4 mm) { rib = polygon([[39.4 mm, f.close_z - 1 mm], [floor_y - 1 mm, f.close_z - 1 mm], [floor_y - 1 mm, 22 mm], [floor_y - wall_t - 0.1 mm, 22 mm], [39.4 mm, 30 mm]]) }
+  rib = extrude(rib_plan, 17 mm)
+  far_rib = mirror(rib, across: yz)
+  sketch groove_plan on xz(-floor_y) { groove = rect(2 * out_x, top_z + 70 mm, corner: 6 mm, center: [0, (top_z - 70 mm) / 2]) - rect(2 * in_x, low_z + 70 mm, corner: 2 mm, center: [0, (low_z - 70 mm) / 2]) }
+  groove = cut(groove_plan, depth: 20 mm)
+  // A dip for a fingertip under the bar
+  sketch dip_plan on xz(-(y1 - 7.5 mm)) { dip = rect(28 mm, 11.5 mm, corner: 4 mm, center: [0, low_z - 3.75 mm]) }
+  dip = cut(dip_plan, depth: 12 mm)
+  let hub_r = f.hub + 0.4 mm
+  sketch hub_plan on yz(out_x) { hub_room = polygon([[floor_y + 2 mm, f.web_z + 0.5 mm], [floor_y, f.web_z + 0.5 mm], [f.web_y - 0.4 mm, f.web_low + 0.4 mm], [f.hinge_y, f.hinge_z], [floor_y + 2 mm, f.hinge_z]]) + circle(d: 2 * hub_r, center: [f.hinge_y, f.hinge_z]) + rect(30 mm, 2 * hub_r, center: [f.hinge_y + 15 mm, f.hinge_z]) + polygon([[f.hinge_y - hub_r, f.hinge_z], [f.hinge_y + 15 mm, f.hinge_z], [f.hinge_y + 15 mm, f.hinge_z - 20 mm], [f.hinge_y - hub_r, f.hinge_z - 20 mm]]) + polygon([[f.lean_y, f.lean_z], [f.lean_y - 40 mm, f.lean_z - 40 mm / tan(f.swing)], [f.lean_y, f.lean_z - 40 mm]]) }
+  hub_room = cut(hub_plan, depth: out_x - in_x)
+  far_hub_room = mirror(hub_room, across: yz)
+  // Each hub has a pin that turns in this hole. To put the stand in, squeeze its arms together and push it up from below: the pins ride up the sloped channels and snap in.
+  sketch pin_plan on yz(out_x + 4.2 mm) { pin_hole = circle(d: 7.2 mm, center: [f.hinge_y, f.hinge_z]) }
+  pin_hole = cut(pin_plan, depth: 4.7 mm)
+  sketch ramp_plan on xz(-(f.hinge_y - 3.6 mm)) { ramp = polygon([[out_x - 0.5 mm, f.hinge_z], [out_x + 1.9 mm, f.hinge_z], [out_x + 1.9 mm, f.hinge_z - 4 mm], [out_x + 3 mm, -f.case_z - 0.5 mm], [out_x - 0.5 mm, -f.case_z - 0.5 mm]]) }
+  ramp = cut(ramp_plan, depth: 7.2 mm)
+  far_pin_hole = mirror(pin_hole + ramp, across: yz)
+  // Saw teeth round both pins. They let the stand swing down and hold it against a push from behind, until somebody squeezes its arms together.
+  // why: both sides hold together. One side alone would let the loop twist.
+  use ring = part("teeth.part", width: 0.87 mm, high: 1.2 mm)
+  use far_ring = part("teeth.part", width: 0.87 mm, high: 1.2 mm, hand: -1)
+  teeth = cut(import: ring, origin: place(origin: [-f.hinge_y, -f.hinge_z, -out_x], z: [0, 1, 0], x: [0, 0, 1]))
+  far_teeth = cut(import: far_ring, origin: place(origin: [-f.hinge_y, f.hinge_z, -out_x], z: [0, -1, 0], x: [0, 0, -1]))
+
+  // Two short feet at the back. In front, the clock stands on the lip of the sliding base.
+  sketch foot_plan on xz(-y1) { feet = rect(14 mm, 10.4 mm, center: [111.5 mm, f.desk_z + 0.6 mm + 5.2 mm]) + rect(14 mm, 10.4 mm, center: [-111.5 mm, f.desk_z + 0.6 mm + 5.2 mm]) }
+  // why: as far back as they can go, since the rear cord decides how easily the clock tips backward
+  feet = extrude(foot_plan, 13 mm)
+  let cord = 3 mm
+  let cord_y = y1 - 3 mm
+  let cord_z = f.desk_z + cord / 2
+  sketch foot_cord_plan on yz(130 mm) { foot_cord = circle(d: cord + 0.1 mm, center: [cord_y, cord_z]) }
+  foot_cords = cut(foot_cord_plan, depth: 260 mm)
 
   // The main board's two small buttons, BOOT and RESET, are behind these holes. A thin wooden stick reaches them.
   sketch button_plan on xz(1 mm - y0) { button_holes = circle(d: 4.2 mm, center: [f.board_l + 22.3 mm, f.header_up - 7.1 mm]) + circle(d: 4.2 mm, center: [f.board_l + 27.4 mm, f.header_up - 7.1 mm]) }
@@ -158,27 +185,31 @@ part "Back" {
   hooks = extrude(hook_plan, 8 mm, both: true)
 
   // Open clips for the speaker's wires
-  sketch low_clip_plan on yz(-76 mm) { low_clip = polygon([[y0 + 0.5 mm, -12.2 mm], [49.2 mm, -12.2 mm], [48.4 mm, -13 mm], [48.4 mm, -15.8 mm], [49.4 mm, -15.8 mm], [49.4 mm, -13.6 mm], [y0 + 0.5 mm, -13.6 mm]]) }
+  sketch low_clip_plan on yz(-88 mm) { low_clip = polygon([[y0 + 0.5 mm, -12.2 mm], [49.2 mm, -12.2 mm], [48.4 mm, -13 mm], [48.4 mm, -15.8 mm], [49.4 mm, -15.8 mm], [49.4 mm, -13.6 mm], [y0 + 0.5 mm, -13.6 mm]]) }
   low_clips = extrude(low_clip_plan, 6 mm)
-  more_low_clips = repeat(low_clips, at: [[0, 0, 0], [30 mm, 0, 0], [58 mm, 0, 0]])
+  more_low_clips = repeat(low_clips, at: [[0, 0, 0], [46 mm, 0, 0], [70 mm, 0, 0]])
 
   // Clips for the cable from the light sensor to the knob, just under the screws' columns
   sketch top_clip_plan on yz(-84 mm) { top_clip = polygon([[y0 + 0.5 mm, 34.4 mm], [44.2 mm, 34.4 mm], [43.2 mm, 35.4 mm], [43.2 mm, 37.6 mm], [44.2 mm, 37.6 mm], [44.2 mm, 35.8 mm], [y0 + 0.5 mm, 35.8 mm]]) }
   top_clips = extrude(top_clip_plan, 6 mm)
-  more_top_clips = repeat(top_clips, at: [[0, 0, 0], [58 mm, 0, 0], [114 mm, 0, 0], [136 mm, 0, 0]])
+  // why: three of them sit on the groove's wall, which stands further in
+  let step = floor_y - wall_t - y0
+  more_top_clips = repeat(top_clips, at: [[0, 0, 0], [38 mm, step, 0], [81 mm, step, 0], [118 mm, step, 0]])
 
   // The other half of the opening for the supply's plug. It is open to the front, so the back slides on past a plug.
   sketch usb_plan on yz(-170 mm) { usb = rect(f.usb_y + 4.1 mm - f.back + 1 mm, 13.4 mm, center: [(f.usb_y + 4.1 mm + f.back - 1 mm) / 2, f.usb_z]) }
   usb_mouth = cut(usb_plan, depth: 20 mm, both: true)
-// Seven columns take the closing screws. Each head sits deep inside, 5 mm above the front, so that one 12 mm length does for the whole clock.
-  sketch column_plan on xz(-f.back) { columns = repeat(circle(d: 10.8 mm), at: [[f.close_x[0], f.close_z], [f.close_x[1], f.close_z], [f.close_x[2], f.close_z], [f.close_x[3], f.close_z], [f.close_low[0], -f.close_z], [f.close_low[1], -f.close_z], [f.close_low[2], -f.close_z]]) & rect(2 * f.out_x - 1 mm, 2 * f.out_z - 1 mm, corner: f.round - 0.5 mm) }
+// Nine columns take the closing screws. Each head sits deep inside, 5 mm above the front, so that one 12 mm length does for the whole clock.
+  sketch column_plan on xz(-f.back) { columns = repeat(circle(d: 10.8 mm), at: [[f.close_x[0], f.close_z], [f.close_x[1], f.close_z], [f.close_x[2], f.close_z], [f.close_x[3], f.close_z], [f.close_low[0], -f.close_z], [f.close_low[1], -f.close_z], [f.close_low[2], -f.close_z], [f.close_low[3], -f.close_z], [f.close_low[4], -f.close_z]]) & rect(2 * f.out_x - 1 mm, 2 * f.out_z - 1 mm, corner: f.round - 0.5 mm) }
   columns = extrude(column_plan, y0 + 1 mm - f.back, down: true)
   screw_bores = hole(shell.start, at: f.closing, d: 3.4 mm, counterbore_d: 6.4 mm, counterbore_depth: y1 - f.back - 5 mm)
 
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(origin: [0, y1, 0], z: [0, 1, 0], x: [0.70711, 0, 0.70711])
   frame screw_seats = place(screw_bores[0].counterbore_floor, at: f.closing)
-  frame foot_mouths = place(foot_access.floor, at: [[foot_x, foot_y[0], brass_top], [foot_x, foot_y[1], brass_top], [-foot_x, foot_y[0], brass_top], [-foot_x, foot_y[1], brass_top]])
+  frame hinge = place(origin: [0, f.hinge_y, f.hinge_z], z: [-1, 0, 0], x: [0, 0, 1])
+  frame foot_cords_at = place(origin: [111.5 mm, cord_y, cord_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame far_foot_cords_at = place(origin: [-111.5 mm, cord_y, cord_z], z: [1, 0, 0], x: [0, 1, 0])
   frame left_bay = place(origin: [f.bay_x[0], 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame right_bay = place(origin: [f.bay_x[1], 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame speaker_place = place(origin: [spk_x, y0, spk_z], z: [0, 0, 1], x: [1, 0, 0])

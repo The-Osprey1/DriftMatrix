@@ -1,18 +1,18 @@
 partdown 3
 part "Front" {
-  // The front of the case: a shallow tray, open to the viewer. The two LED modules drop in from the front, and the back closes over it with seven screws from behind.
+  // The front of the case: a shallow tray, open to the viewer. The two LED modules drop in from the front, and the back closes over it with nine screws from behind.
   // why: one piece, as the user asked. It lies diagonally on a 330 x 320 mm bed. Black keeps stray light in.
   // Axes: x along the bar, y from the front edge (0) to the back, z up from the middle.
   material "PETG"
   color "#1b1a1c"
-  made by print(walls: 3, infill: 15)
+  made by print(walls: 4, infill: 15)
   or made by print(process: "SLS"), material "PA12"
 
   param wall = 3 mm in 2.4..4 mm "Outer walls"
   param round = 6 mm in 2..7 mm "Outer corners"
   param open_w = 328 mm in 327..330 mm "Inside of the case, width"
   param open_h = 88 mm in 87.5..90 mm "Inside of the case, height"
-  param lean = 5 deg in 2..9 deg "Backward lean on a desk"
+  param lean = 0 deg in 0..5 deg "Backward lean on a desk"
 
   // rough: 160 x 80 mm comes from the shops. Measure both modules, a second source says 76.8 mm high.
   param screen_w = 320 mm in 316..321 mm "Lit width (both modules)"
@@ -61,9 +61,41 @@ part "Front" {
   let lug_z = board_t - 3.45 mm
   let usb_y = board_back + 1.6 mm
   let usb_z = header_up + [-0.6 mm, 12.3 mm][port]
-  // Where the feet's heels touch the desk, seen from the case
-  let heel_y = 80 mm
-  let heel_z = -case_z - 9 mm
+  // The desk, seen from the case
+  let desk_z = -case_z - 10 mm
+
+  // What folds and slides. The base and the stand read these sizes too.
+  // The base slides out from under the front on two dovetail rails. Its lip then hangs over the front edge of a monitor.
+  let rail_x = 90 mm
+  // why: beside the closing screw that goes into the same rail
+  let stop_x = 90 mm
+  let rail_start = 5.2 mm
+  let rail_end = 23.9 mm
+  let rail_neck = 7.1 mm
+  // why: wider again at the top, so there is no sharp inner corner where the base pulls
+  let rail_root = 8.3 mm
+  let rail_foot = 9.5 mm
+  let rail_h = 3 mm
+  // The screws that stop the base turn in the first two threads. For a monitor whose top edge is 15 mm thick or more, they can move to the other two: the base then slides 6 mm further, and the clock stands steadier.
+  let stop_y = [17.5 mm, 11.5 mm]
+  let travel = 29.5 mm
+  // The stand turns about this line and lies in a groove of the back
+  let hinge_y = 46.4 mm
+  let hinge_z = -36.7 mm
+  let hub = 14 mm
+  // The hub's front edge, when it is folded, must pass the front tray's bottom when the stand swings forward
+  let heel = 10 mm
+  // The web from the arm to its hub
+  let web_z = -16.5 mm
+  let web_y = hinge_y - 9.9 mm
+  let web_low = -27.4 mm
+  let arm_in = 55.8 mm
+  let arm_out = 67.3 mm
+  let arm_back = 56.05 mm
+  let arm_front = 46.5 mm
+  let bar_z = [25.8 mm, 35.2 mm]
+  // How far forward of straight down the stand can go
+  let swing = 55 deg
   // rough: where the modules' M3 threads are, on Adafruit's module. The slots leave 3 to 5 mm each way for others.
   let hole_x = [screen_w / 2 + 0.15 mm - 16.7 mm, 16.85 mm]
   let hole_z = screen_h / 2 - 7.7 mm
@@ -88,22 +120,24 @@ part "Front" {
   let extra_x = -93.45 mm
   sketch slot_plan on xz { slots = repeat(rect(14 mm, 8 mm, corner: 2 mm), at: slots_at) + rect(8 mm, 8 mm, corner: 2 mm, center: [extra_x, hole_z]) }
   module_slots = cut(slot_plan)
-  // Seven screws from the back close the case. They turn in brass threads, melted into the solid strips above and below the modules.
+  // Nine screws from the back close the case. They turn in brass threads, melted into the solid strips above and below the modules.
   // why: the clock is meant to be opened again and again, so every screw turns in brass
   param insert_d = 3.9 mm in 3.8..4.4 mm "Holes for the brass threads. Take the size that their maker gives"
   param insert_l = 4 mm in 3..5 mm "Brass threads, length"
   param through = 3.3 mm in 3.2..3.6 mm "Room for a screw's end behind the brass"
-  // The lower ones sit next to the feet, which carry the clock
   let close_x = [156 mm, 52 mm, -52 mm, -156 mm]
-  let close_low = [129 mm, 0 mm, -129 mm]
+  let close_low = [97.5 mm, 0 mm, -97.5 mm, 82.5 mm, -82.5 mm]
   let close_z = case_z - 4.1 mm
-  let closing = [[close_x[0], 0, close_z], [close_x[1], 0, close_z], [close_x[2], 0, close_z], [close_x[3], 0, close_z], [close_low[0], 0, -close_z], [close_low[1], 0, -close_z], [close_low[2], 0, -close_z]]
+  let closing = [[close_x[0], 0, close_z], [close_x[1], 0, close_z], [close_x[2], 0, close_z], [close_x[3], 0, close_z], [close_low[0], 0, -close_z], [close_low[1], 0, -close_z], [close_low[2], 0, -close_z], [close_low[3], 0, -close_z], [close_low[4], 0, -close_z]]
+  // More plastic above the three lower screws, which hold the base's pull
+  sketch pad_plan on xy(-room_z - 1 mm) { pads = repeat(rect(14 mm, module_back + 1 mm - front - 5 mm, center: [0, (module_back + 1 mm + front + 5 mm) / 2]), at: [[close_low[0], 0], [close_low[1], 0], [close_low[2], 0], [close_low[3], 0], [close_low[4], 0]]) }
+  pads = extrude(pad_plan, 1.65 mm)
   closing_holes = hole(tray.end, at: closing, d: through, depth: 9 mm)
   insert_holes = hole(tray.end, at: closing, d: insert_d, depth: insert_l + 0.5 mm)
   // Pockets for the tongues of the back, which keep the long walls in line
   // They leave room for the two swappable plates in the top
   let tongue_x = [-143 mm, -104 mm, -72 mm, -34.5 mm, 34.5 mm, 72 mm, 143 mm]
-  let tongue_low = [-78 mm, 32 mm, 78 mm]
+  let tongue_low = [-128 mm, 32 mm, 128 mm]
   sketch pocket_plan on xz(-back) { pockets = repeat(rect(12.6 mm, 2.4 mm), at: [[tongue_x[0], 43.1 mm], [tongue_x[1], 43.1 mm], [tongue_x[2], 43.1 mm], [tongue_x[3], 43.1 mm], [tongue_x[4], 43.1 mm], [tongue_x[5], 43.1 mm], [tongue_x[6], 43.1 mm], [tongue_low[0], -43.1 mm], [tongue_low[1], -43.1 mm], [tongue_low[2], -43.1 mm]]) }
   tongue_pockets = cut(pocket_plan, depth: 6.8 mm, both: true)
 
@@ -130,8 +164,9 @@ part "Front" {
   }
   end_ribs = extrude(end_plan, 8 mm)
   low_end_ribs = mirror(end_ribs, across: xy)
-  // Less plastic where nothing is screwed on. The modules stiffen these stretches.
-  sketch light_plan on xz { light = rect(102 mm, 13 mm, corner: 2 mm, center: [80.5 mm, -31.4 mm]) + rect(102 mm, 13 mm, corner: 2 mm, center: [-80.5 mm, -31.4 mm]) + rect(80 mm, 13 mm, corner: 2 mm, center: [91.5 mm, 31.4 mm]) }
+  // Less plastic where nothing is screwed on. The module stiffens this stretch.
+  // why: none below, where the sliding base pulls on the front
+  sketch light_plan on xz { light = rect(80 mm, 13 mm, corner: 2 mm, center: [91.5 mm, 31.4 mm]) }
   lighter = cut(light_plan)
   // Slots for cable ties along the opening's upper edge. A shallow pocket on the module's side lets the tie pass behind it.
   let tie_x = [-74 mm, -42 mm, 28 mm, 49 mm]
@@ -139,6 +174,31 @@ part "Front" {
   tie_slots = cut(tie_plan)
   sketch relief_plan on xz(-module_back) { reliefs = repeat(rect(4.2 mm, 6.4 mm), at: [[tie_x[0], 26.2 mm], [tie_x[1], 26.2 mm], [tie_x[2], 26.2 mm], [tie_x[3], 26.2 mm]]) }
   tie_reliefs = cut(relief_plan, depth: 1.5 mm)
+
+  // Two dovetail rails underneath carry the sliding base
+  // why: they run the way the print grows, so they come out clean and strong
+  sketch slide_plan on xz(-rail_end) {
+    rail_r = polygon([[rail_x - rail_root, 1 mm - case_z], [rail_x - rail_root, -case_z], [rail_x - rail_neck, -case_z - 1 mm], [rail_x - rail_foot, -case_z - rail_h], [rail_x + rail_foot, -case_z - rail_h], [rail_x + rail_neck, -case_z - 1 mm], [rail_x + rail_root, -case_z], [rail_x + rail_root, 1 mm - case_z]])
+    rails = rail_r + mirror(rail_r, across: y)
+  }
+  slide_rails = extrude(slide_plan, rail_end - rail_start)
+  slide_lead = chamfer(edges(slide_rails.end, slide_rails.sides), 0.6 mm)
+  // why: no groove along the seam behind the rails, where it could start a crack
+  sketch seam_fill_plan on xy(-case_z + 1 mm) { seam_fill = rect(40 mm, 1.25 mm, center: [rail_x, back - 0.625 mm]) + rect(40 mm, 1.25 mm, center: [-rail_x, back - 0.625 mm]) }
+  seam_fill = extrude(seam_fill_plan, 1 mm, down: true)
+  neck_round = fillet(edges(near: [rail_x + rail_neck, 14 mm, -case_z - 1 mm]) + edges(near: [rail_x - rail_neck, 14 mm, -case_z - 1 mm]) + edges(near: [-rail_x + rail_neck, 14 mm, -case_z - 1 mm]) + edges(near: [-rail_x - rail_neck, 14 mm, -case_z - 1 mm]), 1 mm)
+  // Brass threads for the two screws that stop the base
+  let stops_at = [[stop_x, stop_y[0]], [-stop_x, stop_y[0]], [stop_x, stop_y[1]], [-stop_x, stop_y[1]]]
+  sketch stop_plan on xy(-case_z - rail_h + insert_l + 0.5 mm) { stops = repeat(circle(d: insert_d), at: stops_at) }
+  stop_holes = cut(stop_plan, depth: insert_l + 1.5 mm)
+  sketch stop_end_plan on xy(-case_z - rail_h + 7.5 mm) { stop_ends = repeat(circle(d: through), at: stops_at) }
+  stop_ends = cut(stop_end_plan, depth: 9 mm)
+  // Room for the stand's arms when they swing far forward, as behind a thin monitor
+  let lean_y = hinge_y - (heel + 0.4 mm) * cos(swing)
+  let lean_z = hinge_z + (heel + 0.4 mm) * sin(swing)
+  sketch sweep_plan on yz(arm_out) { sweep_room = polygon([[lean_y, lean_z], [lean_y - 40 mm, lean_z - 40 mm / tan(swing)], [lean_y, lean_z - 40 mm]]) }
+  sweep_room = cut(sweep_plan, depth: arm_out - arm_in + 2.3 mm)
+  far_sweep_room = mirror(sweep_room, across: yz)
 
   // The two swappable plates in the top slide in from the seam, and the front locks them there
   let bay_x = [0 mm, 108 mm]
@@ -156,5 +216,9 @@ part "Front" {
   frame panel_screw_places = place(tray.end, at: [[hole_x[0], 0, hole_z], [hole_x[0], 0, -hole_z], [hole_x[1], 0, hole_z], [-hole_x[1], 0, hole_z], [-hole_x[1], 0, -hole_z], [-hole_x[0], 0, -hole_z]])
   frame panel_slots = place(tray.end, at: [[hole_x[0], 0, hole_z], [hole_x[0], 0, -hole_z], [hole_x[1], 0, hole_z], [-hole_x[1], 0, hole_z], [-hole_x[1], 0, -hole_z], [-hole_x[0], 0, -hole_z]])
   frame closing_mouths = place(tray.end, at: closing)
-  frame desk = place(origin: [0, heel_y, heel_z], z: [0, -sin(lean), cos(lean)], x: [1, 0, 0])
+  frame desk = place(origin: [0, 30 mm, desk_z], z: [0, -sin(lean), cos(lean)], x: [1, 0, 0])
+  // The base slides out along this
+  frame slide = place(origin: [0, 0, -case_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame stop_mouths = place(slide_rails.side(rail_r.edge[3]), at: [[stop_x, stop_y[0], -case_z - rail_h], [-stop_x, stop_y[0], -case_z - rail_h], [stop_x, stop_y[1], -case_z - rail_h], [-stop_x, stop_y[1], -case_z - rail_h]])
+  frame stop_seats = place(slide_rails.side(rail_r.edge[3]), at: [[stop_x, stop_y[0], -case_z - rail_h], [-stop_x, stop_y[0], -case_z - rail_h]])
 }

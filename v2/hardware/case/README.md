@@ -1,17 +1,19 @@
 # The case
 
-An enclosure for the LED desk clock, on two feet. The same feet click into the
-[monitor mount](../mount/). Everything is 3D printed: the front and the back are one piece
+An enclosure for the LED clock, for a desk **and** for the top of a monitor. On the desk it is a plain box. For the monitor, a base
+slides out from under it and a stand folds down from its back, by hand. Nothing stays on the monitor, and there is no loose part.
+Everything is 3D printed: the front and the back are one piece
 each, and every part has a printed place. No foam tape is used anywhere.
 The white front that softens the lamps comes out with a fingernail, so it is easy to try another.
 Two spaces in the top take plates that slide out, and every screw that opens the case goes
 into brass, so parts can be swapped later.
 
 ![On a desk](front.jpg)
+![On a monitor](on-a-monitor.jpg)
 ![Swapping the front](front-swap.jpg)
 
-The case is 334 mm wide, 94 mm high and 56 mm deep. On a desk it stands about
-110 mm high, and 124 mm with the knob. It weighs about 950 g.
+The case is 334 mm wide, 94 mm high and 57 mm deep. On a desk it stands
+104 mm high, and about 120 mm with the knob. It weighs about 950 g.
 
 **Nobody has built this yet.** Its fit, strength and balance are calculated, not
 tried. Have someone qualified check the design and the wiring before you make it.
@@ -20,7 +22,7 @@ tried. Have someone qualified check the design and the wiring before you make it
 | --- | --- |
 | `*.jpg` | Pictures drawn from the model |
 | `whole-clock.step` | Everything, for CAD software. The front is drawn there without its small walls |
-| `print/` | One STL for each printed part, already lying the right way, and the same parts laid out on three plates (3MF), with the white front apart. `test-pieces.3mf` holds four pieces to try first |
+| `print/` | One STL for each printed part, already lying the right way, and the same parts laid out on three plates (3MF), with the white front apart. `test-pieces.3mf` holds six pieces to try first |
 | `knob/` | The machined knob: its shape, a printed block that holds it, and the [set-up sheet](knob/README.md) |
 | `source/` | The Partdown files that the shapes come from |
 
@@ -28,11 +30,9 @@ tried. Have someone qualified check the design and the wiring before you make it
 
 ![The parts, pulled apart](exploded.jpg)
 
-*The second foot is partly hidden behind the front.*
-
 The front of the case holds the white front with its thin frame, the LED panels and the electronics. The back carries the knob, the
-light sensor, the speaker and the feet. Pull out the supply's plug, undo seven screws, and
-the back lifts off, feet and all. Two small plugs inside, the sensor's and
+light sensor, the speaker and the folding stand. Pull out the supply's plug, undo nine screws, and
+the back lifts off. The sliding base stays under the front. Two small plugs inside, the sensor's and
 the speaker's, then set it free. With the back off, the knob's plate and the plain
 plate beside it slide out of the top.
 
@@ -50,13 +50,15 @@ plate beside it slide out of the top.
 | Speaker | A frame | Two hooks that snap over its ends |
 | Speaker's wires | Three clips along the back | The same |
 | Long pair of power wires | Slots in the front | Four small cable ties or bits of string |
-| Front and back | Ten tongues and pockets | Seven screws from behind, into brass threads |
-| Feet | A flat seat under the back | Two screws each, from below, into brass threads in thick blocks in the back. These threads go in from the inside, so that a pull cannot draw them out |
-| Rubber under the feet | Two grooves in each foot | 3 mm rubber cord, 22 mm long, pressed in without glue |
+| Front and back | Ten tongues and pockets | Nine screws from behind, into brass threads. Four of them sit beside the two rails, where the base pulls |
+| Sliding base | Two dovetail rails under the front | The same rails. Two short screws in its slots stop it at both ends, and small bumps click |
+| Folding stand | A groove in the back, where it lies flush | Two printed pins that snap into the back. Squeeze its arms to put it in |
+| Stand's catch | Saw teeth round both pins, 80 in a circle | The springy arms press the teeth together. It swings down freely and cannot swing back until you squeeze the arms |
+| Rubber | Grooves in the base's lip and top, in the stand's bar and in the two short feet at the back | 3 mm rubber cord, pressed in without glue |
 | Supply's plug | An opening in the left end | The board's own USB-C port. A hard tug pulls it out and leaves the clock where it is |
 
-All 21 of these screws are M3 × 12 mm with a pan head. The six for the panels go into the panels' own
-threads, and the other fifteen into brass. The board's two power screws come with the board.
+19 of these screws are M3 × 12 mm with a pan head, and the two that stop the base are M3 × 6 mm. The six for the panels go into the
+panels' own threads, and the other fifteen into brass. The board's two power screws come with the board.
 
 The brass threads are M3, 4 mm long and 4.2 mm across, melted in with a soldering iron. Their holes are drawn at
 3.9 mm. If the maker of yours gives another size, set `insert_d` in `front_tray` first. Try
@@ -105,21 +107,21 @@ Where the input sits on the panel is still a guess, and the board follows it.
 
 ## Print
 
-About 400 g of PETG, 0.2 mm layers, no supports. The front and the back are 334 mm
+About 430 g of PETG, 0.2 mm layers. Only the folding stand's two pins and a few spots on the sliding base need supports. The front and the back are 334 mm
 long, so they lie at 45 degrees, where each takes 298 × 298 mm. They are laid out for a
 Bambu Lab H3C (330 × 320 mm); a smaller bed will not take them. Keep them at 45
 degrees in the slicer, and add a 5 mm brim, since such long parts can lift at the corners.
 
 | Plate | Holds |
 | --- | --- |
-| `test-pieces.3mf` | Four pieces, about 130 g: the lower edge of the front over its full width (also as `full-width-strip.stl`), and three cut from the real front, the real back and the space for the knob |
-| `clock-parts-plate-1.3mf` | The front of the case, one foot and three washers |
-| `clock-parts-plate-2.3mf` | The back, one foot and three washers |
-| `clock-parts-plate-3.3mf` | The front frame, the knob's plate and the plain cover plate |
+| `test-pieces.3mf` | Six pieces, about 160 g: the lower edge of the front over its full width (also as `full-width-strip.stl`), three cut from the real front, the real back and the space for the knob, and **one hinge of the stand with its arm** |
+| `clock-parts-plate-1.3mf` | The front of the case, the knob's plate and three washers |
+| `clock-parts-plate-2.3mf` | The sliding base, the folding stand and the front frame |
+| `clock-parts-plate-3.3mf` | The back, the plain cover plate and three washers |
 | `soft-tiles.stl` | **Print this first for the look:** six small white fronts to hold on a lit panel, about 18 g |
 | `grid-strip.stl` | The white front's walls over the full width, but only 8 lamps high, about 7 g |
 | `front-soft.stl` | The white front, about 31 g |
-| `front-frame.stl` | The frame that holds any front, black, about 8 g. The same as on plate 3 |
+| `front-frame.stl` | The frame that holds any front, black, about 8 g. The same as on plate 2 |
 | `front-plain.stl`, `test-tiles.stl` | The other look: a dark plain front, and its own test tiles |
 | `grid-tile.stl` | A trial with black walls, 32 by 16 lamps, about 3 g |
 
@@ -132,18 +134,22 @@ degrees in the slicer, and add a 5 mm brim, since such long parts can lift at th
 - **The left end of the back** is for the light sensor.
 - **The space for the knob:** slide the knob's plate in, melt in a brass thread, and put the
 real knob board on.
+- **The hinge:** squeeze the arm a little and push its pin up the slope until it snaps in. It should click as it swings down, hold when
+  you push it back, and let go when you press the arm away from the teeth. If it is stiff, lower `pin` in `stand` by 0.2 mm.
 
 The 3MF plates carry the walls and infill of each part. With the STL files, set them
 yourself:
 
-- front and back, flat on their backs: 3 walls, 15%
-- feet, lying on their sides as the file has them: 6 walls, solid. Anything less is too weak
+- back, flat on its back: 3 walls, 15%
+- front, flat on its back: 4 walls, 15%. The base hangs on it
+- sliding base, upside down: 4 walls, 60%
+- folding stand, flat on its back: 6 walls, solid. Anything less is too weak
 - knob's plate and cover plate, lying on their top faces: 4 walls, 30%
 - washers and front frame: solid
 - white front, soft tiles and strip: 1 wall, solid
 
-Print the front of the case, the front frame and the feet in black, and the front in white. The back can be any
-color, and the two plates on top look best in the same one.
+Print the front of the case, the front frame and the sliding base in black, and the front in white. The back can be any
+color, and the folding stand and the two plates on top look best in the same one. The plates of the 3MF files are sorted by size, not by color.
 
 ### The white front
 
@@ -191,7 +197,7 @@ Use a clean bed with a fine texture, because the side on the bed is the side you
 before you lift it, and do not fold it.
 
 **Swap it.** Hook a fingernail into one of the two notches at the bottom of the black frame, pull the frame out, and change the front.
-Every front carries its own distance in its thicker margin, so the same frame holds them all. No screws, and the clock can stay on its feet.
+Every front carries its own distance in its thicker margin, so the same frame holds them all. No screws, and the clock can stay where it stands.
 Pull the plug first. The springs press about 0.4 mm into the sides. Whether that grip is right is an estimate: if the frame is loose, raise
 `out` in `source/front_frame.part.txt` by 0.1 mm, and if it is stiff, lower it.
 
@@ -230,7 +236,7 @@ Waveshare links a drawing of its panel from
 
 1. Run everything on the table first, with no case: follow the
    [table test](../../docs/table-test/table-test.md).
-2. Melt in the fifteen brass threads: seven in the front, four in the back's thick blocks (from the inside)
+2. Melt in the seventeen brass threads: nine in the back edge of the front, four in the two rails underneath it
    and four in the knob's plate. Set the iron to about 230 °C, let its weight do the work, and stop when
    the brass is level. Work in fresh air.
 3. Slide the light sensor onto its shelf until the tongue clicks. Press the speaker
@@ -239,8 +245,8 @@ Waveshare links a drawing of its panel from
    knob on, 1.5 mm clear of the plate, and tighten its set screw on the flat of the shaft.
 5. Slide both plates into the top, the knob to the right as seen from the front and the plain one in the middle. Plug in the cable and
    press it into the clips.
-6. Cut four pieces of rubber cord, 22 mm long, and press them into the grooves under the feet.
-7. Screw the two feet onto the back from below, two screws each, the long noses to the front.
+6. Cut rubber cord: two pieces of 13 mm for the short feet under the back and 98 mm for the bar of the stand. Press them into their grooves.
+7. Squeeze the stand's arms together and push it up into the back from below, until both pins snap in.
 8. Lay in the two panels, input side to the left as seen from the front. Screw them on
    from behind, with a printed washer under each head. The screws must not reach the
    bottom of the holes in the panels: print a thicker washer if they do.
@@ -248,11 +254,13 @@ Waveshare links a drawing of its panel from
 10. Put the panels' power wires under the board's two screws, both red ones on 5V and
     both black ones on GND, and tie the long pair down. Check with a meter. Join the board
     to the light sensor through a plug, and test everything again.
-11. Join the two plugs, slide the back on, and close it with seven screws. If it does
+11. Join the two plugs, slide the back on, and close it with nine screws. If it does
     not close by hand, stop and look.
-12. Once everything works, lay the white front in, walls inward, and slide it until they sit between the lamps. Do not
+12. Press 228 mm of cord into the base's lip and 150 mm into its top. Slide the base onto the rails from the front, and turn the two
+    M3 × 6 mm screws into the rear pair of threads until they just touch. They stop the base. They do not clamp it.
+13. Once everything works, lay the white front in, walls inward, and slide it until they sit between the lamps. Do not
     force it. Press the black frame in over it, evenly all round, until it touches the front.
-13. Put the supply's plug in at the left end.
+14. Put the supply's plug in at the left end.
 
 Two air slots near the left end are a little wider at the top. A thin wooden stick
 reaches the board's **BOOT** and **RESET** buttons through them. BOOT works like the knob's push:
@@ -265,7 +273,7 @@ step (private until shared). `source/build_it.tab.txt` has the full text.
 
 The white front comes out from the outside: see [swap it](#the-white-front). For everything else, open the case.
 
-Undo the seven screws, pull the two small plugs apart, and lay the back down. The plate for the knob and the
+Undo the nine screws, pull the two small plugs apart, and lay the back down. The plate for the knob and the
 plain plate slide out towards the front. To put something new on top, start from `cover_plate` in
 `source/`: it is the plain plate, 43.8 mm wide with a V down each side. A new sensor plugs into
 the free end of the chain. Check first that its address is not taken: see
@@ -273,29 +281,73 @@ the free end of the chain. Check first that its address is not taken: see
 
 ## On a desk
 
-It stands on its two feet and leans back 5 degrees. By calculation a steady forward pull of about 2.8 newtons, 290 g, at the top edge tips it
-over, nearly twice as much as with the first brackets. From the front it takes about 5.5 newtons. Keep it out of reach of small children.
+Base in, stand folded: it stands on the lip of the base and two short feet at the back. It stands upright.
+
+**Being this compact has a price: it tips more easily than before.** By calculation a steady pull of about 2 newtons, 200 g, at the top edge
+tips it toward you, and about 2.6 newtons, 260 g, tips it backward. With the old feet it took 290 g. In the simulation a quick bump
+of 3 newtons rocks it and it settles again, and a firm shove of 6 newtons knocks it over. Pull the base out and it takes about 450 g
+toward you. Keep it out of reach of small children.
 
 ## On a monitor
 
-Use the [monitor mount](../mount/), a print of its own. The feet stay on, and the clock goes on and off by hand. Let the clock prove
-itself on the desk first. The feet alone do not hold it on a monitor.
+![From the desk to the monitor](desk-to-monitor.png)
+![From behind](from-behind.jpg)
+
+1. Pull the base forward until it stops. Swing the stand straight down.
+2. Hook the lip over the monitor's front edge and let the base rest on top. Lift the back of the clock a little and push the stand in until it
+   touches the monitor's back, then one click more.
+3. Let go. Pull lightly at the top to check.
+
+For the desk: lift it off, squeeze the stand's two arms, fold it up, and push the base in.
+
+**It rests by its own weight. It is not locked.** Calculated with a physics simulation, with ten shapes of monitor, nine of which are in reach:
+
+| Steady pull that takes it off | At the top | At the knob |
+| --- | --- | --- |
+| Flat monitor, toward you | 260 to 390 g | 210 to 290 g |
+| Curved monitor (radius 1000 and 1500 mm), toward you | 190 to 390 g | 130 to 290 g |
+| Little grip and a monitor that leans forward 5 degrees | 170 to 310 g | 110 to 240 g |
+| Sideways | | 670 g or more |
+
+A push from the front with 24 newtons, or the same on the knob from above, did not move it. Quick shaking of the monitor moved it by less than 1 mm.
+This is less than the 480 g that the first sketch promised, because the real lip sits closer to the clock.
+
+**What it fits**
+
+| Thickness at the top edge | |
+| --- | --- |
+| 8 to 52 mm | Yes, as built |
+| 15 to 65 mm | Yes, after moving the two stop screws to the front pair of threads, which lets the base out 6 mm further. Not on a strongly curved monitor with a thin edge: there it can lean far forward and slide when shaken |
+| About 5 mm | No. The stand does not reach |
+
+Not for a rounded or slanted top edge, or for a frame round the picture of less than about 4 mm, since the lip covers 3.4 mm of it.
+
+The stand clicks every 4.5 degrees, so the clock ends upright or leaning a little toward you: 3 to 5 degrees on most monitors, 10 at worst.
+
+**Try it low first.** Before it goes above a screen you care about, hook it over something of the same thickness, over a cushion. Pull at the
+top with a kitchen scale or a luggage scale: it should hold 200 g. Look again after a week.
+
+Adding a steel bar of about 190 g low in the back should raise these figures by nearly half. It is not in the design.
 
 ## What was calculated
 
-Rough estimates by the CAD tool, with printed layers counted as weaker. The second number is the margin aimed for. 10 newtons are about the
-weight of 1 kg.
+Rough estimates by the CAD tool, with printed layers counted as weaker. The second number is the margin aimed for, chosen before the
+calculation. 10 newtons are about the weight of 1 kg.
 
 | Load | Margin | Aim |
 | --- | --- | --- |
-| 50 newtons on a foot's nose and heel, for an hour | 3.0 | 2.5 |
-| A hand pressing on the closed case with 50 newtons | 3.5 | 2 |
-| Pulling the case up by its feet | 4.2 | 2 |
-| 50 newtons pressed on the knob, felt by the back | 2.6 | 2 |
+| On a thin monitor, the clock pushed back with 10 newtons at its top: the folding stand | 2.7 | 2 |
+| The same: the back, at its two hinges | 2.7 | 2 |
+| The same: the lip of the sliding base | 2.9 | 2.5 |
+| The same: the two rails under the front | 2.55 | 2.5 |
+| The stand's steady squeeze, 11 newtons for ten years at 40 °C | 2.5 | 2 |
+| On a desk, 50 newtons down on the clock: the base | 3.5 | 2.5 |
+| A hand pressing on the closed case with 50 newtons | 2.6 | 2 |
+| 50 newtons pressed on the knob, felt by the back | 2.8 | 2 |
 | 50 newtons pressed on the knob, felt by its plate | 7.6 | 2 |
-| On the monitor mount, the clock pushed back with 40 newtons at its top | 2.2 | 2 |
 
-The last one is close. With layers that stick badly it falls below 1, and the back would break. Dry the filament first.
+The rails are the closest. With layers that stick badly they would break under that push, so dry the filament first. How hard the stand's arms must be squeezed, and how
+the teeth wear, was not calculated: that is what the hinge test piece is for.
 
 ## The first two hours
 
