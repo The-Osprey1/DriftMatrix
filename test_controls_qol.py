@@ -174,9 +174,12 @@ def test_native_custom_focus_snooze_and_service_demo_stay_isolated(tmp_path, mon
         assert preferences.load(model.preferences_path).focus_minutes == 40
         assert not model.queue.directory.exists()
         app.label.set('TEA'); app.minutes.set('2'); app.set_reminder()
+        before = time.time()
         app.snooze_minutes.set('12'); app.snooze()
+        after = time.time()
         reminder = desk_reminder.read_reminder(model.reminder_path)
-        assert 719 <= reminder.due_at - time.time() <= 720
+        # Bracketed by the clock, so that a slow machine can't fail it
+        assert before + 720 <= reminder.due_at <= after + 720
         assert preferences.load(model.preferences_path).snooze_minutes == 12
         saved = model.reminder_path.read_bytes()
         app.snooze_minutes.set('bad'); app.snooze()
